@@ -48,8 +48,8 @@ Look at: Art/Kits/mansion, gate_lion, wall_piece and gorilla_bodyguard. Write DO
 
 ## Waiting for Claude's review
 
-### G13 | Sheru's painted pictures | CHECK
-Claude is putting them on the model now (C113). Do not repaint them unless Claude writes FIX.
+### G13 | Sheru's painted pictures | DONE
+The pictures are on the model. See Art/Models/sheru/sheru_preview.png.
 ### G1 | Sports bike pictures | CHECK
 ### G3 | Design system and walking, driving and fight screens | CHECK
 ### G4 | Gold car and mansion pictures | CHECK

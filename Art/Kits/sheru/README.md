@@ -38,8 +38,8 @@ The material borders at the neck and on the cuffs are a little rough. Paint them
 
 - `guides_color`, `guides_clay`, `guides_id`: the five views
 - `sheru_uv_layout.png`, `sheru_id.png`: flat layout and material map
-- `sheru_basecolor_starter.png`: the plain colours in use now
+- `sheru_basecolor_starter.png`: the plain starter colours, replaced by the painted `sheru_basecolor.png` in `Art/Models/sheru/maps`
 - `views.json`, `texels.npz`: used by `Tools/project_views.py`
 - Normal, shadow, edge and cavity maps: `Art/Models/sheru/maps`
 
-Claude adds metallic, roughness and edge wear after the paint is on.
+The UVs were redone on 23 December 2026: 40 pieces, and `Tools/check_uv.py` prints PASS. Repainted views can go straight back on with `Tools/project_views.py`, then `Tools/sheru/paint.py` adds metal, roughness and edge wear. The hands and shoes are not mirrored, because the left and right sides of the Tripo model differ.
