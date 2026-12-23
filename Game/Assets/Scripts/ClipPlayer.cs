@@ -19,14 +19,16 @@ namespace SheruBhai
             public AnimationClip clip;
             public AnimationClipPlayable playable;
             public int input;
-            public float weight;
+            public float weight, goal;
         }
 
         readonly Dictionary<string, Track> tracks = new Dictionary<string, Track>();
         PlayableGraph graph;
         AnimationMixerPlayable mixer;
         Track current;
-        float fade = .2f;
+        float fade = .2f, stride;
+        bool moving;
+        Track walk, run, sprint;
 
         public string Playing { get; private set; } = "";
         public bool Has(string clip) => tracks.ContainsKey(clip);
@@ -47,6 +49,12 @@ namespace SheruBhai
                 graph.Connect(p, 0, mixer, i);
                 tracks[ShortName(clips[i].name)] = new Track { clip = clips[i], playable = p, input = i };
             }
+            tracks.TryGetValue("walk", out walk);
+            tracks.TryGetValue("run", out run);
+            tracks.TryGetValue("sprint", out sprint);
+            walk = walk ?? run ?? sprint;
+            run = run ?? sprint ?? walk;
+            sprint = sprint ?? run;
             if (tracks.Count > 0) graph.Play();
         }
 
@@ -69,13 +77,50 @@ namespace SheruBhai
             {
                 if (!tracks.TryGetValue(n, out var t)) continue;
                 Playing = n;
-                if (t == current) return true;
+                if (t == current && !moving) return true;
                 if (t.weight < .01f || !t.clip.isLooping) t.playable.SetTime(0);
+                t.playable.SetSpeed(1);
+                foreach (var other in tracks.Values) other.goal = other == t ? 1 : 0;
+                moving = false;
                 current = t;
                 fade = Mathf.Max(.01f, fadeTime);
                 return true;
             }
             return false;
+        }
+
+        /// <summary>
+        /// Walks, runs or sprints at any pace in metres per second. Two clips are mixed in step with each other,
+        /// left foot with left foot, and one step always covers as much ground as Sheru does, so feet do not slide.
+        /// </summary>
+        public bool Move(float pace, float fadeTime)
+        {
+            if (walk == null) return false;
+            float toRun = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(1.7f, 2.7f, pace));
+            float toSprint = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(3.1f, 4.2f, pace));
+            foreach (var t in tracks.Values) t.goal = 0;
+            walk.goal += 1 - toRun;
+            run.goal += toRun * (1 - toSprint);
+            sprint.goal += toRun * toSprint;
+            float length = (1 - toRun) * ClipSpeeds.Walk * walk.clip.length
+                + toRun * (1 - toSprint) * ClipSpeeds.Run * run.clip.length
+                + toRun * toSprint * ClipSpeeds.Sprint * sprint.clip.length;
+            if (!moving && walk.weight + run.weight + sprint.weight < .05f) stride = 0;                                 // the first step is always the same foot
+            stride = Mathf.Repeat(stride + Mathf.Clamp(pace / Mathf.Max(length, .1f), .35f, 3.4f) * Time.deltaTime, 1);
+            Step(walk);
+            Step(run);
+            Step(sprint);
+            moving = true;
+            fade = Mathf.Max(.01f, fadeTime);
+            current = toRun < .5f ? walk : toSprint < .5f ? run : sprint;
+            Playing = current == walk ? "walk" : current == run ? "run" : "sprint";
+            return true;
+        }
+
+        void Step(Track t)
+        {
+            t.playable.SetSpeed(0);
+            t.playable.SetTime(stride * t.clip.length);
         }
 
         /// <summary>Starts a clip again even if it is already playing.</summary>
@@ -94,7 +139,7 @@ namespace SheruBhai
 
         public void SetSpeed(float speed)
         {
-            if (current != null) current.playable.SetSpeed(speed);
+            if (current != null && !moving) current.playable.SetSpeed(speed);
         }
 
         void Update()
@@ -103,7 +148,7 @@ namespace SheruBhai
             float sum = 0;
             foreach (var t in tracks.Values)
             {
-                t.weight = Mathf.MoveTowards(t.weight, t == current ? 1 : 0, Time.deltaTime / fade);
+                t.weight = Mathf.MoveTowards(t.weight, t.goal, Time.deltaTime / fade);
                 sum += t.weight;
             }
             foreach (var t in tracks.Values) mixer.SetInputWeight(t.input, t.weight / Mathf.Max(sum, .0001f));
