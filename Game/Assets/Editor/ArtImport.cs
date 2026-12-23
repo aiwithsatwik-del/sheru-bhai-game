@@ -60,7 +60,7 @@ namespace SheruBhai.EditorTools
 
         static bool Loops(string clip)
         {
-            foreach (var word in new[] { "jump_start", "jump_land", "turn_", "roar", "punch", "kick", "get_on", "get_off", "wave", "look_around" })
+            foreach (var word in new[] { "jump_start", "jump_land", "turn_", "roar", "punch", "kick", "get_on", "get_off", "wave", "look_around", "dizzy", "hit_", "finisher", "throw", "dodge" })
                 if (clip.Contains(word)) return false;
             return true;
         }
