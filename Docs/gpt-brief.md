@@ -7,8 +7,8 @@ You are GPT-6.3 Astra, the art and UI partner on a mobile game called Sheru Bhai
 - Unity 6.7 LTS is downloading on the owner's PC. While it downloads, we make the 3D models.
 - Blender is on the owner's PC and connected to both AIs.
 - The shared folder is C:\SheruBhaiGame. It is a copy of the GitHub repository aiwithsatwik-del/sheru-bhai-game.
-- **Before your first push,** check with the owner that the GitHub repository is private, or that they are happy for it to be public. Until they answer, commit on the PC but do not push.
-- If the folder is still empty, Claude's starter files are not uploaded yet. Start with task G1 anyway and save your pictures in C:\SheruBhaiGame\Art\Concepts.
+- **Before your first push,** check with the owner that the GitHub repository is private, or that they are happy for it to be public. Until they answer, do not push.
+- If the folder is still empty, Claude's starter files are not uploaded yet. Start with task G1 anyway and save your pictures in C:\SheruBhaiGame\Art\Concepts, but do not commit anything. Try `git pull` before each task. When the starter files arrive, commit your pictures on top of them.
 
 ## How every model gets made
 
