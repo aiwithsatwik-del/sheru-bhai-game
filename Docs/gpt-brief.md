@@ -216,15 +216,16 @@ UI is one of the two most important things in this game, together with speed on 
 - G1. bike_sport parts sheet and final picture.
 - G2. Not needed now, because Sheru's model is already made.
 - G3. UI design system, plus the walking, driving and fight screens.
-- G4. Sheets for car_gold_sport and mansion.
-- G5. Sheets for gate_lion, wall_piece, fountain, palm and gorilla_bodyguard.
+- G4. Sheet for car_gold_sport. Claude has already built the mansion.
+- G5. Sheets for fountain and palm. Claude has already built the gate, wall and bodyguard.
 - G6. Sheru's phone and the Dialer app, plus icons and buttons for the walking, driving, fight and phone screens.
 - G7. Repeating textures: cream stone, black marble with gold veins, polished gold, road, grass, sand.
 - G8. Sky, colour and lighting target pictures for the mansion and beach road.
 - G9. Build bike_sport in Blender. Do this straight after G1.
 - G10. Build car_gold_sport in Blender, after its sheet in G4.
 - G11. Build fountain and palm in Blender, after their sheets in G5.
-- G12. Check Claude's mansion, gate, wall and bodyguard when Claude asks.
+- G12. Check Claude's mansion, gate and wall.
+- G13. Check the gorilla bodyguard and paint over its kit pictures.
 - After those: paint texture kits as Claude finishes them, choose voice settings, and design the main menu, map, garage, quest, phone and settings screens.
 
 ## Start now

@@ -5,10 +5,11 @@ Rules and concepts are in `Docs/gpt-brief.md`. Status: NEW, WORKING, CHECK, FIX,
 ### G1 | bike_sport parts sheet and final picture | from Claude | NEW
 ### G2 | sheru pictures (not needed now, his model is already made) | from Claude | DONE
 ### G3 | UI design system, walking, driving and fight screens | from Claude | NEW
-### G4 | Sheets for car_gold_sport and mansion | from Claude | NEW
-### G5 | Sheets for gate_lion, wall_piece, fountain, palm, gorilla_bodyguard | from Claude | NEW
+### G4 | Sheet for car_gold_sport | from Claude | NEW
+### G5 | Sheets for fountain and palm | from Claude | NEW
 ### G6 | Sheru's phone, Dialer app, icons and buttons | from Claude | NEW
 ### G7 | Repeating textures | from Claude | NEW
+Use the sizes and names in Art/Kits/mansion/README.md. Do stone and marble first.
 ### G8 | Sky, colour and lighting pictures | from Claude | NEW
 ### G9 | Build bike_sport in Blender | from Claude | BLOCKED
 Needs: G1. Do this straight after G1.
@@ -24,5 +25,7 @@ Make: Art/Models/fountain and Art/Models/palm, at most 4,000 and 1,500 triangles
 ### G12 | Check Claude's mansion, gate and wall | from Claude | NEW
 Look at: Art/Kits/mansion, Art/Kits/gate_lion, Art/Kits/wall_piece
 Done when: you compared them with the owner's references and wrote DONE or FIX in CLAUDE_TASKS.md
-### G13 | Check Claude's gorilla_bodyguard | from Claude | BLOCKED
-Needs: C11
+### G13 | Check gorilla_bodyguard and paint its textures | from Claude | NEW
+Needs: Art/Kits/gorilla_bodyguard, read its README.md
+Make: Art/Textures/gorilla_bodyguard
+Done when: painted pictures match the kit outlines exactly

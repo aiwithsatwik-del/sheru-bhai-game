@@ -12,7 +12,7 @@ def obj(t):
     for p in me.polygons: p.use_smooth = True
     o = bpy.data.objects.new(str(t), me); S.collection.objects.link(o); return o
 hi = obj(8000); hi.data.materials.append(bpy.data.materials.new('h'))
-for t in (350, 1200):
+for t in (40, 100, 350, 1200):
     lo = obj(t); m = bpy.data.materials.new('b'); m.use_nodes = True; lo.data.materials.append(m)
     im = bpy.data.images.new(f'lion_{t}_normal', 512, 512); im.colorspace_settings.name = 'Non-Color'
     n = m.node_tree.nodes.new('ShaderNodeTexImage'); n.image = im; m.node_tree.nodes.active = n

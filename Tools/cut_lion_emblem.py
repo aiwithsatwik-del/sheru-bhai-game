@@ -39,3 +39,18 @@ for t in (350,1200,8000):
     dec(t/len(ob.data.polygons),True)
     me=ob.data;print(t,len(me.polygons));res[f'v{t}']=np.array([x.co[:] for x in me.vertices]);res[f'f{t}']=np.array([p.vertices[:] for p in me.polygons]);ob.select_set(False)
 np.savez(out,**res)
+
+# Far versions: a shield shape with depths sampled from the detailed head.
+V=res['v8000']; ang=np.arctan2(V[:,2],V[:,0]); rad=np.hypot(V[:,0],V[:,2])
+def depth(x,z): return V[np.argsort((V[:,0]-x)**2+(V[:,2]-z)**2)[:25],1].min()
+for t,n in ((40,12),(100,16)):
+    a=np.arange(n)*2*np.pi/n+np.pi/2; R=np.array([np.quantile(rad[np.abs(np.angle(np.exp(1j*(ang-k))))<.16],.99) for k in a])
+    v=[(r*np.cos(k),0,r*np.sin(k)) for k,r in zip(a,R)]; f=[]
+    if t==100: v+=[(.5*r*np.cos(k),depth(.5*r*np.cos(k),.5*r*np.sin(k)),.5*r*np.sin(k)) for k,r in zip(a,R)]
+    v.append((0,depth(0,0),0)); c=len(v)-1
+    for i in range(n):
+        j=(i+1)%n
+        if t==100: f+=[(i,j,n+i),(n+i,j,n+j),(n+i,n+j,c)]
+        else: f.append((i,j,c))
+    res[f'v{t}']=np.array(v);res[f'f{t}']=np.array(f)
+np.savez(out,**res)
