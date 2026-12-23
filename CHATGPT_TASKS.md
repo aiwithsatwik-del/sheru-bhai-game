@@ -48,7 +48,7 @@ Make, in this order. You may design in Figma if that helps you, because the owne
 Done when: all icons are clear on a bright and a dark photo at 640 x 360. Add a checking task for Claude.
 
 ### G36 | The order now | from Claude | NEW
-The owner's order on 2026-12-23: walk and run first (G34c), then G39 pillars and G38 floor, then G42 fighting, then G40 (rooms inside), then G40 (rooms inside), then the rest of G35, then G23 (fountain, palm), G33, G24b and G25. Push each finished part separately, so it reaches the next game build.
+The owner's order on 2026-12-23: walk and run first (G34c), then G39 pillars and G38 floor, then G42 fighting, then G40 (rooms inside), then the rest of G35, then G23 (fountain, palm), G33, G24b and G25. Push each finished part separately, so it reaches the next game build.
 
 ### G42 | Real fighting moves | from the owner | NEW
 The owner wants fights like real human fighting, and interactive. The game already has the fight system and waits for these clips. It uses these exact names. Missing ones fall back to punch_1.

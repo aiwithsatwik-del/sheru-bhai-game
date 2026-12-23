@@ -35,9 +35,8 @@ namespace SheruBhai
         /// <summary>From -1 (left) to 1 (right).</summary>
         public float SteerAmount => steer;
 
-        /// <summary>The wheel his hands hold, if the model has one as its own part, and the line it turns around.</summary>
+        /// <summary>The wheel his hands hold, if the model has one as its own part.</summary>
         public Transform steeringWheel;
-        public Vector3 steeringAxis = Vector3.forward;
 
         /// <summary>1 is like new, 0 is a wreck that still crawls home. Crashes lower it, the garage repairs it.</summary>
         public float Condition { get; private set; } = 1;

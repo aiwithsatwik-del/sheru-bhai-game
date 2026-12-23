@@ -540,6 +540,7 @@ namespace SheruBhai.EditorTools
             m.SetTexture("_MaskMap", Get("mask"));
             m.SetFloat("_UseDetail", 1);
             m.SetFloat("_UseBake", 1);
+            m.SetFloat("_BumpPower", name == "trim" ? 1.8f : name == "stone" ? 1.4f : 1);        // the chisel marks should be seen from the plaza
             m.SetFloat("_Polish", name == "marble" ? .9f : 0);
             m.EnableKeyword("_DETAIL");
             m.EnableKeyword("_BUILDING");
