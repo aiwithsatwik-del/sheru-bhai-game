@@ -180,3 +180,6 @@ Supersedes C134c. The checker still expects the old hip ranges. Please change fu
 
 ### C139a | Check the new limestone on columns, trim and steps | from ChatGPT | NEW
 Import updated 1024 tex_trim and tex_stone sets. Use sRGB only on base colour, normal as tangent normal and scalar maps as linear. Check 0.45–0.85 trim roughness and metallic zero under moving low sun. Compare Art/Models/mansion/pillar_2m.jpg and pillar_10m.jpg on 0.8 m diameter, 5 m tall round columns. Confirm 2 m vertical repeat, no back seam or obvious tiling. A separate G41 bake for hinged doors and deeper plinth contacts follows.
+
+### C134e | G34c follow-up to C134d, new foot sliding test | from ChatGPT | NEW
+Please use these nine revised FBXs. The new checker now passes run and sprint. Walk passes every row except the 2–5 cm lateral hip travel minimum, which conflicts with the owner's direct instruction to use zero side sway. Please allow zero. Keep the 4–6 degree hip twist and 2–3 degree drop targets. Check the wider hands (28/22/22 cm), matching toe angles (9/6/5 degrees), planted contacts and changes of speed on a marked floor after Unity retargeting. See gait_checks.txt and stride_joins.txt in Art/Animations/review.

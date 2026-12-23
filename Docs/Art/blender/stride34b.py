@@ -104,9 +104,13 @@ def build(r,kind):
   v=res.x;H,y,z,p,leg,ty,tz=targets(v,True)
   # Subtract the rotating heel or toe lever. At 30 Hz each support anchor
   # travels exactly speed / 30 per sample, including the heel-to-ball transfer.
-  planted=v[n:n+2,None]+travel*frames+np.where(p<0,.056*(1-np.cos(p))-.103*np.sin(p),dy*(1-np.cos(p))+dz*np.sin(p))
+  yaw=np.radians(np.array([[4.3,-.92],[1.2,2.1],[.5,2.7]])[g,:,None])
+  lever=np.where(p<0,.056*(1-np.cos(p))-.103*np.sin(p),dy*(1-np.cos(p))+dz*np.sin(p))
+  planted=v[n:n+2,None]+travel*frames+np.cos(yaw)*lever
   y[:,stance]=planted[:,stance]
   feet=np.zeros((2,n,6));feet[:,:,0]=x;feet[:,:,1]=y;feet[:,:,2]=z;feet[:,:,3]=np.degrees(p)
+  feet[:,:,4]=np.degrees(yaw)
+  feet[:,:,0]-=np.sin(yaw)*lever
   feet[:,:,5]=-np.maximum(0,feet[:,:,3])*(1-np.array([r.ramp(i,last,last+[6,6,3][g]) for i in frames]))
   for i,(side,sign) in enumerate(r.sides):
    for f in range(last+1):
@@ -170,7 +174,7 @@ def transfer(r,a,b,name):
     anchor=-dist[lo]-(.299 if start else .355)
     lateral=sign*(.070 if start else .09)
    else:
-    anchor=guess[k,j,1]-dist[j]-pivot(np.radians(pitch[k,j]),*tip[1:])
+    anchor=guess[k,j,1]-dist[j]-np.cos(np.radians(guess[k,j,4]))*pivot(np.radians(pitch[k,j]),*tip[1:])
     lateral=x[k,j]
    contact[k,lo:hi+1]=True;support[k,lo:hi+1]=anchor+dist[lo:hi+1]
    x[k,lo:hi+1]=lateral;roll[k,lo:hi+1]=1.
@@ -227,7 +231,7 @@ def transfer(r,a,b,name):
   h,y,z,p=err(v,True);feet=guess.copy()
   feet[:,:,0]=x;feet[:,:,1]=y;feet[:,:,2]=z;feet[:,:,3]=np.degrees(p)
   feet[:,:,5]=-np.maximum(0,feet[:,:,3])*roll
-  feet[:,:,1][contact]=(support+pivot(p,dy,dz))[contact]
+  feet[:,:,1][contact]=(support+np.cos(np.radians(feet[:,:,4]))*pivot(p,dy,dz))[contact]
   feet[:,end]=guess[:,end]
   for k,(side,sign) in enumerate(r.sides):
    for i in np.where(contact[k])[0]:

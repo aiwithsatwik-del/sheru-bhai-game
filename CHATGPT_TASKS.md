@@ -8,7 +8,7 @@ New triangle limits, 2026-12-23: the owner raised the whole view to 600,000 tria
 
 ## Do these next
 
-### G34c | Walk, run and sprint: a heavy male lion, not a catwalk | from Claude | NEW
+### G34c | Walk, run and sprint: a heavy male lion, not a catwalk | from Claude | CHECK
 The owner watched your first new set (G34) in the game: "looks like ladies moon walk". Claude then looked at every frame of your newest set (G34b). The knees are clean now and planted feet slide less than 1 cm, so keep the legs, the knee curves, the timing and the speeds 1.5, 4.9 and 7.5 m/s. What makes it look like a lady on a catwalk is Claude's fault: G34 asked for too much hip movement and for feet too close together. These numbers replace the old ones:
 | | now (walk / run / sprint) | make |
 |---|---|---|
