@@ -105,29 +105,16 @@ for n,count,speed in [('walk',32,1.5),('run',20,4.9),('sprint',16,7.5)]:
  add(n,count,True,speed,'L0 R'+str(count//2))
 for k,n in [('walk_start',24),('walk_stop',24),('run_start',16),('run_stop',16),('walk_to_run',24),('run_to_walk',24),('turn_left',30),('turn_right',30)]:add(k,n)
 for k,n,l in [('idle',60,True),('start',30,False),('ride',48,True),('lean_left',48,True),('lean_right',48,True),('brake',30,False),('wheelie',42,True),('get_on',64,False),('get_off',62,False)]:add('bike_'+k,n,l,0,'seat anchor 0.19 m aft')
-for k,ev in {'turn_left':'L15 R28','turn_right':'R15 L28','walk_start':'R15 L24','walk_stop':'R13 L21','run_start':'R13 L16','run_stop':'R9 L11','walk_to_run':'L0 R12 L24','run_to_walk':'L0 R12 L24'}.items():spec[k][3]=ev
-def step(q,s,g,n,spd):
- duty=[.57,.32,.255][g];travel=spd*n/30;L=travel*duty
- x=s*([.075,.048,.043][g]+(.007 if s>0 else 0))
- y0=-L*[.401,.397,.445][g];z=.105
- heel=[-19,-3,4][g];lift=[48,58,64][g]
- if q<=duty:
-  u=q/duty;y=y0+travel*q
-  pitch=heel*(1-ramp(u,0,.16))+lift*ramp(u,[.593,.759,.645][g],[.932,.925,.966][g])
-  contact=True
- else:
-  u=(q-duty)/(1-duty);contact=False
-  y=mix(y0+L,y0,ease(u))+travel*(1-duty)*u*(1-u)*(1-2*u)*[.69,.4,.28][g]
-  h=[.068,.191,.273][g]*(1+.029*s)
-  z+=(.091*bump(u,.02,.302,.405) if g==2 else .0)+.026*bump(u,0,.19,.41)+h*(bump(u,0,.365,1)*.62+bump(u,0,.545,1)*.38)
-  pitch=key(u,(0,lift),(.25,[55,72,83][g]),(.52,[21,45,61][g]),(.88,heel-3),(1,heel))
- if g==2 and q<duty:pitch-=8.7*bump(q/duty,0,.30,.79)
- a=radians(pitch);pivot=(.071 if g==0 else .052) if pitch<0 else (-.185 if s==1 else -.181)
- y+=pivot*(1-cos(a))-.103*sin(a);z+=-.103*(1-cos(a))-pivot*sin(a)+.002
- if contact and g==2 and pitch<0:z-=.0065*sat(-pitch/6)
- if not contact:z+=.024*bump(u,.65,.90,1)+.009*bump(u,.07,.286,.47)
- return V([x,y,z,pitch,0,-max(pitch,0)*(1 if contact else 1-ramp(u,0,.27))])
+for k,ev in {'turn_left':'L15 R28','turn_right':'R15 L28','walk_start':'R10 L24','walk_stop':'R12 L22','run_start':'R6 L16','run_stop':'R8 L15','walk_to_run':'L0 R13 L24','run_to_walk':'L0 R12 L24'}.items():spec[k][3]=ev
+import stride34b
+@lru_cache(None)
+def stride(kind):return stride34b.build(sys.modules[__name__],kind)
 def motion(kind,t):
+ body,legs,arms=upper(kind,t)
+ sample=stride(kind)(t%1)
+ body[2]=sample[0]
+ return body,{1:sample[1:7],-1:sample[7:]},arms
+def upper(kind,t):
  g=['walk','run','sprint'].index(kind);n,_,spd,_=spec[kind];p=2*pi*t
  phase=cos(p-.21);power=[1,1.32,1.62][g]
  rise=[.974,.894,.874][g]-[.019,.046,.048][g]*cos(2*p-[.18,1.49,1.28][g])+.003*sin(p+.23)
@@ -138,7 +125,7 @@ def motion(kind,t):
  legs={};arms={}
  for side,s in sides:
   q=(t+(0 if s==1 else .5))%1
-  legs[s]=step(q,s,g,n,spd)
+
   amp=[22,42,59][g]*(1+.033*s)
   pump=-s*cos(p-.42-.038*s)
   a=[-6,-22,-27][g]+amp*pump
@@ -172,50 +159,11 @@ def ground(name,t):
   errors.append(err)
   arm(side,s,*arms[s])
  return [yaw,travel,*errors]
+@lru_cache(None)
+def transfer_frames(a,b,name):
+ return stride34b.transfer(sys.modules[__name__],a,b,name)
 def transition(a,b,name,t):
- # Integrate speed over the transfer. Swing contacts are drawn between fixed world positions.
- A=idle() if a=='idle' else motion(a,0.)
- B=idle() if b=='idle' else motion(b,0.)
- w=ease(t);sec=spec[name][0]/30
- sa=spec[a][2] if a!='idle' else 0;sb=spec[b][2] if b!='idle' else 0
- dist=sec*(sa*t+(sb-sa)*(t**3-.5*t**4));total=sec*.5*(sa+sb)
- legs={};arms={};body=mix(A[0],B[0],w)
- body[2]-=.067*sin(2*pi*t)**2+.022*sin(pi*t)**2
- body[5]+=(8 if sb>sa else -7)*sin(pi*t)
- body[0]+=.047*sin(2*pi*t);body[6]-=17*sin(pi*t)**2
- for side,s in sides:
-  left=A[1][s].copy();right=B[1][s].copy();right[1]-=total
-  if a!='idle' and b!='idle':
-   # A single alternating cycle, with an intermediate right strike and planted left toe.
-   u=t if s==1 else (t+.5)%1
-   target=mix(motion(a,t)[1][s],motion(b,t)[1][s],w)
-   if s==1:
-    target[1]=mix(left[1]+dist,target[1],ramp(t,.147,.30))
-    target[1]=mix(target[1],right[1]+dist,ramp(t,.969,1))
-   else:
-    half=sec*(.5*sa+(sb-sa)*.09375)
-    strike=.5*(motion(a,.5)[1][s][1]+motion(b,.5)[1][s][1])
-    target[1]=mix(target[1],strike+dist-half,bump(t,.41,.50,.67))
-   legs[s]=target
-   arms[s]=mix(motion(a,t)[2][s],motion(b,t)[2][s],w)
-   continue
-  else:
-   lo,hi=(.34,1.) if s==1 else ((.05,.63) if a=='idle' else (0,.56))
-   if b=='idle' and s==1:lo,hi=.20,.89
-   if name=='run_start' and s<0:lo,hi=.19,.83
-   if name=='run_stop' and s>0:lo,hi=.10,.68
-   u=sat((t-lo)/(hi-lo));goal=mix(left,right,ease(u))
-   goal[2]+=(.145 if 'run' in name else .105)*sin(pi*u)**2
-   goal[2]+=.039*bump(u,.71,.91,1)
-   goal[3]+=22*sin(2*pi*u)*sin(pi*u)
-  goal[1]+=dist;legs[s]=goal
-  arms[s]=mix(A[2][s],B[2][s],w)
-  arms[s][0]+=s*25*sin(pi*t)**2
- if a!='idle' and b!='idle':
-  body=mix(motion(a,t)[0],motion(b,t)[0],w)
-  body[2]-=.034*sin(pi*t)**2+.022*bump(t,.08,.238,.38)
-  body[5]+=(4 if sb>sa else -3)*sin(pi*t)
- return np.r_[body,dist],legs,arms
+ return transfer_frames(a,b,name)[round(t*spec[name][0])]
 adjust=(.007,-.0328,.0258,0)
 fit=(.3153,.5197,.973,1.09,.5793,-.2917,1.0981)
 fy=.0293;pivotangle=.456
@@ -312,4 +260,3 @@ def make(name):
 if __name__=='__main__':
  (tmp/'spec.json').write_text(json.dumps(spec))
  for name in sys.argv[1:] or spec:make(name)
-
