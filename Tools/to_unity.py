@@ -205,6 +205,9 @@ def static(name, folder, moving):
     if name == "mansion_inside":                                 # ChatGPT's picture sheet, or the first one until it is there
         sheet = os.path.join(ROOT, "Art/Textures/mansion_inside/pictures_basecolor.png")
         first = os.path.join(ROOT, folder, "pictures_starter.png")
+        for f in sorted(os.listdir(os.path.join(ROOT, folder))):       # baked light, one picture for each room
+            if f.startswith("light_") and f.endswith(".png"):
+                shutil.copy2(os.path.join(ROOT, folder, f), os.path.join(OUT, name, f))
         shutil.copy2(sheet if os.path.exists(sheet) else first, os.path.join(OUT, name, "pictures_" + ("basecolor" if os.path.exists(sheet) else "starter") + ".png"))
     print(name, counts, sorted(m.name for m in bpy.data.materials if m.users))
 

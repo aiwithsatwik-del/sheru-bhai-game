@@ -2,7 +2,8 @@
 // many finishes without big pictures. The leaf, bark and lotus pictures use the second UV set. Fine detail
 // (panel gaps, dirt, worn edges) uses the first set and is multiplied with the colours.
 // Buildings use it the other way round: the repeating picture is on the first UVs, and the second set carries
-// ChatGPT's baked picture. Red is soft shadow, green is worn edges, blue is dirt in corners.
+// ChatGPT's baked picture. Rooms have their baked light there instead: red is daylight, green is lamp light.
+// Red is soft shadow, green is worn edges, blue is dirt in corners.
 Shader "Sheru/Finish"
 {
     Properties
@@ -10,6 +11,9 @@ Shader "Sheru/Finish"
         _BaseMap ("Picture (second UVs)", 2D) = "white" {}
         [Toggle(_DETAIL)] _UseDetail ("Use detail pictures", Float) = 0
         [Toggle(_BUILDING)] _UseBake ("The picture is a building bake", Float) = 0
+        [Toggle(_ROOM)] _UseRoom ("The picture is baked room light", Float) = 0
+        _MeshPaint ("Rooms: use the colours in the mesh", Range(0,1)) = 1
+        _UseMask ("Rooms: use the metal picture", Range(0,1)) = 1
         _Tint ("Tint for buildings", Color) = (1,1,1,1)
         _Polish ("Least smoothness for buildings", Range(0,1)) = 0
         _DetailMap ("Detail colour (first UVs)", 2D) = "white" {}
@@ -34,8 +38,9 @@ Shader "Sheru/Finish"
         CBUFFER_START(UnityPerMaterial)
         float4 _BaseMap_ST;
         half4 _Tint;
-        half _Metallic, _Smoothness, _Cutoff, _Polish, _BumpPower;
+        half _Metallic, _Smoothness, _Cutoff, _Polish, _BumpPower, _MeshPaint, _UseMask;
         CBUFFER_END
+        half4 _RoomDay, _RoomLamp;          // set by World.cs, so rooms follow the time of day
         struct A { float4 p : POSITION; float3 n : NORMAL; half4 c : COLOR; float4 t : TANGENT; float2 uv0 : TEXCOORD0; float2 uv : TEXCOORD1; UNITY_VERTEX_INPUT_INSTANCE_ID };
         ENDHLSL
 
@@ -47,7 +52,7 @@ Shader "Sheru/Finish"
             #pragma fragment frag
             #pragma multi_compile_fog
             #pragma shader_feature_local _DETAIL
-            #pragma shader_feature_local_fragment _BUILDING
+            #pragma shader_feature_local_fragment _ _BUILDING _ROOM
             #pragma multi_compile_instancing
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
@@ -82,11 +87,19 @@ Shader "Sheru/Finish"
                 half3 bake = c.rgb;
                 c = half4(_Tint.rgb, 1);
                 paint = 1;
+                #elif defined(_ROOM)
+                half2 baked = c.rg * c.rg * 4;
+                c = half4(_Tint.rgb, 1);
+                paint = lerp(1, paint, _MeshPaint);
                 #endif
                 #if defined(_DETAIL)
                 c.rgb *= SAMPLE_TEXTURE2D(_DetailMap, sampler_DetailMap, i.uv0).rgb;
                 half4 mask = SAMPLE_TEXTURE2D(_MaskMap, sampler_DetailMap, i.uv0);
+                #if defined(_ROOM)
+                metallic = lerp(metallic, mask.r, _UseMask); smoothness = lerp(smoothness, mask.a, _UseMask); shadow = lerp(1, mask.g, _UseMask);
+                #else
                 metallic = mask.r; shadow = mask.g; smoothness = mask.a;
+                #endif
                 half3 bump = UnpackNormalScale(SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, i.uv0), _BumpPower);
                 n = normalize(TransformTangentToWorld(bump, half3x3(i.t.xyz, cross(n, i.t.xyz) * i.t.w, n)));
                 #endif
@@ -103,6 +116,9 @@ Shader "Sheru/Finish"
                 d.shadowCoord = TransformWorldToShadowCoord(i.w);
                 d.fogCoord = i.fog.x; d.vertexLighting = i.fog.yzw; d.bakedGI = SampleSH(n);
                 d.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(i.p); d.shadowMask = 1;
+                #if defined(_ROOM)
+                d.bakedGI = baked.r * _RoomDay.rgb + baked.g * _RoomLamp.rgb;
+                #endif
                 SurfaceData s = (SurfaceData)0;
                 s.albedo = c.rgb * paint; s.metallic = metallic; s.smoothness = smoothness; s.occlusion = shadow; s.alpha = 1;
                 half4 lit = UniversalFragmentPBR(d, s);

@@ -98,6 +98,9 @@ namespace SheruBhai
             RenderSettings.ambientSkyColor = now.skyTop * wet * Fill;
             RenderSettings.ambientEquatorColor = now.horizon * wet * .8f * Fill;
             RenderSettings.ambientGroundColor = now.ground * wet * Fill;
+            // Baked light inside the mansion: the windows follow the sky, the lamps always burn
+            Shader.SetGlobalColor("_RoomDay", Color.Lerp(now.skyTop, now.sun, .45f) * Mathf.Min(now.power, 1.3f) * wet);
+            Shader.SetGlobalColor("_RoomLamp", new Color(1, .78f, .52f) * 1.1f);
             var fog = Color.Lerp(now.fog, new Color(.42f, .47f, .52f) * Mathf.Clamp01(now.power), rainAmount * .7f);
             RenderSettings.fogColor = fog;
             RenderSettings.fogStartDistance = Mathf.Lerp(120, 40, rainAmount);

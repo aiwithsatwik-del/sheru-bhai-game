@@ -362,6 +362,13 @@ namespace SheruBhai.EditorTools
                 };
             }).ToArray();
             foreach (var r in all) r.shadowCastingMode = ShadowCastingMode.Off;        // the sun does not come in here
+            foreach (var room in rooms.rooms)
+            {
+                var light = AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Art/mansion_inside/light_{room.name}.png");
+                if (light == null) continue;
+                foreach (var r in room.renderers.Where(r => r.name.StartsWith("room_"))) r.sharedMaterials = r.sharedMaterials.Select(m => Lit(m, room.name, light)).ToArray();
+                foreach (var l in room.lamps) l.intensity *= .3f;           // now only for Sheru and for shine on gold and marble
+            }
             var names = data.rooms.Select(a => a.name).ToList();
             var doors = moving.Where(t => t != null && t.name.StartsWith("door_")).ToArray();
             rooms.doorways = data.doorways.Select(d => new Rooms.Doorway
@@ -489,6 +496,35 @@ namespace SheruBhai.EditorTools
             float[] switches = big ? new[] { .55f, .2f, .01f } : new[] { .42f, .14f, .015f };
             group.SetLODs(Enumerable.Range(0, 3).Where(i => levels[i] != null).Select(i => new LOD(switches[i], levels[i].ToArray())).ToArray());
             group.RecalculateBounds();
+        }
+
+        /// <summary>The same material with one room's baked light. Glass, mirrors, screens and lamps stay as they are.</summary>
+        static Material Lit(Material plain, string room, Texture2D light)
+        {
+            string name = Path.GetFileNameWithoutExtension(AssetDatabase.GetAssetPath(plain)).Replace("mat_", "").Replace("inside ", "");
+            if (name == "crystal" || name == "mirror" || name == "screen" || name == "light") return plain;
+            string own = "room " + room + " " + name;
+            if (materials.TryGetValue(own, out var found)) return found;
+            bool finish = plain.shader.name == "Sheru/Finish";
+            var m = New(own, "Sheru/Finish");
+            Texture Get(string finished, string simple) => plain.GetTexture(finish ? finished : simple);
+            var normal = Get("_BumpMap", "_BumpMap");
+            var mask = Get("_MaskMap", "_MetallicGlossMap");
+            m.SetTexture("_BaseMap", light);
+            m.SetTexture("_DetailMap", Get("_DetailMap", "_BaseMap"));
+            m.SetTexture("_BumpMap", normal);
+            m.SetTexture("_MaskMap", mask);
+            m.SetFloat("_UseMask", mask != null ? 1 : 0);
+            m.SetFloat("_Metallic", plain.GetFloat("_Metallic"));
+            m.SetFloat("_Smoothness", plain.GetFloat("_Smoothness"));
+            m.SetFloat("_Cull", name == "leaf" || name == "cloth" ? 0 : 2);
+            m.SetFloat("_MeshPaint", finish ? 1 : 0);
+            m.SetColor("_Tint", finish ? Color.white : plain.GetColor("_BaseColor"));
+            m.SetFloat("_UseDetail", 1);
+            m.SetFloat("_UseRoom", 1);
+            m.EnableKeyword("_DETAIL");
+            m.EnableKeyword("_ROOM");
+            return materials[own] = m;
         }
 
         /// <summary>Materials of the rooms. Cloth, paint, plaster and lamps take their colours from the mesh.</summary>
