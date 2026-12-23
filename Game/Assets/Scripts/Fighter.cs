@@ -22,6 +22,7 @@ namespace SheruBhai
 
         const float Full = 100;
         CharacterController body;
+        Face face;
         State state;
         Move move;
         float until, contactAt, nextAttack, circle = 1, pressure, health = Full, downAt;
@@ -38,6 +39,8 @@ namespace SheruBhai
             body = GetComponent<CharacterController>();
             nextAttack = Time.time + Random.Range(1.2f, 2.5f);
             circle = Random.value < .5f ? -1 : 1;
+            face = GetComponentInChildren<Face>(true);
+            if (face != null) face.Feel(Mood.Angry);
         }
 
         void OnEnable() => All.Add(this);
@@ -193,6 +196,7 @@ namespace SheruBhai
             {
                 Set(State.Down, 99);
                 downAt = Time.time;
+                if (face != null) face.Feel(Mood.Sad);
                 jolt = Vector2.zero;
                 body.enabled = false;
                 clips.Play(.15f, "dizzy_sit", "idle");

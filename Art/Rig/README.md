@@ -61,11 +61,22 @@ In loops that stay on the spot (walk, run), a planted foot slides backwards at a
 - Sunglasses follow Head, the watch follows LeftLowerArm, the chain follows UpperChest and the medallion follows Pendant. They need no keys. Swing Pendant and the two mane bones for follow-through, a few frames behind the body.
 - Keep the head within about 20 degrees up or down. At 25 degrees a mane tip begins to poke out at the back.
 - Sheru has no tail bones, because his model has no tail.
-- His jaw does not open and his face has no bones yet.
+- His face moves with blend shapes, not bones. See "Faces" below.
 
 ## Gorilla bodyguard
 
 `gorilla_bodyguard_rigged.blend`, `.fbx` and `.glb`. Same bone names, 52 bones, because he has no mane or medallion. Clips made for Sheru play on him. See `gorilla_bodyguard_pose_test.png`. Do not turn his head more than about 25 degrees, or a gap opens at the collar.
+
+## Faces
+
+Sheru and the bodyguard can talk, blink and show moods. The face is ten blend shapes in the close and medium versions, so the skeleton has no new bones and every old clip still fits:
+
+`jaw_open` `mouth_wide` `mouth_round` `mouth_bite` `smile` `sad` `blink_left` `blink_right` `brow_up` `brow_down`
+
+- The game moves them (`Game/Assets/Scripts/Face.cs`). **Do not key them in body clips.**
+- `Tools/face/face.py` makes them from `NAME_face.json`: it cuts the lips open, adds the inside of the mouth, teeth and tongue, and paints their colours into an empty spot of the texture (`"patch"`, in pixels of a 1024 map).
+- `Tools/rig_biped.py` makes the files without a face. If you ever run it again, run `python Tools/face/face.py Art/Rig/NAME_face.json` straight after it, then `python Tools/to_unity.py NAME`.
+- If the base colour, normal or orm picture is painted again, keep that spot, or run both steps again.
 
 ## Not tested yet
 

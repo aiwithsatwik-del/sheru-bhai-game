@@ -802,7 +802,11 @@ namespace SheruBhai.EditorTools
             c.height = 1.8f;
             c.radius = .4f;
             c.center = Vector3.up * .9f;
-            return Character("gorilla_bodyguard", o.transform).GetComponent<ClipPlayer>();
+            var model = Character("gorilla_bodyguard", o.transform);
+            var talker = o.AddComponent<Talker>();
+            talker.who = at.z > 40 ? "guard_gate" : "guard_door";
+            talker.face = model.GetComponent<Face>();
+            return talker.clips = model.GetComponent<ClipPlayer>();
         }
 
         /// <summary>The bodyguard as an opponent. Rivals get their own bodies when their models are ready.</summary>
@@ -836,6 +840,7 @@ namespace SheruBhai.EditorTools
             Dress(o, name);
             if (o.GetComponent<Animator>() == null) o.AddComponent<Animator>();
             o.AddComponent<ClipPlayer>().clips = Clips();
+            o.AddComponent<Face>();
             return o;
         }
 

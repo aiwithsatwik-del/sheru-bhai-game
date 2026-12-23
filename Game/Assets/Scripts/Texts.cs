@@ -45,6 +45,7 @@ namespace SheruBhai
             ["repair"] = "Repair",
             ["repaired"] = "Good as new!",
             ["ride"] = "Get in",
+            ["talk"] = "Talk",
             ["leave"] = "Get out",
             ["slowfirst"] = "Slow down first",
             ["counter"] = "Show FPS",

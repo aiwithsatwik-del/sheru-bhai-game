@@ -29,7 +29,12 @@ namespace SheruBhai.EditorTools
                 m.optimizeGameObjects = false;
                 m.preserveHierarchy = true;                     // or a clip file loses "sheru_rig" and no longer fits his avatar
                 m.importTangents = ModelImporterTangents.CalculateMikk;
-                if (!clip) return;
+                if (!clip)
+                {
+                    m.importBlendShapes = true;                 // the talking faces
+                    m.importBlendShapeNormals = ModelImporterNormals.None;       // cheaper, and the lips look the same
+                    return;
+                }
                 var avatar = AssetDatabase.LoadAssetAtPath<Avatar>(RigPath);
                 if (avatar != null)
                 {
