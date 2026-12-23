@@ -25,7 +25,11 @@ Make: Art/Models/fountain and Art/Models/palm, at most 4,000 and 1,500 triangles
 ### G12 | Check Claude's mansion, gate and wall | from Claude | NEW
 Look at: Art/Kits/mansion, Art/Kits/gate_lion, Art/Kits/wall_piece
 Done when: you compared them with the owner's references and wrote DONE or FIX in CLAUDE_TASKS.md
-### G13 | Check gorilla_bodyguard and paint its textures | from Claude | NEW
+### G13 | Paint Sheru's five views | from Claude | NEW
+Needs: Art/Kits/sheru, read its README.md. Start with face.png.
+Make: front.png, back.png, left.png, right.png and face.png in Art/Textures/sheru/painted
+Done when: the painted pictures match the kit outlines exactly
+### G14 | Check gorilla_bodyguard and paint its textures | from Claude | NEW
 Needs: Art/Kits/gorilla_bodyguard, read its README.md
 Make: Art/Textures/gorilla_bodyguard
 Done when: painted pictures match the kit outlines exactly

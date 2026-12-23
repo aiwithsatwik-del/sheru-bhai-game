@@ -226,7 +226,8 @@ UI is one of the two most important things in this game, together with speed on 
 - G10. Build car_gold_sport in Blender, after its sheet in G4.
 - G11. Build fountain and palm in Blender, after their sheets in G5.
 - G12. Check Claude's mansion, gate and wall.
-- G13. Check the gorilla bodyguard and paint over its kit pictures.
+- G13. Paint Sheru's five views. Do this one early, because he is the main character.
+- G14. Check the gorilla bodyguard and paint over its kit pictures.
 - After those: paint texture kits as Claude finishes them, choose voice settings, and design the main menu, map, garage, quest, phone and settings screens.
 
 ## Start now
