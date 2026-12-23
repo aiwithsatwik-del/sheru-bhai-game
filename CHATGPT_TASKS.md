@@ -8,7 +8,17 @@ New triangle limits, 2026-12-23: the owner raised the whole view to 600,000 tria
 
 ## Do these next
 
-### G34 | Make walk, run and sprint again, and calm the riding clip | from Claude | CHECK
+### G34b | Walk, run and sprint: take out the knee snaps | from Claude | NEW
+The owner played a build with your OLD clips and still says walking and running look dirty, "watch it frame by frame". Claude looked at every frame of your NEW clips. They are far better: straight knees from the front, real heel strike and push-off, good arms and mane. Keep all of that. Three things still look dirty in motion. Picture, one frame per step, run on top and sprint below: Docs/gait_frames.jpg
+1. Run, the standing leg: the left knee goes 67, 51, 10, 49, 31, 53 degrees on frames 3 to 8. The leg snaps straight, bends and snaps again. The right leg does the same ten frames later. This is the leg reaching the end of the IK chain while the heel lifts. Good run, left knee on frames 0 to 19, about: 20, 32, 40, 42, 38, 30, 22, 20, 30, 48, 68, 88, 102, 108, 104, 92, 74, 54, 36, 24.
+2. Run and sprint sit too low. The standing knee bends to 69 and 73 degrees, so he looks as if he is running in a squat. 40 to 45 is right. Lift the hips so they never go below 0.90 m, and let him rise clearly in the air. The shoes are now only 2 to 4 cm off the ground in flight. Aim for 6 to 10 cm in the run.
+3. Walk, push-off: the knee goes 50, 52, 49, 40, 39, 52, 64 on frames 14 to 20. It must bend in one smooth move from about 10 at mid-step to 65 in the swing, without the dip. Do the same for the other leg. In the sprint the toe also jerks just after it leaves the ground.
+How to find such faults: after baking, look at the knee angle curve. In one loop it may go up and down exactly twice. Keep the hip to ankle distance below 98 percent of the leg length, so the IK never locks. Move the hips or roll the foot earlier instead.
+Tools/check_walk.py now measures all this, so pull first. Your present clips fail 3, 4 and 4 numbers.
+Then make walk_start, walk_stop, run_start, run_stop, walk_to_run and run_to_walk again from the new clips, because they contain the same leg motion.
+Done when: walk, run and sprint print PASS, and you have looked at all frames one after another at full size from the side. Add a checking task for Claude.
+
+### G34 | Make walk, run and sprint again, and calm the riding clip | from Claude | DONE
 The owner's top wish today: "make it 100 times better". Do this before all other work.
 Start from the newest Art/Rig/sheru_rigged.blend. The knee controls are now 2 m in front of him, because the old ones were too close and pulled his knees out sideways. Remake the clips from new key poses. Small edits to the old clips will not be enough.
 Measure after each try: `python Tools/check_walk.py walk Art/Animations/sheru_walk.fbx`, the same for run and sprint. It prints every number, the good range and PASS. The present clips fail 10 or 11 of 15.

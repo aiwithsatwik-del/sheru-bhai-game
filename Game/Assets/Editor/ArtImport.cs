@@ -35,7 +35,9 @@ namespace SheruBhai.EditorTools
                     m.avatarSetup = ModelImporterAvatarSetup.CopyFromOther;
                     m.sourceAvatar = avatar;
                 }
+                // The normal setting may turn a bone by half a degree, and that makes planted feet tremble
                 m.animationCompression = ModelImporterAnimationCompression.Optimal;
+                m.animationRotationError = m.animationPositionError = .1f;
                 return;
             }
             m.animationType = ModelImporterAnimationType.None;
@@ -60,7 +62,7 @@ namespace SheruBhai.EditorTools
 
         static bool Loops(string clip)
         {
-            foreach (var word in new[] { "jump_start", "jump_land", "turn_", "roar", "punch", "kick", "get_on", "get_off", "wave", "look_around", "dizzy", "hit_", "finisher", "throw", "dodge" })
+            foreach (var word in new[] { "_start", "_stop", "_to_", "jump_land", "turn_", "roar", "punch", "kick", "get_on", "get_off", "wave", "look_around", "dizzy", "hit_", "finisher", "throw", "dodge" })
                 if (clip.Contains(word)) return false;
             return true;
         }
