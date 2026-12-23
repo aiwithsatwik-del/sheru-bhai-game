@@ -2,7 +2,7 @@
 
 Usage: python bake_inside_light.py DIR --glb               makes the second UV map and writes mansion_inside.glb, then
        python bake_inside_light.py DIR [room ...]          light for these rooms (no names = all)
-DIR holds mansion_inside.blend and lamps_blender.json from build_mansion_inside.py.
+DIR holds mansion_inside.blend (or mansion_wing.blend) and lamps_blender.json from build_mansion_inside.py (or build_mansion_wing.py).
 Pictures: light_<room>.png, linear, no alpha. Red is daylight through the windows, green is lamp light.
 Stored value = square root of (light / 4), so the game reads  light = 4 * value * value.
 Second UV map: UVLight. Big parts have their own place in the picture. Every small part (a lamp, a book) has one 4 pixel spot.
@@ -20,6 +20,7 @@ from mathutils import Vector
 
 DIR = os.path.abspath(sys.argv[1])
 WANT = sys.argv[2:]
+NAME = "mansion_wing" if os.path.exists(os.path.join(DIR, "mansion_wing.blend")) else "mansion_inside"
 SAMPLES = int(os.environ.get("SAMPLES", 40))
 SUN = Vector((-.314, .591, -.743))                         # the way the sun shines in the game at noon
 SIZE = {"room_hall": 2048}
@@ -87,6 +88,89 @@ def sort(o):
     return part, small, {i: (k % across, k // across) for k, i in enumerate(ids)}
 
 
+def pack(me, uv, use, wide, high):
+    """Puts the UV islands of the faces in `use` into wide x high pixels, all at the same scale. Changes uv.
+
+    Blender's own packer shrinks everything to almost nothing when a room has thousands of small islands.
+    """
+    faces = np.flatnonzero(use)
+    start = np.array([p.loop_start for p in me.polygons])
+    count = np.array([p.loop_total for p in me.polygons])
+    area = np.array([p.area for p in me.polygons])
+    vert = np.empty(len(me.loops), int)
+    me.loops.foreach_get("vertex_index", vert)
+    boss = {f: f for f in faces.tolist()}
+
+    def top(f):
+        while boss[f] != f:
+            boss[f] = boss[boss[f]]
+            f = boss[f]
+        return f
+
+    seen = {}
+    key = np.round(uv * 1e5).astype(int)
+    for f in faces.tolist():                               # faces that share an edge in the UV map belong together
+        ring = [(vert[k], key[k, 0], key[k, 1]) for k in range(start[f], start[f] + count[f])]
+        for a, b in zip(ring, ring[1:] + ring[:1]):
+            e = (a, b) if a < b else (b, a)
+            if e in seen:
+                boss[top(f)] = top(seen[e])
+            seen[e] = f
+    groups = {}
+    for f in faces.tolist():
+        groups.setdefault(top(f), []).append(f)
+    islands = []
+    for g in groups.values():
+        loops = np.concatenate([np.arange(start[f], start[f] + count[f]) for f in g])
+        q = uv[loops].astype(float)
+        flat, longest = 0, (0, 1, 0)
+        for f in g:
+            r = uv[start[f]:start[f] + count[f]].astype(float)
+            d = np.roll(r, -1, 0) - r
+            flat += abs((r[:, 0] * np.roll(r[:, 1], -1) - r[:, 1] * np.roll(r[:, 0], -1)).sum()) / 2
+            k = np.hypot(*d.T)
+            if k.max() > longest[0]:
+                longest = (k.max(), *(d[k.argmax()] / k.max()))
+        _, c, t = longest
+        q = q @ np.array([[c, -t], [t, c]]) * math.sqrt(area[g].sum() / max(flat, 1e-12))      # longest edge level, true size in metres
+        q -= q.min(0)
+        if q[:, 1].max() > q[:, 0].max():
+            q = q[:, ::-1]
+        islands.append((loops, q, q.max(0)))
+    box = np.array([i[2] for i in islands])
+
+    def fit(scale):
+        size = np.ceil(box * scale).astype(int) + 3        # one pixel of its own colour around it, and a gap
+        if size[:, 0].max() > wide:
+            return None
+        order = np.lexsort((-size[:, 0], -size[:, 1]))
+        at = np.zeros_like(size)
+        shelves, y = [], 0                                 # [y, height, x used so far]
+        for i in order.tolist():
+            w, h = size[i].tolist()
+            for s in shelves:
+                if h <= s[1] and s[2] + w <= wide:
+                    break
+            else:
+                s = [y, h, 0]
+                y += h
+                if y > high:
+                    return None
+                shelves.append(s)
+            at[i] = s[2], s[0]
+            s[2] += w
+        return at
+
+    lo, hi = 0., wide / box[:, 0].max()
+    for _ in range(14):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if fit(mid) is not None else (lo, mid)
+    at = fit(lo)
+    for (loops, q, _), corner in zip(islands, at):
+        uv[loops] = (q * lo + corner + 1.5) / wide
+    print("islands", len(islands), "pixels for a metre", round(lo, 1), "filled", round(area[faces].sum() * lo * lo / wide / high, 2))
+
+
 def unwrap(o):
     """Makes UVLight."""
     me, n = o.data, size(o)
@@ -102,14 +186,12 @@ def unwrap(o):
     bpy.ops.object.mode_set(mode="EDIT")
     bpy.ops.mesh.select_mode(type="FACE")
     bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=0, area_weight=0)
-    bpy.ops.uv.select_all(action="SELECT")
-    bpy.ops.uv.pack_islands(rotate=True, rotate_method="AXIS_ALIGNED", margin_method="FRACTION", margin=2.2 / n, shape_method="CONCAVE")
     bpy.ops.object.mode_set(mode="OBJECT")
     layer = me.uv_layers["UVLight"]
     uv = np.empty(len(me.loops) * 2, np.float32)
     layer.data.foreach_get("uv", uv)
     uv = uv.reshape(-1, 2)
-    uv[:, 1] *= 1 - strip
+    pack(me, uv, ~small, n, n - round(strip * n))
     for p, s, q in zip(me.polygons, small, part):
         if s:
             x, y = spot[q]
@@ -213,7 +295,7 @@ def bake(o, part, small, spot):
 
 
 def main():
-    bpy.ops.wm.open_mainfile(filepath=os.path.join(DIR, "mansion_inside.blend" if WANT == ["--glb"] else "mansion_inside_uv.blend"))
+    bpy.ops.wm.open_mainfile(filepath=os.path.join(DIR, NAME + (".blend" if WANT == ["--glb"] else "_uv.blend")))
     rooms = [o for o in bpy.data.objects if o.name.startswith("room_")]
     if WANT == ["--glb"]:
         for o in rooms:
@@ -225,9 +307,9 @@ def main():
                 m.node_tree.links.new(a.outputs[0], m.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
         for o in bpy.data.objects:
             o.data.color_attributes.active_color = o.data.color_attributes["Col"]
-        bpy.ops.wm.save_as_mainfile(filepath=os.path.join(DIR, "mansion_inside_uv.blend"))
+        bpy.ops.wm.save_as_mainfile(filepath=os.path.join(DIR, NAME + "_uv.blend"))
         bpy.ops.object.select_all(action="SELECT")
-        bpy.ops.export_scene.gltf(filepath=os.path.join(DIR, "mansion_inside.glb"), use_selection=True, export_vertex_color="ACTIVE", export_all_vertex_colors=False)
+        bpy.ops.export_scene.gltf(filepath=os.path.join(DIR, NAME + ".glb"), use_selection=True, export_vertex_color="ACTIVE", export_all_vertex_colors=False)
         return
     sun, lamps = scene()
     from PIL import Image

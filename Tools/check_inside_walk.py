@@ -1,6 +1,6 @@
 """Checks that Sheru can walk from outside into every room, with the boxes and ramps the game uses.
 
-Usage: python Tools/check_inside_walk.py Art/Kits/mansion_inside/mansion_inside.json
+Usage: python Tools/check_inside_walk.py mansion_inside.json [mansion_wing.json]
 He is 0.6 m wide, 1.9 m high and steps up at most 0.3 m, on a 0.2 m grid. Doors count as open.
 """
 import collections
@@ -11,8 +11,12 @@ import sys
 import numpy as np
 
 CELL, WIDE, TALL, STEP = .2, .3, 1.9, .3
-data = json.load(open(sys.argv[1]))
-xs, zs = np.arange(-26, 28, CELL), np.arange(-17, 5, CELL)       # Unity x and z
+data = {"boxes": [], "ramps": [], "rooms": []}
+for f in sys.argv[1:]:
+    more = json.load(open(f))
+    for k in data:
+        data[k] += more[k]
+xs, zs = np.arange(-26, 28, CELL), np.arange(-17 if len(sys.argv) < 3 else -37, 5, CELL)       # Unity x and z
 X, Z = np.meshgrid(xs, zs, indexing="ij")
 tops, solid = [(np.ones_like(X, bool), np.zeros_like(X))], []
 for b in data["boxes"]:
@@ -55,9 +59,9 @@ bad = False
 for r in data["rooms"]:
     lo, hi = r["min"], r["max"]
     n = sum(lo[0] < xs[i] < hi[0] and lo[2] < zs[j] < hi[2] and lo[1] - .1 < h < hi[1] for i, j, h in seen)
-    area = (hi[0] - lo[0]) * (hi[2] - lo[2])
+    area = r["area"]
     print(f"{r['name']:12} {n * CELL ** 2:6.0f} m2 to walk on of {area:4.0f}")
-    bad |= n * CELL ** 2 < area * .3
+    bad |= n * CELL ** 2 < area * (.2 if r["name"] == "pool" else .3)      # most of the pool room is water
 up = sum(h > 5.2 and zs[j] > 2.3 for i, j, h in seen)
 print("balcony", round(up * CELL ** 2), "m2")
 print("FAIL" if bad else "PASS")
