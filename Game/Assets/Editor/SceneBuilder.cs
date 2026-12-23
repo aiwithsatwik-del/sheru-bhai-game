@@ -221,6 +221,7 @@ namespace SheruBhai.EditorTools
                 Block(mansion, new Vector3(23.3f, 4.9f, 5.25f), new Vector3(15.4f, 1.1f, 10.5f));
                 Block(mansion, new Vector3(-11, 1.4f, 2.6f), new Vector3(1.4f, 2.8f, 1.2f));                 // lion on its stand
                 Block(mansion, new Vector3(-21, .35f, 1.7f), new Vector3(5.4f, .7f, .9f));                   // hedge
+                Doors(mansion);
             }
             var gate = Model("gate_lion", new Vector3(0, 0, GateZ), 0);
             if (gate != null)
@@ -259,6 +260,44 @@ namespace SheruBhai.EditorTools
                     .Tube(Vector3.up * 1.4f, Vector3.up * 1.7f, .7f, 1.7f, 16).Tube(Vector3.up * 2.2f, Vector3.up * 2.5f, .4f, 1f, 14).Make("fountain_standin");
                 var o = Solid("Fountain", f, "stone");
                 o.transform.position = new Vector3(0, 0, 34);
+            }
+        }
+
+        /// <summary>
+        /// Every part whose name starts with "door_" swings on a hinge at its own origin. All its distances hang on
+        /// one moving object with one collision box.
+        /// </summary>
+        static void Doors(GameObject house)
+        {
+            string Key(string n) => n.Split(new[] { "_LOD" }, System.StringSplitOptions.None)[0];
+            var parts = house.GetComponentsInChildren<MeshFilter>(true).Where(f => f.name.StartsWith("door_")).ToArray();
+            if (parts.Length == 0) return;
+            if (PrefabUtility.IsPartOfPrefabInstance(house)) PrefabUtility.UnpackPrefabInstance(house, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+            foreach (var door in parts.GroupBy(f => Key(f.name)))
+            {
+                var near = door.OrderBy(f => f.name).First();
+                var o = new GameObject(door.Key);
+                o.transform.SetParent(house.transform.parent, false);
+                o.transform.position = near.transform.position;
+                foreach (var f in door) f.transform.SetParent(o.transform, true);
+                moving.Add(o.transform);
+                var box = near.GetComponent<Renderer>().bounds;
+                var c = o.AddComponent<BoxCollider>();
+                c.center = box.center - o.transform.position;
+                c.size = new Vector3(box.size.x - .03f, box.size.y - .04f, Mathf.Max(.08f, box.size.z * .6f));      // a little air, so it never scrapes
+                var rb = o.AddComponent<Rigidbody>();
+                rb.mass = 45;
+                rb.useGravity = false;
+                rb.angularDamping = 1.6f;
+                rb.interpolation = RigidbodyInterpolation.Interpolate;
+                var hinge = o.AddComponent<HingeJoint>();
+                hinge.anchor = Vector3.zero;
+                hinge.axis = Vector3.up;
+                hinge.limits = new JointLimits { min = -100, max = 100, bounciness = .1f };
+                hinge.useLimits = true;
+                hinge.spring = new JointSpring { spring = 34, damper = 26, targetPosition = 0 };
+                hinge.useSpring = true;
+                o.AddComponent<SwingDoor>().width = box.size.x;
             }
         }
 

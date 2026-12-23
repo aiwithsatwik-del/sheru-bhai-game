@@ -357,7 +357,7 @@ namespace SheruBhai
                 "Sheru Bhai\nGame code and buildings by Claude. Pictures, vehicles, textures and animations by ChatGPT.",
                 "White and gold supercar\nThis work is based on \"McLaren White with Gold (Free)\" by SparkyEdit, licensed under CC-BY-4.0.\nsketchfab.com/3d-models/mclaren-white-with-gold-free-e33808bff0f648f5b496439a7d1499f2\ncreativecommons.org/licenses/by/4.0\nChanged: hidden parts removed, simplified, resized, recoloured, wheels separated.",
                 "Font\nBarlow Condensed by The Barlow Project Authors, SIL Open Font License 1.1.",
-                "Icons\nSome shapes from Phosphor Icons (MIT) and Material Design Icons (Apache 2.0)."
+                "Icons\nSome shapes from Phosphor Icons (MIT)."
             }) Hud.Words(words, "credit", list).Wear(Skin.Tile);
         }
 
