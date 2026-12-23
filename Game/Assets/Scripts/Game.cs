@@ -33,9 +33,10 @@ namespace SheruBhai
         void Awake()
         {
             Instance = this;
-            Application.targetFrameRate = 30;
+            Application.targetFrameRate = Application.isMobilePlatform ? 30 : 60;
             QualitySettings.SetQualityLevel(PlayerPrefs.GetInt("quality", GoodQuality()), true);
             QualitySettings.vSyncCount = 0;
+            gameObject.AddComponent<DetailKeeper>();
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
             Coins = PlayerPrefs.GetInt("coins", 500);
             if (clipTable != null) ClipSpeeds.Read(clipTable.text);

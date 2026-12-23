@@ -17,7 +17,7 @@ Written and uploaded: Game/, menu "Sheru" in Unity. Compiles against older Unity
 Write the project files here. Opening and building need Unity 6.7 with Android Build Support on the owner's PC.
 Done when: the test build shows triangles in each frame and FPS on screen, a strong phone stays under 600,000 triangles, and a budget phone stays around 300,000. See PLAN.md.
 ### C33 | Rebuild the mansion with much more detail | from the owner | WORKING
-The owner says the first mansion looks bad. Rebuild it to match their mansion picture, up to 60,000 triangles close. Then the gate and wall. ChatGPT bakes them after that in G32.
+The new mansion is built and in the game files (43,242 triangles close). Left: more detail on the gate and wall, and a look at it in Unity. The owner says the first mansion looks bad. Rebuild it to match their mansion picture, up to 60,000 triangles close. Then the gate and wall. ChatGPT bakes them after that in G32.
 ### C6 | Walking, bike and car driving | from Claude | WORKING
 Written. Not yet tested in Unity. The bike and car are simple stand-ins until G9 and G10 models arrive.
 ### C7 | Dialer app and the first 20 cheats | from Claude | WORKING

@@ -92,6 +92,7 @@ namespace SheruBhai.EditorTools
                 Put(q, "name", p => p.stringValue = Names[i]);
                 Put(q, "customRenderPipeline", p => p.objectReferenceValue = pipelines[i]);
                 Put(q, "lodBias", p => p.floatValue = i == 0 ? .7f : i == 1 ? 1f : 1.5f);
+                Put(q, "maximumLODLevel", p => p.intValue = i == 0 ? 1 : 0);        // budget phones never load the closest versions
                 Put(q, "globalTextureMipmapLimit", p => p.intValue = i == 0 ? 1 : 0);
                 Put(q, "anisotropicTextures", p => p.intValue = i == 0 ? 0 : 1);
                 Put(q, "vSyncCount", p => p.intValue = 0);

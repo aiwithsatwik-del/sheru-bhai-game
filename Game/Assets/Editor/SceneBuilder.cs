@@ -42,7 +42,7 @@ namespace SheruBhai.EditorTools
             var bike = BikePrefab();
             var car = CarPrefab();
             Place(bike, new Vector3(9, .4f, 22), 0);
-            Place(car, new Vector3(-20, .5f, 8), 0);          // under the car porch
+            Place(car, new Vector3(19.6f, .5f, 5), 0);         // under the car porch
             Place(car, new Vector3(16, .5f, 20), 20);
 
             var player = Sheru(new Vector3(0, .1f, 26));
@@ -206,13 +206,18 @@ namespace SheruBhai.EditorTools
             if (mansion != null)
             {
                 // Simple boxes are much cheaper to walk against than the real mesh
-                Block(mansion, new Vector3(1, 4.8f, -8), new Vector3(50.6f, 9.6f, 16.2f));
-                Block(mansion, new Vector3(0, 7.2f, 1), new Vector3(12, 14, 2.4f));
-                Block(mansion, new Vector3(0, .2f, 4.6f), new Vector3(13.6f, .4f, 5.2f));
-                foreach (var x in new[] { -5.4f, -2.6f, 2.6f, 5.4f }) Block(mansion, new Vector3(x, 2.4f, 5.2f), new Vector3(.8f, 4.8f, .8f));
-                foreach (var x in new[] { 27.3f, 22.4f, 17.6f, 12.7f }) Block(mansion, new Vector3(x, 2, 9.8f), new Vector3(1, 4, 1));
-                foreach (var x in new[] { 27.3f, 12.7f }) Block(mansion, new Vector3(x, 2, 4.6f), new Vector3(1, 4, 1));
-                Block(mansion, new Vector3(20, 4.8f, 5.3f), new Vector3(16.4f, 1.6f, 10.7f));
+                Block(mansion, new Vector3(1, 4.95f, -8), new Vector3(50, 9.9f, 16));
+                Block(mansion, new Vector3(0, 7.45f, .55f), new Vector3(12.2f, 14.9f, 3.1f));                // marble tower
+                Block(mansion, new Vector3(0, 5.65f, -.1f), new Vector3(19.4f, 11.3f, 1.7f));                // beside the tower
+                Block(mansion, new Vector3(-21, 4.95f, .45f), new Vector3(6, 9.9f, 1.1f));                   // round window
+                Block(mansion, new Vector3(0, .225f, 4.25f), new Vector3(13.5f, .45f, 4.4f));                // steps
+                foreach (var x in new[] { -5.55f, -2.95f, 2.95f, 5.55f }) Block(mansion, new Vector3(x, 2.4f, 5.6f), new Vector3(.95f, 4.8f, .95f));
+                Block(mansion, new Vector3(0, 4.95f, 4.15f), new Vector3(12.9f, .8f, 4.1f));                 // balcony
+                foreach (var p in new[] { new Vector2(27.2f, 9.7f), new Vector2(22.2f, 9.7f), new Vector2(17, 9.7f), new Vector2(13.7f, 6.4f), new Vector2(27.2f, 4.6f), new Vector2(13.7f, 1.1f) })
+                    Block(mansion, new Vector3(p.x, 2.2f, p.y), new Vector3(1.05f, 4.4f, 1.05f));            // car porch
+                Block(mansion, new Vector3(20.3f, 4.9f, 5.25f), new Vector3(15.4f, 1.1f, 10.5f));
+                Block(mansion, new Vector3(-11, 1.4f, 2.6f), new Vector3(1.4f, 2.8f, 1.2f));                 // lion on its stand
+                Block(mansion, new Vector3(-21, .35f, 1.7f), new Vector3(5.4f, .7f, .9f));                   // hedge
             }
             var gate = Model("gate_lion", new Vector3(0, 0, GateZ), 0);
             if (gate != null)
@@ -772,6 +777,8 @@ namespace SheruBhai.EditorTools
                     var (color, metal, smooth) = name switch
                     {
                         "stone" => ("#E6D9C3", 0f, .25f),
+                        "trim" => ("#E9DCC6", 0f, .35f),
+                        "light" => ("#FFE3B0", 0f, .3f),
                         "marble" => ("#15141A", 0f, .88f),
                         "gold" => ("#EBC06A", 1f, .74f),
                         "gold_paint" => ("#D9A02B", .2f, .5f),
@@ -799,6 +806,12 @@ namespace SheruBhai.EditorTools
                     var folder = $"Assets/Art/Textures/tex_{(name == "black" ? "black_metal" : name == "paving" ? "cream_stone" : name)}_";
                     if (Pictures(m, folder)) m.SetColor("_BaseColor", Color.white);
                     else if (model != null && Pictures(m, $"Assets/Art/{model}/{model}_")) m.SetColor("_BaseColor", Color.white);
+                    if (name == "light")
+                    {
+                        m.EnableKeyword("_EMISSION");
+                        m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
+                        m.SetColor("_EmissionColor", new Color(1, .72f, .38f) * 1.6f);
+                    }
                     if (name.StartsWith("gold_lion"))
                     {
                         var bump = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/mansion/" + name.Substring(5) + "_normal.png");
@@ -931,7 +944,7 @@ namespace SheruBhai.EditorTools
                 }
                 foreach (var r in Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))
                     if (!inGroups.Contains(r) && GeometryUtility.TestPlanesAABB(planes, r.bounds)) total += Triangles(r);
-                Debug.Log($"SHERU: {name} view has about {total:N0} triangles before shadows. The aim is 100,000 to 300,000, and never over 400,000.");
+                Debug.Log($"SHERU: {name} view has about {total:N0} triangles before shadows. The limit is 600,000 on strong phones and about 300,000 on budget phones.");
                 File.WriteAllBytes($"Builds/Pictures/{name}.png", Shoot(camera, 1600, 720).EncodeToPNG());
             }
         }
