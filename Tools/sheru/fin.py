@@ -5,8 +5,8 @@ m=bpy.data.materials.new('Sheru');m.use_nodes=True;nt=m.node_tree;b=nt.nodes['Pr
 def tex(f,srgb):
     im=bpy.data.images.load(f);im.colorspace_settings.name='sRGB' if srgb else 'Non-Color';t=nt.nodes.new('ShaderNodeTexImage');t.image=im;return t
 from PIL import Image
-for a,c in (('sheru_basecolor_starter','bc1k'),('sheru_normal','nm1k'),('orm','orm1k')):Image.open(f'out/{a}.png').convert('RGB').resize((1024,1024),Image.LANCZOS).save(f'{c}.png')
-final=sys.argv[1]=='export';T=('bc1k.png','nm1k.png','orm1k.png') if final else ('out/sheru_basecolor_starter.png','out/sheru_normal.png','out/orm.png')
+for a,c in (('sheru_basecolor','bc1k'),('sheru_normal','nm1k'),('sheru_orm','orm1k')):Image.open(f'out/{a}.png').convert('RGB').resize((1024,1024),Image.LANCZOS).save(f'{c}.png')
+final=sys.argv[1]=='export';T=('bc1k.png','nm1k.png','orm1k.png') if final else ('out/sheru_basecolor.png','out/sheru_normal.png','out/sheru_orm.png')
 T=['/tmp/w/'+x for x in T]
 nt.links.new(tex(T[0],1).outputs[0],b.inputs['Base Color']);nn=nt.nodes.new('ShaderNodeNormalMap');nt.links.new(tex(T[1],0).outputs[0],nn.inputs['Color']);nt.links.new(nn.outputs[0],b.inputs['Normal']);sp=nt.nodes.new('ShaderNodeSeparateColor');nt.links.new(tex(T[2],0).outputs[0],sp.inputs[0]);nt.links.new(sp.outputs[1],b.inputs['Roughness']);nt.links.new(sp.outputs[2],b.inputs['Metallic'])
 N=['Sheru_Body','Sheru_Chain','Sheru_Watch','Sheru_Glasses'];TG=[None,[3900,340,190,370],[1300,110,60,130]]
