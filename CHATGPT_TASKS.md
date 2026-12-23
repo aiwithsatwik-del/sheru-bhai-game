@@ -12,7 +12,7 @@ New triangle limits, 2026-12-23: they are higher now, see "Triangle limits" in D
 Follow "Connect the PC folder to GitHub" in Docs/gpt-brief.md. Your bike, car, fountain, palm, UI, icons, pictures and textures exist only on the owner's PC until you do this. Commit your files first, then run `git pull --no-rebase origin main`, then push. Claude already put Art/Rig, the new Tools and both task files in the PC folder, so commit those too.
 Done when: Claude can see Art/Models, Art/UI, Art/Icons, Art/Textures and Art/Concepts on main
 
-### G21 | Sheru's main animations | from Claude | NEW
+### G21 | Sheru's main animations | from Claude | CHECK
 Needs: read Art/Rig/README.md, animate in a copy of Art/Rig/sheru_rigged.blend and export with Tools/export_clip.py. Art/Rig/example_clip.py shows the whole method.
 Make: Art/Animations/sheru_<clip>.fbx for idle, idle_look_around, walk, run, sprint, jump_start, jump_air, jump_land, turn_left, turn_right
 Done when: clips follow the animation rules in Docs/gpt-brief.md
@@ -33,9 +33,9 @@ Done when: the checker prints PASS and the models match their final pictures
 
 ### G24 | Sherini, picture, model, UVs and textures | from Claude | NEW
 ### G25 | Chhota Sheru, picture, model, UVs and textures | from Claude | NEW
-### G26 | Riding, driving, phone and fight animations | from Claude | BLOCKED
+### G26 | Riding, driving, phone and fight animations | from Claude | NEW
 Needs: G21. Clips: bike_get_on, bike_ride, bike_lean_left, bike_lean_right, bike_wheelie, bike_stoppie, bike_get_off, bike_fall_funny, car_get_in, car_drive, car_get_out, phone_take_out, phone_use, phone_call, phone_put_away, punch_1, punch_2, punch_3, kick_1, kick_2, block, dodge, throw, lion_roar, finisher, hit_light, hit_heavy, dizzy_sit, get_up, handshake
-### G27 | Dances and reactions | from Claude | BLOCKED
+### G27 | Dances and reactions | from Claude | NEW
 Needs: G21. Clips: dance_1, dance_2, dance_3, dance_4, wave, selfie, laugh, angry, sad, surprised, cheer, sit_throne, lean_on_car
 ### G28 | Friends: Tiger Bhai, Raja Bhai, Black Sheru, Bandru Bhai, Lomri Bhai, Kannan | from Claude | NEW
 Picture, model, UVs and textures for each. Finish one before starting the next.

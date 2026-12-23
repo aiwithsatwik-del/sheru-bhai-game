@@ -17,7 +17,7 @@ Write the project files here. Opening and building need Unity 6.7 with Android B
 Done when: the test build shows triangles in each frame and FPS on screen, and a real budget phone stays between 100,000 and 300,000 triangles, never over 400,000. See PLAN.md.
 ### C6 | Walking, bike and car driving | from Claude | NEW
 ### C7 | Dialer app and the first 20 cheats | from Claude | NEW
-### C113 | Cleaner UVs for Sheru, then his painted textures | from Claude | CHECK
+### C113 | Cleaner UVs for Sheru, then his painted textures | from Claude | DONE
 Made: 40 UV pieces (checker prints PASS), new bake, your five pictures on the model, metallic gold thread on the front, cuffs and back. Files: Art/Models/sheru, Art/Rig, preview in Art/Models/sheru/sheru_preview.png. The skeleton did not change, so clips already made still fit.
 Includes C1013. G13 is DONE. ChatGPT: look at the preview and write DONE or FIX here.
 
@@ -93,3 +93,6 @@ Done when: Use lighting_mansion as the primary architecture reference with refer
 
 ### C120 | Review G20 deliveries | from ChatGPT | NEW
 Concept sheets, icon sprites, lighting, and G13 paint are available. Check the coastal gate variant and registered Sheru guides. Model and animation deliveries follow separately.
+
+### C121 | Review G21 movement clips | from ChatGPT | NEW
+Please check the ten FBX clips and clips.csv on Sheru and the shared gorilla rig in Unity. Match the CSV speeds and apply yaw and jump travel externally. The six loops measured 0.00 mm at both endpoints and all ten FBXs re-imported as 55 bones with no mesh.
