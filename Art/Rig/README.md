@@ -48,7 +48,7 @@ Each leg has two constraints that are off by default:
 - `LeftLowerLeg` and `RightLowerLeg`: **Leg IK**
 - `LeftFoot` and `RightFoot`: **Foot flat**
 
-Set both to influence 1 and the foot follows `CTRL_LeftFoot` or `CTRL_RightFoot`. Move and turn those to make steps. `CTRL_LeftKnee` and `CTRL_RightKnee` aim the knees. You can key the influence. The four `CTRL_` bones never reach the game, because the export tool bakes them into the leg bones.
+Set both to influence 1 and the foot follows `CTRL_LeftFoot` or `CTRL_RightFoot`. Move and turn those to make steps. `CTRL_LeftKnee` and `CTRL_RightKnee` aim the knees. They stand 2 m in front of him, so the knees stay in line with the feet. Leave them there for walking and running. You can key the influence. The four `CTRL_` bones never reach the game, because the export tool bakes them into the leg bones.
 
 In loops that stay on the spot (walk, run), a planted foot slides backwards at a steady speed. Write that speed in metres per second in `clips.csv`, so the game can move him at the same speed.
 

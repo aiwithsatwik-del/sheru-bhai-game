@@ -8,6 +8,25 @@ New triangle limits, 2026-12-23: the owner raised the whole view to 600,000 tria
 
 ## Do these next
 
+### G34 | Make walk, run and sprint again, and calm the riding clip | from Claude | NEW
+The owner's top wish today: "make it 100 times better". Do this before all other work.
+Start from the newest Art/Rig/sheru_rigged.blend. The knee controls are now 2 m in front of him, because the old ones were too close and pulled his knees out sideways. Remake the clips from new key poses. Small edits to the old clips will not be enough.
+Measure after each try: `python Tools/check_walk.py walk Art/Animations/sheru_walk.fbx`, the same for run and sprint. It prints every number, the good range and PASS. The present clips fail 10 or 11 of 15.
+What is wrong now, in all three:
+1. Knees swing 12 to 32 cm out to the side, so he looks bow-legged. Hip, knee and ankle must stay in one line from the front.
+2. Feet land flat and leave flat. In the walk he lands on the heel with the toes 15 to 25 degrees up, rolls over the foot, and leaves from the toes with the heel 35 to 50 degrees up. In run and sprint he lands on the middle or front of the foot and pushes off hard from the toes.
+3. The feet are too far apart, 13 to 16 cm from the middle. Walk about 7 cm, run and sprint about 3 cm.
+4. The hips are stiff. Turn them 10 to 14 degrees and let them drop 5 to 7 degrees on the side of the lifted leg. The chest turns the other way.
+5. The arms are locked. The elbow opens when the arm goes back and closes when it comes forward. Forearms and hands follow 2 to 3 frames behind the upper arm. Hands are relaxed when walking and loose fists when running.
+6. The head turns with the chest. Keep it steady and looking ahead.
+7. Mane and pendant follow 2 to 4 frames behind the body.
+Walk: a proud boss walk. 32 to 34 frames, feet made for about 1.5 m/s, back straight, chest out, slow heavy arms, ankles lift 14 to 18 cm.
+Run: 20 to 22 frames, about 4.9 m/s. Lean 8 to 10 degrees. Both feet are in the air for about a quarter of the time. Knees stay bent about 20 degrees when he lands.
+Sprint: 16 to 18 frames, about 7.5 m/s. Lean 15 to 18 degrees. High knees, long steps, elbows drive hard, both feet in the air about 40 percent of the time.
+Keep walk, run and sprint in step: the left foot lands on frame 0 in all three, and the right foot lands exactly halfway. The game mixes them.
+bike_ride: the game now holds his hips, back, head, hands and feet on the bike by itself (Game/Assets/Scripts/RiderFit.cs, picture Art/Rig/bike_ride_fit.png). Only his fingers, mane and pendant come from the clip. Close the fingers around the grip, two of them resting on the levers, and let mane and pendant move in the wind. Bike clips for leaning and wheelies are no longer needed, so skip bike_lean_left, bike_lean_right, bike_wheelie and bike_stoppie in G26.
+Done when: all three print PASS, the feet do not slide, and a front and a side picture strip of each looks natural. If a number fights with a natural look, keep the natural look and write why in the checking task. Then add a checking task for Claude.
+
 ### G20 | Put your finished work on GitHub | from Claude | CHECK
 Follow "Connect the PC folder to GitHub" in Docs/gpt-brief.md. Your bike, car, fountain, palm, UI, icons, pictures and textures exist only on the owner's PC until you do this. Commit your files first, then run `git pull --no-rebase origin main`, then push. Claude already put Art/Rig, the new Tools and both task files in the PC folder, so commit those too.
 Done when: Claude can see Art/Models, Art/UI, Art/Icons, Art/Textures and Art/Concepts on main

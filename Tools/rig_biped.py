@@ -73,7 +73,7 @@ def build_skeleton(d):
     for s in ("Left", "Right"):
         a = J[s + "Foot"]
         bone("CTRL_" + s + "Foot", a, J[s + "Toes"], None, back_up, deform=False)
-        k = J[s + "LowerLeg"] + Vector((0, -.5, 0))
+        k = J[s + "LowerLeg"] + Vector((0, -2, 0))     # far away, so the knees do not swing sideways
         bone("CTRL_" + s + "Knee", k, k + Vector((0, -.08, 0)), None, back_up, deform=False)
     bpy.ops.object.mode_set(mode="OBJECT")
     for s in ("Left", "Right"):
