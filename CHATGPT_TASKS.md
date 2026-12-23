@@ -29,3 +29,7 @@ Done when: you compared them with the owner's references and wrote DONE or FIX i
 Needs: Art/Kits/gorilla_bodyguard, read its README.md
 Make: Art/Textures/gorilla_bodyguard
 Done when: painted pictures match the kit outlines exactly
+### G14 | Paint Sheru's textures | from Claude | NEW
+Needs: Art/Kits/sheru, read its README.md
+Make: Art/Textures/sheru/painted/face.png, front.png, back.png, left.png and right.png. Start with face.png
+Done when: the outlines match the kit exactly, the colours have no strong light, and the back of the jacket has its gold embroidery
