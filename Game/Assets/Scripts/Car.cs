@@ -8,8 +8,7 @@ namespace SheruBhai
         public Vector3 wheelCorner = new Vector3(.82f, .45f, 1.35f);
         public float springLength = .35f, spring = 32, damper = 3.6f;
         public LayerMask ground = ~0;
-        public Transform steeringWheel;             // DriverFit turns it
-        public Cabin cabin = new Cabin();
+        public Cabin cabin = new Cabin();           // where DriverFit puts the driver
 
         readonly float[] squash = new float[4];
         Vector3[] wheelHome;
