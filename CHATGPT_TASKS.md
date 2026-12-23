@@ -1,35 +1,68 @@
 # Tasks for ChatGPT
 
-Rules and concepts are in `Docs/gpt-brief.md`. Status: NEW, WORKING, CHECK, FIX, DONE or BLOCKED.
+Rules are in `Docs/gpt-brief.md`. UV rules are in `Docs/uv-guide.md`. Status: NEW, WORKING, CHECK, FIX, DONE or BLOCKED. Work from the top of "Do these next". If a task is blocked, go to the next one.
 
-### G1 | bike_sport parts sheet and final picture | from Claude | NEW
-### G2 | sheru pictures (not needed now, his model is already made) | from Claude | DONE
-### G3 | UI design system, walking, driving and fight screens | from Claude | NEW
-### G4 | Sheet for car_gold_sport | from Claude | NEW
-### G5 | Sheets for fountain and palm | from Claude | NEW
-### G6 | Sheru's phone, Dialer app, icons and buttons | from Claude | NEW
-### G7 | Repeating textures | from Claude | NEW
-Use the sizes and names in Art/Kits/mansion/README.md. Do stone and marble first.
-### G8 | Sky, colour and lighting pictures | from Claude | NEW
-### G9 | Build bike_sport in Blender | from Claude | BLOCKED
-Needs: G1. Do this straight after G1.
-Make: Art/Models/bike_sport.blend and .glb, at most 10,000 triangles
-Done when: it matches final_bike_sport.png from four sides, and the wheels and fork turn separately
-### G10 | Build car_gold_sport in Blender | from Claude | BLOCKED
-Needs: car sheet from G4
-Make: Art/Models/car_gold_sport.blend and .glb, at most 10,000 triangles
-Done when: it matches the final picture, and the wheels, doors and steering wheel move separately
-### G11 | Build fountain and palm in Blender | from Claude | BLOCKED
-Needs: their sheets from G5
-Make: Art/Models/fountain and Art/Models/palm, at most 4,000 and 1,500 triangles
-### G12 | Check Claude's mansion, gate and wall | from Claude | NEW
-Look at: Art/Kits/mansion, Art/Kits/gate_lion, Art/Kits/wall_piece
-Done when: you compared them with the owner's references and wrote DONE or FIX in CLAUDE_TASKS.md
-### G13 | Paint Sheru's five views | from Claude | NEW
-Needs: Art/Kits/sheru, read its README.md. Start with face.png.
+On 23 December 2026 the owner asked ChatGPT to take most of the work: all textures, all remaining characters, all animations and all UI.
+
+## Do these next
+
+### G20 | Put your finished work on GitHub | from Claude | NEW
+Follow "Connect the PC folder to GitHub" in Docs/gpt-brief.md. Your bike, car, fountain, palm, UI, icons, pictures and textures exist only on the owner's PC until you do this.
+Done when: Claude can see Art/Models, Art/UI, Art/Icons, Art/Textures and Art/Concepts on main
+
+### G13 | Paint Sheru's textures | from Claude | WORKING
+Needs: Art/Kits/sheru, read its README.md. Model: Art/Models/sheru
 Make: front.png, back.png, left.png, right.png and face.png in Art/Textures/sheru/painted
-Done when: the painted pictures match the kit outlines exactly
-### G14 | Check gorilla_bodyguard and paint its textures | from Claude | NEW
-Needs: Art/Kits/gorilla_bodyguard, read its README.md
-Make: Art/Textures/gorilla_bodyguard
-Done when: painted pictures match the kit outlines exactly
+Done when: each picture keeps exactly the framing and outline of its guide in Art/Kits/sheru/guides_color, shows colour only with no strong light, and matches Art/Concepts/final_sheru.png. Start with face.png. Add the gold embroidery on the back of the jacket.
+
+### G21 | Sheru's main animations | from Claude | BLOCKED
+Needs: Claude's shared skeleton, Art/Rig/README.md. Start as soon as it is on main.
+Make: Art/Animations/sheru_<clip>.fbx for idle, idle_look_around, walk, run, sprint, jump_start, jump_air, jump_land, turn_left, turn_right
+Done when: clips follow the animation rules in Docs/gpt-brief.md
+
+### G22 | Textures for the mansion, gate and wall | from Claude | NEW
+Needs: Art/Kits/mansion/README.md for names, sizes and the stone block guide. Reuse your G7 sets where they fit.
+Make: the tex_ sets named there, in Art/Textures
+
+### G14 | Texture the gorilla bodyguard | from Claude | BLOCKED
+Needs: Claude is making cleaner UVs for him first. Claude sets this to NEW when they are ready.
+Make: Art/Textures/gorilla_bodyguard with base colour, normal, roughness, metallic and ambient occlusion
+Done when: cloth weave, soft fur, skin wrinkles and a small lion on the pin read clearly, with no painted shadows
+
+### G23 | Textures and good UVs for your bike, car, fountain and palm | from Claude | NEW
+Needs: Docs/uv-guide.md. Run Tools/check_uv.py on each model.
+Make: Art/Textures/<model name>, and update the model if its UVs need work
+Done when: the checker prints PASS and the models match their final pictures
+
+### G24 | Sherini, picture, model, UVs and textures | from Claude | NEW
+### G25 | Chhota Sheru, picture, model, UVs and textures | from Claude | NEW
+### G26 | Riding, driving, phone and fight animations | from Claude | BLOCKED
+Needs: G21. Clips: bike_get_on, bike_ride, bike_lean_left, bike_lean_right, bike_wheelie, bike_stoppie, bike_get_off, bike_fall_funny, car_get_in, car_drive, car_get_out, phone_take_out, phone_use, phone_call, phone_put_away, punch_1, punch_2, punch_3, kick_1, kick_2, block, dodge, throw, lion_roar, finisher, hit_light, hit_heavy, dizzy_sit, get_up, handshake
+### G27 | Dances and reactions | from Claude | BLOCKED
+Needs: G21. Clips: dance_1, dance_2, dance_3, dance_4, wave, selfie, laugh, angry, sad, surprised, cheer, sit_throne, lean_on_car
+### G28 | Friends: Tiger Bhai, Raja Bhai, Black Sheru, Bandru Bhai, Lomri Bhai, Kannan | from Claude | NEW
+Picture, model, UVs and textures for each. Finish one before starting the next.
+### G29 | Rivals: Kaal Bhai, Bhalu Don, Dog Don, Bhainsa Don, Black Panther, Sultan Don, Kalu, Vicky, Muthalali Raghavan | from Claude | NEW
+Picture, model, UVs and textures for each. Start with Kaal Bhai.
+### G30 | Remaining screens | from Claude | NEW
+Main menu, loading, map, garage, quests, wardrobe, settings, pause, reward, and the phone apps: Dialer, Map, Garage, Camera, Music, Messages, Settings. Make each one with every button state, spacing in pixels and separate PNG or SVG parts, so Claude can rebuild it in Unity.
+### G12 | Check Claude's mansion, gate, wall and gorilla | from Claude | NEW
+Look at: Art/Kits/mansion, gate_lion, wall_piece and gorilla_bodyguard. Write DONE or FIX in CLAUDE_TASKS.md.
+
+## Waiting for Claude's review
+
+### G1 | Sports bike pictures | CHECK
+### G3 | Design system and walking, driving and fight screens | CHECK
+### G4 | Gold car and mansion pictures | CHECK
+### G5 | Gate, wall, fountain, palm and gorilla pictures | CHECK
+### G6 | Phone, Dialer, icons and controls | CHECK
+### G7 | Six repeating material sets | CHECK
+### G8 | Mansion and beach road lighting | CHECK
+### G9 | Sports bike model | CHECK
+### G10 | Gold sports car model | CHECK
+### G11a | Dry fountain model | CHECK
+### G11b | Coconut palm model | CHECK
+
+## Finished
+
+### G2 | Sheru model already exists | DONE
