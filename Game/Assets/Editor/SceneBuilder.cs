@@ -552,6 +552,8 @@ namespace SheruBhai.EditorTools
                 .SelectMany(AssetDatabase.LoadAllAssetsAtPath).OfType<AnimationClip>().Where(c => !c.name.StartsWith("__preview")).ToArray();
         }
 
+        static bool HasClip(string name) => Clips().Any(c => ClipPlayer.ShortName(c.name) == name);
+
         static FollowCamera CameraRig()
         {
             var o = new GameObject("Main Camera") { tag = "MainCamera" };
@@ -588,7 +590,7 @@ namespace SheruBhai.EditorTools
                 bike.frontWheels = new[] { Wheel(visible, new Vector3(0, .32f, .72f), .32f, .13f) };
                 bike.rearWheels = new[] { Wheel(visible, new Vector3(0, .32f, -.68f), .32f, .19f) };
             }
-            bike.seat = Seat(visible, new Vector3(0, -.12f, -.28f));
+            bike.seat = Seat(visible, HasClip("bike_ride") ? Vector3.zero : new Vector3(0, -.12f, -.28f));   // riding clips start from the middle of the bike
             var c = o.AddComponent<CapsuleCollider>();
             c.direction = 2;
             c.radius = .3f;
@@ -620,7 +622,7 @@ namespace SheruBhai.EditorTools
                 car.frontWheels = new[] { Wheel(o.transform, new Vector3(-.82f, .35f, 1.35f), .35f, .24f), Wheel(o.transform, new Vector3(.82f, .35f, 1.35f), .35f, .24f) };
                 car.rearWheels = new[] { Wheel(o.transform, new Vector3(-.82f, .35f, -1.35f), .35f, .27f), Wheel(o.transform, new Vector3(.82f, .35f, -1.35f), .35f, .27f) };
             }
-            car.seat = Seat(o.transform, new Vector3(.36f, -.25f, -.1f));    // right side, as in India
+            car.seat = Seat(o.transform, HasClip("car_drive") ? Vector3.zero : new Vector3(.36f, -.25f, -.1f));    // right side, as in India
             var c = o.AddComponent<BoxCollider>();
             c.center = new Vector3(0, .72f, 0);
             c.size = new Vector3(1.8f, .74f, 4.2f);
@@ -817,6 +819,18 @@ namespace SheruBhai.EditorTools
             m.SetFloat("_Metallic", metallic);
             m.SetFloat("_Smoothness", smoothness);
             if (picture != null) m.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Art/{picture}_basecolor.png"));
+            foreach (var model in new[] { "bike_sport", "car_gold_sport", "fountain" })
+            {
+                // ChatGPT's detail pictures, once they exist
+                bool mine = model == "bike_sport" ? name == "brushed alloy" || name == "rubber and graphite" : model == "car_gold_sport" ? name == "gold paint and alloy" || name == "rubber and leather" : name == "cream limestone" || name == "gilt bronze";
+                Texture2D Get(string kind) => AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Art/{model}/{model}_{kind}.png");
+                if (!mine || Get("basecolor") == null || Get("normal") == null || Get("mask") == null) continue;
+                m.SetTexture("_DetailMap", Get("basecolor"));
+                m.SetTexture("_BumpMap", Get("normal"));
+                m.SetTexture("_MaskMap", Get("mask"));
+                m.SetFloat("_UseDetail", 1);
+                m.EnableKeyword("_DETAIL");
+            }
             if (!leaves) return m;
             m.SetFloat("_Cutoff", .4f);
             m.SetFloat("_Cull", 0);

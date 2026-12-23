@@ -8,7 +8,7 @@ from PIL import Image, ImageDraw
 
 a = argparse.ArgumentParser(); a.add_argument('model'); a.add_argument('--tex', type=int, default=1024); a.add_argument('--max-islands', type=int, default=40)
 a.add_argument('--character', action='store_true', help='clothes and fur have ragged edges, so 60% filled is enough'); a.add_argument('--mirrored', action='store_true', help='pieces overlap on purpose'); a.add_argument('--object'); a.add_argument('--picture'); a.add_argument('--uv', help='name of the UV map to check, instead of the first one')
-a.add_argument('--building', action='store_true', help='many parts on one sheet, so many small pieces are fine'); 
+a.add_argument('--building', action='store_true', help='many parts on one sheet, so many small pieces are fine, but copies may not share a place')
 a.add_argument('--machine', action='store_true', help='bikes, cars and fountains: many separate parts, so some are small'); a = a.parse_args()
 a.model = os.path.abspath(a.model)
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -37,7 +37,7 @@ isl = np.unique([find(x) for x in k[:, 0]], return_inverse=True)[1]; n = isl.max
 box = np.concatenate([np.full((n, 2), 9e9), np.full((n, 2), -9e9)], 1)
 for c in range(3): np.minimum.at(box[:, :2], isl, T[:, c]); np.maximum.at(box[:, 2:], isl, T[:, c])
 e1, e2 = T[:, 1]-T[:, 0], T[:, 2]-T[:, 0]; size = np.bincount(isl, np.abs(e1[:, 0]*e2[:, 1]-e1[:, 1]*e2[:, 0])/2); first = np.arange(n)
-for i in range(n):
+for i in range(0 if a.building else n):      # baked shadows are different on each copy
     same = np.nonzero((np.abs(box[:i]-box[i]).max(1) < .0006) & (np.abs(size[:i]-size[i]) < .02*size[i]+1e-7))[0]
     if len(same): first[i] = first[same[0]]
 isl = np.unique(first, return_inverse=True)[1][isl]; copies = n-(isl.max()+1); n = isl.max()+1

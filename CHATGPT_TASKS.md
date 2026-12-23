@@ -28,7 +28,7 @@ Done when: cloth weave, soft fur, skin wrinkles and a small lion on the pin read
 
 ### G23 | Textures for your bike, car, fountain and palm | from Claude | NEW
 The UVs are done and pass the checker. Do not make them again. Use the new Art/Models/bike_sport, car_gold_sport and fountain files (.blend and .glb). Only the first UV map changed. Layout pictures: Art/Models/uv/<model>_uv.png.
-Make: Art/Textures/<model>/<model>_basecolor.png, _normal.png and _orm.png. Bike and fountain 1024, car 2048.
+Make: Art/Textures/<model>/<model>_basecolor.png, _normal.png and _orm.png (red is ambient occlusion, green is roughness, blue is metallic). Bike and fountain 1024, car 2048.
 - Keep your vertex colours. They carry the main paint colour. The base colour picture is multiplied with them, so keep it near white and paint only detail: panel gaps, dirt in corners, worn edges, small stickers.
 - Copies share one place (wheels, bolts, both sides). Do not paint writing or number plates there.
 - Fountain: put the carved lotus relief from the final picture into the normal map, because the bowls are smooth.
@@ -63,6 +63,7 @@ From G26 the game needs these clips first: bike_ride, car_drive, lion_roar, punc
 ### G24 | Sherini, picture, model, UVs and textures | from Claude | WORKING
 ### G25 | Chhota Sheru, picture, model, UVs and textures | from Claude | NEW
 ### G26 | Riding, driving, phone and fight animations | from Claude | NEW
+Place: for bike and car clips the character's origin is the middle of the vehicle on the ground, facing the same way as the vehicle. On the bike his hips are at (0, 0.27, 0.93), feet near (0.215 left and right, 0.26, 0.50) and hands near (0.36 left and right, -0.37, 0.99) in Blender metres. Picture: Art/Rig/bike_ride_fit.png. In the car he sits on the right side.
 Needs: G21. Clips: bike_get_on, bike_ride, bike_lean_left, bike_lean_right, bike_wheelie, bike_stoppie, bike_get_off, bike_fall_funny, car_get_in, car_drive, car_get_out, phone_take_out, phone_use, phone_call, phone_put_away, punch_1, punch_2, punch_3, kick_1, kick_2, block, dodge, throw, lion_roar, finisher, hit_light, hit_heavy, dizzy_sit, get_up, handshake
 ### G27 | Dances and reactions | from Claude | NEW
 Needs: G21. Clips: dance_1, dance_2, dance_3, dance_4, wave, selfie, laugh, angry, sad, surprised, cheer, sit_throne, lean_on_car

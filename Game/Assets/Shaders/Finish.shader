@@ -1,10 +1,15 @@
 // For ChatGPT's bike, car, fountain and palm. Their colours are stored in the mesh, so one material covers
-// many finishes without big pictures. The picture, where there is one, uses the second UV set.
+// many finishes without big pictures. The leaf, bark and lotus pictures use the second UV set. Fine detail
+// (panel gaps, dirt, worn edges) uses the first set and is multiplied with the colours.
 Shader "Sheru/Finish"
 {
     Properties
     {
         _BaseMap ("Picture (second UVs)", 2D) = "white" {}
+        [Toggle(_DETAIL)] _UseDetail ("Use detail pictures", Float) = 0
+        _DetailMap ("Detail colour (first UVs)", 2D) = "white" {}
+        [Normal] _BumpMap ("Detail normal (first UVs)", 2D) = "bump" {}
+        _MaskMap ("Metal, shadow, smoothness (first UVs)", 2D) = "white" {}
         _Metallic ("Metallic", Range(0,1)) = 0
         _Smoothness ("Smoothness", Range(0,1)) = .5
         _Cutoff ("Cut-out", Range(0,1)) = 0
@@ -19,11 +24,12 @@ Shader "Sheru/Finish"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
+        TEXTURE2D(_DetailMap); SAMPLER(sampler_DetailMap); TEXTURE2D(_BumpMap); SAMPLER(sampler_BumpMap); TEXTURE2D(_MaskMap);
         CBUFFER_START(UnityPerMaterial)
         float4 _BaseMap_ST;
         half _Metallic, _Smoothness, _Cutoff;
         CBUFFER_END
-        struct A { float4 p : POSITION; float3 n : NORMAL; half4 c : COLOR; float2 uv : TEXCOORD1; UNITY_VERTEX_INPUT_INSTANCE_ID };
+        struct A { float4 p : POSITION; float3 n : NORMAL; half4 c : COLOR; float4 t : TANGENT; float2 uv0 : TEXCOORD0; float2 uv : TEXCOORD1; UNITY_VERTEX_INPUT_INSTANCE_ID };
         ENDHLSL
 
         Pass
@@ -33,17 +39,25 @@ Shader "Sheru/Finish"
             #pragma vertex vert
             #pragma fragment frag
             #pragma multi_compile_fog
+            #pragma shader_feature_local _DETAIL
             #pragma multi_compile_instancing
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
             #pragma multi_compile _ _FORWARD_PLUS _CLUSTER_LIGHT_LOOP
-            struct V { float4 p : SV_POSITION; float3 w : TEXCOORD0; half3 n : TEXCOORD1; float2 uv : TEXCOORD2; half4 fog : TEXCOORD3; half4 c : COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
+            struct V { float4 p : SV_POSITION; float3 w : TEXCOORD0; half3 n : TEXCOORD1; float2 uv : TEXCOORD2; half4 fog : TEXCOORD3; half4 c : COLOR;
+                #if defined(_DETAIL)
+                float2 uv0 : TEXCOORD4; half4 t : TEXCOORD5;
+                #endif
+                UNITY_VERTEX_INPUT_INSTANCE_ID };
             V vert (A v)
             {
                 V o; UNITY_SETUP_INSTANCE_ID(v); UNITY_TRANSFER_INSTANCE_ID(v, o);
                 o.w = TransformObjectToWorld(v.p.xyz); o.p = TransformWorldToHClip(o.w); o.n = TransformObjectToWorldNormal(v.n);
                 o.uv = TRANSFORM_TEX(v.uv, _BaseMap); o.c = v.c;
+                #if defined(_DETAIL)
+                o.uv0 = v.uv0; o.t = half4(TransformObjectToWorldDir(v.t.xyz), v.t.w * GetOddNegativeScale());
+                #endif
                 o.fog = half4(ComputeFogFactor(o.p.z), VertexLighting(o.w, o.n));
                 return o;
             }
@@ -52,14 +66,23 @@ Shader "Sheru/Finish"
                 UNITY_SETUP_INSTANCE_ID(i);
                 half4 c = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv);
                 clip(c.a - _Cutoff);
-                half3 n = normalize(i.n) * IS_FRONT_VFACE(side, 1, -1);
+                half metallic = _Metallic, smoothness = _Smoothness, shadow = 1;
+                half3 n = normalize(i.n);
+                #if defined(_DETAIL)
+                c.rgb *= SAMPLE_TEXTURE2D(_DetailMap, sampler_DetailMap, i.uv0).rgb;
+                half4 mask = SAMPLE_TEXTURE2D(_MaskMap, sampler_DetailMap, i.uv0);
+                metallic = mask.r; shadow = mask.g; smoothness = mask.a;
+                half3 bump = UnpackNormal(SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, i.uv0));
+                n = normalize(TransformTangentToWorld(bump, half3x3(i.t.xyz, cross(n, i.t.xyz) * i.t.w, n)));
+                #endif
+                n *= IS_FRONT_VFACE(side, 1, -1);
                 InputData d = (InputData)0;
                 d.positionWS = i.w; d.normalWS = n; d.viewDirectionWS = GetWorldSpaceNormalizeViewDir(i.w);
                 d.shadowCoord = TransformWorldToShadowCoord(i.w);
                 d.fogCoord = i.fog.x; d.vertexLighting = i.fog.yzw; d.bakedGI = SampleSH(n);
                 d.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(i.p); d.shadowMask = 1;
                 SurfaceData s = (SurfaceData)0;
-                s.albedo = c.rgb * i.c.rgb; s.metallic = _Metallic; s.smoothness = _Smoothness; s.occlusion = 1; s.alpha = 1;
+                s.albedo = c.rgb * i.c.rgb; s.metallic = metallic; s.smoothness = smoothness; s.occlusion = shadow; s.alpha = 1;
                 half4 lit = UniversalFragmentPBR(d, s);
                 return half4(MixFog(lit.rgb, i.fog.x), 1);
             }
