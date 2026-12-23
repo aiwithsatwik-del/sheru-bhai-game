@@ -9,8 +9,9 @@ What it does:
 1. Leaves out the engine, seats, dashboard, brakes and every other part nobody can see from outside.
 2. Drops the hidden faces of the parts that stay, and fills the open grilles with flat dark panels.
 3. Simplifies one half of the body and mirrors it. Corners keep their original position and shading.
-4. Makes one wheel, used four times, each with its turning point in the middle.
-5. Closes the car underneath and inside the wheel arches with a few dark faces.
+4. Keeps only what the see-through windows show of the cabin: seats, dash, lining and steering wheel, all very simple.
+5. Makes one wheel, used four times, each with its turning point in the middle.
+6. Closes the car underneath and inside the wheel arches with a few dark faces.
 """
 import ctypes
 import math
@@ -35,19 +36,21 @@ NAME = "car_white_gold"
 SCALE = .91                                         # the source is 5 m long, a real car of this kind 4.55 m
 FRONT_Y, REAR_Y, AXLE_X, AXLE_Z = -1.311, 1.635, .8855, .4135
 GROUND = AXLE_Z - .385
-#         body half, rim, tyre sides, wipers, corners sharper than this stay sharp
-LEVELS = [(4290, 900, 28, 110, 40), (2150, 380, 18, 60, 60), (1560, 90, 12, 0, 80)]
+#         body half, rim, tyre sides, wipers, corners sharper than this stay sharp, cabin half
+# The far version has dark solid windows and no cabin, because nobody can see in from there
+LEVELS = [(3880, 900, 28, 110, 40, 400), (2000, 380, 18, 60, 60, 150), (1560, 90, 12, 0, 80, 0)]
 
 WHITE, GOLD, BLACK, DARK = (.86, .86, .84), (.83, .50, .12), (.012, .013, .016), (.02, .02, .022)
 AMBER, RED = (.55, .12, .01), (.45, .012, .012)
-PAINT, METAL, RUBBER = "Car gloss", "Car gold", "Car rubber"          # the three materials
+PAINT, METAL, RUBBER, GLASS = "Car gloss", "Car gold", "Car rubber", "Car glass"
 PARTS = {  # source part: material, colour
     "side-doors-out_21": {"Material.022": (PAINT, WHITE), "Material.004": (METAL, GOLD)},
     "front_19": {"Material.023": (PAINT, WHITE), "Material.004": (METAL, GOLD)},
     "roof_20": (PAINT, WHITE), "side-rear-bumper_24": (PAINT, WHITE), "rearview-mirror-base_42": (PAINT, WHITE),
     "side-door-frame-front_32": (PAINT, BLACK), "side-doors-top_23": (PAINT, BLACK),
-    "headlights-lens_67": (PAINT, BLACK), "rear-tailight_37": (PAINT, BLACK), "windows-rear_34": (PAINT, BLACK),
-    "windows-side-glass_31": (PAINT, BLACK), "windshield_35": (PAINT, BLACK),
+    "headlights-lens_67": (PAINT, BLACK), "rear-tailight_37": (PAINT, BLACK),
+    "windows-rear_34": {"glass.006": (GLASS, BLACK), "McLaren.black.006": (PAINT, BLACK)},
+    "windows-side-glass_31": (GLASS, BLACK), "windshield_35": (GLASS, BLACK),
     "indicator-light-side-front_28": (PAINT, AMBER), "side-rear-indicator-light_29": (PAINT, RED), "rear-reflector_40": (PAINT, RED),
     "hood-cover-wiper_33": (METAL, GOLD), "radiator_61": (METAL, GOLD), "rear-diffusor_41": (METAL, GOLD),
     "rear-exhaust_60": (METAL, GOLD), "rear-frame_36": (METAL, GOLD), "side-doors-intake-top_49": (METAL, GOLD),
@@ -60,7 +63,9 @@ GRILLES = {"top-grill-lg_44": (2, METAL, (.25, .14, .035)), "top-grill-small_45"
 FAR_SKIPS = ("side-rear-indicator", "indicator-light", "rear-reflector", "side-doors-intake-top",
              "side-door-frame", "side-doors-top", "windows-arch", "rear-exhaust")                  # too small to see far away
 WIPERS = ("wiper-base-right_77", "wiper-base_75", "wiper-left_76", "wiper-right_78")
-MATERIALS = [PAINT, METAL, RUBBER]
+CABIN = {"interior_5": (.035, .034, .036), "seats-front_6": (.20, .12, .06), "dashboard_4": (.035, .034, .036),
+         "windows-side-frame_46": (.02, .02, .022)}
+MATERIALS = [PAINT, METAL, RUBBER, GLASS]
 
 
 def load():
@@ -88,6 +93,11 @@ def load():
     return found
 
 
+def is_glass(name, material):
+    want = PARTS.get(match(name, PARTS) or "", ())
+    return (want[material] if isinstance(want, dict) else want or ("",))[0] == GLASS
+
+
 def match(name, table):
     return next((k for k in table if name.startswith(k + "_")), None)
 
@@ -100,7 +110,7 @@ def rays(count, least_z):
     return d[d[:, 2] > least_z]
 
 
-def seen(p, n, blockers, directions):
+def seen(p, n, blockers, directions, sides=(1, -1)):
     """Drops faces no ray from outside can reach. Turns faces around when only their back can be seen."""
     q = blockers.reshape(-1, 3)
     tree = BVHTree.FromPolygons(q.tolist(), np.arange(len(q)).reshape(-1, 3).tolist())
@@ -109,7 +119,7 @@ def seen(p, n, blockers, directions):
     state = np.zeros(len(p), int)
     for i, (c, f) in enumerate(zip(p.mean(1), face)):
         dots = directions @ f
-        for side in (1, -1):
+        for side in sides:
             start = Vector(c + f * side * 2e-4)
             if any(tree.ray_cast(start, Vector(d))[0] is None for d in directions[dots * side > .06]):
                 state[i] = side
@@ -314,8 +324,10 @@ def wheel(rim, rim_target, sides):
     return s
 
 
-def underside(sides):
-    s = box((-.60, -2.0, .19), (.60, 1.95, .60)).join(box((-.93, -.82, .19), (.93, 1.12, .56)), box((-.45, .85, .6), (.45, 2.0, .86)), box((-.5, -.3, .56), (.5, .78, 1.15)))
+def underside(sides, cabin):
+    s = box((-.60, -2.0, .19), (.60, 1.95, .60)).join(box((-.93, -.82, .19), (.93, 1.12, .56)), box((-.45, .85, .6), (.45, 2.0, .86)))
+    if not cabin:                                      # closed windows: something dark behind every small gap
+        s.join(box((-.5, -.3, .56), (.5, .78, 1.15)))
     for y, r in ((FRONT_Y, .392), (REAR_Y, .405)):
         arch = [(.58, .46), (.86, .455), (.985, r + .004)]
         one = ring(arch, sides, RUBBER, DARK, (0, y, AXLE_Z), (-.35, math.pi + .35), True)
@@ -359,7 +371,7 @@ def build(name, soup, origin=(0, 0, 0)):
 
 
 def finishes():
-    for name, metal, rough in ((PAINT, 0, .1), (METAL, 1, .24), (RUBBER, 0, .7)):
+    for name, metal, rough in ((PAINT, 0, .1), (METAL, 1, .24), (RUBBER, 0, .7), (GLASS, 0, .05)):
         m = bpy.data.materials.new(name)
         m.use_nodes = True
         b = m.node_tree.nodes["Principled BSDF"]
@@ -367,13 +379,17 @@ def finishes():
         a = m.node_tree.nodes.new("ShaderNodeVertexColor")
         a.layer_name = "Color"
         m.node_tree.links.new(a.outputs["Color"], b.inputs["Base Color"])
+        if name == GLASS:
+            b.inputs["Alpha"].default_value = .4
+            m.surface_render_method = "BLENDED"
 
 
 def main():
     source = load()
     everything = np.concatenate([p for *_, p, _ in source])
     look = rays(110, -.15)
-    body, far, wipers, rim = Soup(), Soup(), Soup(), Soup()
+    body, far, wipers, rim, cabin, steering, lining = (Soup() for _ in range(7))
+    lid = np.concatenate(underside(8, True).p + [p for name, m, p, _ in source if not is_glass(name, m)])
     for name, material, p, n in source:
         k = match(name, PARTS)
         g = match(name, GRILLES)
@@ -382,6 +398,10 @@ def main():
             hp, hn = half(p, n)
             shown = seen(hp, hn, everything, look)
             body.add(*shown, *want)
+            if want[0] != GLASS:                       # the inner side of doors, pillars and roof
+                near = (hp[..., 2].max(1) > .75) & (hp[..., 1].mean(1) > -1.2) & (hp[..., 1].mean(1) < .7)
+                if near.any():
+                    lining.add(*seen(hp[near], hn[near], lid, look, (-1,)), RUBBER, (.035, .034, .036))
             if not name.startswith(FAR_SKIPS):
                 far.add(*shown, *want)
         elif g:
@@ -389,6 +409,12 @@ def main():
             axis, *want = GRILLES[g]
             body.add(*panel(hp, axis), *want)
             far.add(*panel(hp, axis), *want)
+        elif match(name, CABIN):
+            hp, hn = half(p, n)
+            cabin.add(*seen(hp, hn, lid, look), RUBBER, CABIN[match(name, CABIN)])
+        elif name.startswith("steering-wheel-rim_3"):
+            steering.add(p * [-1, 1, 1], n * [-1, 1, 1], RUBBER, (.05, .05, .052))         # to the right side, as in India
+            steering.p[0], steering.n[0] = steering.p[0][:, ::-1], steering.n[0][:, ::-1]
         elif match(name, WIPERS):
             wipers.add(*seen(p, n, everything, look), METAL, GOLD)
         elif name.startswith("wheel-base.001"):
@@ -398,14 +424,24 @@ def main():
             outside = outside[outside[:, 0] > .2]
             back = ring([(-.03, .34), (-.03, 0)], 24, RUBBER, DARK).all()[0]
             rim.add(*seen(wp, wn, np.concatenate([wp, back]), outside), METAL, GOLD)
-    print("visible source: half body", body.count(), "rim", rim.count(), "wipers", wipers.count())
+    lining = smooth(lining, 180)                       # away from the paint, so it can never show through
+    lining.p[0] = lining.p[0] + lining.n[0] * .045
+    lining.p[0][..., 0] = np.maximum(lining.p[0][..., 0], 0)
+    cabin.join(lining)
+    print("visible source: half body", body.count(), "rim", rim.count(), "wipers", wipers.count(), "cabin", cabin.count())
 
     os.makedirs(OUT, exist_ok=True)
-    for lod, (body_target, rim_target, sides, wiper_target, sharp) in enumerate(LEVELS):
+    for lod, (body_target, rim_target, sides, wiper_target, sharp, cabin_target) in enumerate(LEVELS):
         bpy.ops.wm.read_factory_settings(use_empty=True)
         finishes()
         one = simplify(smooth(far if lod == 2 else body, sharp), body_target)
-        whole = Soup().join(one, one.moved(np.diag([-1., 1, 1]), 0), simplify(smooth(wipers, sharp), wiper_target), underside(max(5, sides // 3)))
+        whole = Soup().join(one, one.moved(np.diag([-1., 1, 1]), 0), simplify(smooth(wipers, sharp), wiper_target), underside(max(5, sides // 3), cabin_target > 0))
+        if cabin_target:
+            inside = simplify(smooth(cabin, 50), cabin_target)
+            whole.join(inside, inside.moved(np.diag([-1., 1, 1]), 0), simplify(smooth(steering, 80), cabin_target // 4))
+        else:
+            for k in whole.m:
+                k[k == MATERIALS.index(GLASS)] = MATERIALS.index(PAINT)
         total = build("Body", whole)[1]
         made = wheel(smooth(rim, sharp), rim_target, sides)
         for part, x, y in (("Wheel_front_left", 1, FRONT_Y), ("Wheel_front_right", -1, FRONT_Y), ("Wheel_rear_left", 1, REAR_Y), ("Wheel_rear_right", -1, REAR_Y)):
