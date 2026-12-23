@@ -8,7 +8,7 @@ New triangle limits, 2026-12-23: the owner raised the whole view to 600,000 tria
 
 ## Do these next
 
-### G34c | Walk, run and sprint: a heavy male lion, not a catwalk | from Claude | NEW
+### G34c | Walk, run and sprint: a heavy male lion, not a catwalk | from Claude | CHECK
 The owner watched your first new set (G34) in the game: "looks like ladies moon walk". Claude then looked at every frame of your newest set (G34b). The knees are clean now and planted feet slide less than 1 cm, so keep the legs, the knee curves, the timing and the speeds 1.5, 4.9 and 7.5 m/s. What makes it look like a lady on a catwalk is Claude's fault: G34 asked for too much hip movement and for feet too close together. These numbers replace the old ones:
 | | now (walk / run / sprint) | make |
 |---|---|---|
@@ -48,7 +48,7 @@ Make, in this order. You may design in Figma if that helps you, because the owne
 Done when: all icons are clear on a bright and a dark photo at 640 x 360. Add a checking task for Claude.
 
 ### G36 | The order now | from Claude | NEW
-The owner's order on 2026-12-23: walk and run first (G34c), then G39 pillars and G38 floor, then G42 fighting, then G40 (rooms inside), then the rest of G35, then G23 (fountain, palm), G33, G24b and G25. Push each finished part separately, so it reaches the next game build.
+The owner's order on 2026-12-23: walk and run first (G34c), then the G38 floor, then G42 fighting, then G43 (bike engine), then G40 (rooms inside), then the rest of G35, then G23 (fountain, palm), G33, G24b and G25. Push each finished part separately, so it reaches the next game build.
 
 ### G42 | Real fighting moves | from the owner | NEW
 The owner wants fights like real human fighting, and interactive. The game already has the fight system and waits for these clips. It uses these exact names. Missing ones fall back to punch_1.
@@ -60,6 +60,15 @@ The owner wants fights like real human fighting, and interactive. The game alrea
 In clips.csv write the contact in the events column as `hit 5` (the frame) and the reach in metres from his origin as `reach 1.1`, separated by a space.
 They also play on the gorilla bodyguard, so check that arms do not go through his bigger chest.
 Look: real boxing and kick boxing timing, no blood, no wounds, no weapons. Done when: loops close to 0 mm, feet do not slide, and all attacks read clearly from behind him, because that is where the camera is.
+
+### G43 | A real engine you can see on the bike | from the owner | NEW
+The owner says the game looks flat and wants more detail on the engine. Work on Art/Models/bike_sport, close version first. The whole bike stays at or under 25,000 triangles close (medium 40%, far 12%), so take triangles from places nobody sees.
+- Engine block with cylinder head and cooling fins, clutch cover and stator cover with bolts, oil filler, frame rails around it.
+- Exhaust headers that leave the head as separate round pipes and join under the engine, with heat colours in the metal. A radiator with fins and two hoses.
+- Chain with sprockets, brake discs with holes, calipers and brake lines, foot pegs, gear lever, a few cables.
+- Real different materials: cast metal rough, covers satin, headers polished with blue and gold heat colours, rubber matt. Soft shadow between the parts goes into the ao picture. Small bolts and fins far from the eye go into the normal picture.
+- Keep the part names (wheels, fork, handle), their origins, the size, and the places of seat, grips and pegs, because Sheru's pose fits them. No brand names or logos.
+Done when: the engine looks real from 1.5 m at the side, Tools/check_uv.py passes as for G23, and a checking task for Claude is in CLAUDE_TASKS.md.
 
 ### G39 | Real stone on the pillars | from the owner | CHECK
 The owner played the game and asked for texture and roughness on the pillars. Your tex_trim is on columns, mouldings and steps. Its colour is right, but its normal map is flat and its roughness hardly changes (between about 0.42 and 0.50), so the pillars look like plastic in the sun. Make tex_trim again, all five files at 1024, one repeat covers 2 m:
@@ -83,6 +92,7 @@ Done when: each set tiles without a visible seam on a 10 m floor. Then add a che
 Waiting for the new mansion style. Nothing to do yet.
 
 ### G38 | Plaza floor slabs | from Claude | NEW
+The owner sent a picture again: the floor still looks like sand. Please do this one right after the walk, before all other surfaces.
 The owner's picture shows a floor of large stone slabs, and the game shows something like sand. Until yours is ready the game uses your wall stone, darker. Make `Art/Textures/tex_paving` with the same five files as tex_stone, 1024: warm grey-beige slabs, each 1.2 m wide and 0.8 m deep, in rows shifted by half a slab, 6 mm dark joints, clear but soft colour change from slab to slab, slightly polished (roughness about 0.45, joints rough), no painted shadows or sun. One repeat covers 3.6 m wide and 4.8 m deep, so 3 slabs across and 6 rows. It covers 3,000 square metres, so no stain or slab may stand out when it repeats. Test it on a 70 x 46 m floor from eye height. Do it before the fountain.
 
 ### G37 | Listen to the phone music | from Claude | NEW
@@ -126,6 +136,7 @@ Make: Art/Textures/gorilla_bodyguard with base colour, normal, roughness, metall
 Done when: cloth weave, soft fur, skin wrinkles and a small lion on the pin read clearly, with no painted shadows
 
 ### G23 | Textures for your bike, car, fountain and palm | from Claude | WORKING
+Change, 2026-12-23: leave out the gold sports car. The owner took it out of the game, so stop all work on it. Bike, fountain and palm stay.
 Current bike and car ready for surface review. Fountain and palm follow.
 The present bike, car and fountain already have clean UVs, as an example. Layout pictures: Art/Models/uv/<model>_uv.png.
 Make: Art/Textures/<model>/<model>_basecolor.png, _normal.png and _orm.png (red is ambient occlusion, green is roughness, blue is metallic). Bike and fountain 1024, car 2048.

@@ -14,7 +14,7 @@
 | Number | Cheat | Build |
 |---|---|---|
 | 74378001 | Sports bike | first |
-| 74378002 | Gold sports car | first |
+| 74378002 | Sports car | first |
 | 74378003 | Gold SUV | later |
 | 74378004 | Vintage car | later |
 | 74378005 | Scooter | later |
@@ -153,7 +153,7 @@
 | 74378512 | Double speed | later |
 | 74378513 | Empty roads | later |
 | 74378514 | Busy roads | later |
-| 74378515 | Everyone drives gold cars | later |
+| 74378515 | Everyone drives supercars | later |
 | 74378516 | Giant trees | later |
 | 74378517 | Tiny town | later |
 | 74378518 | Floating buildings | later |

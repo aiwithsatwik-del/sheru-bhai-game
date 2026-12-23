@@ -40,12 +40,13 @@ namespace SheruBhai.EditorTools
             world.lamps = lamps;
 
             var bike = BikePrefab();
-            var car = CarPrefab("car_gold_sport");
             var whiteCar = CarPrefab("car_white_gold");
+            bool special = Load(MainCar) != null;
+            var car = special ? CarPrefab(MainCar) : whiteCar;
             Place(bike, new Vector3(9, .02f, 22), 0);
             Place(car, new Vector3(22.6f, .02f, 5), 0);         // under the car porch
             Place(car, new Vector3(16, .02f, 20), 20);
-            Place(whiteCar, new Vector3(12.4f, .02f, 21.5f), 20);
+            if (special) Place(whiteCar, new Vector3(12.4f, .02f, 21.5f), 20);
 
             var player = Sheru(new Vector3(0, .1f, 26));
             var camera = CameraRig();
@@ -58,6 +59,8 @@ namespace SheruBhai.EditorTools
             game.crowd = crowd.Where(c => c != null).ToArray();
             game.bikePrefab = bike;
             game.carPrefab = car;
+            game.carName = special ? MainCarName : "Vajra";
+            game.carPicture = special ? MainCar : "car_white_gold";
             game.whiteCarPrefab = whiteCar;
             game.fighterPrefab = FighterPrefab();
             game.goldMaterial = Mat("gold");
@@ -68,6 +71,7 @@ namespace SheruBhai.EditorTools
             game.cheatList = CopyText("../Docs/cheat-codes.md", "cheats.txt");
             game.clipTable = CopyText("../Art/Animations/clips.csv", "clips.txt");
             player.follow = camera;
+            Picture.Colours(camera.GetComponent<Camera>());
 
             Screens(MapPicture());
             Reflections();
@@ -81,6 +85,12 @@ namespace SheruBhai.EditorTools
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
             Count();
         }
+
+        /// <summary>
+        /// The car in the first car place: plaza, garage, quests and cheat 002. When Assets/Art/car_lambo exists it is used,
+        /// otherwise the white and gold supercar. Take the folder out for a store release and nothing else has to change.
+        /// </summary>
+        const string MainCar = "car_lambo", MainCarName = "Lamborghini";
 
         static readonly List<Transform> moving = new List<Transform>();
 
@@ -610,12 +620,12 @@ namespace SheruBhai.EditorTools
             var world = o.AddComponent<World>();
             var sun = new GameObject("Sun").AddComponent<Light>();
             sun.transform.SetParent(o.transform);
-            sun.transform.rotation = Quaternion.Euler(48, 152, 0);
+            sun.transform.rotation = Quaternion.Euler(40, 126, 0);
             sun.type = LightType.Directional;
-            sun.intensity = 1.35f;
+            sun.intensity = 2;
             sun.color = new Color(1, .95f, .84f);
             sun.shadows = LightShadows.Soft;
-            sun.shadowStrength = .8f;
+            sun.shadowStrength = .9f;
             world.sun = sun;
             world.sky = Mat("sky");
             world.water = Mat("water");
@@ -623,9 +633,9 @@ namespace SheruBhai.EditorTools
             RenderSettings.sun = sun;
             RenderSettings.skybox = world.sky;
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(.55f, .72f, .95f) * .72f;       // the same day light and Fill as World.cs
-            RenderSettings.ambientEquatorColor = new Color(.6f, .64f, .656f) * .72f;
-            RenderSettings.ambientGroundColor = new Color(.42f, .4f, .34f) * .72f;
+            RenderSettings.ambientSkyColor = new Color(.55f, .72f, .95f) * .56f;       // the same day light and Fill as World.cs
+            RenderSettings.ambientEquatorColor = new Color(.6f, .64f, .656f) * .56f;
+            RenderSettings.ambientGroundColor = new Color(.42f, .4f, .34f) * .56f;
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Linear;
             RenderSettings.fogStartDistance = 120;
