@@ -10,7 +10,8 @@ A free-roam mobile game for India, in Telugu, for ages 13 and over.
 | `Incoming/Voices` | Raw voices from ElevenLabs | You |
 | `Art/UI` | Screens, buttons, icons, logo | ChatGPT |
 | `Art/Textures` | Ground, road, wall and cloth textures | ChatGPT |
-| `Art/Concepts` | Character pictures for Tripo, lighting pictures | ChatGPT |
+| `Art/Concepts` | Parts sheets, character and lighting pictures | ChatGPT |
+| `Art/Models` | Models ChatGPT builds in Blender | ChatGPT |
 | `Audio/Settings` | Pitch and effects for each voice | ChatGPT |
 | `Audio/Final` | Finished voices | Claude |
 | `Dialogue/Telugu` | Lines to paste into ElevenLabs, one folder per character | Claude |

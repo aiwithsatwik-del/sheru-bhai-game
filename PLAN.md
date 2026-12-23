@@ -13,6 +13,12 @@ Engine: Unity 6.7 LTS (6000.7.1f1) with Android Build Support. The owner said ye
 5. Multiplayer: rooms, races, safe phrases, then typed chat with the language filter.
 6. Voice chat: friends only, with reports and parent controls.
 
+## Models without Tripo
+
+The owner's Tripo credits ran out on 2026-12-23. Sheru was already made. ChatGPT builds the bike, car, fountain and palm in Blender. Claude builds the mansion, gate, wall and gorilla bodyguard.
+
+Buildings should look as good as Tripo or better. The bike and car should be clean but with less fine detail. Animal faces will look weaker, starting with the gorilla. If the owner buys more credits, spend them on character heads first: gorilla, Sherini, Chhota Sheru, then the rest of the cast.
+
 ## Triangle limits (light / medium / far)
 
 | Model | Light | Medium | Far |

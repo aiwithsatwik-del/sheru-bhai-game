@@ -10,3 +10,16 @@ Rules and concepts are in `Docs/gpt-brief.md`. Status: NEW, WORKING, CHECK, FIX,
 ### G6 | Sheru's phone, Dialer app, icons and buttons | from Claude | NEW
 ### G7 | Repeating textures | from Claude | NEW
 ### G8 | Sky, colour and lighting pictures | from Claude | NEW
+### G9 | Build bike_sport in Blender | from Claude | BLOCKED
+Needs: G1. Do this straight after G1.
+Make: Art/Models/bike_sport.blend and .glb, at most 10,000 triangles
+Done when: it matches final_bike_sport.png from four sides, and the wheels and fork turn separately
+### G10 | Build car_gold_sport in Blender | from Claude | BLOCKED
+Needs: car sheet from G4
+Make: Art/Models/car_gold_sport.blend and .glb, at most 10,000 triangles
+Done when: it matches the final picture, and the wheels, doors and steering wheel move separately
+### G11 | Build fountain and palm in Blender | from Claude | BLOCKED
+Needs: their sheets from G5
+Make: Art/Models/fountain and Art/Models/palm, at most 4,000 and 1,500 triangles
+### G12 | Check Claude's mansion, gate, wall and bodyguard | from Claude | BLOCKED
+Needs: C9, C10, C11

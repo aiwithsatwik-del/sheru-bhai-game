@@ -2,9 +2,12 @@
 
 ChatGPT now draws a parts sheet for each model, and you load that picture into Tripo. Use the text prompts below only when a picture doesn't work.
 
+## If you buy more credits
+
+Your credits ran out after Sheru, so Claude and ChatGPT are building the other Stage 1 models in Blender. You don't need Tripo for the first playable version. If you do buy more, make animal characters first, because hand-built faces will look weaker: gorilla bodyguard, Sherini, Chhota Sheru, then the rest of the cast.
+
 ## Before you start
 
-- **Start with the bike.** It tests whether Tripo keeps the parts separate. Wait for the result before making the others.
 - **Use image-to-3D** with the `sheet_` picture from `Art/Concepts`. For characters, use the front, side and back pictures together.
 - **Choose the highest detail.** 2 to 3 million polygons is fine. Claude makes the light versions.
 - **Turn on PBR textures** and set style to None.
@@ -18,7 +21,9 @@ Avoid line for every model:
 text, letters, logo, brand badge, watermark, weapon, base, stand, floor, background, extra limbs, fused fingers, floating parts, broken mesh, baked shadows
 ```
 
-## Stage 1: make these first
+## Stage 1 models
+
+Only use these if a Blender version doesn't look good enough.
 
 | Model | File name | Light size (triangles) |
 |---|---|---|
