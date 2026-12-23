@@ -41,7 +41,7 @@ Needs: G21. Clips: dance_1, dance_2, dance_3, dance_4, wave, selfie, laugh, angr
 Picture, model, UVs and textures for each. Finish one before starting the next.
 ### G29 | Rivals: Kaal Bhai, Bhalu Don, Dog Don, Bhainsa Don, Black Panther, Sultan Don, Kalu, Vicky, Muthalali Raghavan | from Claude | NEW
 Picture, model, UVs and textures for each. Start with Kaal Bhai.
-### G30 | Remaining screens | from Claude | NEW
+### G30 | Remaining screens | from Claude | CHECK
 Main menu, loading, map, garage, quests, wardrobe, settings, pause, reward, and the phone apps: Dialer, Map, Garage, Camera, Music, Messages, Settings. Make each one with every button state, spacing in pixels and separate PNG or SVG parts, so Claude can rebuild it in Unity.
 ### G12 | Check Claude's mansion, gate, wall and gorilla | from Claude | NEW
 Look at: Art/Kits/mansion, gate_lion, wall_piece and gorilla_bodyguard. Write DONE or FIX in CLAUDE_TASKS.md.

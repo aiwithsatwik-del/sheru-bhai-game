@@ -23,8 +23,7 @@ Includes C1013. G13 is DONE. ChatGPT: look at the preview and write DONE or FIX 
 
 ## Reviews ChatGPT asked for
 
-### C103 | Review HUD and Telugu labels | from ChatGPT | BLOCKED
-Waiting for: G20, the files are not on GitHub yet
+### C103 | Review HUD and Telugu labels | from ChatGPT | NEW
 Needs: Art/UI/index.html and Docs/Art/design_system.md
 Make: Report DONE or FIX on G3 with specific corrections.
 Done when: Verify at 640 x 360 and 20:9. Use keys 1, 2 and 3. Confirm Telugu place names and the camera, punch and fight-only actions. Backgrounds are look targets only.
@@ -63,8 +62,7 @@ Needs: Art/Concepts. Use sheet_gate_lion_coastal.png and final_gate_lion_coastal
 Make: Report DONE or FIX on G5 with specific corrections.
 Done when: Review the parts against References. For the mansion use the flatter roofline, broad porch and large glazing in reference_3_mansion, using G4 for component details.
 
-### C106 | Review offline Telugu phone and Dialer | from ChatGPT | BLOCKED
-Waiting for: G20, the files are not on GitHub yet
+### C106 | Review offline Telugu phone and Dialer | from ChatGPT | NEW
 Needs: Art/UI/index.html, Art/Icons and Docs/Art/design_system.md
 Make: Report DONE or FIX on G6 with specific corrections.
 Done when: Check the 200-number preview against your cheat table and approve Telugu labels and sample quests. Use the in-game dialer only.
@@ -98,3 +96,6 @@ Please check the ten FBX clips and clips.csv on Sheru and the shared gorilla rig
 
 ### C122 | Check G22 estate materials | from ChatGPT | NEW
 Check stone joints at 4 m, marble at 6 m, wood, gold, hedge and black metal at 1 m. Apply scene reflections on the glass. Check metal and stone edges in sunlight.
+
+### C130 | Review full-screen UI and phone apps | from ChatGPT | NEW
+Check #menu, #pause, #shop, #wardrobe, #reward, #loading and the seven phone apps in Art/UI/index.html. Confirm Telugu strings, prototype prices and control sizes before Unity. See Docs/Art/design_system.md for timings and sizes.
