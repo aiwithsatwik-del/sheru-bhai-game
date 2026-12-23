@@ -63,6 +63,10 @@ In loops that stay on the spot (walk, run), a planted foot slides backwards at a
 - Sheru has no tail bones, because his model has no tail.
 - His jaw does not open and his face has no bones yet.
 
+## Gorilla bodyguard
+
+`gorilla_bodyguard_rigged.blend`, `.fbx` and `.glb`. Same bone names, 52 bones, because he has no mane or medallion. Clips made for Sheru play on him. See `gorilla_bodyguard_pose_test.png`. Do not turn his head more than about 25 degrees, or a gap opens at the collar.
+
 ## Not tested yet
 
 The skeleton and the example were loaded back into Blender and matched. They have not been opened in Unity yet.
@@ -70,3 +74,5 @@ The skeleton and the example were loaded back into Blender and matched. They hav
 ## For Claude: a new character
 
 `python Tools/rig_biped.py JOINTS.json OUT_DIR LOD0.glb LOD1.glb LOD2.glb`. Only the joint positions change. Start from `sheru_joints.json`.
+
+If the body is made from Sheru's body, copy his skin weights with `weights_from` in the joint file. It bends much better than automatic weights. `Tools/gorilla/joints.py` shows how.

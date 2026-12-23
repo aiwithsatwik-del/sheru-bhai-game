@@ -1,6 +1,6 @@
 # Gorilla bodyguard kit
 
-Built from Sheru's body with a new head, wider shoulders, thicker arms, bigger hands, shorter legs and a plain black suit. The sunglasses are a separate item.
+Built from Sheru's body with a new head, wider shoulders, thicker arms, bigger hands, shorter legs and a plain black suit. The sunglasses are a separate item, but they share his texture. Keep the small pink square in the material map glossy black.
 
 | Version | Triangles with sunglasses | First limit |
 |---|---|---|
@@ -23,4 +23,4 @@ Colours: blue is black suit cloth, white is shirt, red is black tie, brown is ha
 
 Wanted: fine cloth weave, softer fur, skin wrinkles, a small lion on the pin. No painted shadows.
 
-Known small marks in the starter colours: rough edges on the white collar, cuffs and beard. Your textures replace them. Not rigged yet.
+Known small marks in the starter colours: rough edges on the white collar, cuffs and beard. Your textures replace them. The rigged version is in `Art/Rig`.

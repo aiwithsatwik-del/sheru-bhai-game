@@ -37,6 +37,12 @@ cut(B)
 for q in B.data.polygons:q.material_index=0
 if 'uvonly' in sys.argv:
     bpy.ops.object.select_all(action='DESELECT');B.select_set(True);bpy.ops.export_scene.gltf(filepath='/tmp/g/uvonly.glb',use_selection=True);sys.exit()
+# an empty spot in the texture for the sunglasses, so he needs only one material
+from PIL import ImageDraw
+from scipy.ndimage import distance_transform_edt
+um=Image.new('L',(TEX,TEX));dr=ImageDraw.Draw(um);ul=B.data.uv_layers.active.data
+for q in B.data.polygons:dr.polygon([(ul[i].uv[0]*TEX,(1-ul[i].uv[1])*TEX) for i in q.loop_indices],fill=255)
+fr=np.array(um)==0;fr[[0,-1]]=False;fr[:,[0,-1]]=False;de=distance_transform_edt(fr);gy,gx=np.unravel_index(de.argmax(),de.shape);gr=int(min(26,de.max()/1.42-6));print('GLASSES spot',gx,gy,gr)
 # bakes
 m=bpy.data.materials.new('bodyguard');m.use_nodes=True;N=m.node_tree;B.data.materials.clear();B.data.materials.append(m)
 em=bpy.data.materials.new('pos');em.use_nodes=True;M=em.node_tree;g=M.nodes.new('ShaderNodeNewGeometry');e=M.nodes.new('ShaderNodeEmission');M.links.new(g.outputs['Position'],e.inputs[0]);M.links.new(e.outputs[0],M.nodes['Material Output'].inputs[0])
@@ -63,18 +69,19 @@ sil=isH&(hl[:,1]>2)&(hl[:,2]<8);C[sil]=C[sil]*1.0
 ao=im['AO'].reshape(-1,3)[:,0].copy();nm=im['NORMAL'].reshape(-1,3);bad=(nm.sum(1)<.3)|(nm[:,2]<.3);nm[bad]=(.5,.5,1);ao[~hit|bad]=1;ao=np.maximum(ao,.25)
 hg=np.random.default_rng(1).random((TEX,TEX)).ravel();C=C*(1+.10*(hg[:,None]-.5))
 C[~hit]=RGB[0]
+GP=np.zeros((TEX,TEX),bool);GP[gy-gr-4:gy+gr+4,gx-gr-4:gx+gr+4]=True;GP=GP.ravel();C[GP]=.006;R[GP]=.08;Mt[GP]=0;ao[GP]=1;nm[GP]=(.5,.5,1)
 def srgb(x): x=np.clip(x,0,1);return np.where(x<.0031308,12.92*x,1.055*x**(1/2.4)-.055)
 def save(a,n): Image.fromarray((np.clip(a,0,1)*255+.5).astype(np.uint8).reshape(TEX,TEX,-1).squeeze()).save(f'{OUT}/{n}.png')
 save(srgb(C*(.45+.55*ao[:,None])),'gorilla_bodyguard_basecolor');save(im['NORMAL'],'gorilla_bodyguard_normal');save(np.c_[ao,R,Mt],'gorilla_bodyguard_orm')
 flat=np.array([(40,60,200),(255,255,255),(200,30,30),(160,110,70),(20,20,20),(255,200,0),(0,0,0),(60,140,60),(230,150,110),(0,220,220)])/255.
-L2=lab.copy();L2[isH]=np.where(face[isH]>.5,8,7);L2[eye]=9;idc=flat[L2];idc[~hit]=0;save(idc,'gorilla_bodyguard_material_map')
+L2=lab.copy();L2[isH]=np.where(face[isH]>.5,8,7);L2[eye]=9;idc=flat[L2];idc[~hit]=0;idc[GP]=(1,.4,.75);save(idc,'gorilla_bodyguard_material_map')
 p=N.nodes['Principled BSDF']
 def tex(n,nc):
     t=N.nodes.new('ShaderNodeTexImage');t.image=bpy.data.images.load(f'{OUT}/gorilla_bodyguard_{n}.png');t.image.colorspace_settings.name='Non-Color' if nc else 'sRGB';return t
 N.links.new(tex('basecolor',0).outputs[0],p.inputs[0]);k=N.nodes.new('ShaderNodeNormalMap');N.links.new(tex('normal',1).outputs[0],k.inputs['Color']);N.links.new(k.outputs[0],p.inputs['Normal'])
 sp=N.nodes.new('ShaderNodeSeparateColor');N.links.new(tex('orm',1).outputs[0],sp.inputs[0]);N.links.new(sp.outputs[1],p.inputs['Roughness']);N.links.new(sp.outputs[2],p.inputs['Metallic'])
 # sunglasses, a separate item
-gm=bpy.data.materials.new('glasses_black');gm.use_nodes=True;q=gm.node_tree.nodes['Principled BSDF'];q.inputs[0].default_value=(.006,.006,.008,1);q.inputs['Roughness'].default_value=.08
+gm=m
 gv,gf=[],[]
 def strip(pts,th):                         # pts: (x,y,zlow,zhigh) along the lens
     o=len(gv)
@@ -96,7 +103,8 @@ for sg in (1,-1):
 strip([(-1.1,cv(1)+.02,.9,1.7),(1.1,cv(1)+.02,.9,1.7)],.4)
 G=mk('gorilla_sunglasses',np.array(gv)*HS+HO,np.array(gf));G.data.materials.append(gm);b=bmesh.new();b.from_mesh(G.data);bmesh.ops.recalc_face_normals(b,faces=b.faces);b.to_mesh(G.data);b.free()
 for f in G.data.polygons:f.use_smooth=False
-G.data.uv_layers.new()
+g=G.data.uv_layers.new(name='UVMap').data;X=np.array([G.data.vertices[l.vertex_index].co[:] for l in G.data.loops]);X=(X-X.min(0))/np.ptp(X,0)
+for l,x in zip(g,X):l.uv=((gx+(x[0]*2-1)*(gr-2))/TEX,1-(gy+(1-x[2]*2)*(gr-2))/TEX)
 for o in (hiB,hiH): bpy.data.objects.remove(o)
 def tri(o): o.data.calc_loop_triangles();return len(o.data.loop_triangles)
 rep={}

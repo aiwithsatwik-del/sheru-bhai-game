@@ -161,7 +161,46 @@ def hair_vertices(ob, d, root):
     return hit / np.maximum(tot, 1) > .5
 
 
+def sample(points, v, f, W):
+    """Weights at the closest place on another skinned mesh."""
+    from mathutils.bvhtree import BVHTree
+    from mathutils.interpolate import poly_3d_calc
+    v = [Vector(p) for p in v.tolist()]; t = BVHTree.FromPolygons(v, f.tolist())
+    out = np.zeros((len(points), W.shape[1]), np.float32)
+    for n, p in enumerate(points):
+        q, _, i, _ = t.find_nearest(p); vs = f[i]
+        for j, w in zip(vs, poly_3d_calc([v[j] for j in vs], q)):
+            out[n] += W[j] * w
+    return out
+
+
+def skin_from(ob, rig, d, root):
+    """For bodies made from Sheru's: copy his weights. A separate head shell follows Neck and Head."""
+    s = np.load(os.path.join(root, d["weights_from"])); names = [str(n) for n in s["names"]]
+    P = np.array([v.co for v in ob.data.vertices]); e = neighbours(ob)
+    W = sample([v.co for v in ob.data.vertices], s["v"], s["f"], s["w"])
+    par = np.arange(len(P))                           # vertices joined by edges share a shell
+    while True:
+        m = np.minimum(par[e[:, 0]], par[e[:, 1]]); new = par.copy()
+        np.minimum.at(new, e[:, 0], m); np.minimum.at(new, e[:, 1], m); new = new[new]
+        if (new == par).all():
+            break
+        par = new
+    low = np.full(len(P), 9.); np.minimum.at(low, par, P[:, 2])
+    head = low[par] > d.get("head_shell_above", 9)
+    W = smooth(W, e, 3, ~head)
+    ix = {n: i for i, n in enumerate(names)}; neck, top = d["joints"]["Neck"][1], d["joints"]["Head"][1]
+    up = np.clip((P[head, 2] - neck) / (top - .03 - neck), 0, 1)
+    W[head] = 0; W[head, ix["Head"]] = .5 + .5 * up; W[head, ix["Neck"]] = .5 - .5 * up
+    keep = [n for n in names if n in rig.data.bones]; W = W[:, [ix[n] for n in keep]]
+    print(ob.name, "weights copied, head vertices:", int(head.sum()))
+    ob.parent = rig; ob.modifiers.new("Armature", "ARMATURE").object = rig
+    set_weights(ob, W, keep)
+
+
 def skin_body(ob, rig, d, root):
+    if d.get("weights_from"):
+        return skin_from(ob, rig, d, root)
     activate(rig, (ob,))
     bpy.ops.object.parent_set(type="ARMATURE_AUTO")
     W, names = weights(ob)

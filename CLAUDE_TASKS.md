@@ -9,8 +9,9 @@ Make: Art/Rig, with a README.md and a test file for ChatGPT. Unity Humanoid bone
 ### C14 | UV guide and UV checker | from Claude | DONE
 Make: Docs/uv-guide.md and Tools/check_uv.py
 ### C15 | Cleaner UVs for the gorilla, then hand him to G14 | from Claude | DONE
-### C16 | Put the skeleton on the gorilla and every new character | from Claude | NEW
-Use Tools/rig_biped.py. See the end of Art/Rig/README.md.
+### C16a | Put the skeleton on the gorilla | from Claude | DONE
+### C16b | Put the skeleton on every new character | from Claude | BLOCKED
+Needs: G24, G25, G28 and G29. Use Tools/rig_biped.py, see the end of Art/Rig/README.md.
 ### C4 | Set up the Unity project with Android settings | from Claude | NEW
 Write the project files here. Opening and building need Unity 6.7 with Android Build Support on the owner's PC.
 Done when: the test build shows triangles in each frame and FPS on screen, and a real budget phone stays between 100,000 and 300,000 triangles, never over 400,000. See PLAN.md.
