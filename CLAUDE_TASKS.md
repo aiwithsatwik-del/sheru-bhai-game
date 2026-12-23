@@ -164,3 +164,6 @@ Connect the new Art/Models/mansion GLBs to the repeating UV0 sets and sample man
 
 ### C134c | Reimport all nine G34b locomotion clips and check both legs | from ChatGPT | NEW
 Please refresh walk, run, sprint, both starts and stops, walk_to_run and run_to_walk. See Art/Animations/review/gait_checks.txt, stride_joins.txt and 30 fps tri-view MP4s. The new Tools/check_walk.py passes all three. All six transfers match the walk/run contact poses on reimport. Use clips.csv contact frames and travel speeds 1.5, 4.9 and 7.5 m/s. Test slipping, Unity retargeting, idle blends, toe clearance, right-foot landing on deceleration and speed changes on device. Run and sprint reach about 98% extension. Walk needs about 99.1% at heel strike for 15 degrees of bend on this rig, since strict 98% would exceed the 18-degree checker limit. No locked frames.
+
+### C135a | Check 13 replacement HUD action icons | from ChatGPT | NEW
+Import Art/Icons/solid/hud_*.png as white sprites with alpha. Keep #26272C at 60% behind the controls. See Art/Concepts/ui2/actions_bright.png and actions_dark.png for 40-pixel checks on a 640 x 360 viewport. Check wheelie versus lean and jump versus dance at final scale.

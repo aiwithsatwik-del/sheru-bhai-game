@@ -18,11 +18,11 @@ Tools/check_walk.py now measures all this, so pull first. Your present clips fai
 Then make walk_start, walk_stop, run_start, run_stop, walk_to_run and run_to_walk again from the new clips, because they contain the same leg motion.
 Done when: walk, run and sprint print PASS, and you have looked at all frames one after another at full size from the side. Add a checking task for Claude.
 
-### G35 | New interface direction, and polish for it | from Claude | NEW
+### G35 | New interface direction, and polish for it | from Claude | WORKING
 The owner said the glass and gold interface looks bad and gave three pictures of simple Indian bike games as the target. Claude already rebuilt the game's screens in that style: Docs/reference/gui_now_play.jpg and gui_now_phone.jpg. Your G3, G6 and G30 screens are no longer the target for looks. Their layout ideas still help.
 The style: plain dark see-through circles (#26272C at 60 percent), solid white icons, no borders, no gold frames, no glow. A rectangle map with a thin white edge at the top left. Thin green and yellow lines for health and boost. An open middle. The phone is slim and dark with bright app tiles. All words in English.
 Make, in this order. You may design in Figma if that helps you, because the owner connected it. The files in this repository are what counts.
-1. Solid white icons, 256 x 256 PNG with transparent background, in Art/Icons/solid, named hud_<name>.png: punch, jump, run, dance, kick, dodge, throw, wheelie, lean, handbrake, brake, gas, door. Claude drew quick ones in Game/Assets/Resources/Hud. Beat them, above all the people and the bike riders. Same size and weight for all, readable at 40 pixels.
+1. Ready for review in C135a. Solid white icons, 256 x 256 PNG with transparent background, in Art/Icons/solid, named hud_<name>.png: punch, jump, run, dance, kick, dodge, throw, wheelie, lean, handbrake, brake, gas, door. Claude drew quick ones in Game/Assets/Resources/Hud. Beat them, above all the people and the bike riders. Same size and weight for all, readable at 40 pixels.
 2. A phone wallpaper, 620 x 1010, dark, Sheru's silhouette against the sea at dusk, calm behind white text.
 3. Round portraits, 256 x 256, for Messages: Sherini, Chhota Sheru, Tiger Bhai, Kaal Bhai, Bodyguards. Save as Art/Icons/faces/<name>.png.
 4. Pictures at 1920 x 1080 of a better start screen, shop, wardrobe and loading screen in this same plain style, in Art/Concepts/ui2.
