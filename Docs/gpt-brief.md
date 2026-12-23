@@ -83,7 +83,7 @@ Done when: painted pictures match the kit outlines
 
 - Free-roam 3D game for India, in the style of Indian bike driving games. The player is Sheru Bhai, a proud white lion who walks like a person and wears a white and gold suit.
 - The player walks, rides bikes, drives gold cars and does family quests in a made-up coastal town with an Andhra Pradesh feel.
-- The main family is Sheru, his queen Sherini and their little son Chhota Sheru (చోటా షేరు).
+- The main family is Sheru, his queen Sherini and their little son Chhota Sheru.
 - Telugu is the main language, for both voices and text. Hindi and English come second.
 - Single player first. Multiplayer with text and voice chat comes later.
 - For players aged 13 and over. Cartoon fist fights are allowed, following the fight rules below. No guns, blades, blood, killing, gambling, alcohol or smoking, in the game or in any art.
@@ -94,7 +94,7 @@ Done when: painted pictures match the kit outlines
 
 Theme: family, friendship, style and big-hearted fun. Sheru is a proud, generous show-off, never a criminal.
 
-Every year the town holds the Golden Crown festival (బంగారు కిరీటం). This year the rivals each took one piece of the crown as a dare. Sheru, his family and friends travel through the town and win the pieces back through funny fist fights, races, stunts, dances, puzzles and treasure hunts. Beaten rivals sit down dizzy, then shake hands and join the festival.
+Every year the town holds the Golden Crown festival. This year the rivals each took one piece of the crown as a dare. Sheru, his family and friends travel through the town and win the pieces back through funny fist fights, races, stunts, dances, puzzles and treasure hunts. Beaten rivals sit down dizzy, then shake hands and join the festival.
 
 Popular Sheru Bhai videos also show kidnapping and fake money. We turn those into hide and seek and pranks.
 
@@ -113,32 +113,32 @@ Short missions, fight combos to learn, bike, car and outfit upgrades, hidden col
 
 ## Cast
 
-Use these exact names. The owner chose them. Characters speak Telugu.
+Use these exact names. The owner chose them. Write names in English letters only, and never swap them for Telugu names. The spoken lines and menu text are still Telugu.
 
 Family:
-- Sheru Bhai (షేరు భాయ్), white lion: the hero. Black aviator sunglasses are a separate item he can take off.
-- Sherini (షెరిని), white lioness: his queen, clever and confident.
-- Chhota Sheru (చోటా షేరు), lion cub: their cheeky son.
+- Sheru Bhai, white lion: the hero. Black aviator sunglasses are a separate item he can take off.
+- Sherini, white lioness: his queen, clever and confident.
+- Chhota Sheru, lion cub: their cheeky son.
 
 Friends:
-- Tiger Bhai (టైగర్ భాయ్), Bengal tiger man: Sheru's best friend. Rides beside him in team races.
-- Raja Bhai (రాజా భాయ్), golden lion man: Royal friend. Lends rare cars and hosts grand events.
-- Black Sheru (బ్లాక్ షేరు), lion man: Sheru's twin brother. Cool, quiet and the best night rider.
-- Bandru Bhai (బంద్రు భాయ్), brown monkey man: Comic sidekick. Teaches the player tricks and stunts.
-- Lomri Bhai (లోమ్రీ భాయ్), red fox man: Clever planner. Gives clues, maps and auctions.
-- Kannan (కణ్ణన్), elephant man: Sheru's driver and right hand. Always hungry.
-- Gorilla Bodyguards (గొరిల్లా బాడీగార్డ్స్), gorilla man: They guard the gate and the convoy. They never speak, but they love to dance.
+- Tiger Bhai, Bengal tiger man: Sheru's best friend. Rides beside him in team races.
+- Raja Bhai, golden lion man: Royal friend. Lends rare cars and hosts grand events.
+- Black Sheru, lion man: Sheru's twin brother. Cool, quiet and the best night rider.
+- Bandru Bhai, brown monkey man: Comic sidekick. Teaches the player tricks and stunts.
+- Lomri Bhai, red fox man: Clever planner. Gives clues, maps and auctions.
+- Kannan, elephant man: Sheru's driver and right hand. Always hungry.
+- Gorilla Bodyguards, gorilla man: They guard the gate and the convoy. They never speak, but they love to dance.
 
 Rivals, proud and funny. Each one has a cartoon boss fight plus the challenge shown:
-- Kaal Bhai (కాల్ భాయ్), lion man: Main rival, a black-maned lion. Wants Sheru's crown. Challenge: the final race and roar contest.
-- Bhalu Don (భాలు డాన్), brown bear man: Huge and grumpy, with a soft heart. Challenge: tug of war and honey-pot delivery.
-- Dog Don (డాగ్ డాన్), bulldog man: Loud but easily scared. Challenge: staring contests and slow-bike races.
-- Bhainsa Don (భైంసా డాన్), water buffalo man: Fills the bazaar with fake sweets and toy coins. Challenge: spot the fakes.
-- Black Panther (బ్లాక్ పాంథర్), dark leopard woman: Hides Sheru's gold trophies as a prank. Challenge: night chase and treasure hunt.
-- Sultan Don (సుల్తాన్ డాన్), peacock man: Show-off who thinks he is the real king. Challenge: car decoration and dance-off against Raja Bhai.
-- Kalu (కాలు), grey wolf man: Kaal Bhai's fast young helper. Challenge: beach sprint and bike stunts.
-- Vicky (విక్కీ), spotted hyena man: Trickster who swaps road signs. Challenge: puzzles and mazes.
-- Muthalali Raghavan (ముతలాలి రాఘవన్), crocodile man: Greedy shopkeeper who locks the bridge. Challenge: boat race and helping villagers get their things back.
+- Kaal Bhai, lion man: Main rival, a black-maned lion. Wants Sheru's crown. Challenge: the final race and roar contest.
+- Bhalu Don, brown bear man: Huge and grumpy, with a soft heart. Challenge: tug of war and honey-pot delivery.
+- Dog Don, bulldog man: Loud but easily scared. Challenge: staring contests and slow-bike races.
+- Bhainsa Don, water buffalo man: Fills the bazaar with fake sweets and toy coins. Challenge: spot the fakes.
+- Black Panther, dark leopard woman: Hides Sheru's gold trophies as a prank. Challenge: night chase and treasure hunt.
+- Sultan Don, peacock man: Show-off who thinks he is the real king. Challenge: car decoration and dance-off against Raja Bhai.
+- Kalu, grey wolf man: Kaal Bhai's fast young helper. Challenge: beach sprint and bike stunts.
+- Vicky, spotted hyena man: Trickster who swaps road signs. Challenge: puzzles and mazes.
+- Muthalali Raghavan, crocodile man: Greedy shopkeeper who locks the bridge. Challenge: boat race and helping villagers get their things back.
 
 Give every character a different outline and main colour, so players can tell them apart on a small screen. Make original designs. Do not copy film, comic or other creators' characters.
 
@@ -162,7 +162,9 @@ UI is one of the two most important things in this game, together with speed on 
 - Walking screen: joystick on the left; punch, kick, dodge, jump, run and camera on the right; phone, music, minimap, gift, wave/dance and lion roar. Show kick, dodge and the health bar only during a fight.
 - Driving screen: left and right on the left; accelerator, brake, handbrake, lean forward and wheelie on the right; exit vehicle, camera view, speed in km/h, minimap, music and phone.
 - Camera replaces the gun from the owner's pictures. Punch stays.
-- Cheat screen: a gold keypad app inside Sheru's phone, with a list of codes the player has found.
+- Sheru's phone: a full phone screen inside the game, with a black and gold home screen and app icons for Dialer, Map, Garage, Camera, Music, Messages and Settings.
+- Dialer app: this is how cheats are typed. It needs a number display, big round 0 to 9 keys with small ABC letters under them, delete, and a green call button. Show calling, cheat on, cheat off and wrong number. Add a tab that lists the cheats the player has found. It must feel like a real phone, but use our own design.
+- There are 200 cheats. Every number is 74378, which spells SHERU on the keys, plus three digits. The full list is in Docs/cheat-codes.md.
 - Telugu first, then Hindi and English. Use a font that shows Telugu joined letters correctly and is free for commercial use. Leave 40% spare width for longer words. Never bake text into images.
 - Test every screen by shrinking it to 640 x 360. If you can't read it, fix it.
 
@@ -187,7 +189,7 @@ UI is one of the two most important things in this game, together with speed on 
 - G3. UI design system, plus the walking, driving and fight screens.
 - G4. Sheets for car_gold_sport and mansion.
 - G5. Sheets for gate_lion, wall_piece, fountain, palm and gorilla_bodyguard.
-- G6. Icons and buttons for the walking, driving, fight and cheat screens.
+- G6. Sheru's phone and the Dialer app, plus icons and buttons for the walking, driving, fight and phone screens.
 - G7. Repeating textures: cream stone, black marble with gold veins, polished gold, road, grass, sand.
 - G8. Sky, colour and lighting target pictures for the mansion and beach road.
 - After G8: paint texture kits as Claude finishes them, choose voice settings, and design the main menu, map, garage, quest, phone and settings screens.

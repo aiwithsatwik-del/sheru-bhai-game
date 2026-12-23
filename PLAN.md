@@ -34,21 +34,6 @@ Go lower whenever the picture looks the same on a phone.
 - Fights: three punches, two kicks, block, dodge, throw, slow-motion finisher, dizzy sit-down.
 - Extra movement: mane, coat, chain and tail move by themselves, with a cheaper version for budget phones.
 
-## Cheat codes
+## Cheats
 
-Typed on a keypad in Sheru's phone. Single player only. They switch off records and rewards for that session, and never work in multiplayer.
-
-| Code | What it does |
-|---|---|
-| BANGARAM | Every vehicle turns gold |
-| CHANDAMAMA | Moon gravity |
-| ROCKETBANDI | Super-fast bike |
-| KOTHIJUMP | Giant jumps |
-| PEDDATALA | Everyone has a big head |
-| BUJJI | Sheru becomes tiny |
-| KONDA | Sheru becomes giant |
-| VAANA | Rain and lightning |
-| RATRI | Night time |
-| DANCEDANCE | Everyone nearby dances |
-| GARJANA | Unlimited lion roar |
-| SLOWMO | Slow motion |
+200 cheats, typed as phone numbers in the Dialer app on Sheru's phone. Every number is 74378 (SHERU on the keys) plus three digits. The full list and rules are in `Docs/cheat-codes.md`. The 20 marked "first" go in the first playable build. Single player only.

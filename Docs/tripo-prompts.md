@@ -83,7 +83,7 @@ Single tall coconut palm tree, slightly curved ringed trunk, ten large broad lea
 
 ## Stage 2: family
 
-Sherini and Chhota Sheru are confirmed. Chinni, Thatha and Ammamma are only ideas, so skip them unless you want them. Light size is 10,000 triangles each, and 8,000 for the children.
+Light size is 10,000 triangles for Sherini and 8,000 for Chhota Sheru.
 
 ### Sherini (`sherini`)
 
@@ -95,24 +95,6 @@ Anthropomorphic white lioness woman, full body, standing upright in a symmetrica
 
 ```
 Anthropomorphic white lion cub boy, child proportions, large head, full body, standing upright in a symmetrical A-pose, arms away from body, five separate fingers, big mischievous amber eyes, cheeky smile, small fluffy cream mane tuft, small cream suit jacket with gold embroidery over a white t-shirt, thin gold chain with lion pendant, cream trousers, white sneakers, realistic, friendly game character, clean topology, PBR materials
-```
-
-### Chinni, daughter (`chinni`)
-
-```
-Anthropomorphic white lion cub girl, child proportions, full body, standing upright in a symmetrical A-pose, arms away from body, five separate fingers, bright clever amber eyes, small orange flower behind one ear, yellow and gold knee-length kurta over full-length leggings, white sneakers, realistic, friendly game character, clean topology, PBR materials
-```
-
-### Thatha, grandfather (`thatha`)
-
-```
-Anthropomorphic elderly lion man, full body, standing upright in a symmetrical A-pose, arms away from body, five separate fingers, long silver grey mane in large solid clumps, kind wrinkled face, round gold glasses, white cotton shirt, white dhoti with gold border, brown sandals, realistic, friendly game character, clean topology, PBR materials
-```
-
-### Ammamma, grandmother (`ammamma`)
-
-```
-Anthropomorphic elderly lioness woman, full body, standing upright in a symmetrical A-pose, arms away from body, five separate fingers, soft greying fur, warm smile, dark green silk saree with gold border wrapped close to the body, full blouse, simple gold jewellery, sandals, realistic, friendly modest game character, clean topology, PBR materials
 ```
 
 ## Stage 2: friends and bodyguards

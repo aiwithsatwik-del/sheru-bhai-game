@@ -14,5 +14,5 @@ Needs: Unity 6.7 with Android Build Support on the owner's PC
 Needs: Incoming/Models/sheru_high.glb
 ### C6 | Walking, bike and car driving | from Claude | BLOCKED
 Needs: C4
-### C7 | Cheat codes and phone keypad | from Claude | BLOCKED
-Needs: C4, G3
+### C7 | Dialer app and the first 20 cheats | from Claude | BLOCKED
+Needs: C4, G6
