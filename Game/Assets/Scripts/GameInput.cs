@@ -165,7 +165,7 @@ namespace SheruBhai
 #if ENABLE_INPUT_SYSTEM
         static readonly Key[] keys =
         {
-            Key.W, Key.A, Key.S, Key.D, Key.E, Key.Q, Key.F, Key.G, Key.R, Key.C, Key.V, Key.Tab, Key.Space, Key.LeftShift
+            Key.W, Key.A, Key.S, Key.D, Key.E, Key.Q, Key.F, Key.G, Key.R, Key.C, Key.V, Key.X, Key.Tab, Key.Space, Key.LeftShift
         };
         static bool Held(K k) => Keyboard.current != null && Keyboard.current[keys[(int)k]].isPressed;
         static bool Pressed(K k) => Keyboard.current != null && Keyboard.current[keys[(int)k]].wasPressedThisFrame;

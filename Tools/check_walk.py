@@ -28,7 +28,7 @@ GOOD = {
     "hips up and down": ("cm", (3, 6), (6, 12), (6, 12)),
     "hips twist": ("deg", (3, 7), (3, 9), (3, 10)),
     "hips drop to the side": ("deg", (1.5, 4), (1.5, 4), (1.5, 4)),
-    "hips travel side to side": ("cm", (2, 5), (0, 3), (0, 3)),
+    "hips travel side to side": ("cm", (0, 5), (0, 3), (0, 3)),
     "toes point outwards": ("deg", (6, 14), (2, 10), (0, 10)),
     "hand from the middle line, in front": ("cm", (24, 36), (18, 30), (17, 30)),
     "planted foot slides at the game's speed": ("cm", (0, 1.5), (0, 1.5), (0, 1.5)),

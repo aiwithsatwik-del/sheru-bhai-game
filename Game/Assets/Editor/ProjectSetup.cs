@@ -54,7 +54,7 @@ namespace SheruBhai.EditorTools
                 var picture = Path.GetFullPath("../Art/Concepts/final_" + name + ".png");
                 if (File.Exists(picture)) File.Copy(picture, "Assets/Resources/Garage/" + name + ".png", true);
             }
-            foreach (var name in new[] { "car_white_gold", "car_lambo" })
+            foreach (var name in new[] { "car_white_gold", "car_roadster" })
             {
                 var picture = Path.GetFullPath("../Art/Kits/" + name + "/preview.png");
                 if (File.Exists(picture)) File.Copy(picture, "Assets/Resources/Garage/" + name + ".png", true);
