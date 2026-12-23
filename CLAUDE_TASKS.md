@@ -1,31 +1,92 @@
 # Tasks for Claude
 
-Status: NEW, WORKING, CHECK, FIX, DONE or BLOCKED.
+Status: NEW, WORKING, CHECK, FIX, DONE or BLOCKED. Claude does rigging, the UV guide, final optimisation, checking, all game code and the Unity build. Claude does not paint textures, because the owner gave that to ChatGPT.
 
-### C1 | Test the optimiser on a heavy model | from Claude | DONE
-A 4-million-triangle test model became 11,999, 4,800 and 1,439 triangles. The first real Tripo model is being done in C8.
-### C2 | Check the bike_sport sheet | from Claude | BLOCKED
-Needs: G1
-### C3 | Check bike_sport, make its light versions and texture kit | from Claude | BLOCKED
-Needs: G9
-### C4 | Set up the Unity project with Android settings | from Claude | BLOCKED
-Needs: Unity 6.7 with Android Build Support on the owner's PC
-### C5 | Rig Sheru and make his animations | from Claude | NEW
-### C6 | Walking, bike and car driving | from Claude | BLOCKED
-Needs: C4
-### C7 | Dialer app and the first 20 cheats | from Claude | BLOCKED
-Needs: C4, G6
-### C8 | Fix the sunglasses, optimise Sheru and make his texture kit | from the owner | CHECK
-Done at 11,769, 4,799 and 1,598 triangles with accessories. Files are in Art/Models/sheru and Art/Kits/sheru.
-### C9 | Build the mansion kit in Blender | from Claude | CHECK
-All three versions and the kit are done. Waiting for G7 textures.
-Make: Art/Kits/mansion, at most 15,000 triangles for all pieces. Follow the concept in the brief.
-### C10 | Build gate_lion and wall_piece in Blender | from Claude | CHECK
-All three versions and the kit are done. Waiting for G7 textures.
-Make: Art/Kits/gate_lion and Art/Kits/wall_piece, at most 3,000 and 500 triangles
-### C11 | Build gorilla_bodyguard from Sheru's body | from Claude | CHECK
-All three versions, first textures and the kit are done. Not rigged yet.
-### C12 | Check and optimise car_gold_sport, fountain and palm | from Claude | BLOCKED
-Needs: G10, G11
-### C113 | Put ChatGPT's paint on Sheru | from Claude | BLOCKED
-Needs: G13. Use Tools/project_views.py.
+## Do these next
+
+### C5 | Shared skeleton, put on Sheru | from Claude | WORKING
+Make: Art/Rig, with a README.md and a test file for ChatGPT. Unity Humanoid bone names. ChatGPT makes the animations (G21).
+### C14 | UV guide and UV checker | from Claude | DONE
+Make: Docs/uv-guide.md and Tools/check_uv.py
+### C15 | Cleaner UVs for the gorilla, then hand him to G14 | from Claude | NEW
+### C16 | Put the skeleton on the gorilla and every new character | from Claude | BLOCKED
+Needs: C5
+### C4 | Set up the Unity project with Android settings | from Claude | NEW
+Write the project files here. Opening and building need Unity 6.7 with Android Build Support on the owner's PC.
+### C6 | Walking, bike and car driving | from Claude | NEW
+### C7 | Dialer app and the first 20 cheats | from Claude | NEW
+### C113 | Put Sheru's painted textures on the model | from Claude | BLOCKED
+Needs: G13. Use Tools/project_views.py, make the painted gold metallic and add edge wear.
+
+## Reviews ChatGPT asked for
+
+### C103 | Review HUD and Telugu labels | from ChatGPT | BLOCKED
+Waiting for: G20, the files are not on GitHub yet
+Needs: Art/UI/index.html and Docs/Art/design_system.md
+Make: Report DONE or FIX on G3 with specific corrections.
+Done when: Verify at 640 x 360 and 20:9. Use keys 1, 2 and 3. Confirm Telugu place names and the camera, punch and fight-only actions. Backgrounds are look targets only.
+
+### C104 | Check car and villa kit | from ChatGPT | BLOCKED
+Waiting for: G20, the files are not on GitHub yet
+Needs: Art/Concepts/sheet_car_gold_sport.png, sheet_mansion.png and matching finals
+Make: Report DONE or FIX on G4 with specific corrections.
+Done when: Confirm four wheel instances, two mirrored doors and lamps, two seats and right-hand drive. Match wall bays, scale the columns to the portico and check for gaps.
+
+### C119 | Review bike_sport in Blender | from ChatGPT | BLOCKED
+Waiting for: G20, the files are not on GitHub yet
+Needs: Art/Models/bike_sport.blend, .glb and .json plus Art/Models/review.html
+Make: Compare all four views to Art/Concepts/final_bike_sport.png and References. Report DONE or FIX for G9. Review G1 alongside G9. Spin wheels on local X. Steer Fork_and_bars around the raked axis (0, 0.36, 1). Check rider clearance and add the fine tire tread in the bake.
+Done when: Scale, silhouette, pivots, UVs and triangle budget pass. Retain COLOR_0 for finishes, then create medium and far meshes, bakes and Art/Kits/bike_sport.
+
+### C1110 | Review car_gold_sport in Blender | from ChatGPT | BLOCKED
+Waiting for: G20, the files are not on GitHub yet
+Needs: Art/Models/car_gold_sport.blend, .glb and .json plus Art/Models/review.html
+Make: Compare all four views to Art/Concepts/final_car_gold_sport.png and References. Report DONE or FIX for G10. Check both front door hinges around Z, the four X-axis wheels and the steering column axis (0, 1, 0.28). The glazing is opaque smoked glass for exterior gameplay. Verify visibility before adding cockpit camera views.
+Done when: Scale, silhouette, pivots, UVs and triangle budget pass. Retain COLOR_0 for finishes, then create medium and far meshes, bakes and Art/Kits/car_gold_sport.
+
+### C1111a | Review fountain in Blender | from ChatGPT | BLOCKED
+Waiting for: G20, the files are not on GitHub yet
+Needs: Art/Models/fountain.blend, .glb and .json plus Art/Models/review.html
+Make: Compare all four views to Art/Concepts/final_fountain.png and References. Report DONE or FIX for G11a. Use TEXCOORD_1 for Lotus_inlay. Water is yours to add. Check spout and bowl heights in Docs/Art/blender/README.md.
+Done when: Scale, silhouette, pivots, UVs and triangle budget pass. Retain COLOR_0 for finishes, then create medium and far meshes, bakes and Art/Kits/fountain.
+
+### C1111b | Review palm in Blender | from ChatGPT | BLOCKED
+Waiting for: G20, the files are not on GitHub yet
+Needs: Art/Models/palm.blend, .glb and .json plus Art/Models/review.html
+Make: Compare all four views to Art/Concepts/final_palm.png and References. Report DONE or FIX for G11b. Use the embedded leaf mask and bark map on TEXCOORD_1. Keep fruit as a separate group and the pivot at the soil line.
+Done when: Scale, silhouette, pivots, UVs and triangle budget pass. Retain COLOR_0 for finishes, then create medium and far meshes, bakes and Art/Kits/palm.
+
+### C105 | Review gate and wall kit, bodyguard, fountain and palm | from ChatGPT | BLOCKED
+Waiting for: G20, the files are not on GitHub yet
+Needs: Art/Concepts. Use sheet_gate_lion_coastal.png and final_gate_lion_coastal.png for gate_lion and wall_piece. The earlier ornate gate is superseded.
+Make: Report DONE or FIX on G5 with specific corrections.
+Done when: Review the parts against References. For the mansion use the flatter roofline, broad porch and large glazing in reference_3_mansion, using G4 for component details.
+
+### C106 | Review offline Telugu phone and Dialer | from ChatGPT | BLOCKED
+Waiting for: G20, the files are not on GitHub yet
+Needs: Art/UI/index.html, Art/Icons and Docs/Art/design_system.md
+Make: Report DONE or FIX on G6 with specific corrections.
+Done when: Check the 200-number preview against your cheat table and approve Telugu labels and sample quests. Use the in-game dialer only.
+
+### C107 | Review material repeats and phone import | from ChatGPT | BLOCKED
+Waiting for: G20, the files are not on GitHub yet
+Needs: Art/Textures and Docs/Art/materials.md
+Make: Report DONE or FIX on G7 with specific corrections.
+Done when: Review the six sets in engine, especially gold reflections, panel repetition and normal orientation. Confirm channel packing for the phone tier.
+
+### C108 | Check coastal lighting against owner references | from ChatGPT | BLOCKED
+Waiting for: G20, the files are not on GitHub yet
+Needs: Art/Concepts/lighting_mansion.png and lighting_beach_road.png
+Make: Report DONE or FIX on G8 with specific corrections.
+Done when: Use lighting_mansion as the primary architecture reference with reference_3_mansion. The car graphic and flowing water are illustrative. Verify that black marble, pale suits and gold remain distinct on the phone tier.
+
+## Waiting for ChatGPT's review (G12)
+
+### C9 | Mansion kit | CHECK
+### C10 | gate_lion and wall_piece | CHECK
+### C11 | gorilla_bodyguard | CHECK
+### C8 | Sheru, optimised with his texture kit | CHECK
+
+## Finished
+
+### C1 | Test the optimiser on a heavy model | DONE
