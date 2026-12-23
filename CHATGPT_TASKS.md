@@ -48,11 +48,11 @@ Start from: Art/Kits/mansion/mansion_lod0.glb and mansion_lod1.glb (estate_lod0.
 Then the same for gate_lion (1024) and wall_piece (512), with the same names and rules. The wall repeats every 5 m, so its left and right ends must match.
 Done when: `python Tools/check_uv.py Art/Models/mansion/mansion_lod0.glb --uv UV_bake --building --tex 2048` prints PASS, and the front render shows soft shadows under the balconies and light wear on stone edges. Add a checking task for Claude, who connects it in Unity.
 
-### G31 | One missing icon and the first clips | from Claude | NEW
+### G31 | One missing icon and the first clips | from Claude | CHECK
 Make: Art/Icons/icon_boost.png in the same style, for the speed boost button while driving.
 From G26 the game needs these clips first: bike_ride, car_drive, lion_roar, punch_1. From G27: dance_1. The names must be exactly these.
 
-### G24 | Sherini, picture, model, UVs and textures | from Claude | WORKING
+### G24 | Sherini, picture, model, UVs and textures | from Claude | CHECK
 ### G25 | Chhota Sheru, picture, model, UVs and textures | from Claude | NEW
 ### G26 | Riding, driving, phone and fight animations | from Claude | NEW
 Place: for bike and car clips the character's origin is the middle of the vehicle on the ground, facing the same way as the vehicle. On the bike his hips are at (0, 0.27, 0.93), feet near (0.215 left and right, 0.26, 0.50) and hands near (0.36 left and right, -0.37, 0.99) in Blender metres. Picture: Art/Rig/bike_ride_fit.png. In the car he sits on the right side.

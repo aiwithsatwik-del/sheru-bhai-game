@@ -1,4 +1,5 @@
 const paths={
+boost:'M8 29 22 6H35L26 19H40L16 43L21 29ZM4 14H10M2 21H6',
 dialer:'M7 7l9-2 5 12-6 4q3 8 12 12l4-6 12 5-2 9Q12 45 7 7Z',
 garage:'M4 20L24 5l20 15M8 19v23h32V19M15 42V24h18v18M16 30h16M16 36h16',
 messages:'M6 7h36v27H21L9 43v-9H6ZM14 17h20M14 24h12',
@@ -35,3 +36,4 @@ joystick:'M24 16a8 8 0 1 1 0 16 8 8 0 1 1 0-16M20 8l4-4 4 4M20 40l4 4 4-4M8 20l-
 }
 function icon(k,color='currentColor'){return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke="'+color+'" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"><path d="'+paths[k]+'"/></svg>'}
 if(typeof module!=='undefined')module.exports={paths,icon}
+

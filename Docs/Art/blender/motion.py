@@ -32,6 +32,20 @@ def foot(side,dx=0,dy=0,dz=0,pitch=0,yaw=0):
 def hand(side,curl):
  for digit in ['Index','Middle','Ring','Little']:
   turn(side+digit+'Proximal',curl);turn(side+digit+'Intermediate',curl*.94)
+def reach(side,s,target):
+ # Solve the shoulder and elbow rotations in armature space with an outward elbow pole.
+ from mathutils import Euler
+ upper,lower=pose[side+'UpperArm'],pose[side+'LowerArm']
+ a=upper.head.copy();d=target-a;h=min(d.length,upper.length+lower.length-.002);d.normalize()
+ pole=Vector((s*.61,.6,-1));pole=(pole-d*pole.dot(d)).normalized()
+ v=(upper.length**2-lower.length**2+h*h)/(2*h)
+ elbow=a+d*v+pole*max(0,upper.length**2-v*v)**.5
+ for bone,end in ((upper,elbow),(lower,a+h*d)):
+  m=bone.matrix.copy();delta=(bone.tail-bone.head).rotation_difference(end-bone.head)
+  mat=delta.to_matrix().to_4x4()@m;mat.translation=m.translation
+  bone.matrix=mat;bone.keyframe_insert('rotation_euler',frame=f)
+  bpy.context.view_layer.update()
+
 def clip(name,n,loop,spd,events):
  global pose,f
  bpy.ops.wm.open_mainfile(filepath=str(source),load_ui=False)
@@ -86,6 +100,36 @@ def clip(name,n,loop,spd,events):
     v=arch(t,0,.21,.52) if s==d else arch(t,.44,.68,1)
     feet[s]=[0,.075*s*d*v,.091*v,0,d*22*v]
     arms[s][0]+=d*s*17*pulse
+  if name in ('bike_ride','car_drive'):
+   bike=name=='bike_ride'
+   lean=(34 if bike else -5)+1.4*sin(p);twist=1.5*sin(p);sway=1.6*sin(p)
+   rise=(-.087 if bike else -.59)+.004*sin(p*2)
+   nod=-19 if bike else 4;neck=2.6*sin(p-.4)
+   hx=.008*sin(p);pend=11+3*sin(p-.43) if bike else 1
+   for side,s in sides:
+    feet[s]=[s*(.045 if bike else -.118),-.075 if bike else -.747,.391 if bike else .13,0 if bike else 14,0]
+    arms[s]=[15 if bike else 40,0,-6*s,33 if bike else 52,57]
+  if name=='lion_roar':
+   wind=arch(t,0,.21,.35);blast=arch(t,.24,.43,.94);shake=sin(12*p)*blast
+   lean=19*wind-14*blast+1.5*shake;rise=-.035-.145*wind+.021*blast;hx=.008*shake
+   nod=9*wind-16*blast;neck=4*shake;twist=2*shake
+   pend=18*arch(t,.26,.49,.96);mane=-12*blast+4*shake
+   for side,s in sides:arms[s]=[4+41*wind-19*blast,12*s*blast,s*(-14+30*blast+3*shake),16+39*wind+10*blast,20+41*wind-14*blast]
+  if name=='punch_1':
+   wind=arch(t,0,.24,.44);hit=arch(t,.22,.47,.78);guard=arch(t,0,.25,1)
+   lean=2-8*wind+18*hit;rise=-.04-.086*wind-.06*hit
+   twist=-18*wind+31*hit;hx=.05*hit-.03*wind
+   neck=-twist*.61;nod=-lean*.4;pend=15*arch(t,.32,.54,.9)
+   arms[-1]=[3-37*wind+75*hit,-12*hit,14-16*hit,16+57*wind-12*hit,22+43*arch(t,0,.42,1)]
+   arms[1]=[3+24*guard,0,-14+9*guard,16+65*guard,22+33*guard]
+  if name=='dance_1':
+   groove=sin(p*2);beat=sin(p*4)
+   lean=4+3*beat;twist=13*groove;hx=.099*groove;rise=-.098+.044*beat
+   sway=8*groove;nod=-4+4*sin(p*4-.6);neck=-22*groove;pend=8+7*sin(p*4-1.4);mane=5*beat
+   for side,s in sides:
+    q=max(0,-s*groove)**2
+    feet[s]=[s*.05*q,-.095*q,.157*q,-10*q,9*s*q]
+    arms[s]=[20+32*s*groove,23*s,s*(25+29*s*cos(p*2)),52+25*beat,18]
   setkey(pose['Hips'],'location',(hx,rise,hy))
   turn('Hips',lean*.21,-twist*.22,sway*.4)
   turn('Spine',lean*.31,twist*.32,sway*.32);turn('Chest',lean*.36,twist*.53,sway*.28);turn('UpperChest',lean*.12,twist*.37)
@@ -95,6 +139,20 @@ def clip(name,n,loop,spd,events):
    x,y,z,el,curl=arms[s];turn(side+'Shoulder',x*.10,0,s*max(0,z*s)*.22)
    turn(side+'UpperArm',x,y,z);turn(side+'LowerArm',el);turn(side+'Hand',5);hand(side,curl)
    foot(side,*feet[s])
+  if name in ('bike_ride','car_drive'):
+   scene.frame_set(f);bpy.context.view_layer.update()
+   for side,s in sides:
+    reach(side,s,Vector((s*.291,-.568,.959)) if bike else Vector((s*.166,-.467,.694+.021*s*sin(p))))
+  if name=='punch_1' and hit>.01:
+   scene.frame_set(f);bpy.context.view_layer.update()
+   wrist=pose['RightHand'].head.copy()
+   reach('Right',-1,wrist.lerp(Vector((-.16,-.77,1.46)),min(1,hit*1.06)))
+ if loop and name in ('bike_ride','car_drive'):
+  scene.frame_set(0)
+  first={b.name:b.rotation_euler.copy() for b in pose}
+  scene.frame_set(n)
+  for k,v in first.items():
+   if k.endswith(('UpperArm','LowerArm')):setkey(pose[k],'rotation_euler',v)
  buf=io.StringIO()
  with contextlib.redirect_stdout(buf):
   frames=export_clip.save(rig,str(out/('sheru_'+name+'.fbx')),0,n,loop)
@@ -132,6 +190,7 @@ def render_strip(name,n,scene):
  scene.render.filepath=str(review/(name+'.jpg'))
  bpy.ops.render.render(write_still=True)
 spec={'idle':(84,True,0,''),'idle_look_around':(148,True,0,''),'walk':(34,True,1.22,'L0 R17'),'run':(22,True,2.8,'L0 R11'),'sprint':(18,True,4.3,'L0 R9'),'jump_start':(17,False,0,'launch 14'),'jump_air':(16,True,0,''),'jump_land':(19,False,0,'land 5'),'turn_left':(24,False,0,'L12 R24'),'turn_right':(24,False,0,'R12 L24')}
+spec.update(bike_ride=(60,True,0,'rider origin 0.15 m aft of vehicle centre'),car_drive=(72,True,0,'driver origin on steering axis at x=-0.412 y=0.06'),lion_roar=(60,False,0,'roar 22'),punch_1=(18,False,0,'hit 8'),dance_1=(60,True,0,'L0 R15 L30 R45'))
 try:
  dest=out/'clips.csv';rows={}
  if dest.exists():
@@ -144,4 +203,3 @@ try:
  note('DONE')
 except BaseException:traceback.print_exc(file=log)
 log.close()
-

@@ -124,3 +124,9 @@ The four LOD0 assets use 11,764 / 9,806 / 3,992 / 1,436 triangles. Please check 
 
 ### C132a | Check mansion G32, both LODs and UV name | from ChatGPT | NEW
 Use Art/Models/mansion/mansion_lod{0,1}.glb with Art/Textures/mansion/mansion_bake.png at 2048, linear RGB with sRGB disabled. Sample TEXCOORD_1 for AO, light edge wear and cavity dirt in R, G and B. Keep tex_ materials on TEXCOORD_0. Verify day and night, the balcony, both lions, the door and LOD transitions. Check mansion_entrance.jpg against Unity. The blend has UV_bake and passes by name. The GLB names its second accessor UV_bake, but Blender imports it as UVMap.001. Both pass on channel 2 as logged in uv_report.txt. Please support this alias in Tools/check_uv.py for GLBs with a verified second set and rerun the literal G32 command.
+
+### C124 | Rig and check Sherini | from ChatGPT | NEW
+Use the shared skeleton with Sherini's proportions. Her one-material body is 8,348 triangles. Check Art/Models/sherini.blend, sherini.glb, the four renders and Art/Textures/sherini. UV test passed with 34 pieces, 62% fill, 9 px spacing, 1.8% stretched area and 0.0% measured overlap. Earrings and lotus clasp are separate. The coat opening is a painted inset and Sheru has no tail control. Please test the hem, tail, shoulders and finger bends before integration. Send FIX for any visible clipping.
+
+### C131 | Check the first playable set | from ChatGPT | NEW
+Use icon_boost.png and bike_ride, car_drive, lion_roar, punch_1 and dance_1 from Art/Animations. All loop endpoints measured 0.00 mm. Reimport confirmed 55 bones. Check rider grip, ground contact, seat alignment and the frame 8 punch in Unity. Rider origin 0.15 m aft of bike centre. Driver at Blender X -0.412 and Y 0.06. The roar uses body movement because the shared skeleton has no jaw control. G26 and G27 remain open for additional clips.
