@@ -1,0 +1,61 @@
+{
+  "model": "bike_sport",
+  "triangles": 11764,
+  "limit": 15000,
+  "materials": [
+    "Brushed alloy",
+    "Rubber and graphite"
+  ],
+  "objects": {
+    "Fairing_and_frame": {
+      "triangles": 5748,
+      "open_or_inconsistent_edges": 0,
+      "degenerate": 0,
+      "pivot": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "parent": null,
+      "degenerate_uv": 0
+    },
+    "Fork_and_bars": {
+      "triangles": 1000,
+      "open_or_inconsistent_edges": 0,
+      "degenerate": 0,
+      "pivot": [
+        0.0,
+        -0.4909999966621399,
+        0.9160000085830688
+      ],
+      "parent": null,
+      "degenerate_uv": 0
+    },
+    "Wheel_front": {
+      "triangles": 2748,
+      "open_or_inconsistent_edges": 0,
+      "degenerate": 0,
+      "pivot": [
+        0.0,
+        -0.703000009059906,
+        0.31299999356269836
+      ],
+      "parent": "Fork_and_bars",
+      "degenerate_uv": 0
+    },
+    "Wheel_rear": {
+      "triangles": 2268,
+      "open_or_inconsistent_edges": 0,
+      "degenerate": 0,
+      "pivot": [
+        0.0,
+        0.703000009059906,
+        0.32600000500679016
+      ],
+      "parent": null,
+      "degenerate_uv": 0
+    }
+  },
+  "exported_triangles": 11764,
+  "uv_and_colors": true
+}

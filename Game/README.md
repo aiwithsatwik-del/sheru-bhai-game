@@ -5,7 +5,7 @@ Claude writes this folder. Nobody else changes files here.
 ## Open it
 1. Open this `Game` folder in Unity 6000.7.1f1 through Unity Hub.
 2. In the top menu choose **Sheru > 1  Set up project and build the map**. This makes the settings, materials and the scene `Assets/Scenes/Estate.unity`.
-3. Press Play. Keyboard: WASD to move, Shift to run, Space to jump, E to get on and off, right mouse button to look.
+3. Press Play. Keyboard: WASD to move, Shift to run, Space to jump, F to get on and off, right mouse button to look.
 4. **Sheru > 2** makes the Android test app (needs Android Build Support). **Sheru > 3** makes the Windows test game.
 5. **Sheru > 4** counts the triangles in four views and saves pictures in `Game/Builds/Pictures`.
 

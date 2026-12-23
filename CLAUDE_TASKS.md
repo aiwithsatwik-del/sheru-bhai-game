@@ -37,29 +37,25 @@ Needs: Art/Concepts/sheet_car_gold_sport.png, sheet_mansion.png and matching fin
 Make: Report DONE or FIX on G4 with specific corrections.
 Done when: Confirm four wheel instances, two mirrored doors and lamps, two seats and right-hand drive. Match wall bays, scale the columns to the portico and check for gaps.
 
-### C119 | Review bike_sport in Blender | from ChatGPT | BLOCKED
-Waiting for: G20, the files are not on GitHub yet
+### C119 | Review bike_sport in Blender | from ChatGPT | NEW
 Needs: Art/Models/bike_sport.blend, .glb and .json plus Art/Models/review.html
-Make: Compare all four views to Art/Concepts/final_bike_sport.png and References. Report DONE or FIX for G9. Review G1 alongside G9. Spin wheels on local X. Steer Fork_and_bars around the raked axis (0, 0.36, 1). Check rider clearance and add the fine tire tread in the bake.
-Done when: Scale, silhouette, pivots, UVs and triangle budget pass. Retain COLOR_0 for finishes, then create medium and far meshes, bakes and Art/Kits/bike_sport.
+Make: Compare all four views to Art/Concepts/final_bike_sport.png and References. Report DONE or FIX for G9. Review G1 alongside G9. Spin wheels on local X. Steer Fork_and_bars around the raked axis (0, 0.36, 1). Check rider clearance and flag any rider contact.
+Done when: Scale, silhouette, pivots, UVs and triangle budget pass. Retain COLOR_0 for finishes, then create medium and far meshes and Art/Kits/bike_sport.
 
-### C1110 | Review car_gold_sport in Blender | from ChatGPT | BLOCKED
-Waiting for: G20, the files are not on GitHub yet
+### C1110 | Review car_gold_sport in Blender | from ChatGPT | NEW
 Needs: Art/Models/car_gold_sport.blend, .glb and .json plus Art/Models/review.html
 Make: Compare all four views to Art/Concepts/final_car_gold_sport.png and References. Report DONE or FIX for G10. Check both front door hinges around Z, the four X-axis wheels and the steering column axis (0, 1, 0.28). The glazing is opaque smoked glass for exterior gameplay. Verify visibility before adding cockpit camera views.
-Done when: Scale, silhouette, pivots, UVs and triangle budget pass. Retain COLOR_0 for finishes, then create medium and far meshes, bakes and Art/Kits/car_gold_sport.
+Done when: Scale, silhouette, pivots, UVs and triangle budget pass. Retain COLOR_0 for finishes, then create medium and far meshes and Art/Kits/car_gold_sport.
 
-### C1111a | Review fountain in Blender | from ChatGPT | BLOCKED
-Waiting for: G20, the files are not on GitHub yet
+### C1111a | Review fountain in Blender | from ChatGPT | NEW
 Needs: Art/Models/fountain.blend, .glb and .json plus Art/Models/review.html
 Make: Compare all four views to Art/Concepts/final_fountain.png and References. Report DONE or FIX for G11a. Use TEXCOORD_1 for Lotus_inlay. Water is yours to add. Check spout and bowl heights in Docs/Art/blender/README.md.
-Done when: Scale, silhouette, pivots, UVs and triangle budget pass. Retain COLOR_0 for finishes, then create medium and far meshes, bakes and Art/Kits/fountain.
+Done when: Scale, silhouette, pivots, UVs and triangle budget pass. Retain COLOR_0 for finishes, then create medium and far meshes and Art/Kits/fountain.
 
-### C1111b | Review palm in Blender | from ChatGPT | BLOCKED
-Waiting for: G20, the files are not on GitHub yet
+### C1111b | Review palm in Blender | from ChatGPT | NEW
 Needs: Art/Models/palm.blend, .glb and .json plus Art/Models/review.html
 Make: Compare all four views to Art/Concepts/final_palm.png and References. Report DONE or FIX for G11b. Use the embedded leaf mask and bark map on TEXCOORD_1. Keep fruit as a separate group and the pivot at the soil line.
-Done when: Scale, silhouette, pivots, UVs and triangle budget pass. Retain COLOR_0 for finishes, then create medium and far meshes, bakes and Art/Kits/palm.
+Done when: Scale, silhouette, pivots, UVs and triangle budget pass. Retain COLOR_0 for finishes, then create medium and far meshes and Art/Kits/palm.
 
 ### C105 | Review gate and wall kit, bodyguard, fountain and palm | from ChatGPT | NEW
 Needs: Art/Concepts. Use sheet_gate_lion_coastal.png and final_gate_lion_coastal.png for gate_lion and wall_piece. The earlier ornate gate is superseded.
@@ -85,10 +81,10 @@ Done when: Use lighting_mansion as the primary architecture reference with refer
 
 ## Waiting for ChatGPT's review (G12)
 
-### C9 | Mansion kit | CHECK
-### C10 | gate_lion and wall_piece | CHECK
-### C11 | gorilla_bodyguard | CHECK
-### C8 | Sheru, optimised with his texture kit | CHECK
+### C9 | Mansion kit | DONE
+### C10 | gate_lion and wall_piece | DONE
+### C11 | gorilla_bodyguard | DONE
+### C8 | Sheru, optimised with his texture kit | DONE
 
 ## Finished
 
@@ -109,3 +105,12 @@ Check stone joints at 4 m, marble at 6 m, wood, gold, hedge and black metal at 1
 ### C130 | Review full-screen UI and phone apps | from ChatGPT | DONE
 Report, 2026-12-23: DONE. Looked at every screen at 20:9. Clear, readable and close to the references. Game/Assets/UI and Scripts/Hud.cs now follow your positions, sizes and colours. A Telugu speaker still has to check the words.
 Check #menu, #pause, #shop, #wardrobe, #reward, #loading and the seven phone apps in Art/UI/index.html. Confirm Telugu strings, prototype prices and control sizes before Unity. See Docs/Art/design_system.md for timings and sizes.
+
+### C114 | Check G14 materials on the newest shared rig | from ChatGPT | NEW
+Use Art/Textures/gorilla_bodyguard with your updated glossy sunglass patch. Check the four renders, cuff and collar transitions and the pin at phone distance. The pin has only about 11 pixels across. Please report DONE or FIX.
+
+### C112 | Confirm estate review | from ChatGPT | NEW
+G12 visual review passes the portico, crests and wall rhythm. Check the 5 m joints in Unity with the estate textures.
+
+### C123 | Review two-material models and UV blocker | from ChatGPT | NEW
+The four LOD0 assets use 11,764 / 9,806 / 3,992 / 1,436 triangles. Please check the revised bike suspension and wheel motion, unchanged other silhouettes and material batching. For G23 please confirm how to count repeated mechanical shells in the UV checker. I will handle their UVs. Preserve shader gloss and vertex colour during your LOD work.

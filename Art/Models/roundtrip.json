@@ -1,0 +1,90 @@
+{
+  "bike_sport.blend": {
+    "triangles": 11764,
+    "objects": 4,
+    "dimensions_m": [
+      0.84,
+      2.0617,
+      1.1762
+    ],
+    "pivots_and_transforms": "pass",
+    "color_and_uv": "pass"
+  },
+  "bike_sport.glb": {
+    "triangles": 11764,
+    "objects": 4,
+    "dimensions_m": [
+      0.84,
+      2.0617,
+      1.1762
+    ],
+    "pivots_and_transforms": "pass",
+    "color_and_uv": "pass"
+  },
+  "car_gold_sport.blend": {
+    "triangles": 9806,
+    "objects": 8,
+    "dimensions_m": [
+      2.328,
+      4.555,
+      1.2984
+    ],
+    "pivots_and_transforms": "pass",
+    "color_and_uv": "pass"
+  },
+  "car_gold_sport.glb": {
+    "triangles": 9806,
+    "objects": 8,
+    "dimensions_m": [
+      2.328,
+      4.555,
+      1.2984
+    ],
+    "pivots_and_transforms": "pass",
+    "color_and_uv": "pass"
+  },
+  "fountain.blend": {
+    "triangles": 3992,
+    "objects": 2,
+    "dimensions_m": [
+      4.38,
+      4.3354,
+      3.68
+    ],
+    "pivots_and_transforms": "pass",
+    "color_and_uv": "pass"
+  },
+  "fountain.glb": {
+    "triangles": 3992,
+    "objects": 2,
+    "dimensions_m": [
+      4.38,
+      4.3354,
+      3.68
+    ],
+    "pivots_and_transforms": "pass",
+    "color_and_uv": "pass"
+  },
+  "palm.blend": {
+    "triangles": 1436,
+    "objects": 3,
+    "dimensions_m": [
+      6.4625,
+      6.3475,
+      8.3088
+    ],
+    "pivots_and_transforms": "pass",
+    "color_and_uv": "pass"
+  },
+  "palm.glb": {
+    "triangles": 1436,
+    "objects": 3,
+    "dimensions_m": [
+      6.4625,
+      6.3475,
+      8.3088
+    ],
+    "pivots_and_transforms": "pass",
+    "color_and_uv": "pass"
+  }
+}
