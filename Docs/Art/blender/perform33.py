@@ -105,6 +105,7 @@ for n,count,speed in [('walk',32,1.5),('run',20,4.9),('sprint',16,7.5)]:
  add(n,count,True,speed,'L0 R'+str(count//2))
 for k,n in [('walk_start',24),('walk_stop',24),('run_start',16),('run_stop',16),('walk_to_run',24),('run_to_walk',24),('turn_left',30),('turn_right',30)]:add(k,n)
 for k,n,l in [('idle',60,True),('start',30,False),('ride',48,True),('lean_left',48,True),('lean_right',48,True),('brake',30,False),('wheelie',42,True),('get_on',64,False),('get_off',62,False)]:add('bike_'+k,n,l,0,'seat anchor 0.19 m aft')
+for k,ev in {'turn_left':'L15 R28','turn_right':'R15 L28','walk_start':'R15 L24','walk_stop':'R13 L21','run_start':'R13 L16','run_stop':'R9 L11','walk_to_run':'L0 R12 L24','run_to_walk':'L0 R12 L24'}.items():spec[k][3]=ev
 def step(q,s,g,n,spd):
  duty=[.57,.32,.255][g];travel=spd*n/30;L=travel*duty
  x=s*([.075,.048,.043][g]+(.007 if s>0 else 0))
@@ -189,12 +190,12 @@ def transition(a,b,name,t):
    u=t if s==1 else (t+.5)%1
    target=mix(motion(a,t)[1][s],motion(b,t)[1][s],w)
    if s==1:
-    target[1]=mix(left[1]+dist,target[1],ramp(t,.27,.58))
-    target[1]=mix(target[1],right[1]+dist,ramp(t,.73,1))
+    target[1]=mix(left[1]+dist,target[1],ramp(t,.147,.30))
+    target[1]=mix(target[1],right[1]+dist,ramp(t,.969,1))
    else:
     half=sec*(.5*sa+(sb-sa)*.09375)
     strike=.5*(motion(a,.5)[1][s][1]+motion(b,.5)[1][s][1])
-    target[1]=mix(target[1],strike+dist-half,bump(t,.27,.50,.81))
+    target[1]=mix(target[1],strike+dist-half,bump(t,.41,.50,.67))
    legs[s]=target
    arms[s]=mix(motion(a,t)[2][s],motion(b,t)[2][s],w)
    continue
@@ -205,13 +206,14 @@ def transition(a,b,name,t):
    if name=='run_stop' and s>0:lo,hi=.10,.68
    u=sat((t-lo)/(hi-lo));goal=mix(left,right,ease(u))
    goal[2]+=(.145 if 'run' in name else .105)*sin(pi*u)**2
+   goal[2]+=.039*bump(u,.71,.91,1)
    goal[3]+=22*sin(2*pi*u)*sin(pi*u)
   goal[1]+=dist;legs[s]=goal
   arms[s]=mix(A[2][s],B[2][s],w)
   arms[s][0]+=s*25*sin(pi*t)**2
  if a!='idle' and b!='idle':
   body=mix(motion(a,t)[0],motion(b,t)[0],w)
-  body[2]-=.042*sin(pi*t)**2
+  body[2]-=.034*sin(pi*t)**2+.022*bump(t,.08,.238,.38)
   body[5]+=(4 if sb>sa else -3)*sin(pi*t)
  return np.r_[body,dist],legs,arms
 adjust=(.007,-.0328,.0258,0)
@@ -223,6 +225,7 @@ def grip(side,s,amount,lean,t,wide):
  target=V([s*(.326+adjust[0]),-.352-.19+adjust[1],1.024+adjust[2]])
  if amount<1:
   bone(side+'UpperArm');free=pos(side+'UpperArm')+V([s*.115,-.12,-.50])
+  if s<0:free[2]+=.294*bump(t,0,.255,.68)
   target=mix(free,target,amount)
   target[0]+=s*.12*sin(pi*amount);target[2]+=.13*sin(pi*amount)
  err=solve(side+'UpperArm',side+'LowerArm',side+'Hand',target,V([s*.95,.82,-.68]))
@@ -267,26 +270,28 @@ def riding(name,t):
  core(hip,side*5,-2*side,lean,-side*6,side*8+.64*phase,side*14,1.3*sin(p-.63)+fly*1.6,1)
  errs=[]
  for k,s in sides:
-  footpos=V([s*fit[0]-(.007 if s==1 else 0),fy,fit[1]-(.001 if s==1 else 0)])
+  footpos=V([s*fit[0]-(.007 if s==1 else 0),fy,fit[1]-(.0008 if s==1 else -.00025)])
   pitch=pivotangle;yaw=fit[4]*s;pole=V([s*(fit[3]+.85*idle*(s==1)),-1.,.06])
+  if s<0:footpos[2]+=.0027*idle
   if s==1:
    footpos=mix(footpos,V([.468,.058,.182]),idle)
    footpos[0]+=.092*sin(pi*idle);footpos[2]+=.072*sin(pi*idle)
    pitch=mix(pitch,19,idle)
    if mount<1:
-    pitch*=ramp(mount,.62,.94)
-    footpos=mix(V([.785,.103,.105]),footpos,ramp(mount,.55,.95))
-    footpos[2]+=.477*bump(mount,.17,.48,.95)
-    footpos[0]-=.245*bump(mount,.23,.54,.94)
+    pitch=mix(0,pivotangle,ramp(mount,0,.225))+18.544*ramp(mount,.695,.96)
+    peg=V([.326,.035,.523])
+    footpos=mix(mix(V([.785,.103,.105]),peg,ramp(mount,0,.221)),footpos,ramp(mount,.684,.965))
+    footpos[2]+=.108*bump(mount,0,.13,.218)+.047*bump(mount,.682,.748,.854)
+    footpos[0]+=.113*bump(mount,.035,.112,.21)+.083*bump(mount,.68,.789,.948)
   elif mount<1:
    footpos=V([key(mount,(0,.468),(.23,.468),(.38,.717),(.55,.02),(.7,-.448),(.9,-fit[0]),(1,-fit[0])),
    key(mount,(0,.033),(.24,.033),(.44,.59),(.56,.789),(.75,.49),(.92,fy),(1,fy)),
-   key(mount,(0,.105),(.21,.105),(.4,1.00),(.50,1.263),(.64,1.248),(.78,.84),(.92,fit[1]),(1,fit[1]))])
+   key(mount,(0,.105),(.21,.105),(.4,1.00),(.50,1.263),(.64,1.248),(.78,.84),(.92,fit[1]+.00295),(1,fit[1]+.00295))])
    pitch=pivotangle*ramp(mount,.30,.82)+9*lift
    pole=V([-1.05*lift-1.09+3.0*bump(mount,.04,.255,.463),-1.,1.24*lift])
   errs.append(foot(k,footpos,pitch,yaw,pole))
-  amt=ramp(mount,.18,.755) if s==1 else ramp(mount,.31,.79)
-  errs.append(grip(k,s,amt,lean,t,load))
+  amt=ramp(mount,.16,.755) if s==1 else ramp(mount,.105,.885)
+  errs.append(grip(k,s,amt,lean,mount,load))
  return [0.,0.,*errs]
 def make(name):
  global world
