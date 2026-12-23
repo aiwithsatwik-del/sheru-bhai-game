@@ -443,25 +443,47 @@ namespace SheruBhai.EditorTools
             return lamps.ToArray();
         }
 
-        /// <summary>One small picture of the estate that gold and glass reflect. It costs nothing while playing.</summary>
+        /// <summary>
+        /// Pictures of the surroundings that gold, marble, glass, cars and the bike reflect. They are made once here,
+        /// so they cost almost nothing while playing. The first one is also used everywhere outside the other areas.
+        /// </summary>
         static void Reflections()
         {
-            var o = new GameObject("Picture camera");
-            var c = o.AddComponent<Camera>();
-            c.transform.position = new Vector3(0, 2.4f, 24);
-            var cube = new Cubemap(128, TextureFormat.RGBA32, true);
-            if (c.RenderToCubemap(cube))
+            Texture first = null;
+            foreach (var (name, at, centre, size) in new[]
             {
-                cube.SmoothEdges(4);
-                cube.Apply(true);
-                const string path = Made + "estate_reflection.asset";
-                AssetDatabase.DeleteAsset(path);
-                AssetDatabase.CreateAsset(cube, path);
-                RenderSettings.defaultReflectionMode = DefaultReflectionMode.Custom;
-                RenderSettings.customReflectionTexture = cube;
+                ("plaza", new Vector3(0, 2.6f, 22), new Vector3(0, 9, 22), new Vector3(110, 26, 52)),
+                ("coast", new Vector3(0, 2.6f, RoadZ), new Vector3(0, 12, RoadZ), new Vector3(620, 32, 44))
+            })
+            {
+                var o = new GameObject("Reflections " + name);
+                o.transform.position = at;
+                var probe = o.AddComponent<ReflectionProbe>();
+                probe.mode = ReflectionProbeMode.Custom;
+                probe.renderDynamicObjects = true;
+                probe.resolution = 256;
+                probe.hdr = true;
+                probe.nearClipPlane = .3f;
+                probe.farClipPlane = 420;
+                probe.center = centre - at;
+                probe.size = size;
+                probe.boxProjection = name == "plaza";            // windows and gold line up with what is really in front of them
+                probe.blendDistance = 4;
+                string path = Made + "reflection_" + name + ".exr";
+                if (!Lightmapping.BakeReflectionProbe(probe, path))
+                {
+                    Debug.LogWarning("SHERU: the reflection picture " + name + " needs a graphics card, so gold will look plain");
+                    Object.DestroyImmediate(o);
+                    continue;
+                }
+                AssetDatabase.ImportAsset(path);
+                probe.customBakedTexture = AssetDatabase.LoadAssetAtPath<Texture>(path);
+                first = first != null ? first : probe.customBakedTexture;
             }
-            else Debug.LogWarning("SHERU: the reflection picture needs a graphics card, so gold will look plain");
-            Object.DestroyImmediate(o);
+            if (first == null) return;
+            RenderSettings.defaultReflectionMode = DefaultReflectionMode.Custom;
+            RenderSettings.customReflectionTexture = first;
+            RenderSettings.reflectionIntensity = 1;
         }
 
         static Texture2D MapPicture()
@@ -763,9 +785,9 @@ namespace SheruBhai.EditorTools
                     m.SetFloat("_ShoreZ", 98);
                     break;
                 // Colours are in the mesh for these. Numbers are from ChatGPT's files.
-                case "brushed alloy": m = Finish(name, .83f, .78f); break;
+                case "brushed alloy": m = Finish(name, .85f, .84f); break;
                 case "rubber and graphite": m = Finish(name, .01f, .36f); break;
-                case "gold paint and alloy": m = Finish(name, .87f, .81f); break;
+                case "gold paint and alloy": m = Finish(name, .92f, .88f); break;
                 case "rubber and leather": m = Finish(name, .03f, .39f); break;
                 case "cream limestone": m = Finish(name, .02f, .49f, "fountain/lotus_inlay"); break;
                 case "gilt bronze": m = Finish(name, .86f, .77f); break;
@@ -807,6 +829,19 @@ namespace SheruBhai.EditorTools
                     var folder = $"Assets/Art/Textures/tex_{(name == "black" ? "black_metal" : name == "paving" ? "cream_stone" : name)}_";
                     if (Pictures(m, folder)) m.SetColor("_BaseColor", Color.white);
                     else if (model != null && Pictures(m, $"Assets/Art/{model}/{model}_")) m.SetColor("_BaseColor", Color.white);
+                    if (name == "glass" || name == "marble")
+                    {
+                        // Polished: these mirror the sky and the garden. The smoothness picture would dull them.
+                        m.DisableKeyword("_METALLICSPECGLOSSMAP");
+                        m.SetTexture("_MetallicGlossMap", null);
+                        m.SetFloat("_Metallic", name == "glass" ? .75f : .12f);
+                        m.SetFloat("_Smoothness", name == "glass" ? .95f : .92f);
+                        if (name == "glass")
+                        {
+                            m.SetTexture("_BaseMap", null);
+                            m.SetColor("_BaseColor", new Color(.58f, .68f, .76f));
+                        }
+                    }
                     if (name == "leaf") m.SetFloat("_Cull", 0);          // thin leaves are seen from both sides
                     if (name == "light")
                     {

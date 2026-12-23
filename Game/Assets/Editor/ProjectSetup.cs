@@ -84,6 +84,8 @@ namespace SheruBhai.EditorTools
                 Set(s, "m_AdditionalLightsPerObjectLimit", i == 0 ? 1 : 2);
                 Set(s, "m_AdditionalLightShadowsSupported", false);
                 Set(s, "m_UseSRPBatcher", true);
+                Set(s, "m_ReflectionProbeBoxProjection", i > 0);
+                Set(s, "m_ReflectionProbeBlending", false);
                 s.ApplyModifiedPropertiesWithoutUndo();
                 EditorUtility.SetDirty(asset);
                 pipelines[i] = asset;
