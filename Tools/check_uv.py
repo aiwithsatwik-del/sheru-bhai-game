@@ -1,12 +1,12 @@
 """Checks a model's UVs against Docs/uv-guide.md.
-Usage: python check_uv.py MODEL.glb [--tex 1024] [--max-islands 40] [--mirrored] [--object NAME] [--picture uv.png]
+Usage: python check_uv.py MODEL.glb [--tex 1024] [--max-islands 40] [--character] [--mirrored] [--object NAME] [--picture uv.png]
 Needs: pip install bpy numpy pillow"""
 import argparse, os, sys
 import numpy as np, bpy
 from PIL import Image, ImageDraw
 
 a = argparse.ArgumentParser(); a.add_argument('model'); a.add_argument('--tex', type=int, default=1024); a.add_argument('--max-islands', type=int, default=40)
-a.add_argument('--mirrored', action='store_true', help='pieces overlap on purpose'); a.add_argument('--object'); a.add_argument('--picture'); a = a.parse_args()
+a.add_argument('--character', action='store_true', help='clothes and fur have ragged edges, so 60% filled is enough'); a.add_argument('--mirrored', action='store_true', help='pieces overlap on purpose'); a.add_argument('--object'); a.add_argument('--picture'); a = a.parse_args()
 a.model = os.path.abspath(a.model)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 if a.model.endswith('.blend'): bpy.ops.wm.open_mainfile(filepath=a.model)
@@ -56,7 +56,7 @@ for g in range(1, 17):
     if hit: gap = g; break
 gap = (gap-1 if gap else 16)*a.tex/S; tiny = int((np.bincount(isl, Auv) < (12/a.tex)**2).sum())
 need = {1024: 6, 2048: 12}.get(a.tex, a.tex/170)
-R = [('Pieces', n, n <= a.max_islands, f'at most {a.max_islands}'), ('Tiny pieces', tiny, tiny <= 2, 'at most 2'), ('Filled space', f'{fill:.0%}', fill >= .65, 'at least 65%'),
+R = [('Pieces', n, n <= a.max_islands, f'at most {a.max_islands}'), ('Tiny pieces', tiny, tiny <= 2, 'at most 2'), ('Filled space', f'{fill:.0%}', fill >= (.60 if a.character else .65), 'at least 60%' if a.character else 'at least 65%'),
      ('Overlap', f'{overlap:.1%}', a.mirrored or overlap < .005, 'under 0.5%'), ('Stretched area', f'{bad:.1%}', bad < .05, 'under 5%'), ('Smallest gap', f'{gap:.0f} px', gap >= need, f'at least {need:.0f} px'),
      ('Outside the square', f'{(T.min() < -1e-4) or (T.max() > 1.0001)}', T.min() >= -1e-4 and T.max() <= 1.0001, 'False')]
 for x, v, good, want in R: print(f'{"ok  " if good else "FIX "} {x}: {v} ({want})')

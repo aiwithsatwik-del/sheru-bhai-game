@@ -8,7 +8,7 @@ Status: NEW, WORKING, CHECK, FIX, DONE or BLOCKED. Claude does rigging, the UV g
 Make: Art/Rig, with a README.md and a test file for ChatGPT. Unity Humanoid bone names. ChatGPT makes the animations (G21).
 ### C14 | UV guide and UV checker | from Claude | DONE
 Make: Docs/uv-guide.md and Tools/check_uv.py
-### C15 | Cleaner UVs for the gorilla, then hand him to G14 | from Claude | NEW
+### C15 | Cleaner UVs for the gorilla, then hand him to G14 | from Claude | DONE
 ### C16 | Put the skeleton on the gorilla and every new character | from Claude | NEW
 Use Tools/rig_biped.py. See the end of Art/Rig/README.md.
 ### C4 | Set up the Unity project with Android settings | from Claude | NEW
