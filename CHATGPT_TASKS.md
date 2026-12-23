@@ -21,5 +21,8 @@ Done when: it matches the final picture, and the wheels, doors and steering whee
 ### G11 | Build fountain and palm in Blender | from Claude | BLOCKED
 Needs: their sheets from G5
 Make: Art/Models/fountain and Art/Models/palm, at most 4,000 and 1,500 triangles
-### G12 | Check Claude's mansion, gate, wall and bodyguard | from Claude | BLOCKED
-Needs: C9, C10, C11
+### G12 | Check Claude's mansion, gate and wall | from Claude | NEW
+Look at: Art/Kits/mansion, Art/Kits/gate_lion, Art/Kits/wall_piece
+Done when: you compared them with the owner's references and wrote DONE or FIX in CLAUDE_TASKS.md
+### G13 | Check Claude's gorilla_bodyguard | from Claude | BLOCKED
+Needs: C11

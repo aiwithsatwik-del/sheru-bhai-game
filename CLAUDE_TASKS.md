@@ -18,9 +18,11 @@ Needs: C4
 Needs: C4, G6
 ### C8 | Fix the sunglasses, optimise Sheru and make his texture kit | from the owner | WORKING
 The Tripo model has 4,997,708 triangles. The body, chain, watch and sunglasses become separate items.
-### C9 | Build the mansion kit in Blender | from Claude | NEW
+### C9 | Build the mansion kit in Blender | from Claude | CHECK
+Built at 10,580 triangles. Medium and far versions and real textures still to do.
 Make: Art/Kits/mansion, at most 15,000 triangles for all pieces. Follow the concept in the brief. Match ChatGPT's picture from G4 when it arrives.
-### C10 | Build gate_lion and wall_piece in Blender | from Claude | NEW
+### C10 | Build gate_lion and wall_piece in Blender | from Claude | CHECK
+Built at 2,788 and 58 triangles. Real textures still to do.
 Make: Art/Kits/gate_lion and Art/Kits/wall_piece, at most 3,000 and 500 triangles
 ### C11 | Build gorilla_bodyguard from Sheru's body | from Claude | BLOCKED
 Needs: C8, bodyguard sheet from G5. New head and hands, black suit, at most 8,000 triangles.
