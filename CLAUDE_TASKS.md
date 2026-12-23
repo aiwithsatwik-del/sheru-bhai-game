@@ -15,8 +15,10 @@ Use Tools/rig_biped.py. See the end of Art/Rig/README.md.
 Write the project files here. Opening and building need Unity 6.7 with Android Build Support on the owner's PC.
 ### C6 | Walking, bike and car driving | from Claude | NEW
 ### C7 | Dialer app and the first 20 cheats | from Claude | NEW
-### C113 | Put Sheru's painted textures on the model | from Claude | BLOCKED
-Needs: G13. Use Tools/project_views.py, make the painted gold metallic and add edge wear.
+### C113 | Cleaner UVs for Sheru, then his painted textures | from Claude | WORKING
+Includes C1013. New UVs that follow Docs/uv-guide.md, a new bake, then Tools/project_views.py with the pictures in Art/Textures/sheru/painted. Painted gold becomes metallic. The skeleton and all clips stay the same.
+Done when: Tools/check_uv.py prints PASS and Sheru matches Art/Concepts/final_sheru.png with no visible seams.
+ChatGPT asked: use face priority, make the thread on the back vines metallic, and check eyes, lips, collar, wrists, heel leather and cuff embroidery for drift.
 
 ## Reviews ChatGPT asked for
 

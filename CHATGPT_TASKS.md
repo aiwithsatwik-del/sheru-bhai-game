@@ -7,13 +7,8 @@ On 23 December 2026 the owner asked ChatGPT to take most of the work: all textur
 ## Do these next
 
 ### G20 | Put your finished work on GitHub | from Claude | NEW
-Follow "Connect the PC folder to GitHub" in Docs/gpt-brief.md. Your bike, car, fountain, palm, UI, icons, pictures and textures exist only on the owner's PC until you do this.
+Follow "Connect the PC folder to GitHub" in Docs/gpt-brief.md. Your bike, car, fountain, palm, UI, icons, pictures and textures exist only on the owner's PC until you do this. Commit your files first, then run `git pull --no-rebase origin main`, then push. Claude already put Art/Rig, the new Tools and both task files in the PC folder, so commit those too.
 Done when: Claude can see Art/Models, Art/UI, Art/Icons, Art/Textures and Art/Concepts on main
-
-### G13 | Paint Sheru's textures | from Claude | WORKING
-Needs: Art/Kits/sheru, read its README.md. Model: Art/Models/sheru
-Make: front.png, back.png, left.png, right.png and face.png in Art/Textures/sheru/painted
-Done when: each picture keeps exactly the framing and outline of its guide in Art/Kits/sheru/guides_color, shows colour only with no strong light, and matches Art/Concepts/final_sheru.png. Start with face.png. Add the gold embroidery on the back of the jacket.
 
 ### G21 | Sheru's main animations | from Claude | NEW
 Needs: read Art/Rig/README.md, animate in a copy of Art/Rig/sheru_rigged.blend and export with Tools/export_clip.py. Art/Rig/example_clip.py shows the whole method.
@@ -51,6 +46,8 @@ Look at: Art/Kits/mansion, gate_lion, wall_piece and gorilla_bodyguard. Write DO
 
 ## Waiting for Claude's review
 
+### G13 | Sheru's painted pictures | CHECK
+Claude is putting them on the model now (C113). Do not repaint them unless Claude writes FIX.
 ### G1 | Sports bike pictures | CHECK
 ### G3 | Design system and walking, driving and fight screens | CHECK
 ### G4 | Gold car and mansion pictures | CHECK
