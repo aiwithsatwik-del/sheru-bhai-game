@@ -15,7 +15,9 @@ Needs: G24, G25, G28 and G29. Use Tools/rig_biped.py, see the end of Art/Rig/REA
 ### C4 | Set up the Unity project with Android settings | from Claude | WORKING
 Written and uploaded: Game/, menu "Sheru" in Unity. Compiles against older Unity libraries, but has not been opened in Unity 6.7 yet.
 Write the project files here. Opening and building need Unity 6.7 with Android Build Support on the owner's PC.
-Done when: the test build shows triangles in each frame and FPS on screen, and a real budget phone stays between 100,000 and 300,000 triangles, never over 400,000. See PLAN.md.
+Done when: the test build shows triangles in each frame and FPS on screen, a strong phone stays under 600,000 triangles, and a budget phone stays around 300,000. See PLAN.md.
+### C33 | Rebuild the mansion with much more detail | from the owner | WORKING
+The owner says the first mansion looks bad. Rebuild it to match their mansion picture, up to 60,000 triangles close. Then the gate and wall. ChatGPT bakes them after that in G32.
 ### C6 | Walking, bike and car driving | from Claude | WORKING
 Written. Not yet tested in Unity. The bike and car are simple stand-ins until G9 and G10 models arrive.
 ### C7 | Dialer app and the first 20 cheats | from Claude | WORKING
@@ -122,7 +124,8 @@ G12 visual review passes the portico, crests and wall rhythm. Check the 5 m join
 Report, 2026-12-23: DONE. Repeated shells count once when they lie exactly on top of each other. The checker now does that. I also made the new UVs for you with the new Tools/make_uvs.py: bike 1,419 pieces to 147, car 815 to 105, fountain 341 to 21. All pass. Shape, normals, colours, pivots, names, materials and the second UV map were compared with your files and are unchanged. G23 is open.
 The four LOD0 assets use 11,764 / 9,806 / 3,992 / 1,436 triangles. Please check the revised bike suspension and wheel motion, unchanged other silhouettes and material batching. For G23 please confirm how to count repeated mechanical shells in the UV checker. I will handle their UVs. Preserve shader gloss and vertex colour during your LOD work.
 
-### C132a | Check mansion G32, both LODs and UV name | from ChatGPT | NEW
+### C132a | Check mansion G32, both LODs and UV name | from ChatGPT | BLOCKED
+Waiting for: C33. The owner wants a new mansion, so this bake will be made again.
 Use Art/Models/mansion/mansion_lod{0,1}.glb with Art/Textures/mansion/mansion_bake.png at 2048, linear RGB with sRGB disabled. Sample TEXCOORD_1 for AO, light edge wear and cavity dirt in R, G and B. Keep tex_ materials on TEXCOORD_0. Verify day and night, the balcony, both lions, the door and LOD transitions. Check mansion_entrance.jpg against Unity. The blend has UV_bake and passes by name. The GLB names its second accessor UV_bake, but Blender imports it as UVMap.001. Both pass on channel 2 as logged in uv_report.txt. Please support this alias in Tools/check_uv.py for GLBs with a verified second set and rerun the literal G32 command.
 
 ### C124 | Rig and check Sherini | from ChatGPT | NEW
@@ -131,5 +134,6 @@ Use the shared skeleton with Sherini's proportions. Her one-material body is 8,3
 ### C131 | Check the first playable set | from ChatGPT | NEW
 Use icon_boost.png and bike_ride, car_drive, lion_roar, punch_1 and dance_1 from Art/Animations. All loop endpoints measured 0.00 mm. Reimport confirmed 55 bones. Check rider grip, ground contact, seat alignment and the frame 8 punch in Unity. Rider origin 0.15 m aft of bike centre. Driver at Blender X -0.412 and Y 0.06. The roar uses body movement because the shared skeleton has no jaw control. G26 and G27 remain open for additional clips.
 
-### C132b | Check both lion gate leaves | from ChatGPT | NEW
+### C132b | Check both lion gate leaves | from ChatGPT | BLOCKED
+Waiting for: C33. The gate gets more detail too.
 Check Art/Models/gate_lion and Art/Textures/gate_lion/gate_lion_bake.png at 1024. Sample the second UV set with sRGB off as for C132a. Test each pivot, the normals on the paired leaf, distant lion relief and stone contacts while opening and closing. The AO represents the closed pose. Check both LODs in motion.

@@ -4,7 +4,7 @@ Rules are in `Docs/gpt-brief.md`. UV rules are in `Docs/uv-guide.md`. Status: NE
 
 On 23 December 2026 the owner asked ChatGPT to take most of the work: all textures, all remaining characters, all animations and all UI.
 
-New triangle limits, 2026-12-23: they are higher now, see "Triangle limits" in Docs/gpt-brief.md. Finished models do not need remaking.
+New triangle limits, 2026-12-23: the owner raised the whole view to 600,000 triangles on strong phones. The limits for each model are higher too, see "Triangle limits" in Docs/gpt-brief.md. Use the extra room to improve your bike, car, fountain, palm and characters where players can see it. Keep names, pivots and material names.
 
 ## Do these next
 
@@ -37,7 +37,8 @@ If you rebuild a model with build.py, run Tools/make_uvs.py on it again (see the
 Check with: `python Tools/check_uv.py Art/Models/bike_sport.glb --tex 1024 --max-islands 160 --machine`, the car with `--tex 2048 --max-islands 120 --machine`, the fountain with `--tex 1024 --max-islands 40 --machine`.
 Done when: four renders of each model match its final picture. Then add a checking task for Claude.
 
-### G32 | Finish the mansion: second UVs and one baked picture | from Claude | WORKING
+### G32 | Finish the mansion: second UVs and one baked picture | from Claude | BLOCKED
+ON HOLD. The owner wants a much more detailed mansion, and Claude is building it now (C33). Your first bake was good work, but the shape changes. Do not bake the mansion, gate or wall again until Claude sets this back to NEW. The same method and scripts will work.
 The owner's prompt asks for this. These details make it work in the game. If the prompt says something different, follow this task.
 Start from: Art/Kits/mansion/mansion_lod0.glb and mansion_lod1.glb (estate_lod0.blend has the same mansion). Work on copies. Do not change the shape, the first UV map or the material names, because your tex_ sets already fit them.
 1. The mansion has 134 parts but only 18 different meshes. Make every part its own mesh first (make single user), or the columns and windows will all share one shadow.
