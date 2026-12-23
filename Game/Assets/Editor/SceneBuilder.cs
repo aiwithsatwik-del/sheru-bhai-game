@@ -590,7 +590,7 @@ namespace SheruBhai.EditorTools
                 bike.frontWheels = new[] { Wheel(visible, new Vector3(0, .32f, .72f), .32f, .13f) };
                 bike.rearWheels = new[] { Wheel(visible, new Vector3(0, .32f, -.68f), .32f, .19f) };
             }
-            bike.seat = Seat(visible, HasClip("bike_ride") ? Vector3.zero : new Vector3(0, -.12f, -.28f));   // riding clips start from the middle of the bike
+            bike.seat = Seat(visible, HasClip("bike_ride") ? new Vector3(0, .02f, -.19f) : new Vector3(0, -.12f, -.28f));   // puts his hands on the bars
             var c = o.AddComponent<CapsuleCollider>();
             c.direction = 2;
             c.radius = .3f;
@@ -622,7 +622,7 @@ namespace SheruBhai.EditorTools
                 car.frontWheels = new[] { Wheel(o.transform, new Vector3(-.82f, .35f, 1.35f), .35f, .24f), Wheel(o.transform, new Vector3(.82f, .35f, 1.35f), .35f, .24f) };
                 car.rearWheels = new[] { Wheel(o.transform, new Vector3(-.82f, .35f, -1.35f), .35f, .27f), Wheel(o.transform, new Vector3(.82f, .35f, -1.35f), .35f, .27f) };
             }
-            car.seat = Seat(o.transform, HasClip("car_drive") ? Vector3.zero : new Vector3(.36f, -.25f, -.1f));    // right side, as in India
+            car.seat = Seat(o.transform, HasClip("car_drive") ? new Vector3(.41f, 0, -.06f) : new Vector3(.36f, -.25f, -.1f));    // right side, as in India
             var c = o.AddComponent<BoxCollider>();
             c.center = new Vector3(0, .72f, 0);
             c.size = new Vector3(1.8f, .74f, 4.2f);
