@@ -168,11 +168,25 @@ def character(name, fbx, maps, files):
     print(name, "copied")
 
 
+def details(name):
+    """Detail pictures for models whose colours are in the mesh."""
+    start = os.path.join(ROOT, "Art/Textures", name, name)
+    if not all(os.path.exists(f"{start}_{k}.png") for k in ("basecolor", "normal", "orm")):
+        return
+    for kind in ("basecolor", "normal"):
+        shutil.copy2(f"{start}_{kind}.png", os.path.join(OUT, name, f"{name}_{kind}.png"))
+    ao, roughness, metallic = np.moveaxis(np.asarray(Image.open(start + "_orm.png").convert("RGB")), 2, 0)
+    mask(os.path.join(OUT, name, name + "_mask.png"), metallic, ao, roughness)
+    print("details", name)
+
+
 def main():
     want = sys.argv[1:] or [*STATIC, *CHARACTERS]
     for n in want:
         if n in STATIC:
             static(n, *STATIC[n])
+            if n in ("bike_sport", "car_gold_sport", "fountain"):
+                details(n)
         else:
             character(n, *CHARACTERS[n])
     if not sys.argv[1:]:
