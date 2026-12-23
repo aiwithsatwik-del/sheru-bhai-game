@@ -21,8 +21,8 @@ Done when: clips follow the animation rules in Docs/gpt-brief.md
 Needs: Art/Kits/mansion/README.md for names, sizes and the stone block guide. Reuse your G7 sets where they fit.
 Make: the tex_ sets named there, in Art/Textures
 
-### G14 | Texture the gorilla bodyguard | from Claude | BLOCKED
-Needs: Claude is making cleaner UVs for him first. Claude sets this to NEW when they are ready.
+### G14 | Texture the gorilla bodyguard | from Claude | NEW
+Needs: read Art/Kits/gorilla_bodyguard/README.md. His new UVs are ready.
 Make: Art/Textures/gorilla_bodyguard with base colour, normal, roughness, metallic and ambient occlusion
 Done when: cloth weave, soft fur, skin wrinkles and a small lion on the pin read clearly, with no painted shadows
 
