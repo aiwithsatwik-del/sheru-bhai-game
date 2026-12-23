@@ -26,7 +26,7 @@ STATIC = {  # name: folder, and parts that must stay separate because they move
     "palm": ("Art/Models", ()),
     "bike_sport": ("Art/Models", ("wheel", "fork", "handle")),
     "car_gold_sport": ("Art/Models", ("wheel", "door", "steer")),
-    "car_white_gold": ("Art/Kits/car_white_gold", ("wheel",)),
+    "car_white_gold": ("Art/Kits/car_white_gold", ("steer", "wheel")),
 }
 CHARACTERS = {
     "sheru": ("Art/Rig/sheru_rigged.fbx", "Art/Models/sheru/maps",

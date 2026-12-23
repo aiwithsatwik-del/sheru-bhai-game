@@ -1,22 +1,10 @@
-"""Makes the light white and gold supercar from the heavy Sketchfab model.
+"""Shared steps for the light cars: load, drop hidden faces, simplify, mirror, make wheels and save.
 
-Usage: python -I Tools/car_white_gold/build.py SCENE.gltf OUT_DIR
-Needs: pip install bpy numpy meshoptimizer scipy
-
-Source and licence: Art/Kits/car_white_gold/license.txt. The author must stay credited, see CREDITS.md.
-
-What it does:
-1. Leaves out the engine, seats, dashboard, brakes and every other part nobody can see from outside.
-2. Drops the hidden faces of the parts that stay, and fills the open grilles with flat dark panels.
-3. Simplifies one half of the body and mirrors it. Corners keep their original position and shading.
-4. Keeps only what the see-through windows show of the cabin: seats, dash, lining and steering wheel, all very simple.
-5. Makes one wheel, used four times, each with its turning point in the middle.
-6. Closes the car underneath and inside the wheel arches with a few dark faces.
+Used by the other files in this folder. Needs: pip install bpy numpy meshoptimizer scipy
 """
 import ctypes
 import math
 import os
-import sys
 
 import bpy
 import meshoptimizer
@@ -31,47 +19,14 @@ call = meshoptimizer.simplifier.lib.meshopt_simplifyWithAttributes
 call.argtypes = [P, P, SIZE, P, SIZE, SIZE, P, SIZE, P, SIZE, P, SIZE, ctypes.c_float, ctypes.c_uint, P]
 call.restype = SIZE
 
-SOURCE, OUT = sys.argv[1:3]
-NAME = "car_white_gold"
-SCALE = .91                                         # the source is 5 m long, a real car of this kind 4.55 m
-FRONT_Y, REAR_Y, AXLE_X, AXLE_Z = -1.311, 1.635, .8855, .4135
-GROUND = AXLE_Z - .385
-#         body half, rim, tyre sides, wipers, corners sharper than this stay sharp, cabin half
-# The far version has dark solid windows and no cabin, because nobody can see in from there
-LEVELS = [(3880, 900, 28, 110, 40, 400), (2000, 380, 18, 60, 60, 150), (1560, 90, 12, 0, 80, 0)]
-
-WHITE, GOLD, BLACK, DARK = (.86, .86, .84), (.83, .50, .12), (.012, .013, .016), (.02, .02, .022)
-AMBER, RED = (.55, .12, .01), (.45, .012, .012)
-PAINT, METAL, RUBBER, GLASS = "Car gloss", "Car gold", "Car rubber", "Car glass"
-PARTS = {  # source part: material, colour
-    "side-doors-out_21": {"Material.022": (PAINT, WHITE), "Material.004": (METAL, GOLD)},
-    "front_19": {"Material.023": (PAINT, WHITE), "Material.004": (METAL, GOLD)},
-    "roof_20": (PAINT, WHITE), "side-rear-bumper_24": (PAINT, WHITE), "rearview-mirror-base_42": (PAINT, WHITE),
-    "side-door-frame-front_32": (PAINT, BLACK), "side-doors-top_23": (PAINT, BLACK),
-    "headlights-lens_67": (PAINT, BLACK), "rear-tailight_37": (PAINT, BLACK),
-    "windows-rear_34": {"glass.006": (GLASS, BLACK), "McLaren.black.006": (PAINT, BLACK)},
-    "windows-side-glass_31": (GLASS, BLACK), "windshield_35": (GLASS, BLACK),
-    "indicator-light-side-front_28": (PAINT, AMBER), "side-rear-indicator-light_29": (PAINT, RED), "rear-reflector_40": (PAINT, RED),
-    "hood-cover-wiper_33": (METAL, GOLD), "radiator_61": (METAL, GOLD), "rear-diffusor_41": (METAL, GOLD),
-    "rear-exhaust_60": (METAL, GOLD), "rear-frame_36": (METAL, GOLD), "side-doors-intake-top_49": (METAL, GOLD),
-    "side-doors-intake_27": (METAL, GOLD), "side-skirts_26": (METAL, GOLD), "splitter-02_22": (METAL, GOLD),
-    "top-engine-cover_25": (METAL, GOLD), "windows-arch_30": (METAL, GOLD),
-    "rearview-mirror_43": {"Material.004": (METAL, GOLD), "mirrors.006": (PAINT, (.35, .37, .4))},
-}
-GRILLES = {"top-grill-lg_44": (2, METAL, (.25, .14, .035)), "top-grill-small_45": (2, METAL, (.25, .14, .035)),
-           "rear-grill_39": (1, RUBBER, DARK), "rear-tailight-grill_38": (1, PAINT, RED)}      # flat along this axis
-FAR_SKIPS = ("side-rear-indicator", "indicator-light", "rear-reflector", "side-doors-intake-top",
-             "side-door-frame", "side-doors-top", "windows-arch", "rear-exhaust")                  # too small to see far away
-WIPERS = ("wiper-base-right_77", "wiper-base_75", "wiper-left_76", "wiper-right_78")
-CABIN = {"interior_5": (.035, .034, .036), "seats-front_6": (.20, .12, .06), "dashboard_4": (.035, .034, .036),
-         "windows-side-frame_46": (.02, .02, .022)}
-MATERIALS = [PAINT, METAL, RUBBER, GLASS]
+PAINT, METAL, RUBBER, GLASS = MATERIALS = ["Car gloss", "Car gold", "Car rubber", "Car glass"]
+DARK, NIGHT = (.02, .02, .022), (.008, .008, .009)
 
 
-def load():
+def load(source):
     """Every source mesh as world positions, triangles and one normal for each triangle corner."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    bpy.ops.import_scene.gltf(filepath=SOURCE)
+    bpy.ops.import_scene.gltf(filepath=source)
     bpy.context.view_layer.update()
     found = []
     for o in bpy.data.objects:
@@ -93,15 +48,6 @@ def load():
     return found
 
 
-def is_glass(name, material):
-    want = PARTS.get(match(name, PARTS) or "", ())
-    return (want[material] if isinstance(want, dict) else want or ("",))[0] == GLASS
-
-
-def match(name, table):
-    return next((k for k in table if name.startswith(k + "_")), None)
-
-
 def rays(count, least_z):
     k = np.arange(count) + .5
     z = 1 - 2 * k / count
@@ -110,10 +56,15 @@ def rays(count, least_z):
     return d[d[:, 2] > least_z]
 
 
-def seen(p, n, blockers, directions, sides=(1, -1)):
+def tree_of(*triangles):
+    q = np.concatenate(triangles).reshape(-1, 3)
+    return BVHTree.FromPolygons(q.tolist(), np.arange(len(q)).reshape(-1, 3).tolist())
+
+
+def seen(p, n, tree, directions, sides=(1, -1)):
     """Drops faces no ray from outside can reach. Turns faces around when only their back can be seen."""
-    q = blockers.reshape(-1, 3)
-    tree = BVHTree.FromPolygons(q.tolist(), np.arange(len(q)).reshape(-1, 3).tolist())
+    if not len(p):
+        return p, n
     face = np.cross(p[:, 1] - p[:, 0], p[:, 2] - p[:, 0])
     face /= np.maximum(np.linalg.norm(face, axis=1, keepdims=True), 1e-12)
     state = np.zeros(len(p), int)
@@ -156,7 +107,7 @@ def half(p, n):
                 q.append(a[i] + (a[j] - a[i]) * t), m.append(b[i] + (b[j] - b[i]) * t)
         for i in range(1, len(q) - 1):
             out_p.append(np.array([q[0], q[i], q[i + 1]])), out_n.append(np.array([m[0], m[i], m[i + 1]]))
-    p, n = np.array(out_p), np.array(out_n)
+    p, n = np.array(out_p).reshape(-1, 3, 3), np.array(out_n).reshape(-1, 3, 3)
     middle = p[..., 0] < 1e-4
     p[middle, 0] = 0
     n[middle, 0] = 0
@@ -311,37 +262,12 @@ def box(low, high):
     return Soup().add(p, n, RUBBER, DARK)
 
 
-def wheel(rim, rim_target, sides):
-    """Centre at 0, outer side at +x."""
-    s = Soup().join(simplify(rim, rim_target, .25))
-    tyre = [(.118, .305), (.137, .325), (.144, .350), (.128, .378), (.10, .385), (-.10, .385), (-.132, .375), (-.145, .345), (-.13, .30)]
-    if sides < 16:
-        tyre = [(.125, .305), (.143, .348), (.11, .385), (-.11, .385), (-.14, .33)]
-    s.join(ring(tyre[::-1], sides, RUBBER, DARK))
-    s.join(ring([(.0, .235), (.0, .07)], max(8, sides - 8), METAL, (.33, .19, .05)))                 # brake disc
-    s.join(ring([(-.03, .315), (-.03, .0)], sides, RUBBER, (.008, .008, .009)))                    # dark behind the spokes
-    s.join(ring([(-.13, .0), (-.13, .305)], sides, RUBBER, (.008, .008, .009)))                    # inner side
-    return s
-
-
-def underside(sides, cabin):
-    s = box((-.60, -2.0, .19), (.60, 1.95, .60)).join(box((-.93, -.82, .19), (.93, 1.12, .56)), box((-.45, .85, .6), (.45, 2.0, .86)))
-    if not cabin:                                      # closed windows: something dark behind every small gap
-        s.join(box((-.5, -.3, .56), (.5, .78, 1.15)))
-    for y, r in ((FRONT_Y, .392), (REAR_Y, .405)):
-        arch = [(.58, .46), (.86, .455), (.985, r + .004)]
-        one = ring(arch, sides, RUBBER, DARK, (0, y, AXLE_Z), (-.35, math.pi + .35), True)
-        s.join(one, one.moved(np.diag([-1., 1, 1]), 0))
-    return s
-
-
-def build(name, soup, origin=(0, 0, 0)):
+def build(name, soup, shift, scale, origin=(0, 0, 0)):
     """Blender object in game size: wheels on the ground, axles the same distance from the middle."""
     p, n, m, c = soup.all()
-    shift = np.array([0, -(FRONT_Y + REAR_Y) / 2, -GROUND])
-    origin = (np.array(origin) + shift) * SCALE
+    origin = (np.array(origin) + shift) * scale
     p = p.copy()
-    p = (p + shift) * SCALE - origin
+    p = (p + shift) * scale - origin
     size = np.linalg.norm(np.cross(p[:, 1] - p[:, 0], p[:, 2] - p[:, 0]), axis=1)
     p, n, m, c = [a[size > 1e-10] for a in (p, n, m, c)]
     key = np.round(np.concatenate([p, np.repeat(m[:, None, None], 3, 1), c], 2).reshape(-1, 7), 5)
@@ -384,74 +310,46 @@ def finishes():
             m.surface_render_method = "BLENDED"
 
 
-def main():
-    source = load()
-    everything = np.concatenate([p for *_, p, _ in source])
-    look = rays(110, -.15)
-    body, far, wipers, rim, cabin, steering, lining = (Soup() for _ in range(7))
-    lid = np.concatenate(underside(8, True).p + [p for name, m, p, _ in source if not is_glass(name, m)])
-    for name, material, p, n in source:
-        k = match(name, PARTS)
-        g = match(name, GRILLES)
-        if k:
-            want = PARTS[k] if isinstance(PARTS[k], tuple) else PARTS[k][material]
-            hp, hn = half(p, n)
-            shown = seen(hp, hn, everything, look)
-            body.add(*shown, *want)
-            if want[0] != GLASS:                       # the inner side of doors, pillars and roof
-                near = (hp[..., 2].max(1) > .75) & (hp[..., 1].mean(1) > -1.2) & (hp[..., 1].mean(1) < .7)
-                if near.any():
-                    lining.add(*seen(hp[near], hn[near], lid, look, (-1,)), RUBBER, (.035, .034, .036))
-            if not name.startswith(FAR_SKIPS):
-                far.add(*shown, *want)
-        elif g:
-            hp, _ = half(p, n)
-            axis, *want = GRILLES[g]
-            body.add(*panel(hp, axis), *want)
-            far.add(*panel(hp, axis), *want)
-        elif match(name, CABIN):
-            hp, hn = half(p, n)
-            cabin.add(*seen(hp, hn, lid, look), RUBBER, CABIN[match(name, CABIN)])
-        elif name.startswith("steering-wheel-rim_3"):
-            steering.add(p * [-1, 1, 1], n * [-1, 1, 1], RUBBER, (.05, .05, .052))         # to the right side, as in India
-            steering.p[0], steering.n[0] = steering.p[0][:, ::-1], steering.n[0][:, ::-1]
-        elif match(name, WIPERS):
-            wipers.add(*seen(p, n, everything, look), METAL, GOLD)
-        elif name.startswith("wheel-base.001"):
-            right = p[:, :, 0].mean(1) > 0
-            wp, wn = p[right] - [AXLE_X, REAR_Y, AXLE_Z], n[right]
-            outside = rays(160, -2)
-            outside = outside[outside[:, 0] > .2]
-            back = ring([(-.03, .34), (-.03, 0)], 24, RUBBER, DARK).all()[0]
-            rim.add(*seen(wp, wn, np.concatenate([wp, back]), outside), METAL, GOLD)
-    lining = smooth(lining, 180)                       # away from the paint, so it can never show through
-    lining.p[0] = lining.p[0] + lining.n[0] * .045
-    lining.p[0][..., 0] = np.maximum(lining.p[0][..., 0], 0)
-    cabin.join(lining)
-    print("visible source: half body", body.count(), "rim", rim.count(), "wipers", wipers.count(), "cabin", cabin.count())
-
-    os.makedirs(OUT, exist_ok=True)
-    for lod, (body_target, rim_target, sides, wiper_target, sharp, cabin_target) in enumerate(LEVELS):
-        bpy.ops.wm.read_factory_settings(use_empty=True)
-        finishes()
-        one = simplify(smooth(far if lod == 2 else body, sharp), body_target)
-        whole = Soup().join(one, one.moved(np.diag([-1., 1, 1]), 0), simplify(smooth(wipers, sharp), wiper_target), underside(max(5, sides // 3), cabin_target > 0))
-        if cabin_target:
-            inside = simplify(smooth(cabin, 50), cabin_target)
-            whole.join(inside, inside.moved(np.diag([-1., 1, 1]), 0), simplify(smooth(steering, 80), cabin_target // 4))
-        else:
-            for k in whole.m:
-                k[k == MATERIALS.index(GLASS)] = MATERIALS.index(PAINT)
-        total = build("Body", whole)[1]
-        made = wheel(smooth(rim, sharp), rim_target, sides)
-        for part, x, y in (("Wheel_front_left", 1, FRONT_Y), ("Wheel_front_right", -1, FRONT_Y), ("Wheel_rear_left", 1, REAR_Y), ("Wheel_rear_right", -1, REAR_Y)):
-            at = np.array([x * AXLE_X, y, AXLE_Z])
-            total += build(part, made.moved(np.diag([x, x, 1.]), at), at)[1]
-        path = os.path.join(OUT, f"{NAME}_lod{lod}")
-        bpy.ops.export_scene.gltf(filepath=path + ".glb", export_format="GLB", export_yup=True, export_vertex_color="ACTIVE",
-                                  export_all_vertex_colors=False, export_tangents=False, export_animations=False)
-        print("  half body", one.count())
-        print(f"lod{lod}", total, {o.name: len(o.data.polygons) for o in bpy.data.objects})
+def wheel(rim, rim_target, sides, tyre, disc=(.33, .19, .05), radius=.315):
+    """Centre at 0, outer side at +x. `tyre` is a list of (x, radius) from the outer side to the inner side."""
+    s = Soup().join(simplify(rim, rim_target, .25))
+    s.join(ring(tyre[::-1], sides, RUBBER, DARK))
+    s.join(ring([(.0, radius * .75), (.0, .07)], max(8, sides - 8), METAL, disc))                  # brake disc
+    s.join(ring([(-.03, radius), (-.03, .0)], sides, RUBBER, NIGHT))                               # dark behind the spokes
+    s.join(ring([(tyre[-1][0], .0), (tyre[-1][0], radius)], sides, RUBBER, NIGHT))                 # inner side
+    return s
 
 
-main()
+def arches(axles, sides):
+    """Dark insides for the wheel arches. `axles` is a list of (y, height, radius, inner x, outer x)."""
+    s = Soup()
+    for y, z, r, inner, outer in axles:
+        arch = [(inner, r + .065), (outer - .125, r + .06), (outer, r + .004)]
+        one = ring(arch, sides, RUBBER, DARK, (0, y, z), (-.35, math.pi + .35), True)
+        s.join(one, one.moved(np.diag([-1., 1, 1]), 0))
+    return s
+
+
+def both(soup):
+    return Soup().join(soup, soup.moved(np.diag([-1., 1, 1]), 0))
+
+
+def middle(soup):
+    q = np.concatenate(soup.p).reshape(-1, 3)
+    return (q.min(0) + q.max(0)) / 2
+
+
+def save(folder, name, lod, body, wheels, steering, shift, scale):
+    """`wheels` is a list of (name, soup, side, position), `steering` is (soup, middle of the rim) or None."""
+    os.makedirs(folder, exist_ok=True)
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    finishes()
+    total = build("Body", body, shift, scale)[1]
+    for part, made, side, at in wheels:
+        total += build(part, made.moved(np.diag([side, side, 1.]), np.array(at)), shift, scale, at)[1]
+    if steering:
+        soup, at = steering
+        total += build("Steering_wheel", soup.moved(np.eye(3), 0), shift, scale, at)[1]
+    bpy.ops.export_scene.gltf(filepath=os.path.join(folder, f"{name}_lod{lod}.glb"), export_format="GLB", export_yup=True,
+                              export_vertex_color="ACTIVE", export_all_vertex_colors=False, export_tangents=False, export_animations=False)
+    print(f"lod{lod}", total, {o.name: len(o.data.polygons) for o in bpy.data.objects})
