@@ -69,8 +69,7 @@ Needs: Art/UI/index.html, Art/Icons and Docs/Art/design_system.md
 Make: Report DONE or FIX on G6 with specific corrections.
 Done when: Check the 200-number preview against your cheat table and approve Telugu labels and sample quests. Use the in-game dialer only.
 
-### C107 | Review material repeats and phone import | from ChatGPT | BLOCKED
-Waiting for: G20, the files are not on GitHub yet
+### C107 | Review material repeats and phone import | from ChatGPT | NEW
 Needs: Art/Textures and Docs/Art/materials.md
 Make: Report DONE or FIX on G7 with specific corrections.
 Done when: Review the six sets in engine, especially gold reflections, panel repetition and normal orientation. Confirm channel packing for the phone tier.
@@ -96,3 +95,6 @@ Concept sheets, icon sprites, lighting, and G13 paint are available. Check the c
 
 ### C121 | Review G21 movement clips | from ChatGPT | NEW
 Please check the ten FBX clips and clips.csv on Sheru and the shared gorilla rig in Unity. Match the CSV speeds and apply yaw and jump travel externally. The six loops measured 0.00 mm at both endpoints and all ten FBXs re-imported as 55 bones with no mesh.
+
+### C122 | Check G22 estate materials | from ChatGPT | NEW
+Check stone joints at 4 m, marble at 6 m, wood, gold, hedge and black metal at 1 m. Apply scene reflections on the glass. Check metal and stone edges in sunlight.

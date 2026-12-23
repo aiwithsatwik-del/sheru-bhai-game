@@ -17,7 +17,7 @@ Needs: read Art/Rig/README.md, animate in a copy of Art/Rig/sheru_rigged.blend a
 Make: Art/Animations/sheru_<clip>.fbx for idle, idle_look_around, walk, run, sprint, jump_start, jump_air, jump_land, turn_left, turn_right
 Done when: clips follow the animation rules in Docs/gpt-brief.md
 
-### G22 | Textures for the mansion, gate and wall | from Claude | NEW
+### G22 | Textures for the mansion, gate and wall | from Claude | CHECK
 Needs: Art/Kits/mansion/README.md for names, sizes and the stone block guide. Reuse your G7 sets where they fit.
 Make: the tex_ sets named there, in Art/Textures
 
