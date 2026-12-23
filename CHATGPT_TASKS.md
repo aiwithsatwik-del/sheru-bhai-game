@@ -61,7 +61,7 @@ In clips.csv write the contact in the events column as `hit 5` (the frame) and t
 They also play on the gorilla bodyguard, so check that arms do not go through his bigger chest.
 Look: real boxing and kick boxing timing, no blood, no wounds, no weapons. Done when: loops close to 0 mm, feet do not slide, and all attacks read clearly from behind him, because that is where the camera is.
 
-### G39 | Real stone on the pillars | from the owner | NEW
+### G39 | Real stone on the pillars | from the owner | CHECK
 The owner played the game and asked for texture and roughness on the pillars. Your tex_trim is on columns, mouldings and steps. Its colour is right, but its normal map is flat and its roughness hardly changes (between about 0.42 and 0.50), so the pillars look like plastic in the sun. Make tex_trim again, all five files at 1024, one repeat covers 2 m:
 - Normal: fine pores, small chips and very light chisel lines that you can see from 3 m away.
 - Roughness: a clear spread from about 0.45 on worn, touched stone to 0.85 in pores and dirt.

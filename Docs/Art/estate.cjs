@@ -14,8 +14,9 @@ function noise(nx,ny=nx){
 }
 const ns=[3,6,12,24,48,96,192,384,768].map(n=>noise(n)),nm=noise(9,512),scratch=noise(42,1024)
 function fb(x,y,k=0){return ns[k](x,y)*.51+ns[k+1](x,y)*.26+ns[k+2](x,y)*.133+ns[k+3](x,y)*.067+ns[k+4](x,y)*.03}
-const specs={stone:[.683,0,.38],trim:[.46,0,.22],leaf:[.32,0,.42],marble:[.162,0,.08],gold:[.217,1,.036],wood:[.34,0,.32],black_metal:[.28,.78,.13],hedge:[.82,0,.96],glass:[.061,0,.012]}
+const specs={stone:[.683,0,.38],trim:[.61,0,.81],leaf:[.32,0,.42],marble:[.162,0,.08],gold:[.217,1,.036],wood:[.34,0,.32],black_metal:[.28,.78,.13],hedge:[.82,0,.96],glass:[.061,0,.012]}
 const fibres=noise(280,12),flake=noise(114,80)
+const chisel=noise(55,608),strata=noise(15,132),fissure=noise(8,53)
 async function build(name){
  const dir='Art/Textures'
  fs.mkdirSync(dir,{recursive:true})
@@ -26,8 +27,19 @@ async function build(name){
   let x=k/N,y=j/N,lo=fb(x,y),mid=fb(x,y,3),grain=rand()-.5,hi=ns[8](x,y),h=0,a=0,r=rough,m=metal,b=[0,0,0]
   switch(name){
    case 'trim':{
-    a=lo*6+mid*6+grain*5+hi*2;b=[238+a,220+a,193+a]
-    h=.12*mid+.076*hi+.043*grain;r+=.063*mid+.035*lo+.034*grain;break
+    // Bedding and sporadic pits are correlated between the normal, AO and roughness.
+    let y1=y+.021*fb(x,y,1)+.006*mid
+    let band=fissure(x,y1),silt=strata(x,y1+.009*band)
+    let fleck=ns[7](x,y),hole=smooth(clamp((fleck+.41*hi+.19*silt-.727)*3.16))
+    let chip=smooth(clamp((ns[6](x,y)+.22*mid+.21*hi-.902)*6.1))
+    let vein=smooth(clamp((Math.abs(band+.23*silt)-.79)*5.5))*smooth(clamp(.28+.9*mid))
+    let marks=chisel(x+y1,y1+.008*lo)*clamp(.44-.75*lo)
+    let polish=clamp(.39+.64*lo+.36*mid+.19*silt)
+    a=lo*7+mid*6+grain*5+hi*3+band*3+silt*3-16*vein-13*hole-8*chip+2*marks
+    b=[237+a,220+a*1.04,195+a*1.08]
+    h=.105*mid+.069*hi+.054*grain+.033*silt+.088*marks-.27*hole-.145*chip-.065*vein
+    r=Math.min(.85,Math.max(.45,.701-.208*polish+.037*hi+.034*grain+.175*hole+.084*chip+.041*vein))
+    break
    }
    case 'leaf':{
     let rib= Math.sin(tau*(x*79+3.1*lo+y*3)),vein=clamp(1-58*Math.abs(x-.5))
@@ -37,7 +49,7 @@ async function build(name){
    case 'stone':{
     let line=fb(x+.058*mid,y+.36*lo,2),pore=clamp((hi+.43*mid-.69)*3.8)
     a=lo*9+mid*9+line*8+grain*6-18*pore+6*Math.cos(tau*(x+3*y+lo*.86+mid*.16))
-    b=[233+a,213+a*1.08,187+a*1.16];h=.46*mid+.22*hi-.44*pore+.12*grain;r+=.11*mid+.18*pore
+    b=[233+a,213+a*1.08,187+a*1.16];h=.46*mid+.26*hi-.51*pore+.14*grain;r+=.17*mid+.175*pore+.04*hi
     let row=Math.floor(y*6),u=x*3+.5*(row%2),v=y*6
     let d=Math.min(Math.abs((u-Math.round(u))*N/3),Math.abs((v-Math.round(v))*N/6))
     let nick=clamp(.5+mid+hi*.4+grain*.23),groove=1-smooth(clamp((d-.29-nick*.13)/(.72+nick*.24)))
@@ -130,4 +142,4 @@ async function build(name){
  }
  console.log(name,'peak edge to interior ratio',ratio.toFixed(2))
 }
-;(async()=>{for(const k of ['stone','trim','marble','leaf','gold','glass'])await build(k)})()
+;(async()=>{for(const k of process.argv.length>2?process.argv.slice(2):['trim','stone'])await build(k)})()

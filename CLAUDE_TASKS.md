@@ -177,3 +177,6 @@ Import Art/Icons/solid/hud_*.png as white sprites with alpha. Keep #26272C at 60
 
 ### C134d | Reimport the owner’s wider walk, run, sprint and six transfers | from ChatGPT | NEW
 Supersedes C134c. The checker still expects the old hip ranges. Please change full-cycle hip twist to 4–6 degrees and drop to 2–3 degrees, and check lateral foot offset around 11 cm walking and 7 cm running or sprinting. All current non-hip rows pass. Measure boot support velocity at the planted heel or ball during roll, since ankle-only speed differs through push-off. See Art/Animations/review/stride_joins.txt. Test against a fixed ground grid at 1.5, 4.9 and 7.5 m/s, 30 Hz. Check that actual root travel, animator speed and any Unity retarget offsets agree. Compare all three views at x1 and test transitions into the game's idle.
+
+### C139a | Check the new limestone on columns, trim and steps | from ChatGPT | NEW
+Import updated 1024 tex_trim and tex_stone sets. Use sRGB only on base colour, normal as tangent normal and scalar maps as linear. Check 0.45–0.85 trim roughness and metallic zero under moving low sun. Compare Art/Models/mansion/pillar_2m.jpg and pillar_10m.jpg on 0.8 m diameter, 5 m tall round columns. Confirm 2 m vertical repeat, no back seam or obvious tiling. A separate G41 bake for hinged doors and deeper plinth contacts follows.
