@@ -119,18 +119,18 @@ def upper(kind,t):
  phase=cos(p-.21);power=[1,1.32,1.62][g]
  rise=[.974,.894,.874][g]-[.019,.046,.048][g]*cos(2*p-[.18,1.49,1.28][g])+.003*sin(p+.23)
  if g==0:rise-=.013*bump(t%.5,.19,.357,.47)
- shift=[.039,.026,.016][g]*sin(p-.03)
- lean=[-2.,11.,20.][g]+[1.35,3.5,4.5][g]*sin(2*p-.95)+.47*sin(p+.33)
- body=V([shift,.009,rise,-3.54*sin(p-.52),-[6.6,8.8,10.8][g]*phase,lean,9*power*cos(p-.34),[2.8,3.7,5.2][g]*sin(p-.9),1.8*cos(p-.71),power*sin(2*p-1.13)])
+ shift=0.
+ lean=[-3.,10.5,19.5][g]+[1.,3.,4.][g]*sin(2*p-.95)+.47*sin(p+.33)
+ body=V([shift,.009,rise,-1.23*sin(p-.52),-2.51*phase,lean,10.7*power*cos(p-.34),[1.4,2.5,3.2][g]*sin(p-.9),1.8*cos(p-.71),power*sin(2*p-1.13)])
  legs={};arms={}
  for side,s in sides:
   q=(t+(0 if s==1 else .5))%1
 
-  amp=[22,42,59][g]*(1+.033*s)
+  amp=[24,43,58][g]*(1+.033*s)
   pump=-s*cos(p-.42-.038*s)
   a=[-6,-22,-27][g]+amp*pump
-  b=[24,78,93][g]+[11,18,22][g]*(-s*cos(p-.82))+3*sin(p-.84)*s
-  arms[s]=V([a,b,11.2+2.3*s*sin(p-.5)+g*2,1.9*s*sin(p-.65),-2+5.6*s*sin(p-.92),18+11*g+2*s*cos(p-.58)])
+  b=[30,79,93][g]+[7,16,19][g]*(-s*cos(p-.82))+3*sin(p-.84)*s
+  arms[s]=V([a,b,17.8+1.7*s*sin(p-.5)+g*.55,1.1*s*sin(p-.65),-1.4,29+6*g+2*s*cos(p-.58)])
  return body,legs,arms
 def idle():
  return V([.008,.01,.953,0,0,0,0,0,0,0]),{s:V([*rest[idx[k+'Foot'],:3,3],0.,0.,0.]) for k,s in sides},{s:V([1,15,14,0,3,20]) for _,s in sides}

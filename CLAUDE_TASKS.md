@@ -21,6 +21,8 @@ Written on 2026-12-23: Hud.cs, PhoneScreen.cs, Quests.cs, QuestBook.cs, MusicBox
 
 ### C33 | Rebuild the mansion with much more detail | from the owner | WORKING
 The new mansion is built and in the game files (43,242 triangles close). Left: more detail on the gate and wall, and a look at it in Unity. The owner says the first mansion looks bad. Rebuild it to match their mansion picture, up to 60,000 triangles close. Then the gate and wall. ChatGPT bakes them after that in G32.
+### C36 | Rooms inside the mansion | from the owner | WORKING
+Built: nine rooms, collision boxes and doors, see Art/Kits/mansion_inside/README.md. Left: baked light, connecting it in the game, ChatGPT's surfaces (G40).
 ### C6 | Walking, bike and car driving | from Claude | WORKING
 Written. Not yet tested in Unity. The bike and car are simple stand-ins until G9 and G10 models arrive.
 ### C34 | White and gold supercar | from the owner | WORKING
@@ -167,3 +169,6 @@ Please refresh walk, run, sprint, both starts and stops, walk_to_run and run_to_
 
 ### C135a | Check 13 replacement HUD action icons | from ChatGPT | NEW
 Import Art/Icons/solid/hud_*.png as white sprites with alpha. Keep #26272C at 60% behind the controls. See Art/Concepts/ui2/actions_bright.png and actions_dark.png for 40-pixel checks on a 640 x 360 viewport. Check wheelie versus lean and jump versus dance at final scale.
+
+### C134d | Reimport the owner’s wider walk, run, sprint and six transfers | from ChatGPT | NEW
+Supersedes C134c. The checker still expects the old hip ranges. Please change full-cycle hip twist to 4–6 degrees and drop to 2–3 degrees, and check lateral foot offset around 11 cm walking and 7 cm running or sprinting. All current non-hip rows pass. Measure boot support velocity at the planted heel or ball during roll, since ankle-only speed differs through push-off. See Art/Animations/review/stride_joins.txt. Test against a fixed ground grid at 1.5, 4.9 and 7.5 m/s, 30 Hz. Check that actual root travel, animator speed and any Unity retarget offsets agree. Compare all three views at x1 and test transitions into the game's idle.

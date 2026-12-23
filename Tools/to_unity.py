@@ -18,7 +18,8 @@ from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "Game", "Assets", "Art")
 STATIC = {  # name: folder, and parts that must stay separate because they move
-    "mansion": ("Art/Kits/mansion", ("door_front_left", "door_front_right", "door_balcony")),
+    "mansion": ("Art/Kits/mansion", ("door_front_left", "door_front_right", "door_balcony_left", "door_balcony_right")),
+    "mansion_inside": ("Art/Kits/mansion_inside", ("room_", "golden_crown")),
     "gate_lion": ("Art/Kits/gate_lion", ("gate_leaf",)),
     "wall_piece": ("Art/Kits/wall_piece", ()),
     "fountain": ("Art/Models", ()),
@@ -77,6 +78,7 @@ def join(objects, name):
     return o
 
 
+ONE_VERSION = {"mansion_inside"}       # the game switches whole rooms off instead
 SHARES = {"palm": (.55, .28)}      # leaves with holes in them break if they lose too many triangles
 
 
@@ -118,6 +120,8 @@ def baked(name, files):
     picture = os.path.join(ROOT, "Art/Textures", name, name + "_bake.png")
     out = os.path.join(OUT, name, name + "_bake.png")
     mine = [os.path.join(ROOT, "Art/Models", name, f"{name}_lod{i}.glb") for i in (0, 1)]
+    if len(files) == 3 and os.path.exists(picture) and all(b"TEXCOORD_1" in open(f, "rb").read(2000000) for f in files[:2]):
+        mine = files[:2]                                        # Tools/carry_bake.py already put the second UVs into Claude's model
     if len(files) < 3 or not all(map(os.path.exists, [picture, *mine])) or [triangles(f) for f in mine] != [triangles(f) for f in files[:2]]:
         if os.path.exists(out):
             os.remove(out)
@@ -186,7 +190,7 @@ def static(name, folder, moving):
             o.data.calc_loop_triangles()
             total += len(o.data.loop_triangles)
         counts.append(total)
-    if len(files) == 1:
+    if len(files) == 1 and name not in ONE_VERSION:
         counts += distances(name, made)
     os.makedirs(os.path.join(OUT, name), exist_ok=True)
     bpy.ops.object.select_all(action="SELECT")

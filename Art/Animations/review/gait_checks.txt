@@ -1,71 +1,73 @@
+Owner revision supersedes the hip ranges in this checker. Target twist 4-6 deg, drop 2-3 deg. See stride_joins.txt for contact-anchor velocities during heel and toe roll.
+
 walk FBX version: 7400
 walk: 32 frames, 1.07 s
   ok  speed the feet are made for                     1.5 / 1.5 m/s  good: 1.3 to 1.7
   ok  time with both feet in the air                        0.0 %    good: 0 to 0
   ok  knee sideways of the line hip to ankle          0.0 / 0.0 cm   good: 0 to 5
-  ok  knee bend when the foot lands                 15.4 / 15.4 deg  good: 4 to 18
+  ok  knee bend when the foot lands                 14.5 / 14.5 deg  good: 4 to 18
   ok  knee bend at the most                         68.4 / 69.5 deg  good: 52 to 75
-  ok  knee bend at the most while standing on it    28.1 / 27.8 deg  good: 12 to 28
-  ok  knee: biggest jerk between frames               6.1 / 6.2 deg  good: 0 to 9
+  ok  knee bend at the most while standing on it    28.1 / 27.9 deg  good: 12 to 28
+  ok  knee: biggest jerk between frames               7.2 / 7.3 deg  good: 0 to 9
   ok  knee: times it changes direction                4.0 / 4.0      good: 4 to 4
   ok  toe jerk while the foot is in the air           3.0 / 3.0 cm   good: 0 to 3.5
   ok  lowest height of the hips                            0.94 m    good: 0.93 to 0.97
-  ok  ankle lift                                    17.7 / 17.4 cm   good: 12 to 24
-  ok  toe above heel when the foot lands            20.1 / 20.6 deg  good: 12 to 30
-  ok  heel above toe just before lift-off           32.3 / 31.8 deg  good: 28 to 60
-  ok  foot from the middle line, on the ground        8.2 / 7.5 cm   good: 4 to 11
-  ok  hips up and down                                      4.6 cm   good: 3 to 6
-  ok  hips twist                                           13.2 deg  good: 8 to 18
-  ok  hips drop to the side                                 7.1 deg  good: 4 to 10
-  ok  chest turns against the hips                         34.7 deg  good: 12 to 40
-  ok  elbow bend changes by                         21.5 / 21.5 deg  good: 12 to 60
+  ok  ankle lift                                    18.0 / 17.8 cm   good: 12 to 24
+  ok  toe above heel when the foot lands            16.7 / 16.8 deg  good: 12 to 30
+  ok  heel above toe just before lift-off           32.8 / 32.5 deg  good: 28 to 60
+  ok  foot from the middle line, on the ground      11.0 / 11.0 cm   good: 4 to 11
+  ok  hips up and down                                      5.5 cm   good: 3 to 6
+  FIX hips twist                                            5.0 deg  good: 8 to 18
+  FIX hips drop to the side                                 2.5 deg  good: 4 to 10
+  ok  chest turns against the hips                         30.4 deg  good: 12 to 40
+  ok  elbow bend changes by                         14.0 / 14.1 deg  good: 12 to 60
   ok  head turns                                            3.6 deg  good: 0 to 6
-PASS
+2 numbers to fix
 
 run FBX version: 7400
 run: 20 frames, 0.67 s
   ok  speed the feet are made for                     4.7 / 4.7 m/s  good: 4.2 to 5.2
   ok  time with both feet in the air                       30.0 %    good: 20 to 40
   ok  knee sideways of the line hip to ankle          0.0 / 0.0 cm   good: 0 to 6
-  ok  knee bend when the foot lands                 23.1 / 23.1 deg  good: 14 to 32
-  ok  knee bend at the most                       108.4 / 110.0 deg  good: 85 to 125
-  ok  knee bend at the most while standing on it    45.5 / 44.8 deg  good: 35 to 50
-  ok  knee: biggest jerk between frames             17.1 / 17.1 deg  good: 0 to 20
+  ok  knee bend when the foot lands                 23.2 / 23.2 deg  good: 14 to 32
+  ok  knee bend at the most                       108.3 / 109.9 deg  good: 85 to 125
+  ok  knee bend at the most while standing on it    45.9 / 45.3 deg  good: 35 to 50
+  ok  knee: biggest jerk between frames             17.6 / 17.7 deg  good: 0 to 20
   ok  knee: times it changes direction                4.0 / 4.0      good: 4 to 4
   ok  toe jerk while the foot is in the air           5.5 / 5.5 cm   good: 0 to 6
-  ok  lowest height of the hips                            0.93 m    good: 0.88 to 0.96
-  ok  ankle lift                                    31.0 / 30.5 cm   good: 28 to 55
-  ok  toe above heel when the foot lands              8.2 / 8.2 deg  good: -8 to 20
+  ok  lowest height of the hips                            0.92 m    good: 0.88 to 0.96
+  ok  ankle lift                                    30.9 / 30.5 cm   good: 28 to 55
+  ok  toe above heel when the foot lands              8.3 / 8.3 deg  good: -8 to 20
   ok  heel above toe just before lift-off           37.7 / 36.5 deg  good: 35 to 75
-  ok  foot from the middle line, on the ground        5.5 / 4.8 cm   good: 0 to 8
-  ok  hips up and down                                      8.2 cm   good: 6 to 12
-  ok  hips twist                                           17.5 deg  good: 10 to 24
-  ok  hips drop to the side                                 7.1 deg  good: 5 to 12
-  ok  chest turns against the hips                         48.2 deg  good: 20 to 55
-  ok  elbow bend changes by                         34.4 / 34.4 deg  good: 15 to 70
+  ok  foot from the middle line, on the ground        7.0 / 7.0 cm   good: 0 to 8
+  ok  hips up and down                                      8.4 cm   good: 6 to 12
+  FIX hips twist                                            5.0 deg  good: 10 to 24
+  FIX hips drop to the side                                 2.4 deg  good: 5 to 12
+  ok  chest turns against the hips                         40.4 deg  good: 20 to 55
+  ok  elbow bend changes by                         29.9 / 29.9 deg  good: 15 to 70
   ok  head turns                                            3.6 deg  good: 0 to 7
-PASS
+2 numbers to fix
 
 sprint FBX version: 7400
 sprint: 16 frames, 0.53 s
   ok  speed the feet are made for                     6.8 / 6.8 m/s  good: 6.5 to 8.5
   ok  time with both feet in the air                       37.5 %    good: 30 to 55
   ok  knee sideways of the line hip to ankle          0.1 / 0.3 cm   good: 0 to 6
-  ok  knee bend when the foot lands                 24.8 / 24.7 deg  good: 18 to 38
+  ok  knee bend when the foot lands                 24.2 / 24.2 deg  good: 18 to 38
   ok  knee bend at the most                       127.6 / 129.3 deg  good: 100 to 140
-  ok  knee bend at the most while standing on it    45.5 / 45.2 deg  good: 35 to 52
-  ok  knee: biggest jerk between frames             24.3 / 24.3 deg  good: 0 to 28
+  ok  knee bend at the most while standing on it    45.8 / 45.5 deg  good: 35 to 52
+  ok  knee: biggest jerk between frames             24.6 / 24.7 deg  good: 0 to 28
   ok  knee: times it changes direction                4.0 / 4.0      good: 4 to 4
   ok  toe jerk while the foot is in the air           8.2 / 8.2 cm   good: 0 to 9
   ok  lowest height of the hips                            0.92 m    good: 0.88 to 0.96
-  ok  ankle lift                                    39.9 / 40.6 cm   good: 38 to 70
-  ok  toe above heel when the foot lands          -18.5 / -18.3 deg  good: -20 to 12
+  ok  ankle lift                                    40.0 / 40.7 cm   good: 38 to 70
+  ok  toe above heel when the foot lands          -18.8 / -18.5 deg  good: -20 to 12
   ok  heel above toe just before lift-off           42.9 / 41.4 deg  good: 40 to 80
-  ok  foot from the middle line, on the ground        5.0 / 4.3 cm   good: 0 to 7
-  ok  hips up and down                                      9.3 cm   good: 6 to 12
-  ok  hips twist                                           21.2 deg  good: 12 to 28
-  ok  hips drop to the side                                 7.0 deg  good: 5 to 12
-  ok  chest turns against the hips                         59.8 deg  good: 24 to 60
-  ok  elbow bend changes by                         41.0 / 41.0 deg  good: 20 to 80
+  ok  foot from the middle line, on the ground        7.0 / 7.0 cm   good: 0 to 7
+  ok  hips up and down                                      9.2 cm   good: 6 to 12
+  FIX hips twist                                            4.9 deg  good: 12 to 28
+  FIX hips drop to the side                                 2.4 deg  good: 5 to 12
+  ok  chest turns against the hips                         48.8 deg  good: 24 to 60
+  ok  elbow bend changes by                         34.8 / 34.8 deg  good: 20 to 80
   ok  head turns                                            3.6 deg  good: 0 to 8
-PASS
+2 numbers to fix

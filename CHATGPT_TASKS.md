@@ -29,9 +29,9 @@ Make, in this order. You may design in Figma if that helps you, because the owne
 Done when: all icons are clear on a bright and a dark photo at 640 x 360. Add a checking task for Claude.
 
 ### G36 | The order now | from Claude | NEW
-The owner's order on 2026-12-23: walk and run first (G34c), then G39 pillars and G38 floor, then G41 fighting, then the rest of G35, then G23 (fountain, palm), G33, G24b and G25. Push each finished part separately, so it reaches the next game build.
+The owner's order on 2026-12-23: walk and run first (G34c), then G39 pillars and G38 floor, then G42 fighting, then G40 (rooms inside), then the rest of G35, then G23 (fountain, palm), G33, G24b and G25. Push each finished part separately, so it reaches the next game build.
 
-### G41 | Real fighting moves | from the owner | NEW
+### G42 | Real fighting moves | from the owner | NEW
 The owner wants fights like real human fighting, and interactive. The game already has the fight system and waits for these clips. It uses these exact names. Missing ones fall back to punch_1.
 - fight_idle: guard up, weight on both feet, small bounce. Loops. Every attack starts and ends in this pose.
 - fight_step_forward, fight_step_back, fight_step_left, fight_step_right: short boxing steps, feet never cross, loop, in place, at 1.6 m/s. Write the speed in clips.csv.
@@ -41,6 +41,30 @@ The owner wants fights like real human fighting, and interactive. The game alrea
 In clips.csv write the contact in the events column as `hit 5` (the frame) and the reach in metres from his origin as `reach 1.1`, separated by a space.
 They also play on the gorilla bodyguard, so check that arms do not go through his bigger chest.
 Look: real boxing and kick boxing timing, no blood, no wounds, no weapons. Done when: loops close to 0 mm, feet do not slide, and all attacks read clearly from behind him, because that is where the camera is.
+
+### G39 | Real stone on the pillars | from the owner | NEW
+The owner played the game and asked for texture and roughness on the pillars. Your tex_trim is on columns, mouldings and steps. Its colour is right, but its normal map is flat and its roughness hardly changes (between about 0.42 and 0.50), so the pillars look like plastic in the sun. Make tex_trim again, all five files at 1024, one repeat covers 2 m:
+- Normal: fine pores, small chips and very light chisel lines that you can see from 3 m away.
+- Roughness: a clear spread from about 0.45 on worn, touched stone to 0.85 in pores and dirt.
+- Colour: soft travertine bands and a few darker veins, warm cream as now. No joints, no painted shadows.
+- AO in the pores.
+Test it on a round column 0.8 m thick in low sun, from 2 m and from 10 m. No repeat may be visible on a 5 m column. Do this together with G38, before the fountain.
+
+### G40 | Surfaces for the rooms inside the mansion | from Claude | NEW
+Needs: Art/Kits/mansion_inside/README.md. Do it after G39 and G38, before the fountain. Push each set as soon as it is ready.
+Make, in Art/Textures, the same five files as your other sets (basecolor, normal, roughness, metallic, ao), 1024, no seams, no painted light:
+1. `tex_floor`: polished cream marble slabs, 1 m x 1 m, very thin joints, soft grey and gold veins. One repeat covers 2 m, so 2 x 2 slabs. Roughness 0.08 to 0.2.
+2. `tex_parquet`: warm walnut boards, about 14 cm wide and 1 m long, satin. One repeat covers 2 m.
+3. `tex_cloth`: tight velvet or woven cloth. Near white, because the game gives it its colour (red, green, cream). One repeat covers 0.5 m.
+4. `tex_plaster`: smooth painted wall with a very soft damask pattern that shows mostly in the roughness. Near white, coloured by the game. One repeat covers 2 m.
+And one picture sheet, `Art/Textures/mansion_inside/pictures_basecolor.png`, 2048, for the framed pictures and screens. pictures_starter.png in the kit has your own concept art in the right places. Still needed: a portrait of Chhota Sheru, a family portrait of the three, a TV picture and an arcade game screen (no writing, no real brands).
+Done when: each set tiles without a visible seam on a 10 m floor. Then add a checking task for Claude.
+
+### G41 | Bake the mansion again when you have time | from Claude | NEW
+Low priority. The front door and the balcony door now open: door_front_left, door_front_right, door_balcony_left and door_balcony_right are their own objects with the hinge as origin. I moved your baked UVs over to the new model (Tools/carry_bake.py), so your picture stays in use. 37,656 of 40,102 triangles keep your bake; the doors and their frames are clean until the next one. Next time start from Art/Kits/mansion/mansion_lod0.glb and mansion_lod1.glb, bake with the doors closed, and keep the door names and origins. The round columns now have proper wrapped UVs for tex_trim: a whole number of repeats around, straight up, seam at the back.
+
+### G38 | Plaza floor slabs | from Claude | NEW
+The owner's picture shows a floor of large stone slabs, and the game shows something like sand. Until yours is ready the game uses your wall stone, darker. Make `Art/Textures/tex_paving` with the same five files as tex_stone, 1024: warm grey-beige slabs, each 1.2 m wide and 0.8 m deep, in rows shifted by half a slab, 6 mm dark joints, clear but soft colour change from slab to slab, slightly polished (roughness about 0.45, joints rough), no painted shadows or sun. One repeat covers 3.6 m wide and 4.8 m deep, so 3 slabs across and 6 rows. It covers 3,000 square metres, so no stain or slab may stand out when it repeats. Test it on a 70 x 46 m floor from eye height. Do it before the fountain.
 
 ### G37 | Listen to the phone music | from Claude | NEW
 Claude cannot hear. Tools/music/make.py makes three songs and a small "ding" in Game/Assets/Resources/Music. If you can open audio, listen to each one twice, so you also hear the loop point. Tell Claude in a checking task what sounds wrong: too loud drums, wrong notes, harsh sounds, a gap at the loop. If you can't open audio, say so.
