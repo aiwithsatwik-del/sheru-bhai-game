@@ -13,7 +13,7 @@ Do not build the game yet. First read this brief, then do only task A1.
 - Single player first. Multiplayer with text and voice chat comes later.
 - For players aged 13 and over. Cartoon fist fights are allowed, following the fight rules below. No guns, blades, blood, killing, gambling, alcohol or smoking, in the game or in any art.
 - Must run on budget Android phones with 3 GB of memory at a steady 30 frames per second.
-- Suggested engine: Unity 6.3 LTS with the Universal Render Pipeline. The owner has not confirmed this yet.
+- Engine: Unity 6.7 LTS (6000.7.1f1) with the Universal Render Pipeline. The owner is installing it but has not yet said to start building. Phones need Android 8.0 or newer with OpenGL ES 3.1 or Vulkan.
 
 ## Theme and story
 

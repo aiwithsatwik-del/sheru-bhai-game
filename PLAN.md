@@ -2,7 +2,7 @@
 
 The game rules, story, cast and look are in `Docs/gpt-brief.md`. This file holds the stages and tasks.
 
-The owner has not chosen the game engine yet. Unity 6.3 LTS is suggested. Nobody starts game code before the owner says yes.
+Engine: Unity 6.7 LTS (6000.7.1f1), with Android Build Support. The owner is installing it. Nobody starts game code before the owner says yes to building.
 
 ## Stages
 
