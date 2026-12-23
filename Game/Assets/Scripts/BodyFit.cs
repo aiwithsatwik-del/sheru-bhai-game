@@ -59,7 +59,7 @@ namespace SheruBhai
 
         protected virtual void Update() => PutBack();
 
-        protected void PutBack()
+        protected virtual void PutBack()
         {
             if (!changed) return;
             changed = false;
@@ -82,8 +82,13 @@ namespace SheruBhai
         protected void EaseIn(float dt)
         {
             weight = Mathf.MoveTowards(weight, 1, dt / .3f);
-            if (weight >= 1) return;
-            float w = Mathf.SmoothStep(0, 1, weight);
+            Mix(Mathf.SmoothStep(0, 1, weight));
+        }
+
+        /// <summary>Mixes the pose with the clip: 0 is only the clip, 1 is only the pose.</summary>
+        protected virtual void Mix(float w)
+        {
+            if (w >= 1) return;
             for (int i = 0; i < Count; i++) if (bones[i] != null) bones[i].localRotation = Quaternion.Slerp(before[i], bones[i].localRotation, w);
             bones[Hips].localPosition = Vector3.Lerp(hipsBefore, bones[Hips].localPosition, w);
         }
