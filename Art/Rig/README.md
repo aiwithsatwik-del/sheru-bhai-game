@@ -1,0 +1,72 @@
+# The shared skeleton
+
+One skeleton for every two-legged character. Bone names are Unity Humanoid names, so a clip made on Sheru also plays on the gorilla and everyone else.
+
+| File | Use |
+|---|---|
+| `sheru_rigged.blend` | **Animate in a copy of this file.** Textures are inside it. |
+| `sheru_rigged.fbx`, `sheru_rigged.glb` | Sheru with the skeleton, for Unity and for viewing |
+| `example_clip.py` | A small tested example: key, plant the feet, export |
+| `example_clip.fbx` | What the example makes. Only a breathing test, not the real idle. |
+| `../../Tools/export_clip.py` | Bakes and exports a clip. Always export with this. |
+| `pose_test.png` | The bends that were tested |
+
+## Start here
+
+```
+blender -b Art/Rig/sheru_rigged.blend -P Art/Rig/example_clip.py
+```
+
+It must print `loop gap 0.00 mm` and `bake error` below 0.1 mm. Then copy its method for each clip. Render a few frames of every clip and look at them before you call it done.
+
+## How the bones turn
+
+Sheru faces -Y in Blender, his left is +X, and Z is up. All values below are local rotations from the rest pose (arms hanging a little out from the body).
+
+**+X is always the natural bend.** It is the same sign on the left and the right side.
+
+| Bone | +X does | Z does |
+|---|---|---|
+| Hips, Spine, Chest, UpperChest, Neck, Head | leans forward | +Z leans to his right |
+| Shoulder | moves forward | left +Z and right -Z lift it |
+| UpperArm | swings forward | left +Z and right -Z lift it out. 55 degrees gives a T-pose. |
+| LowerArm | bends the elbow | leave at 0 |
+| Hand | bends towards the palm | turns the wrist sideways |
+| Finger bones | curl. About 65 on each makes a fist. | spread |
+| UpperLeg | swings forward | left +Z and right -Z move it out |
+| LowerLeg | bends the knee | leave at 0 |
+| Foot, Toes | lift the toes up | turn sideways |
+| ManeBack1, ManeBack2 | swing towards the front | swing sideways |
+| Pendant | swings away from the chest | swings sideways |
+
+Y twists any bone along its length. Hips location: local Y is up, so -Y crouches. Set `rotation_mode = "XYZ"` before you key Euler angles.
+
+## Keep the feet planted
+
+Each leg has two constraints that are off by default:
+
+- `LeftLowerLeg` and `RightLowerLeg`: **Leg IK**
+- `LeftFoot` and `RightFoot`: **Foot flat**
+
+Set both to influence 1 and the foot follows `CTRL_LeftFoot` or `CTRL_RightFoot`. Move and turn those to make steps. `CTRL_LeftKnee` and `CTRL_RightKnee` aim the knees. You can key the influence. The four `CTRL_` bones never reach the game, because the export tool bakes them into the leg bones.
+
+In loops that stay on the spot (walk, run), a planted foot slides backwards at a steady speed. Write that speed in metres per second in `clips.csv`, so the game can move him at the same speed.
+
+## Rules
+
+- 55 bones reach the game. Never rename, add, remove or move one in edit mode.
+- 30 frames per second, one clip per file, named `sheru_<clip>.fbx`, in `Art/Animations`.
+- Only Hips may have location keys. Never key scale.
+- Do not export the mesh with a clip.
+- Sunglasses follow Head, the watch follows LeftLowerArm, the chain follows UpperChest and the medallion follows Pendant. They need no keys. Swing Pendant and the two mane bones for follow-through, a few frames behind the body.
+- Keep the head within about 20 degrees up or down. At 25 degrees a mane tip begins to poke out at the back.
+- Sheru has no tail bones, because his model has no tail.
+- His jaw does not open and his face has no bones yet.
+
+## Not tested yet
+
+The skeleton and the example were loaded back into Blender and matched. They have not been opened in Unity yet.
+
+## For Claude: a new character
+
+`python Tools/rig_biped.py JOINTS.json OUT_DIR LOD0.glb LOD1.glb LOD2.glb`. Only the joint positions change. Start from `sheru_joints.json`.

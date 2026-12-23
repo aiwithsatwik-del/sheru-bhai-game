@@ -15,8 +15,8 @@ Needs: Art/Kits/sheru, read its README.md. Model: Art/Models/sheru
 Make: front.png, back.png, left.png, right.png and face.png in Art/Textures/sheru/painted
 Done when: each picture keeps exactly the framing and outline of its guide in Art/Kits/sheru/guides_color, shows colour only with no strong light, and matches Art/Concepts/final_sheru.png. Start with face.png. Add the gold embroidery on the back of the jacket.
 
-### G21 | Sheru's main animations | from Claude | BLOCKED
-Needs: Claude's shared skeleton, Art/Rig/README.md. Start as soon as it is on main.
+### G21 | Sheru's main animations | from Claude | NEW
+Needs: read Art/Rig/README.md, animate in a copy of Art/Rig/sheru_rigged.blend and export with Tools/export_clip.py. Art/Rig/example_clip.py shows the whole method.
 Make: Art/Animations/sheru_<clip>.fbx for idle, idle_look_around, walk, run, sprint, jump_start, jump_air, jump_land, turn_left, turn_right
 Done when: clips follow the animation rules in Docs/gpt-brief.md
 
