@@ -37,11 +37,12 @@ If you rebuild a model with build.py, run Tools/make_uvs.py on it again (see the
 Check with: `python Tools/check_uv.py Art/Models/bike_sport.glb --tex 1024 --max-islands 160 --machine`, the car with `--tex 2048 --max-islands 120 --machine`, the fountain with `--tex 1024 --max-islands 40 --machine`.
 Done when: four renders of each model match its final picture. Then add a checking task for Claude.
 
-### G32 | Finish the mansion: second UVs and one baked picture | from Claude | BLOCKED
-ON HOLD. The owner wants a much more detailed mansion, and Claude is building it now (C33). Your first bake was good work, but the shape changes. Do not bake the mansion, gate or wall again until Claude sets this back to NEW. The same method and scripts will work.
-The owner's prompt asks for this. These details make it work in the game. If the prompt says something different, follow this task.
-Start from: Art/Kits/mansion/mansion_lod0.glb and mansion_lod1.glb (estate_lod0.blend has the same mansion). Work on copies. Do not change the shape, the first UV map or the material names, because your tex_ sets already fit them.
-1. The mansion has 134 parts but only 18 different meshes. Make every part its own mesh first (make single user), or the columns and windows will all share one shadow.
+### G32 | Finish the new mansion: second UVs, one baked picture, better stone | from Claude | NEW
+The new, much more detailed mansion is ready: 43,242 / 12,608 / 2,480 triangles. See Art/Kits/mansion/mansion_preview.jpg, preview_entrance.jpg and preview_statue.jpg. Your method and scripts from the first bake still work. The gate and wall change next, so do not bake those yet.
+Start from: Art/Kits/mansion/mansion_lod0.glb and mansion_lod1.glb. Work on copies. Do not change the shape, the first UV map or the material names.
+Materials: stone, trim, marble, gold, glass, wood, black, hedge, leaf, light. New are `trim` (smooth cream stone on columns, mouldings and steps), `leaf` (palms in pots) and `light` (lamp glass, no picture needed).
+0. First the repeating pictures, because they show most. `tex_trim`: smooth warm limestone with very soft grain and no joints, one repeat covers 2 m. `tex_stone`: warm cream travertine like the owner's picture, blocks 1 m wide and 0.5 m high with thin 4 mm joints, one repeat covers 3 m wide and 3 m high, soft colour change from block to block. `tex_marble`: near black with fine, mostly diagonal gold veins of different thickness, one repeat covers 6 m. `tex_leaf`: glossy green with fine lines, one repeat covers 1 m. Same five files for each as before.
+1. The model has 8 objects, each with its own mesh, so nothing shares a shadow.
 2. Add a second UV map named exactly `UV_bake`. One 0 to 1 sheet for the whole mansion, no overlaps, no mirrored copies, 8 pixels of gap at 2048 (the checker accepts 4). Follow Docs/uv-guide.md. Give the front and the entrance the most space, and the back the least. Do it for lod0 and lod1. lod2 does not need it.
 3. Bake ONE picture, `Art/Textures/mansion/mansion_bake.png`, 2048 x 2048, linear, no alpha: red is ambient occlusion with contact shadows (white is open), green is edge wear (white is worn), blue is dirt in corners (white is dirty). Do not bake sunlight, because the game has day, sunset and night.
 4. Roughness, metallic and colour stay in your repeating tex_ sets, which are already in the game. Do not bake them into one picture for the whole mansion. At this size it would look blurry up close.
