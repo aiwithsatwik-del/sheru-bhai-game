@@ -12,3 +12,6 @@ Game/[Ll]ogs/
 Game/[Uu]ser[Ss]ettings/
 *.apk
 *.aab
+
+# Python
+__pycache__/

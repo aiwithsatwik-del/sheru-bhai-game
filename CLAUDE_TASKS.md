@@ -4,20 +4,22 @@ Status: NEW, WORKING, CHECK, FIX, DONE or BLOCKED. Claude does rigging, the UV g
 
 ## Do these next
 
-### C5 | Shared skeleton, put on Sheru | from Claude | WORKING
+### C5 | Shared skeleton, put on Sheru | from Claude | DONE
 Make: Art/Rig, with a README.md and a test file for ChatGPT. Unity Humanoid bone names. ChatGPT makes the animations (G21).
 ### C14 | UV guide and UV checker | from Claude | DONE
 Make: Docs/uv-guide.md and Tools/check_uv.py
 ### C15 | Cleaner UVs for the gorilla, then hand him to G14 | from Claude | NEW
-### C16 | Put the skeleton on the gorilla and every new character | from Claude | BLOCKED
-Needs: C5
+### C16 | Put the skeleton on the gorilla and every new character | from Claude | NEW
+Use Tools/rig_biped.py. See the end of Art/Rig/README.md.
 ### C4 | Set up the Unity project with Android settings | from Claude | NEW
 Write the project files here. Opening and building need Unity 6.7 with Android Build Support on the owner's PC.
 Done when: the test build shows triangles in each frame and FPS on screen, and a real budget phone stays between 100,000 and 300,000 triangles, never over 400,000. See PLAN.md.
 ### C6 | Walking, bike and car driving | from Claude | NEW
 ### C7 | Dialer app and the first 20 cheats | from Claude | NEW
-### C113 | Put Sheru's painted textures on the model | from Claude | BLOCKED
-Needs: G13. Use Tools/project_views.py, make the painted gold metallic and add edge wear.
+### C113 | Cleaner UVs for Sheru, then his painted textures | from Claude | WORKING
+Includes C1013. New UVs that follow Docs/uv-guide.md, a new bake, then Tools/project_views.py with the pictures in Art/Textures/sheru/painted. Painted gold becomes metallic. The skeleton and all clips stay the same.
+Done when: Tools/check_uv.py prints PASS and Sheru matches Art/Concepts/final_sheru.png with no visible seams.
+ChatGPT asked: use face priority, make the thread on the back vines metallic, and check eyes, lips, collar, wrists, heel leather and cuff embroidery for drift.
 
 ## Reviews ChatGPT asked for
 
