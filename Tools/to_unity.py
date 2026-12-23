@@ -37,7 +37,7 @@ CHARACTERS = {
 }
 
 SURFACES = ["tex_stone", "tex_marble", "tex_gold", "tex_glass", "tex_wood", "tex_black_metal", "tex_hedge",
-            "tex_trim", "tex_leaf", "tex_paving", "cream_stone/tex_cream_stone", "road/tex_road", "grass/tex_grass", "sand/tex_sand"]
+            "tex_trim", "tex_leaf", "tex_paving", "tex_floor", "tex_parquet", "tex_cloth", "tex_plaster", "cream_stone/tex_cream_stone", "road/tex_road", "grass/tex_grass", "sand/tex_sand"]
 
 
 def mask(path, metallic, ao, roughness):
@@ -201,6 +201,10 @@ def static(name, folder, moving):
         if i.size[0] and i.packed_file and len(files) == 1:
             i.filepath_raw, i.file_format = os.path.join(OUT, name, i.name.lower() + "_basecolor.png"), "PNG"
             i.save()
+    if name == "mansion_inside":                                 # ChatGPT's picture sheet, or the first one until it is there
+        sheet = os.path.join(ROOT, "Art/Textures/mansion_inside/pictures_basecolor.png")
+        first = os.path.join(ROOT, folder, "pictures_starter.png")
+        shutil.copy2(sheet if os.path.exists(sheet) else first, os.path.join(OUT, name, "pictures_" + ("basecolor" if os.path.exists(sheet) else "starter") + ".png"))
     print(name, counts, sorted(m.name for m in bpy.data.materials if m.users))
 
 
