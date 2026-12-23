@@ -14,7 +14,7 @@ function noise(nx,ny=nx){
 }
 const ns=[3,6,12,24,48,96,192,384,768].map(n=>noise(n)),nm=noise(9,512),scratch=noise(42,1024)
 function fb(x,y,k=0){return ns[k](x,y)*.51+ns[k+1](x,y)*.26+ns[k+2](x,y)*.133+ns[k+3](x,y)*.067+ns[k+4](x,y)*.03}
-const specs={stone:[.46,0,.49],marble:[.23,0,.11],gold:[.185,1,.046],wood:[.34,0,.32],black_metal:[.28,.78,.13],hedge:[.82,0,.96],glass:[.13,0,.012]}
+const specs={stone:[.61,0,.49],marble:[.186,0,.11],gold:[.185,1,.046],wood:[.34,0,.32],black_metal:[.28,.78,.13],hedge:[.82,0,.96],glass:[.13,0,.012]}
 const fibres=noise(280,12),flake=noise(114,80)
 async function build(name){
  const dir='Art/Textures'
@@ -58,7 +58,14 @@ async function build(name){
     let ring=Math.sin(tau*(u*42+.33*fb(x,y,2))),strand=fibres(u,y)
     let grainline=clamp((ring-.63)*3)
     a=lo*31+mid*16+ring*8+strand*18-grainline*22+grain*7
-    b=[109+a,49+a*.63,24+a*.38];h=.13*strand+.057*ring-.17*grainline;r+=.07*strand+.04*grainline;break
+    // Carved rosewood rosettes, a fine relief detail in the door grain.
+    let dx=(x*2%1)-.5,dy=(y*2%1)-.5,d=Math.hypot(dx,dy),th=Math.atan2(dy,dx)
+    let arc=Math.abs(d-(.231+.079*Math.cos(8*th))),band=Math.abs(d-.369)
+    let carve=clamp(1-Math.min(arc,band,Math.abs(d-.095))/.019)
+    let raised=clamp((.22+.064*Math.cos(8*th)-d)*12)
+    a+=5*raised-13*carve
+    b=[94+a,39+a*.63,18+a*.38];h=.13*strand+.057*ring-.17*grainline-.58*carve+.3*raised
+    r+=.07*strand+.04*grainline+.064*carve;break
    }
    case 'glass':{
     let haze=fb(x+.01*mid,y)*4+5*Math.cos(tau*y)
@@ -78,7 +85,7 @@ async function build(name){
     b=b.map((v,c)=>lerp(v,[191,177,149][c],wear*.71));h-=.51*wear;r+=wear*.2
   }
   for(let c=0;c<3;c++)rgb[3*i+c]=cap(b[c])
-  height[i]=h;maps.metallic[i]=cap(m*255);maps.roughness[i]=cap(r*255)
+  height[i]=h;maps.metallic[i]=cap((name==="marble"?0:m)*255);maps.roughness[i]=cap(r*255)
  }
  if(name==='hedge')for(let i=0;i<25600;i++){
   let x=rand()*N,y=rand()*N,ang=rand()*tau,dx=Math.cos(ang),dy=Math.sin(ang),l=6+rand()*12,w=l*(.31+rand()*.23)
@@ -104,7 +111,7 @@ async function build(name){
  for(let [key,data] of Object.entries(maps)){
   let channels=data.length/size,im=sharp(data,{raw:{width:N,height:N,channels}})
   if(channels===1)im=im.toColourspace('b-w')
-  await im.png().toFile(dir+'/tex_'+name+'_'+key+'.png')
+  if(['stone_roughness','marble_metallic','marble_roughness','wood_normal','wood_basecolor','wood_roughness','wood_ao'].includes(name+'_'+key)||!fs.existsSync(dir+'/tex_'+name+'_'+key+'.png'))await im.png().toFile(dir+'/tex_'+name+'_'+key+'.png')
   let edge=0,avg=0
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){
    let v=data[wrap(x,y)*channels],a=Math.abs(v-data[wrap(x-1,y)*channels]),b=Math.abs(v-data[wrap(x,y-1)*channels])
