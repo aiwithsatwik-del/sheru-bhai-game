@@ -6,6 +6,7 @@ namespace SheruBhai
     public class World : MonoBehaviour
     {
         public const float SeaLevel = -.6f;
+        const float Fill = .72f;           // light in the shade: lower gives more shape to faces and clothes
 
         public enum Mood { Day, Sunset, Night }
 
@@ -24,7 +25,7 @@ namespace SheruBhai
 
         static readonly Look Day = new Look
         {
-            sun = new Color(1, .95f, .84f), power = 1.35f, angle = new Vector3(48, 152, 0),
+            sun = new Color(1, .95f, .84f), power = 1.6f, angle = new Vector3(48, 152, 0),
             skyTop = new Color(.55f, .72f, .95f), horizon = new Color(.75f, .8f, .82f), ground = new Color(.42f, .4f, .34f), fog = new Color(.72f, .84f, .93f)
         };
         static readonly Look Sunset = new Look
@@ -94,9 +95,9 @@ namespace SheruBhai
             sun.color = now.sun;
             sun.intensity = now.power * wet;
             sun.transform.rotation = Quaternion.Euler(now.angle);
-            RenderSettings.ambientSkyColor = now.skyTop * wet;
-            RenderSettings.ambientEquatorColor = now.horizon * wet * .8f;
-            RenderSettings.ambientGroundColor = now.ground * wet;
+            RenderSettings.ambientSkyColor = now.skyTop * wet * Fill;
+            RenderSettings.ambientEquatorColor = now.horizon * wet * .8f * Fill;
+            RenderSettings.ambientGroundColor = now.ground * wet * Fill;
             var fog = Color.Lerp(now.fog, new Color(.42f, .47f, .52f) * Mathf.Clamp01(now.power), rainAmount * .7f);
             RenderSettings.fogColor = fog;
             RenderSettings.fogStartDistance = Mathf.Lerp(120, 40, rainAmount);

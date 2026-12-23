@@ -18,8 +18,11 @@ namespace SheruBhai
 
         CharacterController body;
         Vector3 velocity;
-        float speed, turnSpeed, lastGround, actionUntil, nextLookAround, standUp;
+        float speed, pace, leanSide, leanForward, turnSpeed, lastGround, actionUntil, nextLookAround, standUp;
         bool wasGrounded = true;
+        float seated = 1;
+        Vector3 seatedFrom;
+        Quaternion turnedFrom = Quaternion.identity;
         Vector3 safePlace;
         Vehicle vehicle;
 
@@ -58,6 +61,7 @@ namespace SheruBhai
         {
             if (vehicle != null)
             {
+                SitDown();
                 if (GameInput.TakeUse()) GetOff();
                 GameInput.TakeJump();
                 GameInput.TakeDance();
@@ -82,7 +86,8 @@ namespace SheruBhai
             var forward = Quaternion.Euler(0, follow.Yaw, 0) * new Vector3(move.x, 0, move.y);
             bool run = GameInput.Run || move.magnitude > .92f && GameInput.TouchMove != Vector2.zero;
             float want = move.magnitude < .1f ? 0 : (run ? runSpeed * runBoost : walkSpeed) * Mathf.Sqrt(Size);
-            speed = Mathf.MoveTowards(speed, want, (want > speed ? 14 : 20) * runBoost * dt);
+            speed = Mathf.MoveTowards(speed, want, (want > speed ? 11 : 16) * runBoost * dt);
+            float before = pace;
 
             if (forward.sqrMagnitude > .01f)
             {
@@ -107,6 +112,11 @@ namespace SheruBhai
             velocity.y += Physics.gravity.y * dt;
             var step = transform.forward * speed + Vector3.up * velocity.y;
             body.Move(step * dt);
+            // What he really does, so his legs slow down when he walks into a wall
+            var real = body.velocity;
+            real.y = 0;
+            pace = Mathf.Min(speed, Mathf.Lerp(pace, real.magnitude, 1 - Mathf.Exp(-18 * dt)));
+            if (dt > 0) LeanInto((pace - before) / dt, dt);
 
             if (GameInput.TakeDance()) Act(6, "dance_1", "dance", "wave", "idle_look_around");
             if (GameInput.TakeRoar())
@@ -115,7 +125,17 @@ namespace SheruBhai
                 Game.Instance.Roar(transform.position);
             }
             if (GameInput.TakePunch()) Act(.6f, "punch_1", "punch");
-            Animate(want > .1f, run);
+            Animate(want > .1f);
+        }
+
+        /// <summary>His body tips into a turn, forward when he sets off and back when he stops.</summary>
+        void LeanInto(float push, float dt)
+        {
+            float side = body.isGrounded ? Mathf.Clamp(-turnSpeed * Mathf.Deg2Rad * pace / Size * 1.6f, -11, 11) : 0;
+            float ahead = body.isGrounded ? Mathf.Clamp(push / Size * .55f, -5, 7) : 0;
+            leanSide = Mathf.Lerp(leanSide, side, 1 - Mathf.Exp(-9 * dt));
+            leanForward = Mathf.Lerp(leanForward, ahead, 1 - Mathf.Exp(-7 * dt));
+            model.localRotation = Quaternion.Euler(leanForward, 0, leanSide);
         }
 
         /// <summary>Plays a clip once. Walking away stops it.</summary>
@@ -125,7 +145,7 @@ namespace SheruBhai
             actionUntil = Time.time + seconds;
         }
 
-        void Animate(bool moving, bool running)
+        void Animate(bool moving)
         {
             bool grounded = body.isGrounded || Time.time - lastGround < .1f;
             if (grounded && !wasGrounded && velocity.y < -3)
@@ -141,16 +161,8 @@ namespace SheruBhai
             }
             if (moving) actionUntil = standUp = 0;
             if (Time.time < actionUntil || Time.time < standUp) return;
-            if (moving)
+            if ((moving || pace > .4f) && clips.Move(pace / Size, .14f))
             {
-                // Feet match the ground when the clip runs at the speed it was made for
-                float pace = speed / Size;
-                bool sprint = running && pace > (ClipSpeeds.Run + ClipSpeeds.Sprint) / 2;
-                if (sprint) clips.Play(.2f, "sprint", "run", "walk");
-                else if (running && pace > ClipSpeeds.Walk * 1.3f) clips.Play(.2f, "run", "walk");
-                else clips.Play(.2f, "walk", "run");
-                float made = clips.Playing == "sprint" ? ClipSpeeds.Sprint : clips.Playing == "run" ? ClipSpeeds.Run : ClipSpeeds.Walk;
-                clips.SetSpeed(Mathf.Clamp(speed / (made * Size), .5f, 2.2f));
                 nextLookAround = Time.time + 9;
                 return;
             }
@@ -164,18 +176,34 @@ namespace SheruBhai
             clips.SetSpeed(1);
         }
 
+        /// <summary>A short hop from where he stood to the seat.</summary>
+        void SitDown()
+        {
+            if (seated >= 1) return;
+            seated = Mathf.Min(1, seated + Time.deltaTime / .35f);
+            float t = Mathf.SmoothStep(0, 1, seated);
+            transform.localPosition = Vector3.Lerp(seatedFrom, Vector3.zero, t) + Vector3.up * Mathf.Sin(t * Mathf.PI) * .3f;
+            transform.localRotation = Quaternion.Slerp(turnedFrom, Quaternion.identity, t);
+        }
+
         void GetOn(Vehicle v)
         {
             vehicle = v;
             Nearby = null;
             body.enabled = false;
-            speed = 0;
-            transform.SetParent(v.seat, false);
-            transform.localPosition = Vector3.zero;
-            transform.localRotation = Quaternion.identity;
+            speed = pace = leanSide = leanForward = 0;
+            model.localRotation = Quaternion.identity;
+            transform.SetParent(v.seat, true);
+            seatedFrom = transform.localPosition;
+            turnedFrom = transform.localRotation;
+            seated = 0;
             transform.localScale = Vector3.one;
             model.gameObject.SetActive(!v.hidesDriver);
-            if (!clips.Play(.1f, v.rideClips)) clips.Play(.1f, "idle");
+            if (!clips.Play(.25f, v.rideClips))
+            {
+                Debug.LogWarning($"SHERU: the clip {v.rideClips[0]} is missing, so he stands on the {v.name}. Run menu Sheru > 1 again.");
+                clips.Play(.1f, "idle");
+            }
             clips.SetSpeed(1);
             v.StartDriving(this);
             follow.Follow(v.transform, this);

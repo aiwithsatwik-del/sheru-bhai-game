@@ -19,6 +19,8 @@ namespace SheruBhai
         public Vector3 forkAxis = new Vector3(0, 1, -.36f).normalized;
 
         public float WheelieAngle => wheelie;
+        public float LeanAngle => lean;
+        public float SteerAmount => steer;
 
         protected override void Awake()
         {
