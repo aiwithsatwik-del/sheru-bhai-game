@@ -22,7 +22,11 @@ Written on 2026-12-23: Hud.cs, PhoneScreen.cs, Quests.cs, QuestBook.cs, MusicBox
 ### C33 | Rebuild the mansion with much more detail | from the owner | WORKING
 The new mansion is built and in the game files (43,242 triangles close). Left: more detail on the gate and wall, and a look at it in Unity. The owner says the first mansion looks bad. Rebuild it to match their mansion picture, up to 60,000 triangles close. Then the gate and wall. ChatGPT bakes them after that in G32.
 ### C36 | Rooms inside the mansion | from the owner | WORKING
-Built: nine rooms, collision boxes and doors, see Art/Kits/mansion_inside/README.md. Left: baked light, connecting it in the game, ChatGPT's surfaces (G40).
+Built: nine rooms, collision boxes and doors, see Art/Kits/mansion_inside/README.md. Connected in the game: Scripts/Rooms.cs draws only the rooms the camera can see, SceneBuilder.Inside() sets walls, stairs, doors and two lamps per room. Left: baked light, ChatGPT's surfaces (G40), and a walk through every room in Unity.
+### C37 | Real fighting | from the owner | WORKING
+Written: PlayerFight.cs, Fighter.cs, Moves.cs, Fx.cs. Guard, jab, cross, hook, push kick, roundhouse, finisher, block, perfect block, dodge, staggering, dizzy. Opponents circle, guard, warn before they hit and hit back. Quests: Morning practice, Kaal Bhai's men. Waits for the clips of G42. Left: test and balance in Unity.
+### C38 | Crash damage | from the owner | WORKING
+Written in Vehicle.cs: harder hits dent the body, lower top speed and pull, make it drag to one side and steam. The green line shows the vehicle's condition while driving. Repair is in the garage app. Left: test in Unity.
 ### C6 | Walking, bike and car driving | from Claude | WORKING
 Written. Not yet tested in Unity. The bike and car are simple stand-ins until G9 and G10 models arrive.
 ### C34 | White and gold supercar | from the owner | WORKING

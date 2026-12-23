@@ -106,8 +106,8 @@ namespace SheruBhai
             // A light push walks and a full push runs. In between he jogs, so the stick feels exact.
             float push = move.magnitude, goal = run ? runSpeed : GameInput.TouchMove != Vector2.zero ? Mathf.Lerp(walkSpeed * .8f, runSpeed * .8f, Mathf.InverseLerp(.35f, .92f, push)) : walkSpeed;
             float want = push < .12f ? 0 : goal * (run ? runBoost : 1) * Mathf.Sqrt(Size);
-            // Close to an opponent he keeps his eyes on him and steps sideways, unless he runs away
-            bool guard = Fight.Target != null && !run;
+            // Close to an opponent he keeps his eyes on him and steps sideways, unless the run button takes him away
+            bool guard = Fight.Target != null && !GameInput.Run;
             if (Fight.Busy || Fight.Blocking) want = 0;
             else if (guard && want > 0) want = 2;
             speed = Mathf.MoveTowards(speed, want, (want > speed ? 11 : 16) * runBoost * dt);

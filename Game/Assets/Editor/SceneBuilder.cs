@@ -210,10 +210,14 @@ namespace SheruBhai.EditorTools
             if (mansion != null)
             {
                 // Simple boxes are much cheaper to walk against than the real mesh
-                Block(mansion, new Vector3(1, 4.95f, -8), new Vector3(50, 9.9f, 16));
-                Block(mansion, new Vector3(0, 7.45f, .55f), new Vector3(12.2f, 14.9f, 3.1f));                // marble tower
-                Block(mansion, new Vector3(0, 5.65f, -.1f), new Vector3(19.4f, 11.3f, 1.7f));                // beside the tower
-                Block(mansion, new Vector3(-21, 4.95f, .45f), new Vector3(6, 9.9f, 1.1f));                   // round window
+                bool rooms = Load("mansion_inside") != null && File.Exists(InsideData);
+                if (!rooms)
+                {
+                    Block(mansion, new Vector3(1, 4.95f, -8), new Vector3(50, 9.9f, 16));
+                    Block(mansion, new Vector3(0, 7.45f, .55f), new Vector3(12.2f, 14.9f, 3.1f));                // marble tower
+                    Block(mansion, new Vector3(0, 5.65f, -.1f), new Vector3(19.4f, 11.3f, 1.7f));                // beside the tower
+                    Block(mansion, new Vector3(-21, 4.95f, .45f), new Vector3(6, 9.9f, 1.1f));                   // round window
+                }
                 Block(mansion, new Vector3(0, .225f, 4.25f), new Vector3(13.5f, .45f, 4.4f));                // steps
                 foreach (var x in new[] { -5.55f, -2.95f, 2.95f, 5.55f }) Block(mansion, new Vector3(x, 2.4f, 5.6f), new Vector3(.95f, 4.8f, .95f));
                 Block(mansion, new Vector3(0, 4.95f, 4.15f), new Vector3(12.9f, .8f, 4.1f));                 // balcony
@@ -223,6 +227,7 @@ namespace SheruBhai.EditorTools
                 Block(mansion, new Vector3(-11, 1.4f, 2.6f), new Vector3(1.4f, 2.8f, 1.2f));                 // lion on its stand
                 Block(mansion, new Vector3(-21, .35f, 1.7f), new Vector3(5.4f, .7f, .9f));                   // hedge
                 Doors(mansion);
+                if (rooms) Inside(mansion);
             }
             var gate = Model("gate_lion", new Vector3(0, 0, GateZ), 0);
             if (gate != null)
@@ -262,6 +267,121 @@ namespace SheruBhai.EditorTools
                 var o = Solid("Fountain", f, "stone");
                 o.transform.position = new Vector3(0, 0, 34);
             }
+        }
+
+        const string InsideData = "../Art/Kits/mansion_inside/mansion_inside.json";
+
+#pragma warning disable 0649
+        [System.Serializable]
+        class HouseData
+        {
+            public Area[] rooms, doorways;
+            public Box[] boxes;
+            public Ramp[] ramps;
+            public Lamp[] lamps;
+        }
+
+        [System.Serializable]
+        class Area
+        {
+            public string name;
+            public string[] rooms;
+            public float[] min, max;
+            public Bounds Bounds
+            {
+                get
+                {
+                    var b = new Bounds();
+                    b.SetMinMax(V(min), V(max));
+                    return b;
+                }
+            }
+        }
+
+        [System.Serializable]
+        class Box
+        {
+            public float[] centre, size;
+            public float yaw;
+        }
+
+        [System.Serializable]
+        class Ramp
+        {
+            public float[] from, to;
+            public float width;
+        }
+
+        [System.Serializable]
+        class Lamp
+        {
+            public float[] at;
+            public float power;
+        }
+#pragma warning restore 0649
+
+        static Vector3 V(float[] a) => new Vector3(a[0], a[1], a[2]);
+
+        /// <summary>The rooms, with the wall boxes, stairs and doorways from the mansion's own data file.</summary>
+        static void Inside(GameObject house)
+        {
+            var data = JsonUtility.FromJson<HouseData>(File.ReadAllText(InsideData));
+            foreach (var b in data.boxes) Block(house, V(b.centre), V(b.size)).transform.rotation = Quaternion.Euler(0, b.yaw, 0);
+            foreach (var s in data.ramps)
+            {
+                // A sloped box whose top runs from the first step to the last one
+                Vector3 from = V(s.from), to = V(s.to), way = to - from;
+                var turn = Quaternion.LookRotation(way);
+                Block(house, (from + to) / 2 - turn * Vector3.up * .1f, new Vector3(s.width, .2f, way.magnitude)).transform.rotation = turn;
+            }
+
+            var inside = Model("mansion_inside", Vector3.zero, 0);
+            var all = inside.GetComponentsInChildren<Renderer>(true);
+            var rooms = inside.AddComponent<Rooms>();
+            rooms.rooms = data.rooms.Select(area =>
+            {
+                var bounds = area.Bounds;
+                return new Rooms.Room
+                {
+                    name = area.name,
+                    bounds = bounds,
+                    renderers = all.Where(r => r.name.StartsWith("room_" + area.name) || !r.name.StartsWith("room_") && bounds.Contains(r.bounds.center)).ToArray(),
+                    lamps = Lamps(inside.transform, bounds, data.lamps)
+                };
+            }).ToArray();
+            foreach (var r in all) r.shadowCastingMode = ShadowCastingMode.Off;        // the sun does not come in here
+            var names = data.rooms.Select(a => a.name).ToList();
+            var doors = moving.Where(t => t != null && t.name.StartsWith("door_")).ToArray();
+            rooms.doorways = data.doorways.Select(d => new Rooms.Doorway
+            {
+                a = names.IndexOf(d.rooms[0]),
+                b = names.IndexOf(d.rooms[1]),
+                bounds = d.Bounds,
+                doors = d.rooms.Contains("outside") ? doors.Where(t => t.name.Contains(d.min[1] > 3 ? "balcony" : "front")).ToArray() : new Transform[0]
+            }).ToArray();
+        }
+
+        /// <summary>
+        /// Two warm lights without shadows for each room, one for each half, until the baked room light is ready.
+        /// They are off while nobody sees the room.
+        /// </summary>
+        static Light[] Lamps(Transform parent, Bounds room, Lamp[] lamps)
+        {
+            float power = Mathf.Clamp(lamps.Where(l => room.Contains(V(l.at))).Sum(l => l.power) / 40, 1, 2.2f);
+            bool wide = room.size.x > room.size.z;
+            return new[] { -.24f, .24f }.Select(side =>
+            {
+                var l = new GameObject("Room light").AddComponent<Light>();
+                l.transform.SetParent(parent, false);
+                l.transform.position = room.center + new Vector3(wide ? room.size.x * side : 0, room.size.y * .22f, wide ? 0 : room.size.z * side);
+                l.transform.rotation = Quaternion.identity;
+                l.type = LightType.Point;
+                l.color = new Color(1, .82f, .6f);
+                l.range = Mathf.Max(room.size.x, room.size.z) * .85f;
+                l.intensity = power * room.size.y;
+                l.shadows = LightShadows.None;
+                return l;
+            }).ToArray();
         }
 
         /// <summary>
@@ -314,13 +434,14 @@ namespace SheruBhai.EditorTools
 
         static void Wall(Vector3 at, float turn) => Model("wall_piece", at, turn);
 
-        static void Block(GameObject owner, Vector3 centre, Vector3 size)
+        static GameObject Block(GameObject owner, Vector3 centre, Vector3 size)
         {
             var o = new GameObject("Block");
             o.transform.SetParent(owner.transform, false);
             o.transform.position = owner.transform.position + centre;
             o.transform.rotation = Quaternion.identity;
             o.AddComponent<BoxCollider>().size = size;
+            return o;
         }
 
         static GameObject Load(string name) => AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Art/{name}/{name}.fbx");
@@ -339,7 +460,7 @@ namespace SheruBhai.EditorTools
         static void Dress(GameObject o, string name)
         {
             foreach (var r in o.GetComponentsInChildren<Renderer>(true))
-                r.sharedMaterials = r.sharedMaterials.Select(m => name == "sheru" || name == "gorilla_bodyguard" ? Skin(name) : Building(name, m == null ? "stone" : Clean(m.name))).ToArray();
+                r.sharedMaterials = r.sharedMaterials.Select(m => name == "sheru" || name == "gorilla_bodyguard" ? Skin(name) : name == "mansion_inside" ? Indoors(m == null ? "plaster" : Clean(m.name)) : Building(name, m == null ? "stone" : Clean(m.name))).ToArray();
             var levels = new List<Renderer>[3];
             foreach (var r in o.GetComponentsInChildren<Renderer>(true))
             {
@@ -356,6 +477,52 @@ namespace SheruBhai.EditorTools
             float[] switches = big ? new[] { .55f, .2f, .01f } : new[] { .42f, .14f, .015f };
             group.SetLODs(Enumerable.Range(0, 3).Where(i => levels[i] != null).Select(i => new LOD(switches[i], levels[i].ToArray())).ToArray());
             group.RecalculateBounds();
+        }
+
+        /// <summary>Materials of the rooms. Cloth, paint, plaster and lamps take their colours from the mesh.</summary>
+        static Material Indoors(string name)
+        {
+            const string sheet = "Assets/Art/mansion_inside/pictures_";
+            string own = "inside " + name;
+            if (materials.TryGetValue(own, out var found)) return found;
+            Texture2D Get(string kind) => AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Art/Textures/tex_{name}_{kind}.png");
+            Material m;
+            switch (name)
+            {
+                case "cloth":
+                case "paint":
+                case "plaster":
+                    m = Finish(own, 0, name == "paint" ? .55f : .2f);
+                    if (name == "cloth") m.SetFloat("_Cull", 0);
+                    if (Get("basecolor") == null || Get("normal") == null || Get("mask") == null) break;
+                    m.SetTexture("_DetailMap", Get("basecolor"));
+                    m.SetTexture("_BumpMap", Get("normal"));
+                    m.SetTexture("_MaskMap", Get("mask"));
+                    m.SetFloat("_UseDetail", 1);
+                    m.EnableKeyword("_DETAIL");
+                    break;
+                case "pictures":
+                case "screen":
+                    m = New(own, "Universal Render Pipeline/Lit");
+                    var picture = AssetDatabase.LoadAssetAtPath<Texture2D>(sheet + "basecolor.png") ?? AssetDatabase.LoadAssetAtPath<Texture2D>(sheet + "starter.png");
+                    m.SetTexture("_BaseMap", picture);
+                    m.SetColor("_BaseColor", Color.white);
+                    m.SetFloat("_Smoothness", name == "screen" ? .85f : .45f);
+                    if (name == "pictures") break;
+                    m.SetTexture("_EmissionMap", picture);
+                    m.SetColor("_EmissionColor", Color.white * 1.2f);
+                    m.EnableKeyword("_EMISSION");
+                    break;
+                case "crystal":
+                case "mirror":
+                    m = New(own, "Universal Render Pipeline/Lit");
+                    m.SetColor("_BaseColor", name == "mirror" ? new Color(.92f, .93f, .95f) : new Color(.86f, .91f, .97f));
+                    m.SetFloat("_Metallic", name == "mirror" ? 1 : .55f);
+                    m.SetFloat("_Smoothness", name == "mirror" ? 1 : .93f);
+                    break;
+                default: return Mat(name);
+            }
+            return materials[own] = m;
         }
 
         /// <summary>A building's own material with its baked shadows, worn edges and dirt. Without a bake it gets the shared one.</summary>
@@ -520,6 +687,7 @@ namespace SheruBhai.EditorTools
             foreach (var (name, at, centre, size) in new[]
             {
                 ("plaza", new Vector3(0, 2.6f, 22), new Vector3(0, 9, 22), new Vector3(110, 26, 52)),
+                ("house", new Vector3(0, 3, -4.5f), new Vector3(1, 5, -7.1f), new Vector3(50, 9.6f, 17.2f)),
                 ("coast", new Vector3(0, 2.6f, RoadZ), new Vector3(0, 12, RoadZ), new Vector3(620, 32, 44))
             })
             {
@@ -535,7 +703,8 @@ namespace SheruBhai.EditorTools
                 probe.center = centre - at;
                 probe.size = size;
                 probe.boxProjection = name == "plaza";            // windows and gold line up with what is really in front of them
-                probe.blendDistance = 4;
+                probe.blendDistance = name == "house" ? .4f : 4;
+                probe.importance = name == "house" ? 2 : 1;
                 string path = Made + "reflection_" + name + ".exr";
                 if (!Lightmapping.BakeReflectionProbe(probe, path))
                 {
@@ -920,6 +1089,8 @@ namespace SheruBhai.EditorTools
                         "sand" => ("#E8D3A4", 0f, .08f),
                         "road" => ("#47484D", 0f, .2f),
                         "paving" => ("#B7B1AA", 0f, .3f),
+                        "floor" => ("#E4DACA", 0f, .86f),
+                        "parquet" => ("#7B4F2F", 0f, .55f),
                         "paint" => ("#F2EBD8", 0f, .2f),
                         "tyre" => ("#1B1B1D", 0f, .25f),
                         _ when name.StartsWith("gold_lion") => ("#EBC06A", 1f, .74f),
