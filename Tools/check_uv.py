@@ -20,8 +20,10 @@ for o in bpy.data.objects:
     if o.type != 'MESH' or (a.object and o.name != a.object) or (o.data.name in seen and not a.uv): continue
     seen.add(o.data.name); m = o.data
     if not m.uv_layers: sys.exit(f'FAIL: {o.name} has no UV map')
-    if a.uv and a.uv not in m.uv_layers: sys.exit(f'FAIL: {o.name} has no UV map called {a.uv}')
-    m.calc_loop_triangles(); uv = np.array([x.uv[:] for x in m.uv_layers[a.uv or 0].data]); M = np.array(o.matrix_world)
+    layer = a.uv or 0
+    if a.uv == 'UV_bake' and a.uv not in m.uv_layers and len(m.uv_layers) == 2: layer = 1      # Blender forgets the name when it reads a GLB
+    elif a.uv and a.uv not in m.uv_layers: sys.exit(f'FAIL: {o.name} has no UV map called {a.uv}')
+    m.calc_loop_triangles(); uv = np.array([x.uv[:] for x in m.uv_layers[layer].data]); M = np.array(o.matrix_world)
     v = np.array([x.co[:] for x in m.vertices])@M[:3, :3].T+M[:3, 3]
     for t in m.loop_triangles: T.append(uv[list(t.loops)]); W.append(v[list(t.vertices)])
 T, W = np.array(T), np.array(W)
