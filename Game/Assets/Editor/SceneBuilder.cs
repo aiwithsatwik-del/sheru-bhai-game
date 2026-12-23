@@ -88,10 +88,11 @@ namespace SheruBhai.EditorTools
         }
 
         /// <summary>
-        /// The car in the first car place: plaza, garage, quests and cheat 002. When Assets/Art/car_lambo exists it is used,
-        /// otherwise the white and gold supercar. Take the folder out for a store release and nothing else has to change.
+        /// The car in the first car place: plaza, garage, quests and cheat 002. When Assets/Art/car_roadster exists it is used,
+        /// otherwise the white and gold supercar. TEST VERSION ONLY: its licence forbids earning money with it, so take the folder
+        /// out for a store release, unless the maker's written permission is on file. See Art/Kits/car_roadster/README.md.
         /// </summary>
-        const string MainCar = "car_lambo", MainCarName = "Lamborghini";
+        const string MainCar = "car_roadster", MainCarName = "Toofan";
 
         static readonly List<Transform> moving = new List<Transform>();
 
@@ -1052,7 +1053,21 @@ namespace SheruBhai.EditorTools
                 car.rearWheels = new[] { Wheel(o.transform, new Vector3(-.82f, .35f, -1.35f), .35f, .27f), Wheel(o.transform, new Vector3(.82f, .35f, -1.35f), .35f, .27f) };
             }
             car.seat = Seat(o.transform, HasClip("car_drive") ? new Vector3(.41f, 0, -.06f) : new Vector3(.36f, -.25f, -.1f));    // right side, as in India
-            if (name == "car_white_gold")
+            if (name == "car_roadster")
+            {
+                // See-through windows and a low roof, so he is smaller here. Tools/driver_fit.py shows these numbers in a picture.
+                car.hidesDriver = false;
+                car.seat.localPosition = new Vector3(.375f, -.05f, .05f);
+                car.seat.localScale = Vector3.one * .8f;
+                car.cabin.hips = new Vector3(.375f, .265f, .19f);
+                car.cabin.ankle = new Vector3(.13f, .235f, .77f);
+                car.cabin.wheelAxis = new Vector3(0, .265f, -.964f);
+                car.cabin.wheelRadius = .16f;
+                car.cabin.recline = 14;
+                Bumper(o, new Vector3(0, .55f, .1f), new Vector3(1.98f, .46f, 4.6f));        // body
+                Bumper(o, new Vector3(0, .94f, -.2f), new Vector3(1.3f, .32f, 1.7f));        // roof
+            }
+            else if (name == "car_white_gold")
             {
                 // See-through windows, so he is visible. A little smaller and lower, or his mane goes through the roof.
                 car.hidesDriver = false;

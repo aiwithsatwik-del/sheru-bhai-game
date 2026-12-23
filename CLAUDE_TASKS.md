@@ -29,6 +29,8 @@ Written: PlayerFight.cs, Fighter.cs, Moves.cs, Fx.cs. Guard, jab, cross, hook, p
 Written in Vehicle.cs: harder hits dent the body, lower top speed and pull, make it drag to one side and steam. The green line shows the vehicle's condition while driving. Repair is in the garage app. Left: test in Unity.
 ### C6 | Walking, bike and car driving | from Claude | WORKING
 Written. Not yet tested in Unity. The bike and car are simple stand-ins until G9 and G10 models arrive.
+### C39 | The owner's roadster in place of the gold car | from the owner | WORKING
+TEST VERSION ONLY: licence CC-BY-NC-4.0, so take it out before a store release or earning money unless written permission is on file. Steps in Art/Kits/car_roadster/README.md. Made: Art/Kits/car_roadster (14,676 / 8,854 / 4,020 triangles), shown everywhere the gold car was, called Toofan. Sheru sits in it with his hands on the wheel. Left: drive it in Unity.
 ### C34 | White and gold supercar | from the owner | WORKING
 Made: Art/Kits/car_white_gold (14,705 / 7,415 / 4,128 triangles, see-through windows, Sheru visible at the wheel) and Game/Assets/Art/car_white_gold. It is parked beside the gold car, in the garage app as Vajra, and on 74378021. Left: drive it in Unity and check the wheels, the paint and the collision. The author's credit in CREDITS.md must stay, and it must be on the Credits screen before release.
 ### C7 | Dialer app and the first 20 cheats | from Claude | WORKING

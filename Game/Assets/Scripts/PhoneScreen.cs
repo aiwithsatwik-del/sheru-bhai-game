@@ -374,13 +374,17 @@ namespace SheruBhai
         {
             Page("credits");
             var list = List();
-            foreach (var words in new[]
+            var credits = new List<string>
             {
                 "Sheru Bhai\nGame code and buildings by Claude. Pictures, vehicles, textures and animations by ChatGPT.",
                 "White and gold supercar\nThis work is based on \"McLaren White with Gold (Free)\" by SparkyEdit, licensed under CC-BY-4.0.\nsketchfab.com/3d-models/mclaren-white-with-gold-free-e33808bff0f648f5b496439a7d1499f2\ncreativecommons.org/licenses/by/4.0\nChanged: hidden parts removed, simplified, resized, recoloured, wheels separated.",
                 "Font\nBarlow Condensed by The Barlow Project Authors, SIL Open Font License 1.1.",
                 "Icons\nSome shapes from Phosphor Icons (MIT)."
-            }) Hud.Words(words, "credit", list).Wear(Skin.Tile);
+            };
+            // The licence asks for this line as long as the car is in the game. The car itself is for test versions only.
+            if (game.carPicture == "car_roadster")
+                credits.Insert(2, "Gold roadster (test version only)\nThis work is based on \"Lamborghini Aventador Roadster | www.vecarz.com\" by vecarz, licensed under CC-BY-NC-4.0.\nsketchfab.com/3d-models/lamborghini-aventador-roadster-wwwvecarzcom-f2d7da886a6840b6a1e9ccc6e09675f4\ncreativecommons.org/licenses/by-nc/4.0\nChanged: hidden parts, badges and plate text removed, simplified, recoloured gold, wheels and steering wheel separated.");
+            foreach (var words in credits) Hud.Words(words, "credit", list).Wear(Skin.Tile);
         }
 
         void Tabs(bool keypad)
