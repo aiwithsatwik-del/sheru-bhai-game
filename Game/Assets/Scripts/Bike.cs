@@ -61,7 +61,7 @@ namespace SheruBhai
             var velocity = rb.linearVelocity;
             var forward = Vector3.ProjectOnPlane(flat * Vector3.forward, up).normalized;
             Speed = Vector3.Dot(velocity, forward);
-            steer = Mathf.MoveTowards(steer, SteerInput, dt * 4.5f);
+            steer = SteerTo(steer, SteerInput, 3.6f, dt);
 
             // Turning: sharp when slow, wide when fast
             float turn = steer * Mathf.Lerp(115, 42, Mathf.InverseLerp(5, 45, Mathf.Abs(Speed))) * Mathf.Clamp01(Mathf.Abs(Speed) / 4) * Mathf.Sign(Speed);

@@ -75,6 +75,12 @@ namespace SheruBhai.EditorTools
                 t.maxTextureSize = 256;
                 return;
             }
+            if (assetPath.Contains("/Resources/Garage/"))
+            {
+                t.maxTextureSize = 512;
+                t.mipmapEnabled = false;
+                return;
+            }
             if (!assetPath.StartsWith(Art)) return;
             bool normal = assetPath.EndsWith("_normal.png");
             bool data = assetPath.EndsWith("_mask.png") || assetPath.EndsWith("_orm.png");

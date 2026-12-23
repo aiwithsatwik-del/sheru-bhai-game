@@ -12,7 +12,8 @@ namespace SheruBhai
         public static Vector2 TouchMove;
         public static Vector2 TouchLook;
         public static bool TouchRun, TouchGas, TouchBrake, TouchHandbrake, TouchLeft, TouchRight, TouchWheelie, TouchLeanForward, TouchBoost;
-        static bool jump, use, dance, roar, punch;
+        static bool jump, use, dance, roar, punch, phone, view;
+        public static float LookSpeed = 1;          // camera speed from Settings
 
         public static void PressJump() => jump = true;
         public static void PressUse() => use = true;
@@ -25,6 +26,9 @@ namespace SheruBhai
         public static bool TakeDance() => Take(ref dance);
         public static bool TakeRoar() => Take(ref roar);
         public static bool TakePunch() => Take(ref punch);
+
+        public static bool TakePhone() => Take(ref phone);
+        public static bool TakeView() => Take(ref view);
 
         static bool Take(ref bool pressed)
         {
@@ -46,28 +50,28 @@ namespace SheruBhai
         {
             get
             {
-                var v = TouchMove + new Vector2(Axis(K.A, K.D), Axis(K.S, K.W));
+                var v = TouchMove + new Vector2(Axis(K.A, K.D), Axis(K.S, K.W)) + Pad.Move;
                 return Vector2.ClampMagnitude(v, 1);
             }
         }
 
-        public static bool Run => TouchRun || Held(K.Shift);
+        public static bool Run => TouchRun || Held(K.Shift) || Pad.Run;
 
         public static float Steer
         {
             get
             {
                 float touch = (TouchRight ? 1 : 0) - (TouchLeft ? 1 : 0);
-                return Mathf.Clamp(touch + Axis(K.A, K.D), -1, 1);
+                return Mathf.Clamp(touch + Axis(K.A, K.D) + Pad.Move.x, -1, 1);
             }
         }
 
-        public static float Gas => TouchGas || Held(K.W) ? 1 : 0;
-        public static float Brake => TouchBrake || Held(K.S) ? 1 : 0;
-        public static bool Handbrake => TouchHandbrake || Held(K.Space);
-        public static bool Wheelie => TouchWheelie || Held(K.E);
+        public static float Gas => TouchGas || Held(K.W) ? 1 : Pad.Gas;
+        public static float Brake => TouchBrake || Held(K.S) ? 1 : Pad.Brake;
+        public static bool Handbrake => TouchHandbrake || Held(K.Space) || Pad.Handbrake;
+        public static bool Wheelie => TouchWheelie || Held(K.E) || Pad.Wheelie;
         public static bool LeanForward => TouchLeanForward || Held(K.Q);
-        public static bool Boost => TouchBoost || Held(K.Shift);
+        public static bool Boost => TouchBoost || Held(K.Shift) || Pad.Boost;
 
         /// <summary>Degrees to turn the camera this frame.</summary>
         public static Vector2 TakeLook()
@@ -76,9 +80,9 @@ namespace SheruBhai
             TouchLook = Vector2.zero;
 #if ENABLE_INPUT_SYSTEM
             var mouse = Mouse.current;
-            if (mouse != null && mouse.rightButton.isPressed) v += mouse.delta.ReadValue() * .15f;
+            if (mouse != null && mouse.rightButton.isPressed) v += mouse.delta.ReadValue() * .15f * LookSpeed;
 #endif
-            return v;
+            return v + Pad.Look * (150 * LookSpeed * Time.unscaledDeltaTime);
         }
 
         /// <summary>Call once each frame, before anything reads the buttons.</summary>
@@ -89,16 +93,65 @@ namespace SheruBhai
             if (Pressed(K.G)) dance = true;
             if (Pressed(K.R)) roar = true;
             if (Pressed(K.C)) punch = true;
+            if (Pressed(K.Tab)) phone = true;
+            if (Pressed(K.V)) view = true;
+            Pad.Read(ref jump, ref use, ref dance, ref roar, ref punch, ref phone, ref view);
         }
 
-        enum K { W, A, S, D, E, Q, F, G, R, C, Space, Shift }
+        /// <summary>A game controller, on a PC or connected to a phone.</summary>
+        static class Pad
+        {
+#if ENABLE_INPUT_SYSTEM
+            static Gamepad G => Gamepad.current;
+            public static Vector2 Move => G == null ? Vector2.zero : G.leftStick.ReadValue();
+            public static bool Run => G != null && G.leftStickButton.isPressed;
+            public static float Gas => G == null ? 0 : G.rightTrigger.ReadValue();
+            public static float Brake => G == null ? 0 : G.leftTrigger.ReadValue();
+            public static bool Handbrake => G != null && G.buttonSouth.isPressed;
+            public static bool Wheelie => G != null && G.leftShoulder.isPressed;
+            public static bool Boost => G != null && G.rightShoulder.isPressed;
+            public static Vector2 Look
+            {
+                get
+                {
+                    if (G == null) return Vector2.zero;
+                    var v = G.rightStick.ReadValue();
+                    return v * v.magnitude;                 // small moves stay exact
+                }
+            }
+
+            public static void Read(ref bool jump, ref bool use, ref bool dance, ref bool roar, ref bool punch, ref bool phone, ref bool view)
+            {
+                if (G == null) return;
+                jump |= G.buttonSouth.wasPressedThisFrame;
+                punch |= G.buttonWest.wasPressedThisFrame;
+                roar |= G.buttonEast.wasPressedThisFrame;
+                use |= G.buttonNorth.wasPressedThisFrame;
+                dance |= G.dpad.up.wasPressedThisFrame;
+                phone |= G.startButton.wasPressedThisFrame;
+                view |= G.rightStickButton.wasPressedThisFrame;
+            }
+#else
+            public static Vector2 Move => Vector2.zero;
+            public static Vector2 Look => Vector2.zero;
+            public static bool Run => false;
+            public static float Gas => 0;
+            public static float Brake => 0;
+            public static bool Handbrake => false;
+            public static bool Wheelie => false;
+            public static bool Boost => false;
+            public static void Read(ref bool jump, ref bool use, ref bool dance, ref bool roar, ref bool punch, ref bool phone, ref bool view) { }
+#endif
+        }
+
+        enum K { W, A, S, D, E, Q, F, G, R, C, V, Tab, Space, Shift }
 
         static float Axis(K low, K high) => (Held(high) ? 1 : 0) - (Held(low) ? 1 : 0);
 
 #if ENABLE_INPUT_SYSTEM
         static readonly Key[] keys =
         {
-            Key.W, Key.A, Key.S, Key.D, Key.E, Key.Q, Key.F, Key.G, Key.R, Key.C, Key.Space, Key.LeftShift
+            Key.W, Key.A, Key.S, Key.D, Key.E, Key.Q, Key.F, Key.G, Key.R, Key.C, Key.V, Key.Tab, Key.Space, Key.LeftShift
         };
         static bool Held(K k) => Keyboard.current != null && Keyboard.current[keys[(int)k]].isPressed;
         static bool Pressed(K k) => Keyboard.current != null && Keyboard.current[keys[(int)k]].wasPressedThisFrame;

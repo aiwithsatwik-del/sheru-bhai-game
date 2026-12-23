@@ -48,6 +48,13 @@ namespace SheruBhai.EditorTools
                 foreach (var f in Directory.GetFiles(folder, "icon_*.png", SearchOption.AllDirectories))
                     File.Copy(f, "Assets/Resources/Icons/" + Path.GetFileName(f), true);
             }
+            // ChatGPT's pictures of the bike and the car, for the garage in the phone
+            Directory.CreateDirectory("Assets/Resources/Garage");
+            foreach (var name in new[] { "bike_sport", "car_gold_sport" })
+            {
+                var picture = Path.GetFullPath("../Art/Concepts/final_" + name + ".png");
+                if (File.Exists(picture)) File.Copy(picture, "Assets/Resources/Garage/" + name + ".png", true);
+            }
         }
 
         static void Graphics()

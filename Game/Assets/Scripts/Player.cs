@@ -87,7 +87,9 @@ namespace SheruBhai
             var move = GameInput.Move;
             var forward = Quaternion.Euler(0, follow.Yaw, 0) * new Vector3(move.x, 0, move.y);
             bool run = GameInput.Run || move.magnitude > .92f && GameInput.TouchMove != Vector2.zero;
-            float want = move.magnitude < .1f ? 0 : (run ? runSpeed * runBoost : walkSpeed) * Mathf.Sqrt(Size);
+            // A light push walks and a full push runs. In between he jogs, so the stick feels exact.
+            float push = move.magnitude, goal = run ? runSpeed : GameInput.TouchMove != Vector2.zero ? Mathf.Lerp(walkSpeed * .8f, runSpeed * .8f, Mathf.InverseLerp(.35f, .92f, push)) : walkSpeed;
+            float want = push < .12f ? 0 : goal * (run ? runBoost : 1) * Mathf.Sqrt(Size);
             speed = Mathf.MoveTowards(speed, want, (want > speed ? 11 : 16) * runBoost * dt);
             float before = pace;
 

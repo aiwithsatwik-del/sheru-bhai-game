@@ -97,6 +97,14 @@ namespace SheruBhai
 
         protected virtual float SteerAngle => 28;
 
+        /// <summary>Soft at first and then firm, and it straightens faster than it turns. That makes buttons feel like a wheel.</summary>
+        protected static float SteerTo(float now, float want, float speed, float dt)
+        {
+            bool back = Mathf.Abs(want) < Mathf.Abs(now) || want * now < 0;
+            float eased = Mathf.Lerp(now, want, 1 - Mathf.Exp(-(back ? 12 : 7) * dt));
+            return Mathf.MoveTowards(now, eased, (back ? speed * 2 : speed) * dt);
+        }
+
         void TurnWheels(Transform[] wheels, Quaternion[] rest, float turn)
         {
             for (int i = 0; i < rest.Length; i++)

@@ -16,6 +16,8 @@ namespace SheruBhai
             pressed = onPress;
             held = onHold;
             AddToClassList("round");
+            bool accent = extraClass != null && extraClass.Contains("accent"), use = extraClass == "use";
+            this.Wear(() => finger >= 0 ? Skin.Pressed : use ? Skin.Gold : accent ? Skin.Accent : Skin.Button);
             if (extraClass != null) AddToClassList(extraClass);
             var picture = Icons.Find(icon);
             if (picture != null)
@@ -53,12 +55,23 @@ namespace SheruBhai
             return this;
         }
 
+        /// <summary>Shows which key does the same on a PC.</summary>
+        public RoundButton Key(string key)
+        {
+            if (Application.isMobilePlatform) return this;
+            var hint = new Label(key) { pickingMode = PickingMode.Ignore };
+            hint.AddToClassList("key-hint");
+            Add(hint);
+            return this;
+        }
+
         void Down(PointerDownEvent e)
         {
             if (finger >= 0) return;
             finger = e.pointerId;
             this.CapturePointer(finger);
             AddToClassList("pressed");
+            MarkDirtyRepaint();
             pressed?.Invoke();
             held?.Invoke(true);
             e.StopPropagation();
@@ -69,6 +82,7 @@ namespace SheruBhai
             if (finger < 0 || id != finger) return;
             finger = -1;
             RemoveFromClassList("pressed");
+            MarkDirtyRepaint();
             held?.Invoke(false);
             if (this.HasPointerCapture(id)) this.ReleasePointer(id);
         }
@@ -87,6 +101,8 @@ namespace SheruBhai
             AddToClassList("stick-area");
             ring.AddToClassList("stick-ring");
             knob.AddToClassList("stick-knob");
+            ring.Wear(Skin.Stick);
+            knob.Wear(() => finger >= 0 ? Skin.Pressed : Skin.Accent);
             ring.pickingMode = knob.pickingMode = PickingMode.Ignore;
             foreach (var side in new[] { "up", "down", "west", "east" })
             {
@@ -107,6 +123,7 @@ namespace SheruBhai
                 ring.style.top = start.y - Half;
                 ring.style.bottom = StyleKeyword.Auto;
                 ring.AddToClassList("active");
+                knob.MarkDirtyRepaint();
                 e.StopPropagation();
             });
             RegisterCallback<PointerMoveEvent>(e =>
@@ -128,6 +145,7 @@ namespace SheruBhai
             GameInput.TouchMove = Vector2.zero;
             knob.style.translate = new Translate(0, 0, 0);
             ring.RemoveFromClassList("active");
+            knob.MarkDirtyRepaint();
             ring.style.left = StyleKeyword.Null;
             ring.style.top = StyleKeyword.Null;
             ring.style.bottom = StyleKeyword.Null;
@@ -151,7 +169,7 @@ namespace SheruBhai
             });
             RegisterCallback<PointerMoveEvent>(e =>
             {
-                if (e.pointerId == finger) GameInput.TouchLook += new Vector2(e.deltaPosition.x, -e.deltaPosition.y) * .16f;
+                if (e.pointerId == finger) GameInput.TouchLook += new Vector2(e.deltaPosition.x, -e.deltaPosition.y) * .16f * GameInput.LookSpeed;
             });
             RegisterCallback<PointerUpEvent>(e => Release(e.pointerId));
             RegisterCallback<PointerCancelEvent>(e => Release(e.pointerId));

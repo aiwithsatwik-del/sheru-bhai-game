@@ -38,6 +38,7 @@ namespace SheruBhai
             QualitySettings.vSyncCount = 0;
             gameObject.AddComponent<DetailKeeper>();
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
+            GameInput.LookSpeed = PlayerPrefs.GetFloat("look", 1);
             Coins = PlayerPrefs.GetInt("coins", 500);
             if (clipTable != null) ClipSpeeds.Read(clipTable.text);
             Vehicle.SpeedCheat = 1;
@@ -126,6 +127,9 @@ namespace SheruBhai
                 if (cells.Length > 3 && CheatBook.Digits(cells[1]).Length == 8) c.AddLater(CheatBook.Digits(cells[1]), cells[2].Trim());
             }
         }
+
+        public void BringBike() => Call(bikePrefab);
+        public void BringCar() => Call(carPrefab);
 
         void Call(GameObject prefab)
         {

@@ -10,6 +10,7 @@ namespace SheruBhai
 
         float yaw, pitch = 12, distance = 4.5f, lastTouch, shake;
         int view;
+        Vector2 turning;
         Vector3 smoothed;
         Camera cam;
         Player player;
@@ -48,8 +49,12 @@ namespace SheruBhai
             float dt = Time.unscaledDeltaTime;
             var look = GameInput.TakeLook();
             if (look.sqrMagnitude > .0001f) lastTouch = Time.unscaledTime;
-            yaw += look.x;
-            pitch = Mathf.Clamp(pitch - look.y, -15, 65);
+            // A little smoothing takes the jitter out of a finger without making the camera feel late
+            turning += look;
+            var now = turning * (1 - Mathf.Exp(-32 * dt));
+            turning -= now;
+            yaw += now.x;
+            pitch = Mathf.Clamp(pitch - now.y, -15, 65);
 
             var vehicle = player != null ? player.Vehicle : null;
             float speed = vehicle != null ? vehicle.Speed : 0;
@@ -59,6 +64,9 @@ namespace SheruBhai
                 yaw = Mathf.LerpAngle(yaw, behind, 1 - Mathf.Exp(-4 * dt));
                 pitch = Mathf.Lerp(pitch, 11, 1 - Mathf.Exp(-2 * dt));
             }
+
+            if (vehicle == null && Time.unscaledTime - lastTouch > 1)
+                yaw += GameInput.Move.x * 38 * dt;               // running sideways slowly brings the view around
 
             float size = player != null ? player.Size : 1;
             float near = view == 0 ? 1 : view == 1 ? 1.5f : .62f;

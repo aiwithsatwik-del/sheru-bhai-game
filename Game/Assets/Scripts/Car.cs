@@ -35,7 +35,7 @@ namespace SheruBhai
             Speed = Vector3.Dot(rb.linearVelocity, transform.forward);
             // Smaller steering at high speed keeps the car easy to control
             float limit = Mathf.Lerp(1, .26f, Mathf.InverseLerp(4, 38, Mathf.Abs(Speed)));
-            steer = Mathf.MoveTowards(steer, SteerInput * limit, dt * 3.4f);
+            steer = SteerTo(steer, SteerInput * limit, 2.8f, dt);
 
             int touching = 0;
             for (int i = 0; i < 4; i++)

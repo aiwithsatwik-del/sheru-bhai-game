@@ -32,7 +32,7 @@ namespace SheruBhai
             shade = Hud.Box("phone-shade", root);
             shade.pickingMode = PickingMode.Position;
             shade.RegisterCallback<PointerDownEvent>(e => { if (e.target == shade) Close(); });
-            body = Hud.Box("phone", shade);
+            body = Hud.Box("phone", shade).Wear(Skin.Phone);
             body.pickingMode = PickingMode.Position;
             var bar = Hud.Box("phone-bar", body);
             Corner(bar, "home", "⌂", Home);
@@ -45,6 +45,7 @@ namespace SheruBhai
         {
             var b = new Button(press);
             b.AddToClassList("corner");
+            b.Wear(Skin.Tile);
             Picture(b, icon, words);
             bar.Add(b);
         }
@@ -92,8 +93,8 @@ namespace SheruBhai
             Hud.Words("Sheru Bhai", "home-title", screen);
             var grid = Hud.Box("apps", screen);
             App(grid, "dialer", "phone", Dialer);
-            App(grid, "map", "map", null);
-            App(grid, "garage", "garage", null);
+            App(grid, "map", "map", Map);
+            App(grid, "garage", "garage", Garage);
             App(grid, "camera", "camera", null);
             App(grid, "music", "music", null);
             App(grid, "messages", "messages", null);
@@ -112,11 +113,82 @@ namespace SheruBhai
             if (name == "dialer") b.AddToClassList("app-main");
             if (open == null) b.AddToClassList("app-locked");
             var picture = Icons.Find(icon);
-            var tile = Hud.Box("app-tile", b);
+            var tile = Hud.Box("app-tile", b).Wear(name == "dialer" ? Skin.Gold : Skin.Tile);
             if (picture != null) Hud.Box("app-icon", tile).style.backgroundImage = picture;
             else Hud.Words(Texts.Get(name).Substring(0, 1), "app-letter", tile);
             Hud.Words(Texts.Get(name), "app-name", b);
             grid.Add(b);
+        }
+
+        /// <summary>The whole map. A tap puts a gold mark there, and the small map shows the way.</summary>
+        void Map()
+        {
+            Page("map");
+            var frame = Hud.Box("big-map", screen);
+            frame.pickingMode = PickingMode.Position;
+            frame.style.backgroundImage = hud.mapPicture;
+            var area = hud.mapArea;
+            VisualElement Pin(string look, Vector3 place)
+            {
+                var pin = Hud.Box("pin " + look, frame);
+                pin.style.left = Length.Percent((place.x - area.xMin) / area.width * 100);
+                pin.style.top = Length.Percent((area.yMax - place.z) / area.height * 100);
+                return pin;
+            }
+            foreach (var v in Vehicle.All) Pin(v is Bike ? "pin-bike" : "pin-car", v.transform.position);
+            var me = Pin("pin-me", game.player.transform.position);
+            var mine = Icons.Find("crown");
+            if (mine != null) me.style.backgroundImage = mine;
+            var goal = Pin("pin-goal", hud.Goal ?? Vector3.zero);
+            goal.style.display = hud.Goal.HasValue ? DisplayStyle.Flex : DisplayStyle.None;
+            frame.RegisterCallback<PointerDownEvent>(e =>
+            {
+                float x = e.localPosition.x / frame.layout.width, y = e.localPosition.y / frame.layout.height;
+                hud.SetGoal(new Vector3(area.xMin + x * area.width, 0, area.yMax - y * area.height));
+                goal.style.left = Length.Percent(x * 100);
+                goal.style.top = Length.Percent(y * 100);
+                goal.style.display = DisplayStyle.Flex;
+            });
+            var row = Hud.Box("buttons", screen);
+            Choice(row, "clear", false, () =>
+            {
+                hud.SetGoal(null);
+                Map();
+            });
+            Choice(row, "go", true, () =>
+            {
+                if (hud.Goal.HasValue) Close();
+                else hud.Toast(Texts.Get("tapmap"));
+            });
+        }
+
+        static void Choice(VisualElement parent, string word, bool main, System.Action press)
+        {
+            var b = new Button(press) { text = Texts.Get(word) };
+            b.AddToClassList("tab");
+            if (main) b.AddToClassList("tab-on");
+            b.Wear(main ? Skin.Gold : Skin.Tile);
+            parent.Add(b);
+        }
+
+        /// <summary>Sheru's bike and car. One tap brings one next to him.</summary>
+        void Garage()
+        {
+            Page("garage");
+            foreach (var (name, picture, bring) in new (string, string, System.Action)[]
+                { ("bike", "bike_sport", game.BringBike), ("car", "car_gold_sport", game.BringCar) })
+            {
+                var card = Hud.Box("card", screen).Wear(Skin.Tile);
+                var image = Resources.Load<Texture2D>("Garage/" + picture);
+                if (image != null) Hud.Box("card-picture", card).style.backgroundImage = image;
+                var side = Hud.Box("card-side", card);
+                Hud.Words(Texts.Get(name), "card-name", side);
+                Choice(side, "bring", true, () =>
+                {
+                    Close();
+                    bring();
+                });
+            }
         }
 
         void Tabs(bool keypad)
@@ -131,6 +203,7 @@ namespace SheruBhai
             var b = new Button(open) { text = Texts.Get(word) };
             b.AddToClassList("tab");
             if (on) b.AddToClassList("tab-on");
+            b.Wear(on ? Skin.Gold : Skin.Tile);
             tabs.Add(b);
         }
 
@@ -144,12 +217,14 @@ namespace SheruBhai
             for (int i = 1; i <= 9; i++) Key(keys, i.ToString(), Letters[i - 1]);
             var delete = new Button(() => Show(typed.Length > 0 ? typed.Substring(0, typed.Length - 1) : ""));
             delete.AddToClassList("key");
+            delete.Wear(Skin.Tile);
             Picture(delete, "delete", "✕");
             keys.Add(delete);
             Key(keys, "0", "+");
             var call = new Button(Call);
             call.AddToClassList("key");
             call.AddToClassList("call");
+            call.Wear(Skin.Call);
             Picture(call, "phone", "✓");
             keys.Add(call);
         }
@@ -158,6 +233,7 @@ namespace SheruBhai
         {
             var b = new Button(() => { if (typed.Length < 12) Show(typed + digit); });
             b.AddToClassList("key");
+            b.Wear(Skin.Tile);
             Hud.Words(digit, "key-digit", b);
             Hud.Words(letters == "" ? " " : letters, "key-letters", b);
             keys.Add(b);
@@ -229,6 +305,7 @@ namespace SheruBhai
                     Call();
                 });
                 row.AddToClassList("row");
+                row.Wear(Skin.Tile);
                 Hud.Words(c.name, "row-name", row);
                 Hud.Words(c.on ? Texts.Get("on") : c.number.Insert(5, " "), c.on ? "row-on" : "row-number", row);
                 list.Add(row);
@@ -255,6 +332,14 @@ namespace SheruBhai
                 PlayerPrefs.SetInt("quality", next);
                 Settings();
             });
+            string[] speeds = { "slow", "normal", "fast" };
+            int look = GameInput.LookSpeed < .8f ? 0 : GameInput.LookSpeed > 1.2f ? 2 : 1;
+            Option("lookspeed", Texts.Get(speeds[look]), () =>
+            {
+                GameInput.LookSpeed = new[] { 1, 1.6f, .6f }[look];
+                PlayerPrefs.SetFloat("look", GameInput.LookSpeed);
+                Settings();
+            });
             Option("counter", Texts.Get(hud.Stats.Visible ? "yes" : "no"), () =>
             {
                 hud.Stats.Visible = !hud.Stats.Visible;
@@ -267,6 +352,7 @@ namespace SheruBhai
         {
             var row = new Button(change);
             row.AddToClassList("row");
+            row.Wear(Skin.Tile);
             Hud.Words(Texts.Get(word), "row-name", row);
             Hud.Words(value, "row-on", row);
             screen.Add(row);
