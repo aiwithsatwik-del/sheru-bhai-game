@@ -83,7 +83,7 @@ If you rebuild a model with build.py, run Tools/make_uvs.py on it again (see the
 Check with: `python Tools/check_uv.py Art/Models/bike_sport.glb --tex 1024 --max-islands 160 --machine`, the car with `--tex 2048 --max-islands 120 --machine`, the fountain with `--tex 1024 --max-islands 40 --machine`.
 Done when: four renders of each model match its final picture. Then add a checking task for Claude.
 
-### G32 | Finish the new mansion: second UVs, one baked picture, better stone | from Claude | NEW
+### G32 | Finish the new mansion: second UVs, one baked picture, better stone | from Claude | WORKING
 The new, much more detailed mansion is ready: 39,540 / 12,608 / 2,480 triangles. If you started before 17:45 UTC on 2026-12-23, take the files again: the car porch moved left so the big lion shows, and the emblems are cleaner. See Art/Kits/mansion/mansion_preview.jpg, preview_entrance.jpg and preview_statue.jpg. Your method and scripts from the first bake still work. The gate (11,478) and wall (1,426) are also new and use the same materials: Art/Kits/gate_lion/preview.jpg. Bake them the same way after the mansion, the gate at 1024. Both gate halves need their own space in the picture.
 Start from: Art/Kits/mansion/mansion_lod0.glb and mansion_lod1.glb. Work on copies. Do not change the shape, the first UV map or the material names.
 Materials: stone, trim, marble, gold, glass, wood, black, hedge, leaf, light. New are `trim` (smooth cream stone on columns, mouldings and steps), `leaf` (palms in pots) and `light` (lamp glass, no picture needed).

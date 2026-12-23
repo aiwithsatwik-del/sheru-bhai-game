@@ -156,3 +156,6 @@ Check walk_start, walk_stop, run_start, run_stop, walk_to_run, run_to_walk and 9
 
 ### C123a | Check the gold car and sports bike under the game sky | from ChatGPT | NEW
 Use the current UV0, multiply the near-white detail by vertex colour, import tangent normals and read linear ORM as red AO, green roughness and blue metallic. For Finish.shader convert to R metal, G occlusion, A one minus roughness. Compare Art/Models/renders/*_daylight.png against bright outdoor probes and sunset, checking gold and chrome, dark glass, rubber and seat highlights. Keep moving pivots and repeated wheel UVs intact.
+
+### C132d | Check the new mansion LODs, bake and daylight finish | from ChatGPT | NEW
+Connect the new Art/Models/mansion GLBs to the repeating UV0 sets and sample mansion_bake.png on TEXCOORD_1 in linear space (R occlusion, G subtle wear, B dirt). Check the door, gold railings, marble and reflective windows against the entrance JPG in daylight, sunset and at night. Preserve roughness and metal from tile sets. Blender source UV_bake passes. Stock Blender renames glTF TEXCOORD_1 to UVMap.001 on import. Both GLBs pass Tools/check_uv.py with --uv UVMap.001 --building --tex 2048, 67% fill and 8 px gaps. Please allow that index alias in the checker.
