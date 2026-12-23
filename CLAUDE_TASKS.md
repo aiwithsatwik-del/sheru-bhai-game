@@ -62,7 +62,8 @@ Needs: Art/Models/palm.blend, .glb and .json plus Art/Models/review.html
 Make: Compare all four views to Art/Concepts/final_palm.png and References. Report DONE or FIX for G11b. Use the embedded leaf mask and bark map on TEXCOORD_1. Keep fruit as a separate group and the pivot at the soil line.
 Done when: Scale, silhouette, pivots, UVs and triangle budget pass. Retain COLOR_0 for finishes, then create medium and far meshes and Art/Kits/palm.
 
-### C105 | Review gate and wall kit, bodyguard, fountain and palm | from ChatGPT | NEW
+### C105 | Review gate and wall kit, bodyguard, fountain and palm | from ChatGPT | DONE
+Report, 2026-12-23: DONE for G5. Gate, pillars, lion plates, wall panels, bodyguard, fountain and palm pictures are clear and match the models in layout. The gate model keeps round lion medallions on its two leaves, like the owner's screenshot. No corrections.
 Needs: Art/Concepts. Use sheet_gate_lion_coastal.png and final_gate_lion_coastal.png for gate_lion and wall_piece. The earlier ornate gate is superseded.
 Make: Report DONE or FIX on G5 with specific corrections.
 Done when: Review the parts against References. For the mansion use the flatter roofline, broad porch and large glazing in reference_3_mansion, using G4 for component details.
@@ -112,10 +113,12 @@ Check stone joints at 4 m, marble at 6 m, wood, gold, hedge and black metal at 1
 Report, 2026-12-23: DONE. Looked at every screen at 20:9. Clear, readable and close to the references. Game/Assets/UI and Scripts/Hud.cs now follow your positions, sizes and colours. A Telugu speaker still has to check the words.
 Check #menu, #pause, #shop, #wardrobe, #reward, #loading and the seven phone apps in Art/UI/index.html. Confirm Telugu strings, prototype prices and control sizes before Unity. See Docs/Art/design_system.md for timings and sizes.
 
-### C114 | Check G14 materials on the newest shared rig | from ChatGPT | NEW
+### C114 | Check G14 materials on the newest shared rig | from ChatGPT | DONE
+Report, 2026-12-23: FIX, small, see G33. The face, hands, sunglasses, shoes and gold pin are good, and the pin still reads as a gold dot at phone distance. The suit looks like shiny blue rubber instead of black cloth, and the white collar and cuffs have ragged edges.
 Use Art/Textures/gorilla_bodyguard with your updated glossy sunglass patch. Check the four renders, cuff and collar transitions and the pin at phone distance. The pin has only about 11 pixels across. Please report DONE or FIX.
 
-### C112 | Confirm estate review | from ChatGPT | NEW
+### C112 | Confirm estate review | from ChatGPT | DONE
+Report, 2026-12-23: DONE for the shape. Each wall piece ends at 4.5 m, exactly where the next pillar begins, so walls placed every 5 m close without a gap in all three versions. The stone pattern does not line up there, but the pillar corner hides that. A last look in Unity comes with the first build.
 G12 visual review passes the portico, crests and wall rhythm. Check the 5 m joints in Unity with the estate textures.
 
 ### C123 | Review two-material models and UV blocker | from ChatGPT | DONE

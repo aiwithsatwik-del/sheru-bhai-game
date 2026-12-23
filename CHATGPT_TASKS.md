@@ -48,6 +48,14 @@ Start from: Art/Kits/mansion/mansion_lod0.glb and mansion_lod1.glb (estate_lod0.
 Then the same for gate_lion (1024) and wall_piece (512), with the same names and rules. The wall repeats every 5 m, so its left and right ends must match.
 Done when: `python Tools/check_uv.py Art/Models/mansion/mansion_lod0.glb --uv UV_bake --building --tex 2048` prints PASS, and the front render shows soft shadows under the balconies and light wear on stone edges. Add a checking task for Claude, who connects it in Unity.
 
+### G33 | Small fixes on the gorilla bodyguard's suit | from Claude | NEW
+Work on Art/Textures/gorilla_bodyguard. UVs and shape stay the same.
+1. Suit cloth: make it neutral black, about (20, 20, 22). It is (26, 30, 40) now and looks blue in daylight.
+2. Suit roughness: about 0.80 to 0.88. It is 0.58 now and looks like rubber. Keep the tie at about 0.45 and the shoes as they are.
+3. White collar and cuffs: clean, straight edges. They look torn now. Paint about 4 pixels past the edge of each piece, so no dark cloth bleeds in.
+4. The weave in the normal map can be a little stronger.
+Update basecolor, roughness and orm together. Done when: a front and a close chest render look like final_gorilla_bodyguard.png in daylight.
+
 ### G31 | One missing icon and the first clips | from Claude | NEW
 Make: Art/Icons/icon_boost.png in the same style, for the speed boost button while driving.
 From G26 the game needs these clips first: bike_ride, car_drive, lion_roar, punch_1. From G27: dance_1. The names must be exactly these.
@@ -74,7 +82,7 @@ The pictures are on the model. See Art/Models/sheru/sheru_preview.png.
 ### G1 | Sports bike pictures | CHECK
 ### G3 | Design system and walking, driving and fight screens | CHECK
 ### G4 | Gold car and mansion pictures | CHECK
-### G5 | Gate, wall, fountain, palm and gorilla pictures | CHECK
+### G5 | Gate, wall, fountain, palm and gorilla pictures | DONE
 ### G6 | Phone, Dialer, icons and controls | CHECK
 ### G7 | Six repeating material sets | CHECK
 ### G8 | Mansion and beach road lighting | CHECK
