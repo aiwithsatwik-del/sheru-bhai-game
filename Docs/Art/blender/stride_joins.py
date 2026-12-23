@@ -33,5 +33,17 @@ with (root/'review/stride_joins.txt').open('w') as log:
   for side in ['Left','Right']:
    u,v=[np.array([frame[side+part+'Leg'][:3,1] for frame in frames]) for part in ['Upper','Lower']]
    bend=np.degrees(np.arccos(np.clip(np.sum(u*v,axis=1)/(np.linalg.norm(u,axis=1)*np.linalg.norm(v,axis=1)),-1,1)))
+   if k in ['walk','run','sprint']:
+    speed,last,width={'walk':(1.5,18,.11),'run':(4.9,6,.07),'sprint':(7.5,4,.07)}[k]
+    phase=0 if side=='Left' else (len(frames)-1)//2
+    group=[frames[(j+phase)%(len(frames)-1)] for j in range(last+1)]
+    ankle=np.array([frame[side+'Foot'][:3,3] for frame in group])
+    toe=np.array([frame[side+'Toes'][:3,3] for frame in group])
+    # The rest toe pivots differ slightly on the two boots.
+    fore=.170 if side=='Left' else .163
+    pitch=np.arctan2(ankle[:,2]-toe[:,2],ankle[:,1]-toe[:,1])-np.arctan2(.075,fore)
+    anchor=ankle[:,1]-np.where(pitch<0,.056*(1-np.cos(pitch))-.103*np.sin(pitch),-fore*(1-np.cos(pitch))-.075*np.sin(pitch))
+    drift=np.ptp(anchor-np.arange(len(group))*speed/30)
+    print(' ',side,'anchor m/s range',np.round([min(np.diff(anchor))*30,max(np.diff(anchor))*30],5),'travel-space drift mm',round(drift*1000,4),'stance cm',round(np.mean(abs(ankle[:,0]))*100,2),file=log)
+    assert drift<.00005 and max(abs(abs(ankle[:,0])-width))<.00005
    print(' ',side,'knee degrees',' '.join(f'{x:.1f}' for x in bend),file=log)
-

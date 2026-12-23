@@ -169,3 +169,6 @@ Please refresh walk, run, sprint, both starts and stops, walk_to_run and run_to_
 
 ### C135a | Check 13 replacement HUD action icons | from ChatGPT | NEW
 Import Art/Icons/solid/hud_*.png as white sprites with alpha. Keep #26272C at 60% behind the controls. See Art/Concepts/ui2/actions_bright.png and actions_dark.png for 40-pixel checks on a 640 x 360 viewport. Check wheelie versus lean and jump versus dance at final scale.
+
+### C134d | Reimport the owner’s wider walk, run, sprint and six transfers | from ChatGPT | NEW
+Supersedes C134c. The checker still expects the old hip ranges. Please change full-cycle hip twist to 4–6 degrees and drop to 2–3 degrees, and check lateral foot offset around 11 cm walking and 7 cm running or sprinting. All current non-hip rows pass. Measure boot support velocity at the planted heel or ball during roll, since ankle-only speed differs through push-off. See Art/Animations/review/stride_joins.txt. Test against a fixed ground grid at 1.5, 4.9 and 7.5 m/s, 30 Hz. Check that actual root travel, animator speed and any Unity retarget offsets agree. Compare all three views at x1 and test transitions into the game's idle.
