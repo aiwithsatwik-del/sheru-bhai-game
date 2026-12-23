@@ -240,7 +240,11 @@ namespace SheruBhai.EditorTools
                 (new Vector3(0, 1.5f, BackZ), new Vector3(107, 3, 1.2f))
             }) Block(map.gameObject, c, s);
 
-            if (Model("fountain", new Vector3(0, 0, 34), 0) is GameObject real) Block(real, new Vector3(0, .5f, 0), new Vector3(6, 1, 6));
+            if (Model("fountain", new Vector3(0, 0, 34), 0) is GameObject real)
+            {
+                Block(real, new Vector3(0, .5f, 0), new Vector3(4, 1, 4));
+                Show("Fountain water", new Shapes().Tube(Vector3.up * .3f, Vector3.up * .42f, 1.9f, 1.9f, 20).Make("fountain_water"), "pool").transform.position = real.transform.position;
+            }
             else
             {
                 var f = new Shapes().Tube(Vector3.zero, Vector3.up * .7f, 3.4f, 3.3f, 20).Tube(Vector3.up * .5f, Vector3.up * 2.3f, .45f, .35f, 10)
@@ -627,32 +631,40 @@ namespace SheruBhai.EditorTools
         /// <summary>Finds the wheels, handlebar and size of a finished model by name and place.</summary>
         static void Fit(GameObject model, string name, Vehicle v)
         {
+            PrefabUtility.UnpackPrefabInstance(model, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
             Dress(model, name);
             var wheels = model.GetComponentsInChildren<MeshFilter>().Where(f => f.name.ToLowerInvariant().Contains("wheel") && !f.name.ToLowerInvariant().Contains("steer"))
                 .Where(f => !f.name.Contains("_LOD1") && !f.name.Contains("_LOD2")).ToArray();
             var pivots = new List<Transform>();
+            var home = v is Bike b ? b.visible : v.transform;
             foreach (var w in wheels)
             {
-                // Medium and far wheels go under the same turning point
-                var middle = w.GetComponent<Renderer>().bounds.center;
-                var pivot = new GameObject(w.name + "_pivot").transform;
-                pivot.SetParent(v is Bike b ? b.visible : v.transform, false);
-                pivot.position = middle;
-                var key = w.name.Split(new[] { "_LOD" }, System.StringSplitOptions.None)[0];
-                foreach (var part in model.GetComponentsInChildren<MeshFilter>().Where(f => f.name.Split(new[] { "_LOD" }, System.StringSplitOptions.None)[0] == key).ToArray())
-                    part.transform.SetParent(pivot, true);
-                pivots.Add(pivot);
+                pivots.Add(Pivot(model, w, w.GetComponent<Renderer>().bounds.center, home));
                 v.wheelRadius = w.GetComponent<Renderer>().bounds.extents.y;
             }
             v.frontWheels = pivots.Where(p => p.localPosition.z > 0).OrderBy(p => p.localPosition.x).ToArray();
             v.rearWheels = pivots.Where(p => p.localPosition.z <= 0).OrderBy(p => p.localPosition.x).ToArray();
             if (v is Bike bike)
             {
-                bike.fork = model.GetComponentsInChildren<Transform>().FirstOrDefault(t => t.name.ToLowerInvariant().Contains("fork") || t.name.ToLowerInvariant().Contains("handle"));
                 if (bike.frontWheels.Length > 0 && bike.rearWheels.Length > 0) bike.wheelBase = bike.frontWheels[0].localPosition.z - bike.rearWheels[0].localPosition.z;
+                var fork = model.GetComponentsInChildren<MeshFilter>().FirstOrDefault(f => f.name.ToLowerInvariant().Contains("fork") && !f.name.Contains("_LOD1") && !f.name.Contains("_LOD2"));
+                if (fork == null) return;
+                bike.fork = Pivot(model, fork, fork.transform.position, home);
+                foreach (var w in bike.frontWheels) w.SetParent(bike.fork, true);
             }
             else if (v is Car car && car.frontWheels.Length == 2 && car.rearWheels.Length == 2)
                 car.wheelCorner = new Vector3(Mathf.Abs(car.frontWheels[0].localPosition.x), car.wheelRadius + .12f, (car.frontWheels[0].localPosition.z - car.rearWheels[0].localPosition.z) / 2);
+        }
+
+        /// <summary>Gives a moving part one turning point that also carries its medium and far versions.</summary>
+        static Transform Pivot(GameObject model, MeshFilter part, Vector3 at, Transform home)
+        {
+            string Key(string n) => n.Split(new[] { "_LOD" }, System.StringSplitOptions.None)[0];
+            var pivot = new GameObject(Key(part.name) + "_pivot").transform;
+            pivot.SetParent(home, false);
+            pivot.position = at;
+            foreach (var f in model.GetComponentsInChildren<MeshFilter>().Where(f => Key(f.name) == Key(part.name)).ToArray()) f.transform.SetParent(pivot, true);
+            return pivot;
         }
 
         static Transform Seat(Transform parent, Vector3 at)
@@ -742,6 +754,15 @@ namespace SheruBhai.EditorTools
                     m = New(name, "Sheru/Water");
                     m.SetFloat("_ShoreZ", 98);
                     break;
+                // Colours are in the mesh for these. Numbers are from ChatGPT's files.
+                case "brushed alloy": m = Finish(name, .83f, .78f); break;
+                case "rubber and graphite": m = Finish(name, .01f, .36f); break;
+                case "gold paint and alloy": m = Finish(name, .87f, .81f); break;
+                case "rubber and leather": m = Finish(name, .03f, .39f); break;
+                case "cream limestone": m = Finish(name, .02f, .49f, "fountain/lotus_inlay"); break;
+                case "gilt bronze": m = Finish(name, .86f, .77f); break;
+                case "ringed bark": m = Finish(name, 0, .2f, "palm/bark_rings"); break;
+                case "palm fronds": m = Finish(name, 0, .28f, "palm/feather_leaf", true); break;
                 case "spark": m = New(name, "Sheru/Spark"); break;
                 default:
                     m = New(name, "Universal Render Pipeline/Lit");
@@ -757,6 +778,7 @@ namespace SheruBhai.EditorTools
                         "black" => ("#17171C", .3f, .55f),
                         "glass" => ("#23384A", .2f, .94f),
                         "hedge" => ("#3F6A28", 0f, .1f),
+                        "pool" => ("#2FA7B8", 0f, .93f),
                         "leaf" => ("#4F8A35", 0f, .3f),
                         "bark" => ("#8D745A", 0f, .1f),
                         "grass" => ("#6E9A45", 0f, .05f),
@@ -787,6 +809,19 @@ namespace SheruBhai.EditorTools
                     break;
             }
             return materials[name] = m;
+        }
+
+        static Material Finish(string name, float metallic, float smoothness, string picture = null, bool leaves = false)
+        {
+            var m = New(name, "Sheru/Finish");
+            m.SetFloat("_Metallic", metallic);
+            m.SetFloat("_Smoothness", smoothness);
+            if (picture != null) m.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Art/{picture}_basecolor.png"));
+            if (!leaves) return m;
+            m.SetFloat("_Cutoff", .4f);
+            m.SetFloat("_Cull", 0);
+            m.renderQueue = (int)RenderQueue.AlphaTest;
+            return m;
         }
 
         static Material New(string name, string shader)

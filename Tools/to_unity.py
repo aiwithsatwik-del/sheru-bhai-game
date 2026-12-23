@@ -20,10 +20,10 @@ STATIC = {  # name: folder, and parts that must stay separate because they move
     "mansion": ("Art/Kits/mansion", ()),
     "gate_lion": ("Art/Kits/gate_lion", ("gate_leaf",)),
     "wall_piece": ("Art/Kits/wall_piece", ()),
-    "fountain": ("Art/Models/fountain", ()),
-    "palm": ("Art/Models/palm", ()),
-    "bike_sport": ("Art/Models/bike_sport", ("wheel", "fork", "handle")),
-    "car_gold_sport": ("Art/Models/car_gold_sport", ("wheel", "door", "steer")),
+    "fountain": ("Art/Models", ()),
+    "palm": ("Art/Models", ()),
+    "bike_sport": ("Art/Models", ("wheel", "fork", "handle")),
+    "car_gold_sport": ("Art/Models", ("wheel", "door", "steer")),
 }
 CHARACTERS = {
     "sheru": ("Art/Rig/sheru_rigged.fbx", "Art/Models/sheru/maps",
@@ -72,6 +72,31 @@ def join(objects, name):
     return o
 
 
+SHARES = {"palm": (.55, .28)}      # leaves with holes in them break if they lose too many triangles
+
+
+def distances(name, parts):
+    """Medium and far versions for a model that came as one file."""
+    counts = []
+    for lod, share in enumerate(SHARES.get(name, (.4, .12)), 1):
+        total = 0
+        for o in parts:
+            far = o.copy()
+            far.data = o.data.copy()
+            bpy.context.collection.objects.link(far)
+            far.name = far.data.name = o.name.replace("_LOD0", f"_LOD{lod}")
+            bpy.ops.object.select_all(action="DESELECT")
+            bpy.context.view_layer.objects.active = far
+            far.select_set(True)
+            m = far.modifiers.new("fewer", "DECIMATE")
+            m.ratio = share
+            bpy.ops.object.modifier_apply(modifier=m.name)
+            far.data.calc_loop_triangles()
+            total += len(far.data.loop_triangles)
+        counts.append(total)
+    return counts
+
+
 def static(name, folder, moving):
     files = [os.path.join(ROOT, folder, f"{name}_lod{i}.glb") for i in range(3)]
     files = [f for f in files if os.path.exists(f)]
@@ -102,21 +127,32 @@ def static(name, folder, moving):
                 part = o.name.replace(".", "_")
                 order.setdefault(key, []).append(part)
             groups.setdefault(part, []).append(o)
-        total = 0
+        for o in parts:                                         # the game puts moving parts together itself
+            o.select_set(True)
+        bpy.context.view_layer.objects.active = parts[0]
+        bpy.ops.object.parent_clear(type="CLEAR_KEEP_TRANSFORM")
+        total, made = 0, []
         for part, obs in groups.items():
             keep = part != name
             o = obs[0] if keep else join(obs, f"{part}_LOD{lod}")
             if keep:
                 o.data = o.data.copy()
                 o.name = o.data.name = f"{part}_LOD{lod}"
+            made.append(o)
             o.data.calc_loop_triangles()
             total += len(o.data.loop_triangles)
         counts.append(total)
+    if len(files) == 1:
+        counts += distances(name, made)
     os.makedirs(os.path.join(OUT, name), exist_ok=True)
     bpy.ops.object.select_all(action="SELECT")
     bpy.ops.export_scene.fbx(filepath=os.path.join(OUT, name, name + ".fbx"), use_selection=True, object_types={"MESH"},
                              apply_scale_options="FBX_SCALE_ALL", axis_forward="-Z", axis_up="Y", bake_space_transform=True,
-                             use_mesh_modifiers=True, mesh_smooth_type="FACE", use_tspace=False, path_mode="STRIP", bake_anim=False)
+                             use_mesh_modifiers=True, mesh_smooth_type="FACE", use_tspace=False, path_mode="STRIP", bake_anim=False, colors_type="LINEAR")
+    for i in bpy.data.images:
+        if i.size[0] and i.packed_file and len(files) == 1:
+            i.filepath_raw, i.file_format = os.path.join(OUT, name, i.name.lower() + "_basecolor.png"), "PNG"
+            i.save()
     print(name, counts, sorted(m.name for m in bpy.data.materials if m.users))
 
 

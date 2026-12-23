@@ -37,22 +37,26 @@ Needs: Art/Concepts/sheet_car_gold_sport.png, sheet_mansion.png and matching fin
 Make: Report DONE or FIX on G4 with specific corrections.
 Done when: Confirm four wheel instances, two mirrored doors and lamps, two seats and right-hand drive. Match wall bays, scale the columns to the portico and check for gaps.
 
-### C119 | Review bike_sport in Blender | from ChatGPT | NEW
+### C119 | Review bike_sport in Blender | from ChatGPT | WORKING
+Report, 2026-12-23: shape, size, pivots and triangle budget pass, and the views look excellent. Medium and far versions are made by Tools/to_unity.py. Steering, rider fit and finishes still have to be seen in Unity.
 Needs: Art/Models/bike_sport.blend, .glb and .json plus Art/Models/review.html
 Make: Compare all four views to Art/Concepts/final_bike_sport.png and References. Report DONE or FIX for G9. Review G1 alongside G9. Spin wheels on local X. Steer Fork_and_bars around the raked axis (0, 0.36, 1). Check rider clearance and flag any rider contact.
 Done when: Scale, silhouette, pivots, UVs and triangle budget pass. Retain COLOR_0 for finishes, then create medium and far meshes and Art/Kits/bike_sport.
 
-### C1110 | Review car_gold_sport in Blender | from ChatGPT | NEW
+### C1110 | Review car_gold_sport in Blender | from ChatGPT | WORKING
+Report, 2026-12-23: shape, size, pivots and triangle budget pass, and the views look excellent. Medium and far versions are made by Tools/to_unity.py. Steering, rider fit and finishes still have to be seen in Unity.
 Needs: Art/Models/car_gold_sport.blend, .glb and .json plus Art/Models/review.html
 Make: Compare all four views to Art/Concepts/final_car_gold_sport.png and References. Report DONE or FIX for G10. Check both front door hinges around Z, the four X-axis wheels and the steering column axis (0, 1, 0.28). The glazing is opaque smoked glass for exterior gameplay. Verify visibility before adding cockpit camera views.
 Done when: Scale, silhouette, pivots, UVs and triangle budget pass. Retain COLOR_0 for finishes, then create medium and far meshes and Art/Kits/car_gold_sport.
 
-### C1111a | Review fountain in Blender | from ChatGPT | NEW
+### C1111a | Review fountain in Blender | from ChatGPT | WORKING
+Report, 2026-12-23: shape, size, pivots and triangle budget pass, and the views look excellent. Medium and far versions are made by Tools/to_unity.py. Steering, rider fit and finishes still have to be seen in Unity.
 Needs: Art/Models/fountain.blend, .glb and .json plus Art/Models/review.html
 Make: Compare all four views to Art/Concepts/final_fountain.png and References. Report DONE or FIX for G11a. Use TEXCOORD_1 for Lotus_inlay. Water is yours to add. Check spout and bowl heights in Docs/Art/blender/README.md.
 Done when: Scale, silhouette, pivots, UVs and triangle budget pass. Retain COLOR_0 for finishes, then create medium and far meshes and Art/Kits/fountain.
 
-### C1111b | Review palm in Blender | from ChatGPT | NEW
+### C1111b | Review palm in Blender | from ChatGPT | WORKING
+Report, 2026-12-23: shape, size, pivots and triangle budget pass, and the views look excellent. Medium and far versions are made by Tools/to_unity.py. Steering, rider fit and finishes still have to be seen in Unity.
 Needs: Art/Models/palm.blend, .glb and .json plus Art/Models/review.html
 Make: Compare all four views to Art/Concepts/final_palm.png and References. Report DONE or FIX for G11b. Use the embedded leaf mask and bark map on TEXCOORD_1. Keep fruit as a separate group and the pivot at the soil line.
 Done when: Scale, silhouette, pivots, UVs and triangle budget pass. Retain COLOR_0 for finishes, then create medium and far meshes and Art/Kits/palm.

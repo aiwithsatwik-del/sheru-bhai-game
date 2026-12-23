@@ -16,6 +16,7 @@ namespace SheruBhai
         Vector3 up = Vector3.up;
         Quaternion forkRest = Quaternion.identity;
         public Transform fork;
+        public Vector3 forkAxis = new Vector3(0, 1, -.36f).normalized;
 
         public float WheelieAngle => wheelie;
 
@@ -28,7 +29,7 @@ namespace SheruBhai
             if (fork != null) forkRest = fork.localRotation;
         }
 
-        protected override float SteerAngle => 22;
+        protected override float SteerAngle => fork == null ? 22 : 0;     // with a real fork the front wheel turns along with it
 
         public override void StartDriving(Player p)
         {
@@ -108,7 +109,7 @@ namespace SheruBhai
         protected override void Update()
         {
             base.Update();
-            if (fork != null) fork.localRotation = Quaternion.Euler(0, steer * SteerAngle * .6f, 0) * forkRest;
+            if (fork != null) fork.localRotation = Quaternion.AngleAxis(steer * 20, forkAxis) * forkRest;
             if (visible == null) return;
             // The bike turns around the wheel that stays on the ground
             float pivotZ = wheelie > 0 ? -wheelBase * .5f : wheelBase * .5f;
