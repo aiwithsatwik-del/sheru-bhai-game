@@ -9,6 +9,8 @@ For every model in the game. Run `Tools/check_uv.py` before you hand over a mode
 3. **No overlaps,** except pieces you mirror or copy on purpose. List those in the model's notes.
 4. **No stretching.** A checker pattern must show even squares everywhere people look.
 5. **Fill the square.** Use at least 65% of it. 75% is good. Characters need 60%, because clothes and fur have ragged edges. Check them with `--character`.
+
+For a whole building with a second UV map for baking, use `--uv UV_bake --building`. Many small pieces are fine there, but overlaps are not.
 6. **Leave gaps.** 8 pixels between pieces on a 1024 texture, 16 on a 2048. Smaller gaps make colours bleed together far away.
 7. **Keep pieces upright.** Heads, jackets, trousers and car sides point up in the texture. This makes painting much easier.
 8. **Straighten long strips.** Belts, cuffs, lapels, rails, pipes and tyres become straight rectangles. They stay sharp at small sizes.

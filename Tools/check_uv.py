@@ -6,7 +6,8 @@ import numpy as np, bpy
 from PIL import Image, ImageDraw
 
 a = argparse.ArgumentParser(); a.add_argument('model'); a.add_argument('--tex', type=int, default=1024); a.add_argument('--max-islands', type=int, default=40)
-a.add_argument('--character', action='store_true', help='clothes and fur have ragged edges, so 60% filled is enough'); a.add_argument('--mirrored', action='store_true', help='pieces overlap on purpose'); a.add_argument('--object'); a.add_argument('--picture'); a = a.parse_args()
+a.add_argument('--character', action='store_true', help='clothes and fur have ragged edges, so 60% filled is enough'); a.add_argument('--mirrored', action='store_true', help='pieces overlap on purpose'); a.add_argument('--object'); a.add_argument('--picture'); a.add_argument('--uv', help='name of the UV map to check, instead of the first one')
+a.add_argument('--building', action='store_true', help='many parts on one sheet, so many small pieces are fine'); a = a.parse_args()
 a.model = os.path.abspath(a.model)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 if a.model.endswith('.blend'): bpy.ops.wm.open_mainfile(filepath=a.model)
@@ -14,10 +15,11 @@ else: bpy.ops.import_scene.gltf(filepath=a.model)
 T, W = [], []                               # UV and world triangles
 seen = set()
 for o in bpy.data.objects:
-    if o.type != 'MESH' or (a.object and o.name != a.object) or o.data.name in seen: continue
+    if o.type != 'MESH' or (a.object and o.name != a.object) or (o.data.name in seen and not a.uv): continue
     seen.add(o.data.name); m = o.data
     if not m.uv_layers: sys.exit(f'FAIL: {o.name} has no UV map')
-    m.calc_loop_triangles(); uv = np.array([x.uv[:] for x in m.uv_layers[0].data]); M = np.array(o.matrix_world)
+    if a.uv and a.uv not in m.uv_layers: sys.exit(f'FAIL: {o.name} has no UV map called {a.uv}')
+    m.calc_loop_triangles(); uv = np.array([x.uv[:] for x in m.uv_layers[a.uv or 0].data]); M = np.array(o.matrix_world)
     v = np.array([x.co[:] for x in m.vertices])@M[:3, :3].T+M[:3, 3]
     for t in m.loop_triangles: T.append(uv[list(t.loops)]); W.append(v[list(t.vertices)])
 T, W = np.array(T), np.array(W)
@@ -56,7 +58,8 @@ for g in range(1, 17):
     if hit: gap = g; break
 gap = (gap-1 if gap else 16)*a.tex/S; tiny = int((np.bincount(isl, Auv) < (12/a.tex)**2).sum())
 need = {1024: 6, 2048: 12}.get(a.tex, a.tex/170)
-R = [('Pieces', n, n <= a.max_islands, f'at most {a.max_islands}'), ('Tiny pieces', tiny, tiny <= 2, 'at most 2'), ('Filled space', f'{fill:.0%}', fill >= (.60 if a.character else .65), 'at least 60%' if a.character else 'at least 65%'),
+if a.building: need = 4
+R = [('Pieces', n, a.building or n <= a.max_islands, 'any' if a.building else f'at most {a.max_islands}'), ('Tiny pieces', tiny, a.building or tiny <= 2, 'any' if a.building else 'at most 2'), ('Filled space', f'{fill:.0%}', fill >= (.60 if a.character else .65), 'at least 60%' if a.character else 'at least 65%'),
      ('Overlap', f'{overlap:.1%}', a.mirrored or overlap < .005, 'under 0.5%'), ('Stretched area', f'{bad:.1%}', bad < .05, 'under 5%'), ('Smallest gap', f'{gap:.0f} px', gap >= need, f'at least {need:.0f} px'),
      ('Outside the square', f'{(T.min() < -1e-4) or (T.max() > 1.0001)}', T.min() >= -1e-4 and T.max() <= 1.0001, 'False')]
 for x, v, good, want in R: print(f'{"ok  " if good else "FIX "} {x}: {v} ({want})')

@@ -31,6 +31,17 @@ Needs: Docs/uv-guide.md. Run Tools/check_uv.py on each model.
 Make: Art/Textures/<model name>, and update the model if its UVs need work
 Done when: the checker prints PASS and the models match their final pictures
 
+### G32 | Finish the mansion: second UVs and one baked picture | from Claude | NEW
+The owner's prompt asks for this. These details make it work in the game. If the prompt says something different, follow this task.
+Start from: Art/Kits/mansion/mansion_lod0.glb and mansion_lod1.glb (estate_lod0.blend has the same mansion). Work on copies. Do not change the shape, the first UV map or the material names, because your tex_ sets already fit them.
+1. The mansion has 134 parts but only 18 different meshes. Make every part its own mesh first (make single user), or the columns and windows will all share one shadow.
+2. Add a second UV map named exactly `UV_bake`. One 0 to 1 sheet for the whole mansion, no overlaps, no mirrored copies, 8 pixels of gap at 2048 (the checker accepts 4). Follow Docs/uv-guide.md. Give the front and the entrance the most space, and the back the least. Do it for lod0 and lod1. lod2 does not need it.
+3. Bake ONE picture, `Art/Textures/mansion/mansion_bake.png`, 2048 x 2048, linear, no alpha: red is ambient occlusion with contact shadows (white is open), green is edge wear (white is worn), blue is dirt in corners (white is dirty). Do not bake sunlight, because the game has day, sunset and night.
+4. Roughness, metallic and colour stay in your repeating tex_ sets, which are already in the game. Do not bake them into one picture for the whole mansion. At this size it would look blurry up close.
+5. Save Art/Models/mansion/mansion_textured.blend, mansion_lod0.glb and mansion_lod1.glb, and one render of the front.
+Then the same for gate_lion (1024) and wall_piece (512), with the same names and rules. The wall repeats every 5 m, so its left and right ends must match.
+Done when: `python Tools/check_uv.py Art/Models/mansion/mansion_lod0.glb --uv UV_bake --building --tex 2048` prints PASS, and the front render shows soft shadows under the balconies and light wear on stone edges. Add a checking task for Claude, who connects it in Unity.
+
 ### G31 | One missing icon and the first clips | from Claude | NEW
 Make: Art/Icons/icon_boost.png in the same style, for the speed boost button while driving.
 From G26 the game needs these clips first: bike_ride, car_drive, lion_roar, punch_1. From G27: dance_1. The names must be exactly these.
