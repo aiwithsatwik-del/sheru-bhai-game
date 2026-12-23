@@ -17,7 +17,10 @@ namespace SheruBhai
         VisualElement safe, walk, drive, frame, map, arrow, healthBar, boostBar, speedRow, toast, homePin, coastPin;
         readonly List<VisualElement> bikePins = new List<VisualElement>(), carPins = new List<VisualElement>();
         float shownHealth = -1;
-        Label coins, speed, toastText;
+        Label coins, speed, toastText, taskText, taskClock, bannerTitle, bannerText, badge;
+        VisualElement task, banner, photo;
+        float bannerUntil;
+        int shownUnread = -1;
         bool? atCoast;
         Label north;
         VisualElement goalMark;
@@ -38,6 +41,8 @@ namespace SheruBhai
         void Start()
         {
             game = Game.Instance;
+            game.Quests.Finished += (name, reward) => Banner(name, Texts.Get("complete") + "  " + reward);
+            game.Quests.Said += Toast;
             Build();
         }
 
@@ -78,7 +83,10 @@ namespace SheruBhai
             drive.Add(new RoundButton("wheelie", "UP", null, on => GameInput.TouchWheelie = on, "bike").At(-180, 655, 148).Key("E"));
             drive.Add(new RoundButton("door", Texts.Get("leave"), Leave).At(-160, 348, 110).Key("F"));
 
-            safe.Add(new RoundButton("phone", "PHONE", OpenPhone).At(565, 963, 132).Key("TAB"));
+            var phoneButton = new RoundButton("phone", "PHONE", OpenPhone).At(565, 963, 132).Key("TAB");
+            badge = Words("", "badge badge-big", phoneButton);
+            safe.Add(phoneButton);
+            shownUnread = -1;
             safe.Add(new RoundButton("camera", "VIEW", () => game.follow.NextView()).At(-105, 98, 132).Key("V"));
             safe.Add(new RoundButton("back", "MENU", OpenMenu).At(67, 330, 86));
 
@@ -110,11 +118,24 @@ namespace SheruBhai
             arrow = Box("map-arrow", frame);
             arrow.generateVisualContent += DrawArrow;
 
+            // What to do now, at the top in the middle
+            task = Box("task", safe);
+            var taskBox = Box("task-box", task).Wear(Skin.Panel);
+            taskText = Words("", "task-text", taskBox);
+            taskClock = Words("", "task-clock", taskBox);
+            banner = Box("banner", safe);
+            bannerTitle = Words("", "banner-title", banner);
+            bannerText = Words("", "banner-text", banner);
+
             toast = Box("toast", safe);
             toastText = Words("", "toast-text", Box("toast-box", toast).Wear(Skin.Panel));
 
             stats = new StatsPanel(safe) { Visible = statsOn };
+            photo = Box("layer photo-mode", root);
+            photo.Add(new RoundButton("camera", "PHOTO", TakePhoto).At(-158, 540, 172));
+            photo.Add(new RoundButton("close", "CLOSE", () => PhotoMode(false)).At(-105, 98, 110));
             phone = new PhoneScreen(this, game, root);
+            task.style.display = photo.style.display = taskClock.style.display = DisplayStyle.None;
             foreach (var e in safe.Children()) if (!(e is RoundButton)) e.pickingMode = PickingMode.Ignore;
             first = true;
             lastSpeed = -1;
@@ -156,6 +177,56 @@ namespace SheruBhai
             phone.Settings();
         }
 
+        /// <summary>Hides the game buttons and shows only the shutter. Drag to choose what is in the picture.</summary>
+        public void PhotoMode(bool on)
+        {
+            safe.style.display = on ? DisplayStyle.None : DisplayStyle.Flex;
+            photo.style.display = on ? DisplayStyle.Flex : DisplayStyle.None;
+        }
+
+        void TakePhoto() => game.Photos.Take(() => photo.style.display = DisplayStyle.None, () =>
+        {
+            PhotoMode(false);
+            Toast(Texts.Get("saved"));
+        });
+
+        void Banner(string name, string words)
+        {
+            bannerTitle.text = name;
+            bannerText.text = words;
+            bannerUntil = Time.unscaledTime + 4;
+            banner.AddToClassList("show");
+        }
+
+        void ShowQuest()
+        {
+            var q = game.Quests;
+            bool on = q.Now != null && q.Line != "";
+            task.style.display = on ? DisplayStyle.Flex : DisplayStyle.None;
+            if (on)
+            {
+                if (taskText.text != q.Line) taskText.text = q.Line;
+                if (taskClock.text != q.Clock)
+                {
+                    taskClock.text = q.Clock;
+                    taskClock.style.display = q.Clock == "" ? DisplayStyle.None : DisplayStyle.Flex;
+                    taskClock.EnableInClassList("hurry", q.Hurry);
+                }
+            }
+            if (bannerUntil > 0 && Time.unscaledTime > bannerUntil)
+            {
+                bannerUntil = 0;
+                banner.RemoveFromClassList("show");
+                if (q.Unread > 0) Toast(Texts.Get("newmessage"));
+            }
+            if (Time.frameCount % 15 != 0 && shownUnread >= 0) return;
+            int unread = q.Unread;
+            if (unread == shownUnread) return;
+            shownUnread = unread;
+            badge.text = unread.ToString();
+            badge.style.display = unread > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+        }
+
         public void PhoneClosed() => game.Pause(false);
 
         void Leave()
@@ -177,6 +248,7 @@ namespace SheruBhai
             if (safe == null) return;
             FitSafeArea();
             stats.Update();
+            ShowQuest();
             phone.Update();
             if (toastUntil > 0 && Time.unscaledTime > toastUntil)
             {
@@ -286,8 +358,9 @@ namespace SheruBhai
                 goal = null;
                 Toast(Texts.Get("arrived"));
             }
-            goalMark.style.display = goal.HasValue ? DisplayStyle.Flex : DisplayStyle.None;
-            if (goal.HasValue) Put(goalMark, goal.Value, 14);
+            var target = goal ?? game.Quests.Target;             // a place he tapped himself comes first
+            goalMark.style.display = target.HasValue ? DisplayStyle.Flex : DisplayStyle.None;
+            if (target.HasValue) Put(goalMark, target.Value, 14);
         }
 
         static void DrawArrow(MeshGenerationContext c)

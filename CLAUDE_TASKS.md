@@ -16,6 +16,9 @@ Needs: G24, G25, G28 and G29. Use Tools/rig_biped.py, see the end of Art/Rig/REA
 Written and uploaded: Game/, menu "Sheru" in Unity. Compiles against older Unity libraries, but has not been opened in Unity 6.7 yet.
 Write the project files here. Opening and building need Unity 6.7 with Android Build Support on the owner's PC.
 Done when: the test build shows triangles in each frame and FPS on screen, a strong phone stays under 600,000 triangles, and a budget phone stays around 300,000. See PLAN.md.
+### C35 | Plain interface, English words, working phone and 8 quests | from the owner | WORKING
+Written on 2026-12-23: Hud.cs, PhoneScreen.cs, Quests.cs, QuestBook.cs, MusicBox.cs, PhotoCamera.cs. Compiles. Still to test in Unity: every quest from start to end, times for the races, photos, music, page sizes.
+
 ### C33 | Rebuild the mansion with much more detail | from the owner | WORKING
 The new mansion is built and in the game files (43,242 triangles close). Left: more detail on the gate and wall, and a look at it in Unity. The owner says the first mansion looks bad. Rebuild it to match their mansion picture, up to 60,000 triangles close. Then the gate and wall. ChatGPT bakes them after that in G32.
 ### C6 | Walking, bike and car driving | from Claude | WORKING

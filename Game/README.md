@@ -16,9 +16,10 @@ Run `python Tools/to_unity.py` after new models, clips or textures arrive, then 
 
 | Folder | What is in it |
 |---|---|
-| `Assets/Scripts` | The game: walking, bike, car, camera, weather, cheats, phone and buttons |
+| `Assets/Scripts` | The game: walking, bike, car, camera, weather, cheats, quests, phone and buttons |
 | `Assets/Editor` | Project setup, import rules and the map builder |
 | `Assets/Shaders` | Sky, sea and sparks |
 | `Assets/UI` | Styles and the font (Barlow Condensed, SIL Open Font License) |
 | `Assets/Resources/Hud` | White button icons, made by `Tools/hud_icons/make.js`. A few use Phosphor (MIT) and Material Design Icons (Apache 2.0) shapes. |
+| `Assets/Resources/Music` | Songs for the phone, made by `Tools/music/make.py` |
 | `Assets/Art` | Made by `Tools/to_unity.py`. Do not edit. |

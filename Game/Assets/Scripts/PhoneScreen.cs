@@ -4,7 +4,7 @@ using UnityEngine.UIElements;
 
 namespace SheruBhai
 {
-    /// <summary>Sheru's phone: home screen, Dialer where cheats are typed, and Settings.</summary>
+    /// <summary>Sheru's phone: quests, messages, map, garage, music, camera, Settings, and the Dialer where cheats are typed.</summary>
     public class PhoneScreen
     {
         const string FoundKey = "found_cheats";
@@ -13,6 +13,7 @@ namespace SheruBhai
         readonly Hud hud;
         readonly Game game;
         readonly VisualElement shade, body, screen;
+        readonly List<Texture2D> pictures = new List<Texture2D>();          // photos that are loaded now
         readonly List<string> found = new List<string>();
         Label title, number, answer;
         VisualElement calling;
@@ -79,6 +80,8 @@ namespace SheruBhai
         void Page(string word)
         {
             screen.Clear();
+            foreach (var p in pictures) Object.Destroy(p);
+            pictures.Clear();
             title.text = Texts.Get(word);
             callEnds = 0;
             calling = null;
@@ -93,10 +96,10 @@ namespace SheruBhai
             App(grid, "dialer", "#5BE37D", "#1FA84A", Dialer);
             App(grid, "map", "#5AB8FF", "#1C74E0", Map);
             App(grid, "garage", "#FFB347", "#F07B12", Garage);
-            App(grid, "quests", "#C08BFF", "#7A3FE0", null);
-            App(grid, "messages", "#6FE8C8", "#15A583", null);
-            App(grid, "music", "#FF7FA6", "#E22E63", null);
-            App(grid, "camera", "#A9AEBB", "#646A78", null);
+            App(grid, "quests", "#C08BFF", "#7A3FE0", QuestList);
+            App(grid, "messages", "#6FE8C8", "#15A583", Messages);
+            App(grid, "music", "#FF7FA6", "#E22E63", Music);
+            App(grid, "camera", "#A9AEBB", "#646A78", Camera);
             App(grid, "settings", "#8C93A3", "#4A505E", Settings);
         }
 
@@ -114,6 +117,7 @@ namespace SheruBhai
             if (picture != null) Hud.Box("app-icon", tile).style.backgroundImage = picture;
             else Hud.Words(Texts.Get(name).Substring(0, 1), "app-letter", tile);
             Hud.Words(Texts.Get(name), "app-name", b);
+            if (name == "messages" && game.Quests.Unread > 0) Hud.Words(game.Quests.Unread.ToString(), "badge", tile);
             grid.Add(b);
         }
 
@@ -172,10 +176,11 @@ namespace SheruBhai
         void Garage()
         {
             Page("garage");
+            var list = List();
             foreach (var (name, picture, bring) in new (string, string, System.Action)[]
                 { ("bike", "bike_sport", game.BringBike), ("car", "car_gold_sport", game.BringCar), ("whitecar", "car_white_gold", game.BringWhiteCar) })
             {
-                var card = Hud.Box("card", screen).Wear(Skin.Tile);
+                var card = Hud.Box("card", list).Wear(Skin.Tile);
                 var image = Resources.Load<Texture2D>("Garage/" + picture);
                 if (image != null) Hud.Box("card-picture", card).style.backgroundImage = image;
                 var side = Hud.Box("card-side", card);
@@ -186,6 +191,174 @@ namespace SheruBhai
                     bring();
                 });
             }
+        }
+
+        ScrollView List()
+        {
+            var list = new ScrollView();
+            list.AddToClassList("list");
+            list.verticalScrollerVisibility = ScrollerVisibility.Hidden;
+            screen.Add(list);
+            return list;
+        }
+
+        // ------------------------------------------------------------ quests and messages
+
+        void QuestList()
+        {
+            Page("quests");
+            var list = List();
+            foreach (var q in QuestBook.All)
+            {
+                bool open = game.Quests.IsOpen(q), done = game.Quests.IsDone(q), now = game.Quests.Now == q;
+                var card = Hud.Box(open ? "quest" : "quest quest-locked", list).Wear(Skin.Tile);
+                var top = Hud.Box("quest-top", card);
+                Hud.Words(q.name, "quest-name", top);
+                Hud.Words(done ? Texts.Get("done") : $"{q.coins:N0} {Texts.Get("coins")}", done ? "quest-done" : "quest-coins", top);
+                Hud.Words(open ? "From " + q.from : Texts.Get("locked"), "quest-from", card);
+                if (!open) continue;
+                StartButton(card, q, done, now);
+            }
+        }
+
+        void StartButton(VisualElement parent, Quest q, bool done, bool now) =>
+            Choice(Hud.Box("quest-buttons", parent), now ? "stop" : done ? "again" : "start", !now && !done, () =>
+            {
+                if (now)
+                {
+                    game.Quests.Stop();
+                    QuestList();
+                    return;
+                }
+                hud.SetGoal(null);
+                game.Quests.MarkRead(q);
+                Close();
+                game.Quests.StartQuest(q);
+            });
+
+        /// <summary>One row for each friend, the newest message first.</summary>
+        void Messages()
+        {
+            Page("messages");
+            var list = List();
+            var shown = new HashSet<string>();
+            for (int i = QuestBook.All.Count - 1; i >= 0; i--)
+            {
+                var q = QuestBook.All[i];
+                if (!game.Quests.IsOpen(q) || !shown.Add(q.from)) continue;
+                bool unread = false;
+                foreach (var other in QuestBook.All) unread |= other.from == q.from && game.Quests.IsUnread(other);
+                var row = new Button(() => Chat(q.from));
+                row.AddToClassList("row");
+                row.Wear(Skin.Tile);
+                Hud.Words(q.from.Substring(0, 1), "face", Hud.Box("face-box", row).Wear(Skin.Paint("#6FE8C8", "#15A583")));
+                var side = Hud.Box("row-side", row);
+                Hud.Words(q.from, "row-name", side);
+                Hud.Words(game.Quests.IsDone(q) ? q.thanks : q.message, "row-text", side);
+                if (unread) Hud.Box("dot", row);
+                list.Add(row);
+            }
+        }
+
+        void Chat(string friend)
+        {
+            Page("messages");
+            title.text = friend;
+            var list = List();
+            VisualElement last = null;
+            foreach (var q in QuestBook.All)
+            {
+                if (q.from != friend || !game.Quests.IsOpen(q)) continue;
+                Hud.Words(q.message, "bubble", list).Wear(Skin.Tile);
+                if (game.Quests.IsDone(q))
+                {
+                    Hud.Words("On my way!", "bubble bubble-mine", list).Wear(Skin.Paint("#3E9BFF", "#1C74E0"));
+                    last = Hud.Words(q.thanks, "bubble", list).Wear(Skin.Tile);
+                }
+                else StartButton(last = Hud.Box("", list), q, false, game.Quests.Now == q);
+                game.Quests.MarkRead(q);
+            }
+            if (last != null) list.schedule.Execute(() => list.ScrollTo(last)).StartingIn(50);
+        }
+
+        // ------------------------------------------------------------ music and camera
+
+        void Music()
+        {
+            Page("music");
+            var list = List();
+            for (int i = 0; i < MusicBox.Songs.Length; i++)
+            {
+                int song = i;
+                bool on = game.Music.Playing == i;
+                var row = new Button(() =>
+                {
+                    game.Music.Play(on ? -1 : song);
+                    Music();
+                });
+                row.AddToClassList("row");
+                row.Wear(Skin.Tile);
+                var art = Hud.Box("face-box", row).Wear(i == 0 ? Skin.Paint("#FFD35C", "#F08A12") : i == 1 ? Skin.Paint("#5AD1FF", "#1C74E0") : Skin.Paint("#FF7FA6", "#C2269B"));
+                Hud.Box("face-icon", art).style.backgroundImage = Icons.Find(on ? "pause" : "play");
+                var side = Hud.Box("row-side", row);
+                Hud.Words(MusicBox.Songs[i].name, on ? "row-name row-playing" : "row-name", side);
+                Hud.Words(MusicBox.Songs[i].mood, "row-text", side);
+                list.Add(row);
+            }
+            Hud.Words(Texts.Get("volume"), "small-title", list);
+            var volume = new Slider(0, 1) { value = game.Music.Volume };
+            volume.AddToClassList("volume");
+            volume.RegisterValueChangedCallback(e => game.Music.SetVolume(e.newValue));
+            list.Add(volume);
+        }
+
+        void Camera()
+        {
+            Page("camera");
+            Choice(Hud.Box("buttons", screen), "takephoto", true, () =>
+            {
+                Close();
+                hud.PhotoMode(true);
+            });
+            var files = PhotoCamera.Files();
+            var list = List();
+            if (files.Count == 0) Hud.Words(Texts.Get("nophotos"), "empty", list);
+            var grid = Hud.Box("photos", list);
+            foreach (var f in files)
+            {
+                var picture = PhotoCamera.Load(f);
+                pictures.Add(picture);
+                var b = new Button(() => ShowPhoto(picture));
+                b.AddToClassList("photo");
+                b.style.backgroundImage = picture;
+                grid.Add(b);
+            }
+        }
+
+        void ShowPhoto(Texture2D picture)
+        {
+            var full = Hud.Box("full-photo", shade);
+            full.pickingMode = PickingMode.Position;
+            full.style.backgroundImage = picture;
+            full.RegisterCallback<PointerDownEvent>(e =>
+            {
+                full.RemoveFromHierarchy();
+                e.StopPropagation();
+            });
+        }
+
+        /// <summary>People whose free work is in the game. The licence of the white and gold car asks for this.</summary>
+        void Credits()
+        {
+            Page("credits");
+            var list = List();
+            foreach (var words in new[]
+            {
+                "Sheru Bhai\nGame code and buildings by Claude. Pictures, vehicles, textures and animations by ChatGPT.",
+                "White and gold supercar\nThis work is based on \"McLaren White with Gold (Free)\" by SparkyEdit, licensed under CC-BY-4.0.\nsketchfab.com/3d-models/mclaren-white-with-gold-free-e33808bff0f648f5b496439a7d1499f2\ncreativecommons.org/licenses/by/4.0\nChanged: hidden parts removed, simplified, resized, recoloured, wheels separated.",
+                "Font\nBarlow Condensed by The Barlow Project Authors, SIL Open Font License 1.1.",
+                "Icons\nSome shapes from Phosphor Icons (MIT) and Material Design Icons (Apache 2.0)."
+            }) Hud.Words(words, "credit", list).Wear(Skin.Tile);
         }
 
         void Tabs(bool keypad)
@@ -286,9 +459,7 @@ namespace SheruBhai
         {
             Page("dialer");
             Tabs(false);
-            var list = new ScrollView();
-            list.AddToClassList("list");
-            screen.Add(list);
+            var list = List();
             int shown = 0;
             foreach (var c in game.Cheats.All)
             {
@@ -340,6 +511,7 @@ namespace SheruBhai
                 });
                 Option("quit", "", Application.Quit);
             }
+            Option("credits", Texts.Get("show"), Credits);
             Option("counter", Texts.Get(hud.Stats.Visible ? "yes" : "no"), () =>
             {
                 hud.Stats.Visible = !hud.Stats.Visible;

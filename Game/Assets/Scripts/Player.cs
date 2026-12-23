@@ -51,6 +51,9 @@ namespace SheruBhai
 
         public void Heal() => Health = 100;
 
+        /// <summary>Tells quests what he just did: "roar", "dance", "punch" or "jump".</summary>
+        public event System.Action<string> Did;
+
         public void Teleport(Vector3 position, Quaternion rotation)
         {
             body.enabled = false;
@@ -68,7 +71,11 @@ namespace SheruBhai
                 GameInput.TakeJump();
                 GameInput.TakeDance();
                 GameInput.TakePunch();
-                if (GameInput.TakeRoar()) Game.Instance.Roar(transform.position);
+                if (GameInput.TakeRoar())
+                {
+                    Game.Instance.Roar(transform.position);
+                    Did?.Invoke("roar");
+                }
                 return;
             }
             Nearby = Vehicle.Closest(transform.position, 3.2f + Size);
@@ -111,6 +118,7 @@ namespace SheruBhai
                 velocity.y = Mathf.Sqrt(2 * jumpHeight * jumpBoost * -Physics.gravity.y) * Mathf.Sqrt(Size);
                 lastGround = -1;
                 actionUntil = 0;
+                Did?.Invoke("jump");
                 if (clips.Restart(.06f, "jump_start", "jump_air", "idle")) clips.SkipTo("jump_start", JumpPush);
             }
             velocity.y += Physics.gravity.y * dt;
@@ -122,13 +130,22 @@ namespace SheruBhai
             pace = Mathf.Min(speed, Mathf.Lerp(pace, real.magnitude, 1 - Mathf.Exp(-18 * dt)));
             if (dt > 0) LeanInto((pace - before) / dt, dt);
 
-            if (GameInput.TakeDance()) Act(6, "dance_1", "dance", "wave", "idle_look_around");
+            if (GameInput.TakeDance())
+            {
+                Act(6, "dance_1", "dance", "wave", "idle_look_around");
+                Did?.Invoke("dance");
+            }
             if (GameInput.TakeRoar())
             {
                 Act(2, "roar", "lion_roar");
                 Game.Instance.Roar(transform.position);
+                Did?.Invoke("roar");
             }
-            if (GameInput.TakePunch()) Act(.6f, "punch_1", "punch");
+            if (GameInput.TakePunch())
+            {
+                Act(.6f, "punch_1", "punch");
+                Did?.Invoke("punch");
+            }
             Animate(want > .1f);
         }
 

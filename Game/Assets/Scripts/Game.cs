@@ -23,12 +23,17 @@ namespace SheruBhai
 
         public CheatBook Cheats { get; private set; }
         public int Coins { get; private set; }
+        public Quests Quests { get; private set; }
+        public MusicBox Music { get; private set; }
+        public PhotoCamera Photos { get; private set; }
         public event System.Action<int> CoinsChanged;
 
         readonly Dictionary<Renderer, Material[]> normalLook = new Dictionary<Renderer, Material[]>();
         readonly List<GameObject> called = new List<GameObject>();
         float headSize = 1, slow = 1;
         bool paused, everyoneDances;
+        float danceUntil;
+        AudioClip ding;
 
         void Awake()
         {
@@ -45,6 +50,11 @@ namespace SheruBhai
             Vehicle.EndlessBoost = false;
             Physics.gravity = Vector3.down * 9.81f;
             MakeCheats();
+            Quests = gameObject.AddComponent<Quests>();
+            Quests.Begin(this);
+            Music = gameObject.AddComponent<MusicBox>();
+            Photos = gameObject.AddComponent<PhotoCamera>();
+            ding = Resources.Load<AudioClip>("Music/ding");
         }
 
         /// <summary>First choice of graphics from the phone's memory. The player can change it in Settings.</summary>
@@ -55,7 +65,26 @@ namespace SheruBhai
             foreach (var c in crowd) if (c != null) c.Play(0, "idle", "breathing");
         }
 
-        void Update() => GameInput.ReadKeyboard();
+        void Update()
+        {
+            GameInput.ReadKeyboard();
+            if (danceUntil <= 0 || Time.time < danceUntil) return;
+            danceUntil = 0;
+            if (!everyoneDances) foreach (var c in crowd) if (c != null) c.Play(.3f, "idle", "breathing");
+        }
+
+        /// <summary>The bodyguards join in for a while.</summary>
+        public void CrowdDances(float seconds)
+        {
+            danceUntil = Time.time + seconds;
+            foreach (var c in crowd) if (c != null) c.Play(.3f, "dance_1", "wave", "idle_look_around");
+        }
+
+        /// <summary>The small sound for a ring, a crown or a finished step.</summary>
+        public void Ding()
+        {
+            if (voice != null && ding != null) voice.PlayOneShot(ding, .6f);
+        }
 
         void LateUpdate()
         {

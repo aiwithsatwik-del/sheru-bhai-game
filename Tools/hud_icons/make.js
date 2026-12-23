@@ -37,6 +37,7 @@ const icons = {
   wheelie: rider(-38), lean: rider(38),
   door: own(`${cut('d', '<path stroke-width="2" d="M24 45 L45 22 H78 V45 Z"/>' + limb('M64 58 H76', 5))}<path mask="url(#d)" stroke-width="5" d="M8 50 L40 14 H88 V86 H18 Q8 86 8 74 Z"/>`),
   app_dialer: ph('phone'), app_map: ph('map-trifold'), app_garage: ph('garage'), app_camera: ph('camera'), app_music: ph('music-notes'), app_messages: ph('chat-circle-dots'), app_settings: ph('gear-six'), app_quests: ph('trophy'),
+  play: ph('play'), pause: ph('pause'),
   close: own(limb('M24 24 L76 76', 11) + limb('M76 24 L24 76', 11)), home: ph('house'), delete: ph('backspace'),
   pin_home: ph('crown'), pin_bike: ph('motorcycle'), pin_car: ph('car-profile'), pin_coast: ph('tree-palm'),
 };
