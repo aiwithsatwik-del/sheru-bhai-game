@@ -6,13 +6,11 @@ using UnityEngine.UIElements;
 namespace SheruBhai
 {
     /// <summary>
-    /// Test panel: FPS, triangles in the frame and draw calls. The owner's budget is 100,000 to 300,000 triangles
-    /// and never over 400,000. Triangle counts need a development build.
+    /// Test panel: FPS, triangles in the frame and draw calls. The limits for each graphics level are in DetailKeeper.
+    /// Triangle counts need a development build.
     /// </summary>
     public class StatsPanel
     {
-        const int Aim = 300000, Limit = 400000;
-
         readonly Label label;
         readonly StringBuilder text = new StringBuilder(96);
         ProfilerRecorder triangles, draws, memory;
@@ -61,8 +59,8 @@ namespace SheruBhai
             text.Append("\nDraw calls ").Append(draws.Valid ? draws.LastValue : 0);
             text.Append("   memory ").Append(memory.Valid ? memory.LastValue / (1024 * 1024) : 0).Append(" MB");
             label.text = text.ToString();
-            label.EnableInClassList("stats-warn", count > Aim && count <= Limit);
-            label.EnableInClassList("stats-bad", count > Limit);
+            label.EnableInClassList("stats-warn", count > DetailKeeper.Limit * .85f && count <= DetailKeeper.Limit);
+            label.EnableInClassList("stats-bad", count > DetailKeeper.Limit);
             frames = 0;
             time = slowest = 0;
         }

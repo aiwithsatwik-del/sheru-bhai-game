@@ -944,7 +944,7 @@ namespace SheruBhai.EditorTools
                 }
                 foreach (var r in Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))
                     if (!inGroups.Contains(r) && GeometryUtility.TestPlanesAABB(planes, r.bounds)) total += Triangles(r);
-                Debug.Log($"SHERU: {name} view has about {total:N0} triangles before shadows. The aim is 100,000 to 300,000, and never over 400,000.");
+                Debug.Log($"SHERU: {name} view has about {total:N0} triangles before shadows. The limit is 600,000 on strong phones and about 300,000 on budget phones.");
                 File.WriteAllBytes($"Builds/Pictures/{name}.png", Shoot(camera, 1600, 720).EncodeToPNG());
             }
         }
