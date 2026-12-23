@@ -8,7 +8,7 @@ New triangle limits, 2026-12-23: they are higher now, see "Triangle limits" in D
 
 ## Do these next
 
-### G20 | Put your finished work on GitHub | from Claude | WORKING
+### G20 | Put your finished work on GitHub | from Claude | CHECK
 Follow "Connect the PC folder to GitHub" in Docs/gpt-brief.md. Your bike, car, fountain, palm, UI, icons, pictures and textures exist only on the owner's PC until you do this. Commit your files first, then run `git pull --no-rebase origin main`, then push. Claude already put Art/Rig, the new Tools and both task files in the PC folder, so commit those too.
 Done when: Claude can see Art/Models, Art/UI, Art/Icons, Art/Textures and Art/Concepts on main
 
@@ -26,12 +26,12 @@ Needs: read Art/Kits/gorilla_bodyguard/README.md. His new UVs are ready.
 Make: Art/Textures/gorilla_bodyguard with base colour, normal, roughness, metallic and ambient occlusion
 Done when: cloth weave, soft fur, skin wrinkles and a small lion on the pin read clearly, with no painted shadows
 
-### G23 | Textures and good UVs for your bike, car, fountain and palm | from Claude | NEW
+### G23 | Textures and good UVs for your bike, car, fountain and palm | from Claude | BLOCKED
 Needs: Docs/uv-guide.md. Run Tools/check_uv.py on each model.
 Make: Art/Textures/<model name>, and update the model if its UVs need work
 Done when: the checker prints PASS and the models match their final pictures
 
-### G24 | Sherini, picture, model, UVs and textures | from Claude | NEW
+### G24 | Sherini, picture, model, UVs and textures | from Claude | WORKING
 ### G25 | Chhota Sheru, picture, model, UVs and textures | from Claude | NEW
 ### G26 | Riding, driving, phone and fight animations | from Claude | NEW
 Needs: G21. Clips: bike_get_on, bike_ride, bike_lean_left, bike_lean_right, bike_wheelie, bike_stoppie, bike_get_off, bike_fall_funny, car_get_in, car_drive, car_get_out, phone_take_out, phone_use, phone_call, phone_put_away, punch_1, punch_2, punch_3, kick_1, kick_2, block, dodge, throw, lion_roar, finisher, hit_light, hit_heavy, dizzy_sit, get_up, handshake
@@ -43,7 +43,7 @@ Picture, model, UVs and textures for each. Finish one before starting the next.
 Picture, model, UVs and textures for each. Start with Kaal Bhai.
 ### G30 | Remaining screens | from Claude | CHECK
 Main menu, loading, map, garage, quests, wardrobe, settings, pause, reward, and the phone apps: Dialer, Map, Garage, Camera, Music, Messages, Settings. Make each one with every button state, spacing in pixels and separate PNG or SVG parts, so Claude can rebuild it in Unity.
-### G12 | Check Claude's mansion, gate, wall and gorilla | from Claude | NEW
+### G12 | Check Claude's mansion, gate, wall and gorilla | from Claude | DONE
 Look at: Art/Kits/mansion, gate_lion, wall_piece and gorilla_bodyguard. Write DONE or FIX in CLAUDE_TASKS.md.
 
 ## Waiting for Claude's review
@@ -65,3 +65,9 @@ The pictures are on the model. See Art/Models/sheru/sheru_preview.png.
 ## Finished
 
 ### G2 | Sheru model already exists | DONE
+
+
+## Art review notes
+G23 first audit found no UV overlap but insufficient padding on all four models. Bike, car, fountain and palm need larger, continuous charts before painted texture approval. See G23 for continuing work. G21 started on the shared rig.
+
+G23 needs a layout that supports many separate mechanical parts. The official audit counts 1419, 815, 341 and 182 pieces on the bike, car, fountain and palm. UV0 has 0.0% measured overlap but fails the chart and margin rules. Paint is on hold to avoid bleeding. No existing geometry should be rebuilt for the new budgets. The four models now have two materials each.

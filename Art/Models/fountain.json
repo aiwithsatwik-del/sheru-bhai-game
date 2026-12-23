@@ -1,0 +1,37 @@
+{
+  "model": "fountain",
+  "triangles": 3992,
+  "limit": 8000,
+  "materials": [
+    "Gilt bronze",
+    "Cream limestone"
+  ],
+  "objects": {
+    "Pool_and_three_lotus_bowls": {
+      "triangles": 3208,
+      "open_or_inconsistent_edges": 0,
+      "degenerate": 0,
+      "pivot": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "parent": null,
+      "degenerate_uv": 0
+    },
+    "Lion_spout": {
+      "triangles": 784,
+      "open_or_inconsistent_edges": 0,
+      "degenerate": 0,
+      "pivot": [
+        0.0,
+        -0.18000000715255737,
+        2.365999937057495
+      ],
+      "parent": null,
+      "degenerate_uv": 0
+    }
+  },
+  "exported_triangles": 3992,
+  "uv_and_colors": true
+}

@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sheru Bhai • Model review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#12151a;color:#fff6e1;font:16px/1.45 system-ui}main{width:min(1500px,94vw);margin:40px auto}nav{display:flex;flex-wrap:wrap;gap:24px}a{color:#ffd17d;text-decoration:none}a:hover{text-decoration:underline}section{padding:24px 0 50px;border-bottom:1px solid #55492d}h1{font:normal 40px Georgia}h2{font:normal 30px Georgia;margin-bottom:8px}.views{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:20px 0}figure{margin:0;grid-column:span 2;background:#20242c}figure:nth-child(-n+2){grid-column:span 3}img{width:100%;aspect-ratio:4/3;display:block;object-fit:contain;background:white}figcaption{padding:10px 16px;color:#ffe2a6}small{color:#ccd2d8}summary{cursor:pointer}details img{aspect-ratio:16/9;max-width:960px;margin-top:12px}@media(max-width:740px){.views{display:block}figure{margin-bottom:12px}}
+</style>
+<main><h1>Sheru Bhai • Model review</h1><nav></nav></main>
+<script>
+let rows=[['bike_sport','Sports bike','2_bike'],['car_gold_sport','Gold sports car','3_mansion'],['fountain','Courtyard fountain','3_mansion'],['palm','Coconut palm','2_bike']]
+for(let [id,title,ref] of rows){
+ let src='../../References/reference_'+ref+'.png'
+ document.querySelector('nav').insertAdjacentHTML('beforeend','<a href="#'+id+'">'+title+'</a>')
+ function frame(path,label){return '<figure><a href="'+path+'"><img loading="lazy" alt="'+label+'" src="'+path+'"></a><figcaption>'+label+'</figcaption></figure>'}
+ document.querySelector('main').insertAdjacentHTML('beforeend','<section id="'+id+'"><h2>'+title+'</h2><nav>'+['blend','glb','json'].map(x=>'<a href="'+id+'.'+x+'">'+x.toUpperCase()+'</a>').join('')+'<a href="../Concepts/sheet_'+id+'.png">Parts sheet</a></nav><div class="views">'+frame('../Concepts/final_'+id+'.png','Assembly concept')+['three_quarter','front','side','back'].map(x=>frame('renders/'+id+'_'+x+'.png','Blender • '+x.replace('_',' '))).join('')+'</div><details><summary>Owner reference</summary><img loading="lazy" src="'+src+'"></details></section>')
+}
+</script></html>

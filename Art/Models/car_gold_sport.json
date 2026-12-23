@@ -1,0 +1,109 @@
+{
+  "model": "car_gold_sport",
+  "triangles": 9806,
+  "limit": 20000,
+  "materials": [
+    "Gold paint and alloy",
+    "Rubber and leather"
+  ],
+  "objects": {
+    "Coachwork": {
+      "triangles": 5214,
+      "open_or_inconsistent_edges": 0,
+      "degenerate": 0,
+      "pivot": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "parent": null,
+      "degenerate_uv": 0
+    },
+    "Door_right": {
+      "triangles": 320,
+      "open_or_inconsistent_edges": 0,
+      "degenerate": 0,
+      "pivot": [
+        -0.8849999904632568,
+        -0.7940000295639038,
+        0.4869999885559082
+      ],
+      "parent": null,
+      "degenerate_uv": 0
+    },
+    "Door_left": {
+      "triangles": 320,
+      "open_or_inconsistent_edges": 0,
+      "degenerate": 0,
+      "pivot": [
+        0.8849999904632568,
+        -0.7940000295639038,
+        0.4869999885559082
+      ],
+      "parent": null,
+      "degenerate_uv": 0
+    },
+    "Steering_wheel": {
+      "triangles": 256,
+      "open_or_inconsistent_edges": 0,
+      "degenerate": 0,
+      "pivot": [
+        -0.41200000047683716,
+        -0.40700000524520874,
+        0.6740000247955322
+      ],
+      "parent": null,
+      "degenerate_uv": 0
+    },
+    "Wheel_front_right": {
+      "triangles": 924,
+      "open_or_inconsistent_edges": 0,
+      "degenerate": 0,
+      "pivot": [
+        -0.8339999914169312,
+        -1.350000023841858,
+        0.35100001096725464
+      ],
+      "parent": null,
+      "degenerate_uv": 0
+    },
+    "Wheel_front_left": {
+      "triangles": 924,
+      "open_or_inconsistent_edges": 0,
+      "degenerate": 0,
+      "pivot": [
+        0.8339999914169312,
+        -1.350000023841858,
+        0.35100001096725464
+      ],
+      "parent": null,
+      "degenerate_uv": 0
+    },
+    "Wheel_rear_right": {
+      "triangles": 924,
+      "open_or_inconsistent_edges": 0,
+      "degenerate": 0,
+      "pivot": [
+        -0.8339999914169312,
+        1.340000033378601,
+        0.35100001096725464
+      ],
+      "parent": null,
+      "degenerate_uv": 0
+    },
+    "Wheel_rear_left": {
+      "triangles": 924,
+      "open_or_inconsistent_edges": 0,
+      "degenerate": 0,
+      "pivot": [
+        0.8339999914169312,
+        1.340000033378601,
+        0.35100001096725464
+      ],
+      "parent": null,
+      "degenerate_uv": 0
+    }
+  },
+  "exported_triangles": 9806,
+  "uv_and_colors": true
+}

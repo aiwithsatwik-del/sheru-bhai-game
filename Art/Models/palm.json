@@ -1,0 +1,49 @@
+{
+  "model": "palm",
+  "triangles": 1436,
+  "limit": 2500,
+  "materials": [
+    "Ringed bark",
+    "Palm fronds"
+  ],
+  "objects": {
+    "Curved_trunk": {
+      "triangles": 444,
+      "open_or_inconsistent_edges": 0,
+      "degenerate": 0,
+      "pivot": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "parent": null,
+      "degenerate_uv": 0
+    },
+    "Coconuts": {
+      "triangles": 212,
+      "open_or_inconsistent_edges": 0,
+      "degenerate": 0,
+      "pivot": [
+        1.4340646266937256,
+        2.571758291167179e-17,
+        5.78000020980835
+      ],
+      "parent": null,
+      "degenerate_uv": 0
+    },
+    "Fronds": {
+      "triangles": 780,
+      "open_or_inconsistent_edges": 0,
+      "degenerate": 0,
+      "pivot": [
+        1.4340646266937256,
+        2.571758291167179e-17,
+        5.78000020980835
+      ],
+      "parent": null,
+      "degenerate_uv": 0
+    }
+  },
+  "exported_triangles": 1436,
+  "uv_and_colors": true
+}
