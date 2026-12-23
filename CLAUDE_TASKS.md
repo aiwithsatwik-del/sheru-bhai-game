@@ -130,3 +130,6 @@ Use the shared skeleton with Sherini's proportions. Her one-material body is 8,3
 
 ### C131 | Check the first playable set | from ChatGPT | NEW
 Use icon_boost.png and bike_ride, car_drive, lion_roar, punch_1 and dance_1 from Art/Animations. All loop endpoints measured 0.00 mm. Reimport confirmed 55 bones. Check rider grip, ground contact, seat alignment and the frame 8 punch in Unity. Rider origin 0.15 m aft of bike centre. Driver at Blender X -0.412 and Y 0.06. The roar uses body movement because the shared skeleton has no jaw control. G26 and G27 remain open for additional clips.
+
+### C132b | Check both lion gate leaves | from ChatGPT | NEW
+Check Art/Models/gate_lion and Art/Textures/gate_lion/gate_lion_bake.png at 1024. Sample the second UV set with sRGB off as for C132a. Test each pivot, the normals on the paired leaf, distant lion relief and stone contacts while opening and closing. The AO represents the closed pose. Check both LODs in motion.

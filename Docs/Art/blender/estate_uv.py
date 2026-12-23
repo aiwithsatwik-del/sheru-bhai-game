@@ -121,6 +121,8 @@ def split(o):
   except Exception:pass
   xy-=xy.min(0)
   if np.ptp(xy[:,1])>np.ptp(xy[:,0]):xy=np.stack([xy[:,1],xy[:,0].max()-xy[:,0]],1)
+  # The paired gate leaf has a negative X transform. Restore UV winding without sharing texels.
+  if np.prod(o.node.get('scale',[1]*3))<0:xy[:,0]=xy[:,0].max()-xy[:,0]
   c.xy=xy.reshape(-1,3,2);c.dims=xy.max(0)
   yield c
 def charts(data):
