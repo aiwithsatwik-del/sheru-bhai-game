@@ -12,6 +12,7 @@ Nine rooms at their real place inside `mansion`, about 158,000 triangles togethe
 
 - `mansion_inside.glb`: the model. First UV map repeats, second (`UVLight`) is for baked light.
 - `mansion_inside.json`: for the game, in Unity coordinates. Collision boxes (house walls, floors, furniture), stair ramps, room bounds, doorways between rooms, lamps, and places to sit, sleep or stand. For places, yaw 0 looks to +Z.
+- `light_<room>.png`: baked light on `UVLight`, linear. Red is daylight, green is lamp light. Light = 4 x value x value.
 - `pictures_starter.png`: framed pictures and screens, made from ChatGPT's concept art.
 
 ## Materials

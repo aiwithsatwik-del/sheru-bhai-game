@@ -73,6 +73,24 @@ def clean(px):
     return out.mean(2)
 
 
+def smooth(px, skip, reach=6, near=3.5, alike=.045, times=2):
+    """Takes soft blotches out of a stored picture (0 to 1) and keeps hard edges, such as sun on the floor. skip: rows at the top with the small parts."""
+    top, a = px[:skip], px[skip:].astype(np.float32)
+    for _ in range(times):
+        wide = np.pad(a, reach, mode="edge")
+        total, weight = np.zeros_like(a), np.zeros_like(a)
+        for y in range(-reach, reach + 1):
+            for x in range(-reach, reach + 1):
+                if x * x + y * y > reach * reach:
+                    continue
+                b = wide[reach + y:reach + y + a.shape[0], reach + x:reach + x + a.shape[1]]
+                w = np.exp(-((b - a) / alike) ** 2 / 2) * math.exp(-(x * x + y * y) / near ** 2 / 2)
+                total += w * b
+                weight += w
+        a = total / weight
+    return np.concatenate([top, a])
+
+
 def sort(o):
     """Tells big parts from small ones, and gives each small part its spot in the picture."""
     me, n = o.data, size(o)
@@ -120,23 +138,42 @@ def pack(me, uv, use, wide, high):
     for f in faces.tolist():
         groups.setdefault(top(f), []).append(f)
     islands = []
-    for g in groups.values():
+
+    def level(g):
+        """The island at its true size in metres, turned so that its box is smallest. Also says how much of the box it fills."""
         loops = np.concatenate([np.arange(start[f], start[f] + count[f]) for f in g])
         q = uv[loops].astype(float)
-        flat, longest = 0, (0, 1, 0)
+        flat, turns = 0, set()
         for f in g:
             r = uv[start[f]:start[f] + count[f]].astype(float)
             d = np.roll(r, -1, 0) - r
             flat += abs((r[:, 0] * np.roll(r[:, 1], -1) - r[:, 1] * np.roll(r[:, 0], -1)).sum()) / 2
-            k = np.hypot(*d.T)
-            if k.max() > longest[0]:
-                longest = (k.max(), *(d[k.argmax()] / k.max()))
-        _, c, t = longest
-        q = q @ np.array([[c, -t], [t, c]]) * math.sqrt(area[g].sum() / max(flat, 1e-12))      # longest edge level, true size in metres
-        q -= q.min(0)
+            if len(turns) < 40:
+                turns |= {round(math.atan2(y, x) % (math.pi / 2), 3) for x, y in d if x or y}
+        best = None
+        for a in turns or {0}:
+            c, t = math.cos(a), math.sin(a)
+            p = q @ np.array([[c, -t], [t, c]])
+            k = np.ptp(p, axis=0)
+            if best is None or k[0] * k[1] < best[0] - 1e-12:
+                best = (k[0] * k[1], p)
+        q = (best[1] - best[1].min(0)) * math.sqrt(area[g].sum() / max(flat, 1e-12))
         if q[:, 1].max() > q[:, 0].max():
             q = q[:, ::-1]
-        islands.append((loops, q, q.max(0)))
+        return loops, q, q.max(0), flat / max(best[0], 1e-12)
+
+    def quads(g):
+        """Cuts a frame into its bars, so the empty middle takes no room: only triangles that share their longest edge stay together."""
+        pair = {}
+        for f in g:
+            ring = [k for k in range(start[f], start[f] + count[f])]
+            k = max(range(len(ring)), key=lambda k: np.hypot(*(uv[ring[k]] - uv[ring[k - 1]])))
+            pair.setdefault(tuple(sorted((vert[ring[k]], vert[ring[k - 1]]))), []).append(f)
+        return pair.values()
+
+    for g in groups.values():
+        i = level(g)
+        islands += [level(q)[:3] for q in quads(g)] if len(g) > 4 and i[3] < .4 and i[2].prod() > .05 else [i[:3]]
     box = np.array([i[2] for i in islands])
 
     def fit(scale):
@@ -322,7 +359,8 @@ def main():
             mood(day, sun, lamps)
             px = bake(o, *info)
             print(o.name, "day" if day else "lamps", "middle", round(float(np.median(px[px > 0])), 3), "high", round(float(np.percentile(px, 99)), 2), flush=True)
-            out[..., channel] = np.rint(np.sqrt(np.clip(px, 0, 4) / 4) * 255)[::-1]
+            skip = math.ceil(len(info[2]) / (size(o) // 4)) * 4 + 4
+            out[..., channel] = np.rint(smooth((np.sqrt(np.clip(px, 0, 4) / 4))[::-1], skip) * 255)
         Image.fromarray(out).save(os.path.join(DIR, f"light_{o.name[5:]}.png"))
 
 
