@@ -25,6 +25,7 @@ namespace SheruBhai
         public CheatBook Cheats { get; private set; }
         public int Coins { get; private set; }
         public Quests Quests { get; private set; }
+        public Talks Talks { get; private set; }
         public MusicBox Music { get; private set; }
         public PhotoCamera Photos { get; private set; }
         public event System.Action<int> CoinsChanged;
@@ -57,6 +58,8 @@ namespace SheruBhai
             MakeCheats();
             Quests = gameObject.AddComponent<Quests>();
             Quests.Begin(this);
+            Talks = gameObject.AddComponent<Talks>();
+            Talks.Begin(this);
             Music = gameObject.AddComponent<MusicBox>();
             Photos = gameObject.AddComponent<PhotoCamera>();
             ding = Resources.Load<AudioClip>("Music/ding");
@@ -147,6 +150,7 @@ namespace SheruBhai
         public void Roar(Vector3 from)
         {
             follow.Shake(1.6f);
+            Talks.Roar();
             if (voice != null && roarClip != null) voice.PlayOneShot(roarClip);
         }
 

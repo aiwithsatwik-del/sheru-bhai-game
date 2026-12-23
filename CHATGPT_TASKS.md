@@ -197,6 +197,17 @@ Her face, coat pattern, colours and earrings are very good. Keep them. The skele
 Joining the head, coat and hands into fewer closed shells is good, but not required. Keep the A-pose, the height and the feet position. Keep the tail as its own shell.
 Then Claude runs Tools/sherini/joints.py and Tools/rig_biped.py again, which takes a minute.
 
+### G44 | Talking poses | from the owner | NEW
+The owner wants every character to talk. The faces are done by the game, so do not key them. Make three upper-body clips on the shared rig, standing, feet planted, loops of 4 to 6 seconds that start and end in the idle pose:
+1. sheru_talk_1: relaxed explaining, one hand opens at waist height, small nods, weight moves to one leg.
+2. sheru_talk_2: lively, both hands, a proud chest and one big gesture.
+3. sheru_listen: listening, a slow nod, head tilted a little.
+Keep the hands below the chin, so they never cover the mouth. Keep the head within 10 degrees, because the game turns it to the other person. Do G42 first.
+Done when: the clips are in Art/Animations and clips.csv, and a checking task is in CLAUDE_TASKS.md.
+
+### Note for G24b, G25, G28 and G29 | heads that can talk
+Every new head needs a closed mouth line, small triangles at mouth and eyelids, and an empty square in the texture. See "Character rules" in Docs/gpt-brief.md.
+
 ### G25 | Chhota Sheru, picture, model, UVs and textures | from Claude | NEW
 ### G26 | Riding, driving, phone and fight animations | from Claude | NEW
 Place: keep the origin the way you did it in bike_ride and car_drive: under the middle of his hips, facing the way the vehicle drives. The game puts that point 0.19 m behind the middle of the bike, and at x -0.41, y 0.06 in the car. All other bike and car clips use the same places. Measured from the middle of the bike: On the bike his hips are at (0, 0.27, 0.93), feet near (0.215 left and right, 0.26, 0.50) and hands near (0.36 left and right, -0.37, 0.99) in Blender metres. Picture: Art/Rig/bike_ride_fit.png. In the car he sits on the right side.

@@ -28,7 +28,9 @@ namespace SheruBhai
         Label north;
         VisualElement goalMark;
         Vector3? goal;
-        RoundButton use;
+        RoundButton use, talk;
+        VisualElement speech;
+        Label speechName, speechText;
         Vehicle near;
         PhoneScreen phone;
         StatsPanel stats;
@@ -81,6 +83,8 @@ namespace SheruBhai
             foeBar = Box("bar-fill bar-foe", Box("foe-bar", foe));
             use = new RoundButton("door", Texts.Get("ride"), GameInput.PressUse, null, "use").At(-160, 348, 130).Key("F");
             walk.Add(use);
+            talk = new RoundButton("talk", Texts.Get("talk"), GameInput.PressTalk, null, "use").At(-330, 290, 130).Key("T");
+            walk.Add(talk);
 
             drive = Box("layer", safe);
             drive.Add(new RoundButton("left", "LEFT", null, on => GameInput.TouchLeft = on).At(191, 783, 172).Key("A"));
@@ -136,6 +140,12 @@ namespace SheruBhai
             banner = Box("banner", safe);
             bannerTitle = Words("", "banner-title", banner);
             bannerText = Words("", "banner-text", banner);
+
+            // What somebody is saying, at the bottom in the middle
+            speech = Box("speech", safe);
+            var speechBox = Box("speech-box", speech).Wear(Skin.Panel);
+            speechName = Words("", "speech-name", speechBox);
+            speechText = Words("", "speech-text", speechBox);
 
             toast = Box("toast", safe);
             toastText = Words("", "toast-text", Box("toast-box", toast).Wear(Skin.Panel));
@@ -301,6 +311,13 @@ namespace SheruBhai
                 first = false;
             }
             use.EnableInClassList("hidden", player.Nearby == null);
+            talk.EnableInClassList("hidden", game.Talks.Near == null && game.Talks.With == null);
+            if (speechText.text != game.Talks.Line)
+            {
+                speechName.text = game.Talks.Speaker;
+                speechText.text = game.Talks.Line;
+                speech.EnableInClassList("show", game.Talks.Line != "");
+            }
             if (player.Nearby != near)
             {
                 near = player.Nearby;

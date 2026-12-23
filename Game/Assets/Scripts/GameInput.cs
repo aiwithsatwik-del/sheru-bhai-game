@@ -12,12 +12,13 @@ namespace SheruBhai
         public static Vector2 TouchMove;
         public static Vector2 TouchLook;
         public static bool TouchRun, TouchGas, TouchBrake, TouchHandbrake, TouchLeft, TouchRight, TouchWheelie, TouchLeanForward, TouchBoost, TouchBlock;
-        static bool jump, use, dance, roar, punch, kick, dodge, phone, view;
+        static bool jump, use, dance, talk, roar, punch, kick, dodge, phone, view;
         public static float LookSpeed = 1;          // camera speed from Settings
 
         public static void PressJump() => jump = true;
         public static void PressUse() => use = true;
         public static void PressDance() => dance = true;
+        public static void PressTalk() => talk = true;
         public static void PressRoar() => roar = true;
         public static void PressPunch() => punch = true;
         public static void PressKick() => kick = true;
@@ -26,6 +27,7 @@ namespace SheruBhai
         public static bool TakeJump() => Take(ref jump);
         public static bool TakeUse() => Take(ref use);
         public static bool TakeDance() => Take(ref dance);
+        public static bool TakeTalk() => Take(ref talk);
         public static bool TakeRoar() => Take(ref roar);
         public static bool TakePunch() => Take(ref punch);
         public static bool TakeKick() => Take(ref kick);
@@ -49,7 +51,7 @@ namespace SheruBhai
             TouchRun = TouchGas = TouchBrake = TouchHandbrake = TouchLeft = TouchRight = false;
             TouchWheelie = TouchLeanForward = TouchBoost = false;
             TouchBlock = false;
-            jump = use = dance = roar = punch = kick = dodge = false;
+            jump = use = talk = dance = roar = punch = kick = dodge = false;
         }
 
         public static Vector2 Move
@@ -97,6 +99,7 @@ namespace SheruBhai
             if (Pressed(K.Space)) jump = true;
             if (Pressed(K.F)) use = true;
             if (Pressed(K.G)) dance = true;
+            if (Pressed(K.T)) talk = true;
             if (Pressed(K.R)) roar = true;
             if (Pressed(K.C)) punch = true;
             if (Pressed(K.E)) kick = true;
@@ -158,14 +161,14 @@ namespace SheruBhai
 #endif
         }
 
-        enum K { W, A, S, D, E, Q, F, G, R, C, V, X, Tab, Space, Shift }
+        enum K { W, A, S, D, E, Q, F, G, R, C, V, X, T, Tab, Space, Shift }
 
         static float Axis(K low, K high) => (Held(high) ? 1 : 0) - (Held(low) ? 1 : 0);
 
 #if ENABLE_INPUT_SYSTEM
         static readonly Key[] keys =
         {
-            Key.W, Key.A, Key.S, Key.D, Key.E, Key.Q, Key.F, Key.G, Key.R, Key.C, Key.V, Key.X, Key.Tab, Key.Space, Key.LeftShift
+            Key.W, Key.A, Key.S, Key.D, Key.E, Key.Q, Key.F, Key.G, Key.R, Key.C, Key.V, Key.X, Key.T, Key.Tab, Key.Space, Key.LeftShift
         };
         static bool Held(K k) => Keyboard.current != null && Keyboard.current[keys[(int)k]].isPressed;
         static bool Pressed(K k) => Keyboard.current != null && Keyboard.current[keys[(int)k]].wasPressedThisFrame;

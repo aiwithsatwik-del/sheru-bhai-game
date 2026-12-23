@@ -64,6 +64,12 @@ Never edit a model the other AI is building. Write a FIX task instead.
 - Start from Sheru's body where it fits, `Art/Models/sheru`, and change the head, hands, tail, body shape and outfit. The gorilla was made this way.
 - Every character needs a different outline and main colour, so players can tell them apart on a small screen.
 - Stand in the same A-pose as Sheru, feet at height 0, facing the same way. Fingers apart. Mouth closed.
+- Every character talks. Claude cuts the mouth open and adds teeth, tongue, blinks and moods with `Tools/face/face.py`. For that the head needs:
+  - Lips closed on one clear dark line that is easy to see in the base colour. Paint it, and do not model a groove or a gap behind it.
+  - Small triangles, about 5 mm, within 1.5 cm of the mouth line and on both eyelids. Bigger ones are fine elsewhere.
+  - Eyes painted or modelled open, with a clear upper and lower lid edge.
+  - One continuous skin from cheek to chin to throat, so the jaw can move.
+  - An empty square in the texture, at least 90 x 90 pixels on a 1024 map, for the inside of the mouth. Write its place in the task.
 - Keep sunglasses, jewellery and hats as separate objects.
 - Put three rings of edges around each elbow, knee, finger and shoulder, so they bend cleanly.
 - One texture set for each character: 2048 for Sheru, 1024 for everyone else.
@@ -194,7 +200,7 @@ Friends:
 - Bandru Bhai, brown monkey man: Comic sidekick. Teaches the player tricks and stunts.
 - Lomri Bhai, red fox man: Clever planner. Gives clues, maps and auctions.
 - Kannan, elephant man: Sheru's driver and right hand. Always hungry.
-- Gorilla Bodyguards, gorilla man: They guard the gate and the convoy. They never speak, but they love to dance.
+- Gorilla Bodyguards, gorilla man: They guard the gate and the convoy. They speak only when Sheru talks to them, in short funny lines, and they love to dance.
 
 Rivals, proud and funny. Each one has a cartoon boss fight plus the challenge shown:
 - Kaal Bhai, lion man: Main rival, a black-maned lion. Wants Sheru's crown. Challenge: the final race and roar contest.

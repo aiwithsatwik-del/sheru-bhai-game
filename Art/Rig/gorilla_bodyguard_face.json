@@ -1,0 +1,89 @@
+{
+ "name": "gorilla_bodyguard",
+ "rigged": "Art/Rig/gorilla_bodyguard_rigged",
+ "bodies": ["gorilla_bodyguard", "gorilla_bodyguard.001"],
+ "whole": [
+  ["gorilla_bodyguard", "gorilla_sunglasses"],
+  ["gorilla_bodyguard.001", "gorilla_sunglasses.001"]
+ ],
+ "axis": [0, -0.13],
+ "mouth": [
+  [-61, 1.4972],
+  [-50, 1.5022],
+  [-38, 1.506],
+  [-24, 1.5102],
+  [-12, 1.5127],
+  [0, 1.5139],
+  [12, 1.5127],
+  [24, 1.5102],
+  [38, 1.506],
+  [50, 1.5022],
+  [61, 1.497]
+ ],
+ "chin": 1.462,
+ "hinge": [-0.06, 1.525],
+ "jaw_degrees": 14,
+ "jaw_back": 100,
+ "throat": 0.03,
+ "size": 1.15,
+ "groove": 0.007,
+ "lid_edge": 0.011,
+ "cheek": 90,
+ "face_front_of": -0.1,
+ "eyes": {
+  "right": {
+   "deep": 0.03,
+   "upper": [
+    [-0.0645, 1.6158],
+    [-0.0607, 1.627],
+    [-0.0439, 1.629],
+    [-0.0257, 1.6276],
+    [-0.0173, 1.619]
+   ],
+   "lower": [
+    [-0.0645, 1.6158],
+    [-0.062, 1.601],
+    [-0.0439, 1.5996],
+    [-0.0215, 1.6033],
+    [-0.0173, 1.619]
+   ]
+  },
+  "left": {
+   "deep": 0.03,
+   "upper": [
+    [0.0173, 1.619],
+    [0.0257, 1.6276],
+    [0.0439, 1.629],
+    [0.0607, 1.627],
+    [0.0645, 1.6158]
+   ],
+   "lower": [
+    [0.0173, 1.619],
+    [0.0215, 1.6033],
+    [0.0439, 1.5996],
+    [0.062, 1.601],
+    [0.0645, 1.6158]
+   ]
+  }
+ },
+ "teeth": {
+  "fang": 0.01,
+  "small": 0.005
+ },
+ "patch": [47, 976, 40],
+ "patch_margin": 4,
+ "colours": {
+  "lip": [44, 38, 39],
+  "mouth": [104, 44, 46]
+ },
+ "maps": {
+  "basecolor": "Art/Kits/gorilla_bodyguard/gorilla_bodyguard_basecolor.png",
+  "normal": "Art/Kits/gorilla_bodyguard/gorilla_bodyguard_normal.png",
+  "orm": "Art/Kits/gorilla_bodyguard/gorilla_bodyguard_orm.png"
+ },
+ "image_names": {
+  "basecolor": "gorilla_bodyguard_basecolor",
+  "normal": "gorilla_bodyguard_normal",
+  "orm": "gorilla_bodyguard_orm"
+ }
+}

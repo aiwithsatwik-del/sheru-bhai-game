@@ -66,6 +66,13 @@ Label { margin: 0; padding: 0; color: var(--cream); }
 .stats-warn { color: #ffd75e; }
 .stats-bad { color: #ff6b5e; }
 
+/* Talking */
+.speech { position: absolute; left: 650px; right: 660px; bottom: 34px; align-items: center; opacity: 0; translate: 0 30px; transition-property: opacity, translate; transition-duration: 0.18s; }
+.speech.show { opacity: 1; translate: 0 0; }
+.speech-box { padding: 14px 32px 18px 32px; border-radius: 28px; max-width: 900px; }
+.speech-name { font-size: 30px; color: var(--gold); }
+.speech-text { font-size: 40px; white-space: normal; }
+
 /* Quests */
 .task { position: absolute; top: 28px; left: 0; right: 0; align-items: center; }
 .task-box { flex-direction: row; align-items: center; padding: 10px 30px; border-radius: 32px; }

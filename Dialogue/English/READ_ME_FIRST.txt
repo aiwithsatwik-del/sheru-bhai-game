@@ -11,5 +11,6 @@ VOICES
 Sheru Bhai: Deep, calm, proud and warm. Never angry.
 Sherini: Clear, confident and warm, with a smile.
 Chhota Sheru: Fast, cheeky and full of energy. Use a light adult voice. It will be made higher afterwards.
+Bodyguard: Very deep, slow and serious, which makes the jokes funnier.
 
 Do not copy the voice of a real person, such as a film star, without permission.
