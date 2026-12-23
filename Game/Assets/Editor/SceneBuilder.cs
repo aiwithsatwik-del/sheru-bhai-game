@@ -42,7 +42,7 @@ namespace SheruBhai.EditorTools
             var bike = BikePrefab();
             var car = CarPrefab();
             Place(bike, new Vector3(9, .4f, 22), 0);
-            Place(car, new Vector3(19.6f, .5f, 5), 0);         // under the car porch
+            Place(car, new Vector3(22.6f, .5f, 5), 0);         // under the car porch
             Place(car, new Vector3(16, .5f, 20), 20);
 
             var player = Sheru(new Vector3(0, .1f, 26));
@@ -213,9 +213,9 @@ namespace SheruBhai.EditorTools
                 Block(mansion, new Vector3(0, .225f, 4.25f), new Vector3(13.5f, .45f, 4.4f));                // steps
                 foreach (var x in new[] { -5.55f, -2.95f, 2.95f, 5.55f }) Block(mansion, new Vector3(x, 2.4f, 5.6f), new Vector3(.95f, 4.8f, .95f));
                 Block(mansion, new Vector3(0, 4.95f, 4.15f), new Vector3(12.9f, .8f, 4.1f));                 // balcony
-                foreach (var p in new[] { new Vector2(27.2f, 9.7f), new Vector2(22.2f, 9.7f), new Vector2(17, 9.7f), new Vector2(13.7f, 6.4f), new Vector2(27.2f, 4.6f), new Vector2(13.7f, 1.1f) })
+                foreach (var p in new[] { new Vector2(30.2f, 9.7f), new Vector2(25.2f, 9.7f), new Vector2(20, 9.7f), new Vector2(16.7f, 6.4f), new Vector2(30.2f, 4.6f), new Vector2(30.2f, 1.1f) })
                     Block(mansion, new Vector3(p.x, 2.2f, p.y), new Vector3(1.05f, 4.4f, 1.05f));            // car porch
-                Block(mansion, new Vector3(20.3f, 4.9f, 5.25f), new Vector3(15.4f, 1.1f, 10.5f));
+                Block(mansion, new Vector3(23.3f, 4.9f, 5.25f), new Vector3(15.4f, 1.1f, 10.5f));
                 Block(mansion, new Vector3(-11, 1.4f, 2.6f), new Vector3(1.4f, 2.8f, 1.2f));                 // lion on its stand
                 Block(mansion, new Vector3(-21, .35f, 1.7f), new Vector3(5.4f, .7f, .9f));                   // hedge
             }
@@ -516,6 +516,7 @@ namespace SheruBhai.EditorTools
             var player = o.AddComponent<Player>();
             var model = Character("sheru", o.transform);
             player.model = model.transform;
+            model.AddComponent<RiderFit>();
             player.clips = model.GetComponent<ClipPlayer>();
             return player;
         }
@@ -806,6 +807,7 @@ namespace SheruBhai.EditorTools
                     var folder = $"Assets/Art/Textures/tex_{(name == "black" ? "black_metal" : name == "paving" ? "cream_stone" : name)}_";
                     if (Pictures(m, folder)) m.SetColor("_BaseColor", Color.white);
                     else if (model != null && Pictures(m, $"Assets/Art/{model}/{model}_")) m.SetColor("_BaseColor", Color.white);
+                    if (name == "leaf") m.SetFloat("_Cull", 0);          // thin leaves are seen from both sides
                     if (name == "light")
                     {
                         m.EnableKeyword("_EMISSION");

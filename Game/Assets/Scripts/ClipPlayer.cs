@@ -96,8 +96,8 @@ namespace SheruBhai
         public bool Move(float pace, float fadeTime)
         {
             if (walk == null) return false;
-            float toRun = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(1.7f, 2.7f, pace));
-            float toSprint = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(3.1f, 4.2f, pace));
+            float toRun = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(Mathf.Lerp(ClipSpeeds.Walk, ClipSpeeds.Run, .3f), Mathf.Lerp(ClipSpeeds.Walk, ClipSpeeds.Run, .9f), pace));
+            float toSprint = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(Mathf.Lerp(ClipSpeeds.Run, ClipSpeeds.Sprint, .2f), Mathf.Lerp(ClipSpeeds.Run, ClipSpeeds.Sprint, .93f), pace));
             foreach (var t in tracks.Values) t.goal = 0;
             walk.goal += 1 - toRun;
             run.goal += toRun * (1 - toSprint);

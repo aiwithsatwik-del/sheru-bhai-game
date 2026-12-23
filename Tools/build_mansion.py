@@ -275,8 +275,7 @@ def emblem(part, size, u, d, z, thick=.09, points=None):
     curve = bpy.data.curves.new("lion", "CURVE")
     curve.dimensions, curve.fill_mode = "2D", "BOTH" if LOD == 0 else "FRONT"
     curve.extrude = thick / 2 if LOD < 2 else 0
-    curve.bevel_depth, curve.bevel_resolution = (.012 * size, 0) if LOD == 0 and size > 1 else (0, 0)
-    curve.offset = -curve.bevel_depth
+    curve.bevel_depth = 0                                  # rounded edges cross each other at the thin hair tips
     for loop in loops:
         if LOD and len(loop) < 24 or size < 1 and len(loop) < 24:
             continue
@@ -286,10 +285,20 @@ def emblem(part, size, u, d, z, thick=.09, points=None):
         for p, (x, y) in zip(s.points, pts):
             p.co = (x * size, y * size, 0, 1)
         s.use_cyclic_u = True
-    add_curve(part, curve, u, d - thick / 2, z)
+    add_curve(part, curve, u, d - thick / 2, z, inside=[[(x * size, y * size) for x, y in l] for l in loops])
 
 
-def add_curve(part, curve, u, d, z, mat="gold"):
+def within(loops, x, y):
+    """True inside the gold of the emblem, false in its holes and outside."""
+    odd = False
+    for loop in loops:
+        for (x0, y0), (x1, y1) in zip(loop, loop[1:] + loop[:1]):
+            if (y0 > y) != (y1 > y) and x < (x1 - x0) * (y - y0) / (y1 - y0) + x0:
+                odd = not odd
+    return odd
+
+
+def add_curve(part, curve, u, d, z, mat="gold", inside=None):
     o = bpy.data.objects.new("c", curve)
     bpy.context.scene.collection.objects.link(o)
     bpy.context.view_layer.update()
@@ -300,6 +309,21 @@ def add_curve(part, curve, u, d, z, mat="gold"):
     bmesh.ops.remove_doubles(b, verts=b.verts, dist=.002 if LOD == 0 else .02)
     if LOD:
         bmesh.ops.dissolve_limit(b, angle_limit=.12 if LOD == 1 else .3, verts=b.verts, edges=b.edges)
+    bmesh.ops.recalc_face_normals(b, faces=b.faces)
+    if curve.bevel_depth and inside:
+        bmesh.ops.triangulate(b, faces=b.faces)
+    b.normal_update()
+    if curve.bevel_depth and inside:                       # Blender leaves some of these rounded edges facing inwards
+        for f in list(b.faces):
+            m, n = f.calc_center_median(), f.normal
+            if abs(n.z) > .1:
+                if m.z < -curve.extrude + 1e-5:
+                    b.faces.remove(f)                      # faces the wall
+                elif n.z < 0:
+                    f.normal_flip()
+            elif within(inside, m.x + n.x * .012, m.y + n.y * .012):
+                f.normal_flip()
+    b.normal_update()
     lowest = min(v.co.z for v in b.verts)
     for f in b.faces:                                      # the side against the wall is never seen
         if f.normal.z < -.9 and all(abs(v.co.z - lowest) < 1e-4 for v in f.verts) and curve.extrude:
@@ -310,7 +334,7 @@ def add_curve(part, curve, u, d, z, mat="gold"):
 
 # ------------------------------------------------------------------ walls and windows
 WIN = dict(z0=.55, z1=3.75)
-low, high = (.75, 3.7), (UP + .95, UP + 3.75)
+low, high = (.75, 3.7), (UP + .95, UP + 3.4)
 left_bays = [(-24.4, -22.6, 2, 0), (-21.4, -19.6, 2, 0), (-18.3, -16.7, 2, 1), (-15.9, -14.9, 1, 0)]
 right_bays = [(10.35, 11.55, 1, 0), (12.75, 14.35, 2, 1), (15.55, 17.35, 2, 0)]
 
@@ -321,7 +345,7 @@ def facade(at, u0, u1, top, bays, base=0):
         for floor, (z0, z1) in enumerate((low, high)):
             if is_door:
                 z0 = UP + .12 if floor else .12
-                z1 = z0 + 3.35
+                z1 = z0 + (3.05 if floor else 3.35)
             holes.append((a, z0, b, z1, .3))
             window(at, a, z0, b, z1, panes, 1 if is_door else 1, not is_door, bool(is_door), "wood" if is_door else "black", bool(is_door))
     walls.at = at
@@ -379,7 +403,7 @@ if LOD < 2:
             g = lambda u, z, k: (c + (u - c) * k, zs + (z - zs) * k)
             k = 1 - wide * 2 / math.dist((c, zs), ring[0])
             (p, q), (s, t) = g(a, b, k), g(e, f, k)
-            windows.poly([(a, .28, b), (p, .28, q), (s, .28, t), (e, .28, f)][::-1], "black")
+            windows.poly([(a, .28, b), (p, .28, q), (s, .28, t), (e, .28, f)], "black")
     for i in range(1, 6):                                  # bars like sun rays
         w = math.pi * i / 6
         dx, dz = -math.cos(w), math.sin(w)
@@ -681,12 +705,12 @@ if LOD < 2:
         trims.poly([(b, y, RZ + z) for y, z in side], "trim")
         trims.poly([(a, y, RZ + z) for y, z in reversed(side)], "trim")
         for (y0, h0), (y1, h1) in zip(side[1:], side[2:]):
-            trims.poly([(b, y0, RZ + h0), (a, y0, RZ + h0), (a, y1, RZ + h1), (b, y1, RZ + h1)][::-1], "trim")
+            trims.poly([(b, y0, RZ + h0), (a, y0, RZ + h0), (a, y1, RZ + h1), (b, y1, RZ + h1)], "trim")
 railing([(R0 + .12, 0), (R0 + .12, RD + .12), (R1 - .12, RD + .12), (R1 - .12, 0)], RZ + .4)
 spots([(x, -.75) for x in (11., 13.55, 16.4)], RZ)
 
 # ------------------------------------------------------------------ car porch
-P0, P1, PY, PZ = -28., -12.6, -10.5, 4.35
+P0, P1, PY, PZ = -31., -15.6, -10.5, 4.35             # ends left of the marble panel, so its lion is never hidden
 edge = [(P0, 0), (P0, PY), (P1 - 2.6, PY), (P1, PY + 3.4), (P1, 0)]
 porch.at = front()
 porch.mould([[(-.25, PZ), (-.25, PZ + .001), (0, PZ), (0, PZ + .5), (.05, PZ + .54), (.05, PZ + .64), (.13, PZ + .74), (.17, PZ + .77), (.17, PZ + .95), (.13, PZ + .99), (-.9, PZ + .99)],
@@ -706,10 +730,10 @@ def pillar(x, y):
     p.box(-.47, -.47, .32 if LOD == 2 else .5, .47, .47, PZ - (.5 if LOD == 0 else .3 if LOD == 1 else 0), "stone", .03, "tb")
 
 
-for x in (-27.2, -22.2, -17.0):
+for x in (-30.2, -25.2, -20.0):
     pillar(x, PY + .8)
-pillar(-13.7, PY + 4.1), pillar(-27.2, PY + 5.9), pillar(-13.7, -1.1)
-spots([(x, y) for x in (-25, -20.5, -16) for y in (-7.8, -3.4)], PZ)
+pillar(-16.7, PY + 4.1), pillar(-30.2, PY + 5.9), pillar(-30.2, -1.1)
+spots([(x, y) for x in (-28, -23.5, -19) for y in (-7.8, -3.4)], PZ)
 
 
 # ------------------------------------------------------------------ plants
@@ -820,7 +844,7 @@ for u in (-3.35, 3.35):
     lantern(front(0, TY), u, FLOOR + 2.1, 1.25)
 for u in (-6.75, 6.75):
     lantern(front(0, SY), u * 1.36, 2.3, 1.1)
-for x in (-27.2, -22.2, -17.0):
+for x in (-30.2, -25.2, -20.0):
     lantern(front(x, PY + .8 - .47), 0, 2.4, 1.1)
 lantern(F, 12.25, 2.3), lantern(F, 14.85, 2.3), lantern(F, -18.8, 2.3), lantern(F, -16.2, 2.3)
 
