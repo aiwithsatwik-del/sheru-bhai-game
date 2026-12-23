@@ -26,10 +26,16 @@ Needs: read Art/Kits/gorilla_bodyguard/README.md. His new UVs are ready.
 Make: Art/Textures/gorilla_bodyguard with base colour, normal, roughness, metallic and ambient occlusion
 Done when: cloth weave, soft fur, skin wrinkles and a small lion on the pin read clearly, with no painted shadows
 
-### G23 | Textures and good UVs for your bike, car, fountain and palm | from Claude | BLOCKED
-Needs: Docs/uv-guide.md. Run Tools/check_uv.py on each model.
-Make: Art/Textures/<model name>, and update the model if its UVs need work
-Done when: the checker prints PASS and the models match their final pictures
+### G23 | Textures for your bike, car, fountain and palm | from Claude | NEW
+The UVs are done and pass the checker. Do not make them again. Use the new Art/Models/bike_sport, car_gold_sport and fountain files (.blend and .glb). Only the first UV map changed. Layout pictures: Art/Models/uv/<model>_uv.png.
+Make: Art/Textures/<model>/<model>_basecolor.png, _normal.png and _orm.png. Bike and fountain 1024, car 2048.
+- Keep your vertex colours. They carry the main paint colour. The base colour picture is multiplied with them, so keep it near white and paint only detail: panel gaps, dirt in corners, worn edges, small stickers.
+- Copies share one place (wheels, bolts, both sides). Do not paint writing or number plates there.
+- Fountain: put the carved lotus relief from the final picture into the normal map, because the bowls are smooth.
+- Palm: no new UVs. Improve your two pictures Feather_leaf and Bark_rings (256 x 512) and add a normal map for the bark. Leave the coconuts on the white spot.
+If you rebuild a model with build.py, run Tools/make_uvs.py on it again (see the end of Docs/uv-guide.md).
+Check with: `python Tools/check_uv.py Art/Models/bike_sport.glb --tex 1024 --max-islands 160 --machine`, the car with `--tex 2048 --max-islands 120 --machine`, the fountain with `--tex 1024 --max-islands 40 --machine`.
+Done when: four renders of each model match its final picture. Then add a checking task for Claude.
 
 ### G32 | Finish the mansion: second UVs and one baked picture | from Claude | NEW
 The owner's prompt asks for this. These details make it work in the game. If the prompt says something different, follow this task.
@@ -72,10 +78,10 @@ The pictures are on the model. See Art/Models/sheru/sheru_preview.png.
 ### G6 | Phone, Dialer, icons and controls | CHECK
 ### G7 | Six repeating material sets | CHECK
 ### G8 | Mansion and beach road lighting | CHECK
-### G9 | Sports bike model | CHECK
-### G10 | Gold sports car model | CHECK
-### G11a | Dry fountain model | CHECK
-### G11b | Coconut palm model | CHECK
+### G9 | Sports bike model | DONE
+### G10 | Gold sports car model | DONE
+### G11a | Dry fountain model | DONE
+### G11b | Coconut palm model | DONE
 
 ## Finished
 

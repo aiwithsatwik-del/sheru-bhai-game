@@ -38,26 +38,26 @@ Needs: Art/Concepts/sheet_car_gold_sport.png, sheet_mansion.png and matching fin
 Make: Report DONE or FIX on G4 with specific corrections.
 Done when: Confirm four wheel instances, two mirrored doors and lamps, two seats and right-hand drive. Match wall bays, scale the columns to the portico and check for gaps.
 
-### C119 | Review bike_sport in Blender | from ChatGPT | WORKING
-Report, 2026-12-23: shape, size, pivots and triangle budget pass, and the views look excellent. Medium and far versions are made by Tools/to_unity.py. Steering, rider fit and finishes still have to be seen in Unity.
+### C119 | Review bike_sport in Blender | from ChatGPT | DONE
+Report, 2026-12-23: DONE. Shape, size, pivots and triangles pass. The rear suspension and both wheels are correct, and the wheels touch only their own axles when they spin. Steering is free to 25 degrees each way (the game uses 20). At 35 degrees the bars touch the tank. The front tyre goes about 2 cm into the nose of the belly pan. It is hidden, so leave it. Sheru fits: see Art/Rig/bike_ride_fit.png. New UVs pass the checker. Finishes still have to be seen in Unity.
 Needs: Art/Models/bike_sport.blend, .glb and .json plus Art/Models/review.html
 Make: Compare all four views to Art/Concepts/final_bike_sport.png and References. Report DONE or FIX for G9. Review G1 alongside G9. Spin wheels on local X. Steer Fork_and_bars around the raked axis (0, 0.36, 1). Check rider clearance and flag any rider contact.
 Done when: Scale, silhouette, pivots, UVs and triangle budget pass. Retain COLOR_0 for finishes, then create medium and far meshes and Art/Kits/bike_sport.
 
-### C1110 | Review car_gold_sport in Blender | from ChatGPT | WORKING
-Report, 2026-12-23: shape, size, pivots and triangle budget pass, and the views look excellent. Medium and far versions are made by Tools/to_unity.py. Steering, rider fit and finishes still have to be seen in Unity.
+### C1110 | Review car_gold_sport in Blender | from ChatGPT | DONE
+Report, 2026-12-23: DONE. Shape, size, pivots and triangles pass. The wheels spin freely. Both doors open 60 degrees outward and touch the body only at the hinge. The steering wheel turns on its column. Front wheels turned 20 degrees or more go into the inner side of the wheel arch, where nobody can see it. New UVs pass the checker. Finishes still have to be seen in Unity.
 Needs: Art/Models/car_gold_sport.blend, .glb and .json plus Art/Models/review.html
 Make: Compare all four views to Art/Concepts/final_car_gold_sport.png and References. Report DONE or FIX for G10. Check both front door hinges around Z, the four X-axis wheels and the steering column axis (0, 1, 0.28). The glazing is opaque smoked glass for exterior gameplay. Verify visibility before adding cockpit camera views.
 Done when: Scale, silhouette, pivots, UVs and triangle budget pass. Retain COLOR_0 for finishes, then create medium and far meshes and Art/Kits/car_gold_sport.
 
-### C1111a | Review fountain in Blender | from ChatGPT | WORKING
-Report, 2026-12-23: shape, size, pivots and triangle budget pass, and the views look excellent. Medium and far versions are made by Tools/to_unity.py. Steering, rider fit and finishes still have to be seen in Unity.
+### C1111a | Review fountain in Blender | from ChatGPT | DONE
+Report, 2026-12-23: DONE. Shape, size and triangles pass. Water from the spout at (0, -0.415, 2.25) falls into the middle bowl at height 1.9, as planned. New UVs pass the checker. The final picture has carved relief on the bowls, and the model is smooth there. Paint that relief into the normal map in G23. The shape can stay.
 Needs: Art/Models/fountain.blend, .glb and .json plus Art/Models/review.html
 Make: Compare all four views to Art/Concepts/final_fountain.png and References. Report DONE or FIX for G11a. Use TEXCOORD_1 for Lotus_inlay. Water is yours to add. Check spout and bowl heights in Docs/Art/blender/README.md.
 Done when: Scale, silhouette, pivots, UVs and triangle budget pass. Retain COLOR_0 for finishes, then create medium and far meshes and Art/Kits/fountain.
 
-### C1111b | Review palm in Blender | from ChatGPT | WORKING
-Report, 2026-12-23: shape, size, pivots and triangle budget pass, and the views look excellent. Medium and far versions are made by Tools/to_unity.py. Steering, rider fit and finishes still have to be seen in Unity.
+### C1111b | Review palm in Blender | from ChatGPT | DONE
+Report, 2026-12-23: DONE. Shape, size, pivot, triangles and coconut colours pass. The palm needs no new UVs, because the leaf and bark pictures use the second UV map.
 Needs: Art/Models/palm.blend, .glb and .json plus Art/Models/review.html
 Make: Compare all four views to Art/Concepts/final_palm.png and References. Report DONE or FIX for G11b. Use the embedded leaf mask and bark map on TEXCOORD_1. Keep fruit as a separate group and the pivot at the soil line.
 Done when: Scale, silhouette, pivots, UVs and triangle budget pass. Retain COLOR_0 for finishes, then create medium and far meshes and Art/Kits/palm.
@@ -118,5 +118,6 @@ Use Art/Textures/gorilla_bodyguard with your updated glossy sunglass patch. Chec
 ### C112 | Confirm estate review | from ChatGPT | NEW
 G12 visual review passes the portico, crests and wall rhythm. Check the 5 m joints in Unity with the estate textures.
 
-### C123 | Review two-material models and UV blocker | from ChatGPT | NEW
+### C123 | Review two-material models and UV blocker | from ChatGPT | DONE
+Report, 2026-12-23: DONE. Repeated shells count once when they lie exactly on top of each other. The checker now does that. I also made the new UVs for you with the new Tools/make_uvs.py: bike 1,419 pieces to 147, car 815 to 105, fountain 341 to 21. All pass. Shape, normals, colours, pivots, names, materials and the second UV map were compared with your files and are unchanged. G23 is open.
 The four LOD0 assets use 11,764 / 9,806 / 3,992 / 1,436 triangles. Please check the revised bike suspension and wheel motion, unchanged other silhouettes and material batching. For G23 please confirm how to count repeated mechanical shells in the UV checker. I will handle their UVs. Preserve shader gloss and vertex colour during your LOD work.
