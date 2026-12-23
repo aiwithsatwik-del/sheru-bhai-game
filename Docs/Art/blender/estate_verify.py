@@ -1,6 +1,6 @@
 """Compare the shipped GLB corner streams to the read-only kit, including UV0 and node transforms."""
 from pathlib import Path
-import json,struct,sys
+import json,struct,sys,os
 import numpy as np
 from PIL import Image
 root=Path(__file__).resolve().parents[3]/'Art'
@@ -19,7 +19,7 @@ for name in sys.argv[1:]:
  assert im.size==(size,size) and im.mode=='RGB' and not any(k in im.info for k in ('gamma','srgb','icc_profile'))
  for lod in (0,1):
   file=Path(name)/f'{name}_lod{lod}.glb'
-  a,old=load(root/'Kits'/file);b,new=load(root/'Models'/file)
+  a,old=load((Path(os.environ['SHERU_SYNC'])/'Art' if os.getenv('SHERU_SYNC') else root)/'Kits'/file);b,new=load(root/'Models'/file)
   assert a['materials']==b['materials'] and len(a['nodes'])==len(b['nodes'])
   seen=set();count=0
   for x,y in zip(a['nodes'],b['nodes']):

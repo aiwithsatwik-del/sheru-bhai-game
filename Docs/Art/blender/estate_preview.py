@@ -9,6 +9,10 @@ log=(tmp/(name+'_surface.log')).open('w')
 def note(*s):print(*s,file=log,flush=True)
 def attach(m):
  k=m.name;label='gold' if k.startswith('gold') else 'black_metal' if k=='black' else k
+ if k=='light':
+  bs=next((n for n in m.node_tree.nodes if n.type=='BSDF_PRINCIPLED'),None)
+  if bs:bs.inputs['Roughness'].default_value=.16
+  return
  nt=m.node_tree;nt.nodes.clear()
  def node(kind,x,y):
   a=nt.nodes.new('ShaderNode'+kind);a.location=(x,y);return a
@@ -48,7 +52,7 @@ def attach(m):
   bs.inputs['IOR'].default_value=1.74;bs.inputs['Coat Weight'].default_value=.69;bs.inputs['Coat Roughness'].default_value=.12
  out=node('OutputMaterial',535,650);link(bs.outputs[0],out.inputs[0])
 def studio(scene,objects):
- scene.render.engine='CYCLES';scene.cycles.samples=12;scene.cycles.use_denoising=True;scene.cycles.max_bounces=4;scene.render.use_persistent_data=True
+ scene.render.engine='CYCLES';scene.cycles.samples=5;scene.cycles.use_denoising=True;scene.cycles.max_bounces=4;scene.render.use_persistent_data=True
  try:
   prefs=bpy.context.preferences.addons['cycles'].preferences;prefs.compute_device_type='OPTIX';prefs.get_devices()
   for d in prefs.devices:d.use=d.type=='OPTIX'
@@ -63,7 +67,7 @@ def studio(scene,objects):
  connect(h.outputs[0],ramp.inputs[0])
  bg=nt.nodes['Background'];bg.inputs[1].default_value=.78
  envs=Path(bpy.utils.system_resource('DATAFILES'))/'studiolights/world'
- env=next((envs/f for f in ['forest.exr','courtyard.exr','studio.exr'] if (envs/f).exists()),None)
+ env=next((envs/f for f in ['courtyard.exr','forest.exr','studio.exr'] if (envs/f).exists()),None)
  if env:
   e=nd('TexEnvironment');e.image=bpy.data.images.load(str(env));m=nd('MixRGB');light=nd('LightPath')
   connect(light.outputs['Is Glossy Ray'],m.inputs[0]);connect(ramp.outputs[0],m.inputs[1]);fill=nd('MixRGB');fill.blend_type='ADD';fill.inputs[0].default_value=.41;fill.inputs[2].default_value=(.32,.54,.84,1);connect(e.outputs[0],fill.inputs[1]);connect(fill.outputs[0],m.inputs[2]);connect(m.outputs[0],bg.inputs[0])
@@ -82,7 +86,7 @@ def studio(scene,objects):
  bpy.ops.object.camera_add();cam=bpy.context.object;scene.camera=cam
  cam.data.clip_end=400;cam.data.sensor_fit='HORIZONTAL';cam.data.sensor_width=36
  scene.render.image_settings.file_format='JPEG';scene.render.image_settings.quality=94;scene.render.resolution_percentage=100
- views={'mansion':[('front',(-3,-55,5.1),(-4.5,0,6.65),28,1824,800),('entrance',(-4,-24,3.25),(0,-2.8,6.6),40,1320,1170),('side',(53,6.5,7.1),(0,3,6.6),37,1440,790),('back',(0,74,6.4),(-1.5,15,6.4),36,1660,760)],
+ views={'mansion':[('front',(-3,-63,5.1),(-4.5,0,7.15),29,1500,734),('entrance',(-4,-27,3.25),(0,-2.8,7.1),37,1040,960),('side',(53,6.5,7.1),(0,3,6.6),37,1100,660),('back',(0,74,6.4),(-1.5,15,6.4),36,1300,620)],
  'gate_lion':[('front',(0,-15,1.86),(0,0,2),39,1520,760),('entrance',(-4.1,-6.8,2.05),(-3.2,0,2.15),44,1200,940),('side',(12,-3,3),(0,0,1.85),29,1100,780),('back',(0,15.5,2.36),(0,0,2),39,1520,760)],
  'wall_piece':[('front',(2,-8,1.6),(2,0,1.5),44,1360,810),('entrance',(5.5,-8,2.5),(4.6,0,1.52),30,1440,760),('side',(-6,-2,2.6),(2,0,1.5),37,968,780),('back',(2,8,1.8),(2,0,1.5),44,1360,810)]}
  for label,xyz,aim,lens,w,h in views[name]:

@@ -14,7 +14,7 @@ function noise(nx,ny=nx){
 }
 const ns=[3,6,12,24,48,96,192,384,768].map(n=>noise(n)),nm=noise(9,512),scratch=noise(42,1024)
 function fb(x,y,k=0){return ns[k](x,y)*.51+ns[k+1](x,y)*.26+ns[k+2](x,y)*.133+ns[k+3](x,y)*.067+ns[k+4](x,y)*.03}
-const specs={stone:[.61,0,.49],marble:[.186,0,.11],gold:[.185,1,.046],wood:[.34,0,.32],black_metal:[.28,.78,.13],hedge:[.82,0,.96],glass:[.13,0,.012]}
+const specs={stone:[.683,0,.38],trim:[.46,0,.22],leaf:[.32,0,.42],marble:[.162,0,.08],gold:[.217,1,.036],wood:[.34,0,.32],black_metal:[.28,.78,.13],hedge:[.82,0,.96],glass:[.061,0,.012]}
 const fibres=noise(280,12),flake=noise(114,80)
 async function build(name){
  const dir='Art/Textures'
@@ -25,32 +25,41 @@ async function build(name){
  for(let j=0,i=0;j<N;j++)for(let k=0;k<N;k++,i++){
   let x=k/N,y=j/N,lo=fb(x,y),mid=fb(x,y,3),grain=rand()-.5,hi=ns[8](x,y),h=0,a=0,r=rough,m=metal,b=[0,0,0]
   switch(name){
+   case 'trim':{
+    a=lo*6+mid*6+grain*5+hi*2;b=[238+a,220+a,193+a]
+    h=.12*mid+.076*hi+.043*grain;r+=.063*mid+.035*lo+.034*grain;break
+   }
+   case 'leaf':{
+    let rib= Math.sin(tau*(x*79+3.1*lo+y*3)),vein=clamp(1-58*Math.abs(x-.5))
+    a=12*lo+23*mid+12*rib+9*grain+vein*43
+    b=[42+a*.74,99+a,28+a*.46];r+=.071*mid+.025*hi+.016*grain;h=.17*rib+.55*vein+.06*hi;break
+   }
    case 'stone':{
     let line=fb(x+.058*mid,y+.36*lo,2),pore=clamp((hi+.43*mid-.69)*3.8)
-    a=lo*24+mid*22+line*15+grain*9-24*pore+6*Math.cos(tau*(x+3*y+lo*.86+mid*.16))
-    b=[226+a,203+a*1.08,173+a*1.16];h=.46*mid+.22*hi-.44*pore+.12*grain;r+=.11*mid+.18*pore
+    a=lo*9+mid*9+line*8+grain*6-18*pore+6*Math.cos(tau*(x+3*y+lo*.86+mid*.16))
+    b=[233+a,213+a*1.08,187+a*1.16];h=.46*mid+.22*hi-.44*pore+.12*grain;r+=.11*mid+.18*pore
     let row=Math.floor(y*6),u=x*3+.5*(row%2),v=y*6
     let d=Math.min(Math.abs((u-Math.round(u))*N/3),Math.abs((v-Math.round(v))*N/6))
-    let nick=clamp(.5+mid+hi*.4+grain*.23),groove=1-smooth(clamp((d-1-nick*.9)/(1.85+nick*3.1)))
-    let wear=(1-smooth(clamp(d/9)))*nick*(1-groove),tone=6*Math.cos(tau*(Math.floor(u)/3+row/6))
+    let nick=clamp(.5+mid+hi*.4+grain*.23),groove=1-smooth(clamp((d-.29-nick*.13)/(.72+nick*.24)))
+    let wear=(1-smooth(clamp(d/4)))*nick*(1-groove),tone=3*Math.cos(tau*(Math.floor(u)/3+row/6))
     b=b.map((a,c)=>lerp(a+tone+wear*37,[152,131,111][c]+hi*7,groove))
     h=h*.47-1.34*groove-.34*wear;r+=.22*groove+.12*wear
     break
    }
    case 'marble':{
     let u=x+.22*lo+.046*mid+.005*hi,v=y+.21*fb(y+.2,x+.1)+.036*mid
-    let fault=Math.abs(fb(u,v)-.063+.018*mid)
+    let fault=Math.abs(Math.sin(Math.PI*(3*(x-y)+.44*lo+.13*mid+.021*hi)))*.24
     let cross=Math.abs(fb(v+.4,u+.3,1)-.01)
-    let foil=clamp((.014-fault)*105)*clamp(.92+.89*mid+.65*lo)+clamp((.008-cross)*163)*clamp(1-fault*6)*.87
+    let foil=clamp((.0065-fault)*205)*clamp(.92+.89*mid+.65*lo)+clamp((.005-cross)*230)*clamp(1-fault*6)*.87
     m=clamp(foil);let smoke=fb(u,v,2)
-    a=18+13*smoke+14*lo+6*mid+grain*5+21*Math.exp(-fault*32)+17*Math.exp(-cross*42)
+    a=12+8*smoke+8*lo+5*mid+grain*4+12*Math.exp(-fault*32)+17*Math.exp(-cross*42)
     b=[lerp(a,232+27*mid,m),lerp(a+2,165+46*mid,m),lerp(a+7,66+46*mid,m)]
-    h=.06*mid+.07*hi-.11*m;r+=.038*mid-.059*m
+    h=.06*mid+.07*hi-.11*m;r=Math.max(.106,Math.min(.199,r+.039*mid-.013*m+.023*lo+.006*grain))
     break
    }
    case 'gold':{
     let brush=nm(x,y)*.7+scratch(x,y)*.3
-    a=brush*6+grain*3+lo*5;b=[252+a*.4,198+a,91+a];r+=brush*.052+.026*grain;h=brush*.48+.11*grain
+    a=brush*6+grain*3+lo*5;b=[252+a*.35,191+a,75+a];r=Math.max(.15,Math.min(.297,r+brush*.036+.021*grain+.047*lo+.02*mid));h=brush*.48+.11*grain
     break
    }
    case 'wood':{
@@ -68,8 +77,8 @@ async function build(name){
     r+=.07*strand+.04*grainline+.064*carve;break
    }
    case 'glass':{
-    let haze=fb(x+.01*mid,y)*4+5*Math.cos(tau*y)
-    b=[20+haze,39+haze,58+haze];h=0;r+=.02*mid+.008*grain;break
+    let haze=fb(x+.01*mid,y)*2
+    b=[14+haze,27+haze,44+haze];h=0;r+=.016*mid+.005*grain+.025*lo;break
    }
    case 'black_metal':{
     let brush=nm(x,y)*.72+scratch(x,y)*.28
@@ -111,7 +120,7 @@ async function build(name){
  for(let [key,data] of Object.entries(maps)){
   let channels=data.length/size,im=sharp(data,{raw:{width:N,height:N,channels}})
   if(channels===1)im=im.toColourspace('b-w')
-  if(['stone_roughness','marble_metallic','marble_roughness','wood_normal','wood_basecolor','wood_roughness','wood_ao'].includes(name+'_'+key)||!fs.existsSync(dir+'/tex_'+name+'_'+key+'.png'))await im.png().toFile(dir+'/tex_'+name+'_'+key+'.png')
+  await im.png().toFile(dir+'/tex_'+name+'_'+key+'.png')
   let edge=0,avg=0
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){
    let v=data[wrap(x,y)*channels],a=Math.abs(v-data[wrap(x-1,y)*channels]),b=Math.abs(v-data[wrap(x,y-1)*channels])
@@ -121,4 +130,4 @@ async function build(name){
  }
  console.log(name,'peak edge to interior ratio',ratio.toFixed(2))
 }
-;(async()=>{for(const k in specs)await build(k)})()
+;(async()=>{for(const k of ['stone','trim','marble','leaf','gold','glass'])await build(k)})()

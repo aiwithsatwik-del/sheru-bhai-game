@@ -11,7 +11,7 @@ out=root/'Art/Models'/name;out.mkdir(parents=True,exist_ok=True)
 cache=Path(os.environ['TEMP'])/(name+'_uvdata.npz')
 class Part:pass
 def read(lod):
- path=root/'Art/Kits'/name/f'{name}_lod{lod}.glb'
+ path=Path(os.getenv('SHERU_SYNC',str(root)))/'Art/Kits'/name/f'{name}_lod{lod}.glb'
  b=path.read_bytes();n=struct.unpack_from('<I',b,12)[0]
  g=json.loads(b[20:20+n]);blob=bytearray(b[28+n:])
  def readarray(idx):
@@ -90,7 +90,7 @@ def split(o):
     k,l=edge[1] if edge[0][0]==i else edge[0]
     if k not in unseen or o.area[k]<1e-12:continue
     if o.mat[k]!=o.mat[i]:continue
-    if o.normal[i]@o.normal[k]<.99999 and not ('lion' in o.mat[i] or o.label.split('.')[0] in ('cornice','band','railing','column','plinth','sign_letters','gate_leaf')):continue
+    if o.normal[i]@o.normal[k]<.75 and not ('lion' in o.mat[i] or o.label.split('.')[0] in ('gold','trims','windows','plants','cornice','band','railing','column','plinth','sign_letters','gate_leaf')):continue
     c=coords[i];a,b=c[j],c[j-1]
     if vertexids[k,l]!=ids[j]:a,b=b,a
     d=b-a;L=np.linalg.norm(d)
@@ -159,7 +159,7 @@ def pack(cs):
   kind=c.o.label.split('.')[0]
   if name=='mansion':
    w=(1.48 if abs(x)<7 and z>=1.9 else 1.04 if z>=-.2 else .62 if z>-15 else .49)
-   if kind=='front_door':w=2.
+   if kind=='door':w=2.
    if c.dims[0]>32:w=.36
   else:w=1.22 if z>=0 else .78
   if len(c.lods)==1:w*=.64
@@ -186,7 +186,7 @@ def pack(cs):
    loc[idx]=(B-pick[0]+4.5,pick[2]+4.5);pick[0]-=w
   return loc
  best=None
- for boost in [1,1.7,3.,5.,9.]:
+ for boost in [1,1.7,3.,5.,9.,14.,22.,35.]:
   density=weights.copy()
   density[flags.all(0)&(D[:,1]>.12)&(A/np.prod(np.maximum(D,.00001),1)>.96)]*=boost
   density=np.minimum(density, (18 if name=='mansion' else 6)/np.maximum(D[:,0],.001)*boost)
