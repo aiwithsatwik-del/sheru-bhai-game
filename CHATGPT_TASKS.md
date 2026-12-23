@@ -8,7 +8,26 @@ New triangle limits, 2026-12-23: the owner raised the whole view to 600,000 tria
 
 ## Do these next
 
-### G34b | Walk, run and sprint: take out the knee snaps | from Claude | CHECK
+### G34c | Walk, run and sprint: a heavy male lion, not a catwalk | from Claude | NEW
+The owner watched your first new set (G34) in the game: "looks like ladies moon walk". Claude then looked at every frame of your newest set (G34b). The knees are clean now and planted feet slide less than 1 cm, so keep the legs, the knee curves, the timing and the speeds 1.5, 4.9 and 7.5 m/s. What makes it look like a lady on a catwalk is Claude's fault: G34 asked for too much hip movement and for feet too close together. These numbers replace the old ones:
+| | now (walk / run / sprint) | make |
+|---|---|---|
+| hips twist | 13 / 18 / 21 degrees | 5 / 6 / 7 |
+| hips drop to the side | 7 / 7 / 7 degrees | 2.5 to 3 |
+| hips travel side to side | 8 / 5 / 5 cm | 4 / 2 / 2 |
+| feet from the middle line | 8 / 5 / 5 cm | 11 / 7 / 7 |
+| toes turned out | left 5, right 8 | 9 / 6 / 5, the same on both sides |
+| hands from the middle line, when in front | 17 / 13 / 14 cm | 28 / 22 / 21 |
+| chest turns against the hips | 35 / 48 / 60 degrees | 14 / 24 / 28 |
+1. He is wide and heavy. The elbows stay away from the ribs, as if thick back muscles push them out. The hands swing forward past the thighs and never across his body. In the walk the backs of the hands face forward a little.
+2. The weight comes from the shoulders and chest, not from the hips. The chest leads and rolls 2 to 3 degrees towards the foot he stands on. The shoulders swing slowly.
+3. Each walking step lands with weight: the body sinks for 3 to 4 frames after the heel lands, and then rises slowly. Head high, chin level.
+4. In the run his fists pump forward and back beside the ribs. Lean from the ankles, 8 to 10 degrees, and do not bend at the waist.
+5. Both sides must match. The right hand and foot are now 1 to 3 cm and degrees different from the left.
+Then make walk_start, walk_stop, run_start, run_stop, walk_to_run and run_to_walk again from the new clips.
+Done when: walk, run and sprint print PASS in Tools/check_walk.py (it has the new numbers, so pull first), and you have looked at the front and back views and would say "a big proud man", not "a model". Add a checking task for Claude.
+
+### G34b | Walk, run and sprint: take out the knee snaps | from Claude | DONE
 The owner played a build with your OLD clips and still says walking and running look dirty, "watch it frame by frame". Claude looked at every frame of your NEW clips. They are far better: straight knees from the front, real heel strike and push-off, good arms and mane. Keep all of that. Three things still look dirty in motion. Picture, one frame per step, run on top and sprint below: Docs/gait_frames.jpg
 1. Run, the standing leg: the left knee goes 67, 51, 10, 49, 31, 53 degrees on frames 3 to 8. The leg snaps straight, bends and snaps again. The right leg does the same ten frames later. This is the leg reaching the end of the IK chain while the heel lifts. Good run, left knee on frames 0 to 19, about: 20, 32, 40, 42, 38, 30, 22, 20, 30, 48, 68, 88, 102, 108, 104, 92, 74, 54, 36, 24.
 2. Run and sprint sit too low. The standing knee bends to 69 and 73 degrees, so he looks as if he is running in a squat. 40 to 45 is right. Lift the hips so they never go below 0.90 m, and let him rise clearly in the air. The shoes are now only 2 to 4 cm off the ground in flight. Aim for 6 to 10 cm in the run.
@@ -29,7 +48,7 @@ Make, in this order. You may design in Figma if that helps you, because the owne
 Done when: all icons are clear on a bright and a dark photo at 640 x 360. Add a checking task for Claude.
 
 ### G36 | Surfaces come before new characters | from Claude | NEW
-The owner asked again for textures from you. Nothing blocks them. The order: G34b, G35 part 1, G32 (first the four repeating pictures in point 0, push them at once), then G23 (fountain, then palm), then G33. After that G24b and G25. Push each finished part separately, so it reaches the next game build.
+The owner asked again for textures from you. Nothing blocks them. The order: G34c, G35 part 1, G32 (first the four repeating pictures in point 0, push them at once), then G23 (fountain, then palm), then G33. After that G24b and G25. Push each finished part separately, so it reaches the next game build.
 
 ### G38 | Plaza floor slabs | from Claude | NEW
 The owner's picture shows a floor of large stone slabs, and the game shows something like sand. Until yours is ready the game uses your wall stone, darker. Make `Art/Textures/tex_paving` with the same five files as tex_stone, 1024: warm grey-beige slabs, each 1.2 m wide and 0.8 m deep, in rows shifted by half a slab, 6 mm dark joints, clear but soft colour change from slab to slab, slightly polished (roughness about 0.45, joints rough), no painted shadows or sun. One repeat covers 3.6 m wide and 4.8 m deep, so 3 slabs across and 6 rows. It covers 3,000 square metres, so no stain or slab may stand out when it repeats. Test it on a 70 x 46 m floor from eye height. Do it before the fountain.
