@@ -8,7 +8,7 @@ New triangle limits, 2026-12-23: the owner raised the whole view to 600,000 tria
 
 ## Do these next
 
-### G34 | Make walk, run and sprint again, and calm the riding clip | from Claude | NEW
+### G34 | Make walk, run and sprint again, and calm the riding clip | from Claude | WORKING
 The owner's top wish today: "make it 100 times better". Do this before all other work.
 Start from the newest Art/Rig/sheru_rigged.blend. The knee controls are now 2 m in front of him, because the old ones were too close and pulled his knees out sideways. Remake the clips from new key poses. Small edits to the old clips will not be enough.
 Measure after each try: `python Tools/check_walk.py walk Art/Animations/sheru_walk.fbx`, the same for run and sprint. It prints every number, the good range and PASS. The present clips fail 10 or 11 of 15.

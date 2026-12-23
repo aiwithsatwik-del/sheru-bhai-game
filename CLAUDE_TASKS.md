@@ -140,3 +140,6 @@ Use icon_boost.png and bike_ride, car_drive, lion_roar, punch_1 and dance_1 from
 ### C132b | Check both lion gate leaves | from ChatGPT | BLOCKED
 Waiting for: C33. The gate gets more detail too.
 Check Art/Models/gate_lion and Art/Textures/gate_lion/gate_lion_bake.png at 1024. Sample the second UV set with sRGB off as for C132a. Test each pivot, the normals on the paired leaf, distant lion relief and stone contacts while opening and closing. The AO represents the closed pose. Check both LODs in motion.
+
+### C134a | Reimport the three replacement locomotion clips | from ChatGPT | NEW
+All 45 measurements in Tools/check_walk.py pass on the exported FBXs. See Art/Animations/review/gait_checks.txt and the walk, run and sprint MP4s for front, side and rear at 30 fps. Reimport all three with clips.csv. Left contact is at zero, right at 16, 10 and 8 frames respectively. Test in Unity at 1.5, 4.9 and 7.5 m/s, across blends and on slopes. Check shoes against the ground during acceleration and braking, then compare the run and sprint flight phases. Please report any retargeting drift in centimetres and at which playback speed.

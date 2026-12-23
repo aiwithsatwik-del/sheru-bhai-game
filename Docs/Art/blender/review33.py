@@ -1,0 +1,77 @@
+"""Full-rate tri-view reviewer for skinned 30 Hz samples. Requires moderngl and FFmpeg."""
+import numpy as np,moderngl as gl,sys,os,json,subprocess
+from pathlib import Path
+from PIL import Image,ImageDraw,ImageFont
+tmp=Path(os.environ['TEMP'])/'ride33';spec=json.loads((tmp/'spec.json').read_text())
+dest=tmp/sys.argv[1];dest.mkdir(exist_ok=True)
+ctx=gl.create_standalone_context()
+size=int(os.getenv('REVIEW_SIZE','288'))
+target=ctx.simple_framebuffer((size*3,size));target.use();ctx.enable(gl.DEPTH_TEST)
+prog=ctx.program(vertex_shader="""#version 330
+in vec3 p;in vec3 color;in vec2 uv;in vec4 bone;in vec4 weight;
+uniform mat4 skin[56];uniform mat3 view;uniform float scale;uniform vec3 offset;
+out vec3 col;out vec2 st;out vec3 pt;
+void main(){
+ mat4 m=skin[int(bone.x)]*weight.x+skin[int(bone.y)]*weight.y+skin[int(bone.z)]*weight.z+skin[int(bone.w)]*weight.w;
+ pt=(m*vec4(p,1)).xyz;
+ st=uv;col=color;
+ vec3 v=view*(pt-offset)*scale;
+ gl_Position=vec4(v.xy,v.z*.28,1.);
+}""",fragment_shader="""#version 330
+uniform sampler2D tex;
+in vec3 col;in vec2 st;in vec3 pt;out vec4 frag;
+void main(){
+ vec3 n=normalize(cross(dFdx(pt),dFdy(pt)));
+ float a=max(0.,dot(n,normalize(vec3(.58,-.65,.74))));
+ float b=max(0.,dot(n,normalize(vec3(-.66,.43,.52))));
+ vec3 paint=col*texture(tex,st).rgb;
+ frag=vec4(paint*(vec3(.55,.58,.63)+a*vec3(.61,.58,.53)+b*vec3(.4,.42,.46)),1.);
+}""")
+def geo(which):
+ arr=[]
+ for path in json.loads((tmp/(which+'.json')).read_text()):
+  d=np.load(tmp/path)
+  if which=='rig' and 'LOD0' not in str(d['label']):continue
+  f=d['F'];attr=np.concatenate([d['P'][f],d['C'],d['U'],d['B'][f],d['W'][f]],axis=2)
+  if which=='bike':attr[:,:,1]-=.19
+  arr.append(attr.reshape(-1,16))
+ vbo=ctx.buffer(np.concatenate(arr).astype('f4').tobytes())
+ return ctx.vertex_array(prog,[(vbo,'3f 3f 2f 4f 4f','p','color','uv','bone','weight')])
+actor=geo('rig');bike=geo('bike')
+im=Image.open(tmp/'bc1k.png').convert('RGB').transpose(Image.Transpose.FLIP_TOP_BOTTOM)
+atlas=ctx.texture(im.size,3,im.tobytes());atlas.build_mipmaps()
+white=ctx.texture((1,1),3,b'\xff'*3)
+def draw(name,skin,meta):
+ ride=name.startswith('bike_');on='get_' in name
+ vertical=1.11 if on else .958 if ride else 1.
+ scale=.69 if on else .758 if ride else .88
+ target.clear(.179,.23,.285,1)
+ prog['scale'].value=scale;prog['offset'].value=(.14 if on else 0,-.14 if ride else 0,vertical)
+ prog['skin'].write(np.ascontiguousarray(skin.transpose(0,2,1),'f4').tobytes())
+ for j,theta in enumerate([0,-np.pi/2,np.pi]):
+  ctx.viewport=(j*size,0,size,size)
+  t=theta-np.radians(meta[0]);c,s=np.cos(t),np.sin(t)
+  prog['view'].write(np.array([[c,-s,0],[0,0,1],[s,c,0]],'f4').T.tobytes())
+  if ride:white.use();bike.render()
+  atlas.use();actor.render()
+ image=Image.frombytes('RGB',(size*3,size),target.read(components=3,alignment=1)).transpose(Image.Transpose.FLIP_TOP_BOTTOM)
+ pen=ImageDraw.Draw(image);y=int(size*.5*(1+vertical*scale));pen.line((0,y,3*size,y),(129,150,165))
+ for j in range(3):
+  pen.line((j*size,0,j*size,size),(74,91,107));pen.text((j*size+7,5),['FRONT','SIDE','BACK'][j],fill=(193,209,222))
+ for k in range(-20,20):
+  x=size*1.5+(.25*k-meta[1])*size*.5*scale
+  if size<x<2*size:pen.line((x,y+1,x,y+6),(190,178,126))
+ pen.text((size*.32,5),name,fill=(255,206,107))
+ return image
+for name in sys.argv[2:] or spec:
+ d=np.load(tmp/(name+'.npz'));n,loop,*_=spec[name];count=n+int(not loop)
+ file=dest/(name+'.mp4')
+ proc=subprocess.Popen(['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{size*3}x{size}','-r','30','-i','-','-an','-c:v','libx264','-crf','16','-preset','veryfast','-threads','3','-pix_fmt','yuv420p','-movflags','+faststart',str(file)],stdin=subprocess.PIPE)
+ frames=[]
+ for i in range(count):
+  frame=draw(name,d['skin'][i],d['meta'][i]);proc.stdin.write(frame.tobytes());frames.append(frame)
+ proc.stdin.close();assert proc.wait()==0
+ sheet=Image.new('RGB',(size*3,size*5))
+ for j,i in enumerate(np.linspace(0,count-1,5,dtype=int)):sheet.paste(frames[i],(0,size*j))
+ sheet.resize((540,900)).save(dest/(name+'.jpg'),quality=94)
+ print(name,count,flush=True)
