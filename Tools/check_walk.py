@@ -15,6 +15,11 @@ GOOD = {
     "knee sideways of the line hip to ankle": ("cm", (0, 5), (0, 6), (0, 6)),
     "knee bend when the foot lands": ("deg", (4, 18), (14, 32), (18, 38)),
     "knee bend at the most": ("deg", (52, 75), (85, 125), (100, 140)),
+    "knee bend at the most while standing on it": ("deg", (12, 28), (35, 50), (35, 52)),
+    "knee: biggest jerk between frames": ("deg", (0, 9), (0, 20), (0, 28)),
+    "knee: times it changes direction": ("", (4, 4), (4, 4), (4, 4)),
+    "toe jerk while the foot is in the air": ("cm", (0, 3.5), (0, 6), (0, 9)),
+    "lowest height of the hips": ("m", (.93, .97), (.88, .96), (.88, .96)),
     "ankle lift": ("cm", (12, 24), (28, 55), (38, 70)),
     "toe above heel when the foot lands": ("deg", (12, 30), (-8, 20), (-20, 12)),
     "heel above toe just before lift-off": ("deg", (28, 60), (35, 75), (40, 80)),
@@ -71,6 +76,13 @@ def main(kind, path):
         out["knee sideways of the line hip to ankle"].append(np.abs(knee[:, 0] - hip[:, 0] - t * (ankle[:, 0] - hip[:, 0])).max() * 100)
         out["knee bend when the foot lands"].append(bent[ground[0]])
         out["knee bend at the most"].append(bent.max())
+        out["knee bend at the most while standing on it"].append(max(bent[i] for i in ground if abs(tilt[i]) < 12))   # flat foot
+        out["knee: biggest jerk between frames"].append(np.abs(np.roll(bent, -1) - 2 * bent + np.roll(bent, 1)).max())
+        turns = [d for d in np.diff(np.append(bent, bent[0])) if abs(d) > 1.5]          # small wobbles do not count
+        out["knee: times it changes direction"].append(sum(a * b < 0 for a, b in zip(turns, turns[1:] + turns[:1])))
+        jerk = np.linalg.norm(np.roll(toe, -1, 0) - 2 * toe + np.roll(toe, 1, 0), axis=1) * 100
+        flying = [i for i in range(n) if not {(i - 1) % n, i, (i + 1) % n} & set(ground)]
+        out["toe jerk while the foot is in the air"].append(jerk[flying].max())
         out["ankle lift"].append(np.ptp(ankle[:, 2]) * 100)
         out["toe above heel when the foot lands"].append(-tilt[ground[0]])
         out["heel above toe just before lift-off"].append(tilt[ground[-1]])
@@ -79,6 +91,7 @@ def main(kind, path):
         out["elbow bend changes by"].append(np.ptp(elbow))
     out["time with both feet in the air"] = [air.mean() * 100]
     out["hips up and down"] = [np.ptp(at("Hips")[:, 2]) * 100]
+    out["lowest height of the hips"] = [at("Hips")[:, 2].min()]
     hips, chest = yaw("LeftUpperLeg", "RightUpperLeg"), yaw("LeftUpperArm", "RightUpperArm")
     out["hips twist"] = [np.ptp(hips)]
     legs = at("LeftUpperLeg") - at("RightUpperLeg")
@@ -92,9 +105,9 @@ def main(kind, path):
     print(f"{kind}: {n} frames, {n / FPS:.2f} s")
     for name, row in GOOD.items():
         low, high = row[which]
-        ok = all(low - .5 * (row[0] != "m/s") <= v <= high + .5 * (row[0] != "m/s") for v in out[name])
+        ok = all(low - .5 * (row[0] in ("cm", "deg", "%")) <= v <= high + .5 * (row[0] in ("cm", "deg", "%")) for v in out[name])
         bad += not ok
-        print(f"  {'ok ' if ok else 'FIX'} {name:42s} {' / '.join(f'{v:.1f}' for v in out[name]):>14s} {row[0]:4s} good: {low} to {high}")
+        print(f"  {'ok ' if ok else 'FIX'} {name:42s} {' / '.join(f'{v:.{2 if row[0] == 'm' else 1}f}' for v in out[name]):>14s} {row[0]:4s} good: {low} to {high}")
     print("PASS" if not bad else f"{bad} numbers to fix")
     return bad
 
