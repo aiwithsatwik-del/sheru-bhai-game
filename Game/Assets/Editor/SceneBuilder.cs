@@ -40,10 +40,12 @@ namespace SheruBhai.EditorTools
             world.lamps = lamps;
 
             var bike = BikePrefab();
-            var car = CarPrefab();
+            var car = CarPrefab("car_gold_sport");
+            var whiteCar = CarPrefab("car_white_gold");
             Place(bike, new Vector3(9, .4f, 22), 0);
             Place(car, new Vector3(22.6f, .5f, 5), 0);         // under the car porch
             Place(car, new Vector3(16, .5f, 20), 20);
+            Place(whiteCar, new Vector3(12.4f, .5f, 21.5f), 20);
 
             var player = Sheru(new Vector3(0, .1f, 26));
             var camera = CameraRig();
@@ -56,6 +58,7 @@ namespace SheruBhai.EditorTools
             game.crowd = crowd.Where(c => c != null).ToArray();
             game.bikePrefab = bike;
             game.carPrefab = car;
+            game.whiteCarPrefab = whiteCar;
             game.goldMaterial = Mat("gold");
             game.sheruRenderers = player.GetComponentsInChildren<Renderer>(true);
             game.headBone = player.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "Head");
@@ -628,9 +631,9 @@ namespace SheruBhai.EditorTools
             return Prefab(o);
         }
 
-        static GameObject CarPrefab()
+        static GameObject CarPrefab(string name)
         {
-            var o = new GameObject("car_gold_sport") { layer = 2 };
+            var o = new GameObject(name) { layer = 2 };
             var car = o.AddComponent<Car>();
             car.ground = ~(1 << 2);
             car.hidesDriver = true;                       // dark windows, so his body can stay switched off
@@ -641,8 +644,8 @@ namespace SheruBhai.EditorTools
             car.topSpeed = 58;
             car.power = 14;
             car.rideClips = new[] { "car_drive" };
-            var asset = Load("car_gold_sport");
-            if (asset != null) Fit((GameObject)PrefabUtility.InstantiatePrefab(asset, o.transform), "car_gold_sport", car);
+            var asset = Load(name);
+            if (asset != null) Fit((GameObject)PrefabUtility.InstantiatePrefab(asset, o.transform), name, car);
             else
             {
                 Part(o.transform, "body", new Shapes().Box(new Vector3(0, .55f, 0), new Vector3(1.86f, .42f, 4.3f)).Box(new Vector3(0, .78f, -1.98f), new Vector3(1.7f, .06f, .34f)), "gold");
@@ -651,11 +654,21 @@ namespace SheruBhai.EditorTools
                 car.rearWheels = new[] { Wheel(o.transform, new Vector3(-.82f, .35f, -1.35f), .35f, .27f), Wheel(o.transform, new Vector3(.82f, .35f, -1.35f), .35f, .27f) };
             }
             car.seat = Seat(o.transform, HasClip("car_drive") ? new Vector3(.41f, 0, -.06f) : new Vector3(.36f, -.25f, -.1f));    // right side, as in India
-            var c = o.AddComponent<BoxCollider>();
-            c.center = new Vector3(0, .72f, 0);
-            c.size = new Vector3(1.8f, .74f, 4.2f);
-            c.sharedMaterial = Slippery();
+            if (name == "car_white_gold")
+            {
+                Bumper(o, new Vector3(0, .57f, .14f), new Vector3(1.84f, .44f, 4.4f));       // body
+                Bumper(o, new Vector3(0, .95f, -.12f), new Vector3(1.3f, .36f, 1.7f));       // roof
+            }
+            else Bumper(o, new Vector3(0, .72f, 0), new Vector3(1.8f, .74f, 4.2f));
             return Prefab(o);
+        }
+
+        static void Bumper(GameObject o, Vector3 centre, Vector3 size)
+        {
+            var c = o.AddComponent<BoxCollider>();
+            c.center = centre;
+            c.size = size;
+            c.sharedMaterial = Slippery();
         }
 
         /// <summary>Finds the wheels, handlebar and size of a finished model by name and place.</summary>
@@ -789,6 +802,9 @@ namespace SheruBhai.EditorTools
                 case "rubber and graphite": m = Finish(name, .01f, .36f); break;
                 case "gold paint and alloy": m = Finish(name, .92f, .88f); break;
                 case "rubber and leather": m = Finish(name, .03f, .39f); break;
+                case "car gloss": m = Finish(name, 0, .92f); break;
+                case "car gold": m = Finish(name, 1, .8f); break;
+                case "car rubber": m = Finish(name, 0, .3f); break;
                 case "cream limestone": m = Finish(name, .02f, .49f, "fountain/lotus_inlay"); break;
                 case "gilt bronze": m = Finish(name, .86f, .77f); break;
                 case "ringed bark": m = Finish(name, 0, .2f, "palm/bark_rings"); break;

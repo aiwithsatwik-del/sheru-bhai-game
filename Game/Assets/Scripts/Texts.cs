@@ -46,6 +46,7 @@ namespace SheruBhai
             ["fast"] = ("వేగం", "Fast"),
             ["bike"] = ("స్పోర్ట్స్ బైక్", "Sports bike"),
             ["car"] = ("గోల్డ్ కారు", "Gold car"),
+            ["whitecar"] = ("వజ్ర", "Vajra"),
             ["bring"] = ("తీసుకురా", "Bring it"),
             ["go"] = ("దారి చూపు", "Show the way"),
             ["clear"] = ("తీసేయి", "Clear"),

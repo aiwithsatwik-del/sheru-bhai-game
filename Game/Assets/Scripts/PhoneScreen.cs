@@ -171,12 +171,12 @@ namespace SheruBhai
             parent.Add(b);
         }
 
-        /// <summary>Sheru's bike and car. One tap brings one next to him.</summary>
+        /// <summary>Sheru's bike and cars. One tap brings one next to him.</summary>
         void Garage()
         {
             Page("garage");
             foreach (var (name, picture, bring) in new (string, string, System.Action)[]
-                { ("bike", "bike_sport", game.BringBike), ("car", "car_gold_sport", game.BringCar) })
+                { ("bike", "bike_sport", game.BringBike), ("car", "car_gold_sport", game.BringCar), ("whitecar", "car_white_gold", game.BringWhiteCar) })
             {
                 var card = Hud.Box("card", screen).Wear(Skin.Tile);
                 var image = Resources.Load<Texture2D>("Garage/" + picture);

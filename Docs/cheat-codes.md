@@ -1,6 +1,6 @@
 # Cheat numbers
 
-200 cheats. The player opens the Dialer app on Sheru's phone, types the number and presses call.
+201 cheats. The player opens the Dialer app on Sheru's phone, types the number and presses call.
 
 - Every number starts with 74378, which spells SHERU on a phone keypad. The last three digits choose the cheat.
 - Numbers have eight digits, so they can't be mistaken for a ten-digit Indian mobile number. The dialer is only part of the game and never makes a real call.
@@ -33,6 +33,7 @@
 | 74378018 | Hot air balloon | later |
 | 74378019 | Rocket bike | later |
 | 74378020 | Gold convoy with bodyguards | later |
+| 74378021 | White and gold supercar | first |
 
 ## Vehicle powers
 

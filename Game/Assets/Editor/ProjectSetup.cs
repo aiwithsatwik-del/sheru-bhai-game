@@ -55,6 +55,7 @@ namespace SheruBhai.EditorTools
                 var picture = Path.GetFullPath("../Art/Concepts/final_" + name + ".png");
                 if (File.Exists(picture)) File.Copy(picture, "Assets/Resources/Garage/" + name + ".png", true);
             }
+            File.Copy(Path.GetFullPath("../Art/Kits/car_white_gold/preview.png"), "Assets/Resources/Garage/car_white_gold.png", true);
         }
 
         static void Graphics()

@@ -13,7 +13,7 @@ namespace SheruBhai
         public World world;
         public FollowCamera follow;
         public ClipPlayer[] crowd;                 // bodyguards and others who can dance
-        public GameObject bikePrefab, carPrefab;
+        public GameObject bikePrefab, carPrefab, whiteCarPrefab;
         public Material goldMaterial;
         public Transform headBone;
         public Renderer[] sheruRenderers;
@@ -95,6 +95,7 @@ namespace SheruBhai
             var c = Cheats = new CheatBook();
             c.Add("001", "Sports bike", _ => Call(bikePrefab), once: true);
             c.Add("002", "Gold sports car", _ => Call(carPrefab), once: true);
+            c.Add("021", "White and gold supercar", _ => Call(whiteCarPrefab), once: true);
             c.Add("101", "Super speed", on => Vehicle.SpeedCheat = on ? 1.8f : 1);
             c.Add("102", "Unlimited boost", on => Vehicle.EndlessBoost = on);
             c.Add("201", "Super jump", on => player.jumpBoost = on ? 6 : 1);
@@ -130,6 +131,7 @@ namespace SheruBhai
 
         public void BringBike() => Call(bikePrefab);
         public void BringCar() => Call(carPrefab);
+        public void BringWhiteCar() => Call(whiteCarPrefab);
 
         void Call(GameObject prefab)
         {
