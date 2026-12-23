@@ -2,7 +2,7 @@
 
 | Model | Triangles | Limit |
 |---|---|---|
-| mansion, 22 repeating pieces | 10,580 | 15,000 |
+| mansion, built from 18 pieces | 10,580 | 15,000 |
 | gate_lion, two pillars and two leaves | 2,788 | 3,000 |
 | wall_piece, repeats every 5 m | 58 | 500 |
 
