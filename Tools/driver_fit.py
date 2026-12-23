@@ -1,19 +1,24 @@
 """Python twin of Game/Assets/Scripts/DriverFit.cs, to try the driving pose in a real car.
 Usage: python Tools/driver_fit.py driver.png [car.glb]     Needs: pip install bpy numpy pillow
-Unity axes, in car metres: x right, y up, z forward. Change the numbers here first, then copy them to the Cabin of that car."""
+Unity axes, in car metres: x right, y up, z forward. Change the numbers in CARS first, then copy them to the Cabin of that car."""
 import bpy,numpy as np,sys,math,os
 from mathutils import Matrix,Vector,Quaternion
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT=sys.argv[1] if len(sys.argv)>1 else 'driver.png'
 CARFILE=sys.argv[2] if len(sys.argv)>2 else ROOT+'/Art/Kits/car_white_gold/car_white_gold_lod0.glb'
-RECL=13;HIP=(.3625,.27,.22);HEADP=6;TURN=60;GRIP=12;WR=(.03,.035,-.03);RAD=.156;FD=(.9,.12,.4);ANK=(.13,.235,.80)
+HEADP=6;TURN=60;GRIP=12;WR=(.03,.035,-.03);FD=(.9,.12,.4)
+CARS={  # his size, seat, recline, hips, ankle, middle of the steering wheel, its axis towards him, its radius
+    'car_white_gold':(.85,(.36,-.08,.17),13,(.3625,.27,.22),(.13,.235,.80),(.362,.678,.575),(0,.251,-.968),.156),
+    'car_roadster':(.8,(.375,-.05,.05),14,(.375,.265,.19),(.13,.235,.77),(.375,.721,.465),(0,.265,-.964),.16),
+}
+SC,SEAT,RECL,HIP,ANK,WC,AX,RAD=CARS[next((n for n in CARS if n in CARFILE),'car_white_gold')]
 C=Matrix(((-1,0,0),(0,0,-1),(0,1,0)))  # unity -> blender (x right=-x, z fwd=-y)
 u2b=lambda v:C@Vector(v)
 bpy.ops.wm.open_mainfile(filepath=ROOT+'/Art/Rig/sheru_rigged.blend')
 S=bpy.context.scene;rig=bpy.data.objects['sheru_rig'];PB=rig.pose.bones
 for pb in PB:
     for c in list(pb.constraints):pb.constraints.remove(c)
-SC=.85;SEAT=Vector((.36,-.08,.17));WC=Vector((.362,.678,.575))
+SEAT=Vector(SEAT);WC=Vector(WC)
 bpy.ops.import_scene.gltf(filepath=CARFILE);BK=[o for o in bpy.context.selected_objects]
 car=bpy.data.objects.new('car',None);S.collection.objects.link(car)
 for o in BK:
@@ -43,7 +48,7 @@ def ik(a,b,c,t,pole):
 def basis(f,s):
     f=f.normalized();s=(s-f*s.dot(f)).normalized();n=f.cross(s);return Matrix((f,s,n)).transposed()
 
-AX=Vector((0,.251,-.968)).normalized()    # turning axis of the wheel, towards the driver and up
+AX=Vector(AX).normalized()    # turning axis of the wheel, towards the driver and up
 def drive(steer=0,side=0,brake=0,gas=0,recl=RECL):
     for pb in PB:pb.matrix_basis=Matrix()
     up();q=lambda f:f

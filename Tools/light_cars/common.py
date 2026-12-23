@@ -1,6 +1,6 @@
 """Shared steps for the light cars: load, drop hidden faces, simplify, mirror, make wheels and save.
 
-Used by the other files in this folder. Needs: pip install bpy numpy meshoptimizer scipy
+Used by the other files in this folder. Needs: pip install bpy numpy meshoptimizer scipy fast-simplification
 """
 import ctypes
 import math
@@ -180,6 +180,7 @@ def smooth(soup, angle):
         left = group[np.argsort(-size[group])]
         while len(left):
             near = flat[left] @ flat[left[0]] >= least
+            near[0] = True                             # a face without a direction would never leave the list
             total = (flat[left[near]] * size[left[near], None]).sum(0)
             out[left[near]] = total / max(np.linalg.norm(total), 1e-12)
             left = left[~near]
@@ -332,6 +333,43 @@ def arches(axles, sides):
 
 def both(soup):
     return Soup().join(soup, soup.moved(np.diag([-1., 1, 1]), 0))
+
+
+def welded(soup, digits=3):
+    """Corners closer than about a millimetre become one, so loose sheets can be simplified together."""
+    s = soup.moved(np.eye(3), 0)
+    s.p = [np.round(p, digits) for p in s.p]
+    return s
+
+
+def rough(soup, target, weld=.001):
+    """For small things and those behind tinted glass: joins corners closer than `weld`, so it gets low on any mesh. New shading."""
+    import fast_simplification
+    p, _, m, c = soup.all()
+    size = np.linalg.norm(np.cross(p[:, 1] - p[:, 0], p[:, 2] - p[:, 0]), axis=1)
+    keys, group = np.unique(np.round(np.concatenate([m[:, None], c[:, 0]], 1), 4), axis=0, return_inverse=True)
+    out = Soup()
+    for g, key in enumerate(keys):
+        q, area = p[group == g], size[group == g].sum() / size.sum()
+        _, first, t = np.unique(np.round(q.reshape(-1, 3) / weld), axis=0, return_index=True, return_inverse=True)
+        points, t = q.reshape(-1, 3)[first], t.reshape(-1, 3)
+        t = t[(t[:, 0] != t[:, 1]) & (t[:, 1] != t[:, 2]) & (t[:, 0] != t[:, 2])]
+        t = t[np.unique(np.sort(t, 1), axis=0, return_index=True)[1]]
+        points, t = fast_simplification.simplify(points.astype(np.float32), t.astype(np.int32), target_count=int(target * area), agg=7)[:2]
+        q = points[t].astype(float)
+        n = np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0])
+        n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12)
+        out.add(q, np.repeat(n[:, None], 3, 1), MATERIALS[int(key[0])], key[1:])
+    return smooth(out, 45)
+
+
+def pushed(soup, distance):
+    """The same surface a little deeper, so it cannot show through the panel in front of it."""
+    s = smooth(soup, 180)
+    s.p[0] = s.p[0] - s.n[0] * distance
+    s.p[0][..., 0] = np.maximum(s.p[0][..., 0], 0)
+    s.n = soup.moved(np.eye(3), 0).all()[1:2]
+    return s
 
 
 def middle(soup):
