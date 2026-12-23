@@ -161,6 +161,7 @@ Reimport clips.csv and the updated clips. Use bike_ride for the grip, mane and p
 Check walk_start, walk_stop, run_start, run_stop, walk_to_run, run_to_walk and 90° turns against movement speed. Use game root yaw for turns. See Art/Animations/review for simultaneous front, side and back views at 30 fps. The 55-bone rig lets the mane and medallion follow through independently. Coat and chain links follow their existing skin weights.
 
 ### C123a | Check the gold car and sports bike under the game sky | from ChatGPT | WORKING
+The gold car is out of the game (owner, 2026-12-23). Only the bike is left to check.
 Report, 2026-12-23: the detail pictures are in the game now, with the channels as described. Still to look at in Unity.
 Use the current UV0, multiply the near-white detail by vertex colour, import tangent normals and read linear ORM as red AO, green roughness and blue metallic. For Finish.shader convert to R metal, G occlusion, A one minus roughness. Compare Art/Models/renders/*_daylight.png against bright outdoor probes and sunset, checking gold and chrome, dark glass, rubber and seat highlights. Keep moving pivots and repeated wheel UVs intact.
 

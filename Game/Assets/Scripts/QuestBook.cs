@@ -79,7 +79,7 @@ namespace SheruBhai
             new Quest
             {
                 id = "sweets", name = "Golden delivery", from = "Sherini", coins = 1200,
-                message = "I made laddus for our neighbours. Take the gold car and deliver all three boxes while they are still warm. And no eating on the way!",
+                message = "I made laddus for our neighbours. Take your car and deliver all three boxes while they are still warm. And no eating on the way!",
                 thanks = "Everyone loved the laddus. But one box was half empty... Sheru?",
                 steps = new[]
                 {
@@ -123,7 +123,7 @@ namespace SheruBhai
             new Quest
             {
                 id = "speed", name = "Faster than the wind", from = "Tiger Bhai", coins = 1500,
-                message = "My old jeep can do 150. What can that golden car of yours do?",
+                message = "My old jeep can do 150. What can that fancy car of yours do?",
                 thanks = "I felt the wind from here. My jeep is hiding in the garage.",
                 steps = new[] { QuestStep.Speed("Reach 170 km/h in a car", 170, QuestStep.By.Car) }
             },

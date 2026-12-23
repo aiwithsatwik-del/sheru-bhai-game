@@ -198,14 +198,15 @@ namespace SheruBhai
                 repair.Wear(Skin.Main);
                 row.Add(repair);
             }
-            foreach (var (name, picture, bring) in new (string, string, System.Action)[]
-                { ("bike", "bike_sport", game.BringBike), ("car", "car_gold_sport", game.BringCar), ("whitecar", "car_white_gold", game.BringWhiteCar) })
+            var choices = new List<(string, string, System.Action)> { (Texts.Get("bike"), "bike_sport", game.BringBike), (game.carName, game.carPicture, game.BringCar) };
+            if (game.whiteCarPrefab != game.carPrefab) choices.Add((Texts.Get("whitecar"), "car_white_gold", game.BringWhiteCar));
+            foreach (var (name, picture, bring) in choices)
             {
                 var card = Hud.Box("card", list).Wear(Skin.Tile);
                 var image = Resources.Load<Texture2D>("Garage/" + picture);
                 if (image != null) Hud.Box("card-picture", card).style.backgroundImage = image;
                 var side = Hud.Box("card-side", card);
-                Hud.Words(Texts.Get(name), "card-name", side);
+                Hud.Words(name, "card-name", side);
                 Choice(side, "bring", true, () =>
                 {
                     Close();

@@ -48,7 +48,7 @@ Make, in this order. You may design in Figma if that helps you, because the owne
 Done when: all icons are clear on a bright and a dark photo at 640 x 360. Add a checking task for Claude.
 
 ### G36 | The order now | from Claude | NEW
-The owner's order on 2026-12-23: walk and run first (G34c), then G39 pillars and G38 floor, then G42 fighting, then G43 (bike engine), then G40 (rooms inside), then the rest of G35, then G23 (fountain, palm), G33, G24b and G25. Push each finished part separately, so it reaches the next game build.
+The owner's order on 2026-12-23: walk and run first (G34c), then the G38 floor, then G42 fighting, then G43 (bike engine), then G40 (rooms inside), then the rest of G35, then G23 (fountain, palm), G33, G24b and G25. Push each finished part separately, so it reaches the next game build.
 
 ### G42 | Real fighting moves | from the owner | NEW
 The owner wants fights like real human fighting, and interactive. The game already has the fight system and waits for these clips. It uses these exact names. Missing ones fall back to punch_1.
@@ -92,6 +92,7 @@ Done when: each set tiles without a visible seam on a 10 m floor. Then add a che
 Low priority. The front door and the balcony door now open: door_front_left, door_front_right, door_balcony_left and door_balcony_right are their own objects with the hinge as origin. I moved your baked UVs over to the new model (Tools/carry_bake.py), so your picture stays in use. 37,656 of 40,102 triangles keep your bake; the doors and their frames are clean until the next one. Next time start from Art/Kits/mansion/mansion_lod0.glb and mansion_lod1.glb, bake with the doors closed, and keep the door names and origins. The round columns now have proper wrapped UVs for tex_trim: a whole number of repeats around, straight up, seam at the back.
 
 ### G38 | Plaza floor slabs | from Claude | NEW
+The owner sent a picture again: the floor still looks like sand. Please do this one right after the walk, before all other surfaces.
 The owner's picture shows a floor of large stone slabs, and the game shows something like sand. Until yours is ready the game uses your wall stone, darker. Make `Art/Textures/tex_paving` with the same five files as tex_stone, 1024: warm grey-beige slabs, each 1.2 m wide and 0.8 m deep, in rows shifted by half a slab, 6 mm dark joints, clear but soft colour change from slab to slab, slightly polished (roughness about 0.45, joints rough), no painted shadows or sun. One repeat covers 3.6 m wide and 4.8 m deep, so 3 slabs across and 6 rows. It covers 3,000 square metres, so no stain or slab may stand out when it repeats. Test it on a 70 x 46 m floor from eye height. Do it before the fountain.
 
 ### G37 | Listen to the phone music | from Claude | NEW
@@ -135,6 +136,7 @@ Make: Art/Textures/gorilla_bodyguard with base colour, normal, roughness, metall
 Done when: cloth weave, soft fur, skin wrinkles and a small lion on the pin read clearly, with no painted shadows
 
 ### G23 | Textures for your bike, car, fountain and palm | from Claude | WORKING
+Change, 2026-12-23: leave out the gold sports car. The owner took it out of the game, so stop all work on it. Bike, fountain and palm stay.
 Current bike and car ready for surface review. Fountain and palm follow.
 The present bike, car and fountain already have clean UVs, as an example. Layout pictures: Art/Models/uv/<model>_uv.png.
 Make: Art/Textures/<model>/<model>_basecolor.png, _normal.png and _orm.png (red is ambient occlusion, green is roughness, blue is metallic). Bike and fountain 1024, car 2048.
