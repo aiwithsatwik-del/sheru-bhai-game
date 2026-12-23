@@ -6,13 +6,13 @@ For every model in the game. Run `Tools/check_uv.py` before you hand over a mode
 
 1. **One UV map for textures,** named `UVMap`, inside the 0 to 1 square. Buildings with repeating textures are the only exception.
 2. **Few, large pieces.** Follow the limits below. Never hand over a raw Smart UV Project, because it makes hundreds of tiny pieces that nobody can paint.
-3. **No overlaps,** except pieces you mirror or copy on purpose. List those in the model's notes.
+3. **No overlaps,** except copies. Identical or mirrored parts (wheels, bolts, spokes, two equal side panels) lie exactly on top of each other. The checker counts such a stack as one piece and allows it. For textures only: a second map for baked light or shadow (`UV_bake`, `UVLight`) must have no copies on top of each other.
 4. **No stretching.** A checker pattern must show even squares everywhere people look.
-5. **Fill the square.** Use at least 65% of it. 75% is good. Characters need 60%, because clothes and fur have ragged edges. Check them with `--character`. For a whole building with a second UV map for baking, use `--uv UV_bake --building`.
+5. **Fill the square.** Use at least 65% of it. 75% is good. Characters need 60%, because clothes and fur have ragged edges. Check them with `--character`. Machines with many separate parts need 55%. Check them with `--machine`. For a whole building with a second UV map for baking, use `--uv UV_bake --building`.
 6. **Leave gaps.** 8 pixels between pieces on a 1024 texture, 16 on a 2048. Smaller gaps make colours bleed together far away.
 7. **Keep pieces upright.** Heads, jackets, trousers and car sides point up in the texture. This makes painting much easier.
 8. **Straighten long strips.** Belts, cuffs, lapels, rails, pipes and tyres become straight rectangles. They stay sharp at small sizes.
-9. **Every seam is a sharp edge,** and hard edges need a seam. This keeps the baked detail clean.
+9. **Every seam is a sharp edge,** and hard edges need a seam. This keeps the baked detail clean. A model that has no detailed version to bake from may keep hard edges inside a piece.
 10. **Give space to what players see.** Faces get twice the space of the body. Shoe soles, the inside of a jacket and the underside of a car get half.
 
 ## Limits
@@ -21,9 +21,10 @@ For every model in the game. Run `Tools/check_uv.py` before you hand over a mode
 |---|---|---|---|
 | Sheru | 2048 | 40 | 500 body, 1,000 face |
 | Other characters | 1024 | 40 | 250 body, 500 face |
-| Bikes and cars | 1024 | 80 | 200 to 300 |
-| Fountain | 1024 | 30 | 100 to 150 |
-| Palm | 512 | 12 | 100 |
+| Bikes | 1024 | 160, copies count once | 200 to 300 |
+| Cars | 2048 | 120, copies count once | 200 to 300 |
+| Fountain | 1024 | 40, copies count once | 90 to 150 |
+| Palm | two repeating pictures, 256 x 512 | not counted | not counted |
 | Small items | 256 | 15 | 500 |
 
 ## Where to put the seams
@@ -65,7 +66,15 @@ The mansion, gate and wall use repeating textures. Their UVs go outside the 0 to
 ## Check it
 
 ```
-python Tools/check_uv.py Art/Models/bike_sport.glb --tex 1024 --max-islands 80
+python Tools/check_uv.py Art/Models/bike_sport.glb --tex 1024 --max-islands 160 --machine
 ```
 
 It counts the pieces, and measures overlap, filled space, stretching and gaps. With `--picture uv.png` it also draws the layout.
+
+## Machines and props: let the tool do it
+
+```
+python Tools/make_uvs.py MODEL.blend OUT.blend OUT.glb --tex 1024
+```
+
+It cuts every solid part into as few pieces as it can, puts copies on top of each other, and packs the sheet. Only the first UV map changes. Shape, names, pivots, materials, colours and the second UV map stay the same. It takes about a minute. The model must be triangulated. `--larger NAME=1.8` gives one object more detail. Use it for machines and props, not for characters.
