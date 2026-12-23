@@ -25,10 +25,13 @@ namespace SheruBhai
         Quaternion turnedFrom = Quaternion.identity;
         RiderFit rider;
         DriverFit driver;
+        HandHold hands;
         Vector3 safePlace;
         Vehicle vehicle;
 
         public Vehicle Vehicle => vehicle;
+        /// <summary>True while he looks at his phone.</summary>
+        public bool PhoneOut { get; set; }
         public Vehicle Nearby { get; private set; }
         public float Size { get; private set; } = 1;
         public float Health { get; private set; } = 100;
@@ -40,6 +43,7 @@ namespace SheruBhai
             safePlace = transform.position;
             rider = model.GetComponent<RiderFit>();
             driver = model.GetComponent<DriverFit>();
+            hands = model.GetComponent<HandHold>();
             Fight = gameObject.AddComponent<PlayerFight>();
             Fight.Begin(this);
         }
@@ -70,8 +74,16 @@ namespace SheruBhai
             velocity = Vector3.zero;
         }
 
+        /// <summary>The phone while it is open, or the keys when he stands next to something he can drive.</summary>
+        HandHold.Item InHand()
+        {
+            if (vehicle != null || Fight.Target != null || Fight.Busy || Fight.Blocking || Time.time < actionUntil || !body.isGrounded) return HandHold.Item.None;
+            return PhoneOut ? HandHold.Item.Phone : Nearby != null && pace < 3 ? HandHold.Item.Keys : HandHold.Item.None;
+        }
+
         void Update()
         {
+            if (hands != null) hands.Hold(InHand());
             if (vehicle != null)
             {
                 SitDown();
@@ -272,6 +284,7 @@ namespace SheruBhai
                 clips.Play(.1f, "idle");
             }
             clips.SetSpeed(1);
+            if (hands != null) hands.Drop();
             if (rider != null && v is Bike bike) rider.Mount(bike);
             if (driver != null && v is Car car && !v.hidesDriver) driver.Mount(car);
             v.StartDriving(this);

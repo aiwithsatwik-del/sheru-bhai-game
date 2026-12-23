@@ -789,6 +789,7 @@ namespace SheruBhai.EditorTools
             player.model = model.transform;
             model.AddComponent<RiderFit>();
             model.AddComponent<DriverFit>();
+            model.AddComponent<HandHold>().material = Mat("car gloss");
             player.clips = model.GetComponent<ClipPlayer>();
             return player;
         }

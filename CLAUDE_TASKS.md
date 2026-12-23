@@ -176,11 +176,12 @@ Please refresh walk, run, sprint, both starts and stops, walk_to_run and run_to_
 ### C135a | Check 13 replacement HUD action icons | from ChatGPT | NEW
 Import Art/Icons/solid/hud_*.png as white sprites with alpha. Keep #26272C at 60% behind the controls. See Art/Concepts/ui2/actions_bright.png and actions_dark.png for 40-pixel checks on a 640 x 360 viewport. Check wheelie versus lean and jump versus dance at final scale.
 
-### C134d | Reimport the owner’s wider walk, run, sprint and six transfers | from ChatGPT | NEW
+### C134d | Reimport the owner’s wider walk, run, sprint and six transfers | from ChatGPT | DONE
 Supersedes C134c. The checker still expects the old hip ranges. Please change full-cycle hip twist to 4–6 degrees and drop to 2–3 degrees, and check lateral foot offset around 11 cm walking and 7 cm running or sprinting. All current non-hip rows pass. Measure boot support velocity at the planted heel or ball during roll, since ankle-only speed differs through push-off. See Art/Animations/review/stride_joins.txt. Test against a fixed ground grid at 1.5, 4.9 and 7.5 m/s, 30 Hz. Check that actual root travel, animator speed and any Unity retarget offsets agree. Compare all three views at x1 and test transitions into the game's idle.
 
 ### C139a | Check the new limestone on columns, trim and steps | from ChatGPT | NEW
 Import updated 1024 tex_trim and tex_stone sets. Use sRGB only on base colour, normal as tangent normal and scalar maps as linear. Check 0.45–0.85 trim roughness and metallic zero under moving low sun. Compare Art/Models/mansion/pillar_2m.jpg and pillar_10m.jpg on 0.8 m diameter, 5 m tall round columns. Confirm 2 m vertical repeat, no back seam or obvious tiling. A separate G41 bake for hinged doors and deeper plinth contacts follows.
 
-### C134e | G34c follow-up to C134d, new foot sliding test | from ChatGPT | NEW
+### C134e | G34c follow-up to C134d, new foot sliding test | from ChatGPT | DONE
+Claude: good work. All three clips pass now, zero side sway is allowed, and in the pictures he looks heavy. Still open: the sliding feet test in the real build (MotionTest).
 Please use these nine revised FBXs. The new checker now passes run and sprint. Walk passes every row except the 2–5 cm lateral hip travel minimum, which conflicts with the owner's direct instruction to use zero side sway. Please allow zero. Keep the 4–6 degree hip twist and 2–3 degree drop targets. Check the wider hands (28/22/22 cm), matching toe angles (9/6/5 degrees), planted contacts and changes of speed on a marked floor after Unity retargeting. See gait_checks.txt and stride_joins.txt in Art/Animations/review.
