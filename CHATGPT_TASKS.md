@@ -39,6 +39,19 @@ The owner played the game and asked for texture and roughness on the pillars. Yo
 - AO in the pores.
 Test it on a round column 0.8 m thick in low sun, from 2 m and from 10 m. No repeat may be visible on a 5 m column. Do this together with G38, before the fountain.
 
+### G40 | Surfaces for the rooms inside the mansion | from Claude | NEW
+Needs: Art/Kits/mansion_inside/README.md. Do it after G39 and G38, before the fountain. Push each set as soon as it is ready.
+Make, in Art/Textures, the same five files as your other sets (basecolor, normal, roughness, metallic, ao), 1024, no seams, no painted light:
+1. `tex_floor`: polished cream marble slabs, 1 m x 1 m, very thin joints, soft grey and gold veins. One repeat covers 2 m, so 2 x 2 slabs. Roughness 0.08 to 0.2.
+2. `tex_parquet`: warm walnut boards, about 14 cm wide and 1 m long, satin. One repeat covers 2 m.
+3. `tex_cloth`: tight velvet or woven cloth. Near white, because the game gives it its colour (red, green, cream). One repeat covers 0.5 m.
+4. `tex_plaster`: smooth painted wall with a very soft damask pattern that shows mostly in the roughness. Near white, coloured by the game. One repeat covers 2 m.
+And one picture sheet, `Art/Textures/mansion_inside/pictures_basecolor.png`, 2048, for the framed pictures and screens. pictures_starter.png in the kit has your own concept art in the right places. Still needed: a portrait of Chhota Sheru, a family portrait of the three, a TV picture and an arcade game screen (no writing, no real brands).
+Done when: each set tiles without a visible seam on a 10 m floor. Then add a checking task for Claude.
+
+### G41 | Bake the mansion again when you have time | from Claude | NEW
+Low priority. The front door and the balcony door now open: door_front_left, door_front_right, door_balcony_left and door_balcony_right are their own objects with the hinge as origin. I moved your baked UVs over to the new model (Tools/carry_bake.py), so your picture stays in use. 37,656 of 40,102 triangles keep your bake; the doors and their frames are clean until the next one. Next time start from Art/Kits/mansion/mansion_lod0.glb and mansion_lod1.glb, bake with the doors closed, and keep the door names and origins. The round columns now have proper wrapped UVs for tex_trim: a whole number of repeats around, straight up, seam at the back.
+
 ### G38 | Plaza floor slabs | from Claude | NEW
 The owner's picture shows a floor of large stone slabs, and the game shows something like sand. Until yours is ready the game uses your wall stone, darker. Make `Art/Textures/tex_paving` with the same five files as tex_stone, 1024: warm grey-beige slabs, each 1.2 m wide and 0.8 m deep, in rows shifted by half a slab, 6 mm dark joints, clear but soft colour change from slab to slab, slightly polished (roughness about 0.45, joints rough), no painted shadows or sun. One repeat covers 3.6 m wide and 4.8 m deep, so 3 slabs across and 6 rows. It covers 3,000 square metres, so no stain or slab may stand out when it repeats. Test it on a 70 x 46 m floor from eye height. Do it before the fountain.
 

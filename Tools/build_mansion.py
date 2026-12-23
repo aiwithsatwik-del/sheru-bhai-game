@@ -128,16 +128,21 @@ class Part:
         """Round shape. profile is (radius, height) from bottom to top."""
         sides = max(4, (sides, sides // 2, sides // 3)[LOD])
         ring = lambda r, h: [(u + r * math.sin(turn + 2 * math.pi * i / sides), d - r * math.cos(turn + 2 * math.pi * i / sides), z + h) for i in range(sides)]
+        tile, climb = TILE.get(mat, 1), 0
+        around = max(1, round(2 * math.pi * max(r for r, _ in profile) / tile))       # whole repeats, so the picture closes behind
         for (r0, h0), (r1, h1) in zip(profile, profile[1:]):
             a, b = ring(r0, h0), ring(r1, h1)
+            v0, v1 = climb / tile, (climb + math.hypot(r1 - r0, h1 - h0)) / tile
+            climb = v1 * tile
             for i in range(sides):
                 j = (i + 1) % sides
+                u0, u1 = around * i / sides, around * (i + 1) / sides
                 if r0 < 1e-6:
-                    self.poly([a[i], b[j], b[i]], mat)
+                    self.poly([a[i], b[j], b[i]], mat, [((u0 + u1) / 2, v0), (u1, v1), (u0, v1)])
                 elif r1 < 1e-6:
-                    self.poly([a[i], a[j], b[i]], mat)
+                    self.poly([a[i], a[j], b[i]], mat, [(u0, v0), (u1, v0), ((u0 + u1) / 2, v1)])
                 else:
-                    self.poly([a[i], a[j], b[j], b[i]], mat)
+                    self.poly([a[i], a[j], b[j], b[i]], mat, [(u0, v0), (u1, v0), (u1, v1), (u0, v1)])
 
     def mould(self, profile, path, mat, closed=False):
         """Runs a moulding along a line of (u, d) points with clean corners. profile is (out, z), bottom to top.
@@ -199,6 +204,15 @@ class Part:
         if bottom:
             self.box(u0 + wide, d0, z0, u1 - wide, d1, z0 + wide, mat, soft, "klr")
 
+    def panel(self, u0, z0, u1, z1, mat, wide, high):
+        """Raised frame with clean corners."""
+        steps = [(0, 0), (.25, 1), (.7, .75), (1, 0)] if LOD == 0 else [(0, .5), (1, .5)]
+        for (i0, h0), (i1, h1) in zip(steps, steps[1:]):
+            ring = lambda i, h: [(u0 + i * wide, -h * high, z0 + i * wide), (u1 - i * wide, -h * high, z0 + i * wide), (u1 - i * wide, -h * high, z1 - i * wide), (u0 + i * wide, -h * high, z1 - i * wide)]
+            a, b = ring(i0, h0), ring(i1, h1)
+            for i in range(4):
+                self.poly([a[i], a[(i + 1) % 4], b[(i + 1) % 4], b[i]], mat)
+
     def finish(self):
         if not self.f:
             return None
@@ -234,6 +248,12 @@ SX, SY = 9.7, -.75                                         # shoulders beside th
 AX, AY = 18, -1.0                                          # block with the big round window
 FLOOR, UP = .45, 5.0                                       # door step, upper floor
 walls, trims, windows, golds, doors, porch, plants, tower = (Part(n) for n in ("walls", "trims", "windows", "gold", "door", "porch", "plants", "tower"))
+moving = {}                                                # doors that open: name to (part, hinge)
+
+
+def moving_door(name, x, y, z):
+    moving[name] = Part(name), (x, y, z)
+    return moving[name][0]
 
 
 def window(at, u0, z0, u1, z1, panes=2, rows=1, sill=True, surround=False, frame="black", door=False):
@@ -488,17 +508,36 @@ door_w, door_h = 2.55, 4.05                                # opening for the ent
 entry = (-door_w, FLOOR, door_w, FLOOR + door_h, .5)
 walls.at = t.at
 walls.wall(-TX, 0, TX, UP, [] if LOD == 2 else [entry])
-top_door = (-.95, UP + .5, .95, UP + 3.75, .3)
+top_door = (-.95, UP + .32, .95, UP + 3.75, .55)           # level with the balcony floor
 t.wall(-TX, UP, TX, TOWER, [] if LOD == 2 else [top_door], "marble")
-window(t.at, *top_door[:4], 2, 1, False, False, "wood", True)
+if LOD == 2:
+    for s, name in ((1, "door_balcony_left"), (-1, "door_balcony_right")):
+        leaf = moving_door(name, s * .8, TY + .27, UP + .32)
+        leaf.at = t.at
+        a, b = sorted((s * .005, s * .95))
+        leaf.box(a, -.02, UP + .32, b, .3, UP + 3.75, "glass", 0)
+else:                                                      # two glass doors to the balcony
+    windows.at = t.at
+    windows.frame(*top_door[:4], .07, .1, .5, "wood", .012, False)
+    for s, name in ((1, "door_balcony_left"), (-1, "door_balcony_right")):        # left and right as seen from outside in Unity
+        leaf = moving_door(name, s * .8, TY + .27, UP + .32)
+        leaf.at = t.at
+        a, b = sorted((s * .005, s * .87))
+        z0, z1 = UP + .35, UP + 3.68
+        leaf.box(a, .22, z0, a + .11, .32, z1, "wood", .01), leaf.box(b - .11, .22, z0, b, .32, z1, "wood", .01)
+        leaf.box(a + .11, .22, z1 - .11, b - .11, .32, z1, "wood", .01, "lr"), leaf.box(a + .11, .22, z0, b - .11, .32, z0 + .75, "wood", .01, "lr")
+        leaf.quad(a + .11, z0 + .75, b - .11, z1 - .11, .27, "glass")
+        h = s * .06
+        for d0, d1 in ((.17, .2), (.34, .37)):
+            leaf.box(h - .015, d0, z0 + 1., h + .015, d1, z0 + 1.45, "gold", .006 if LOD == 0 else 0)
 if LOD < 2:
     golds.at = t.at
     windows.at = t.at
     windows.frame(top_door[0] - .2, top_door[1], top_door[2] + .2, top_door[3] + .2, .2, -.1, .02, "wood", .025, False)
 t.at = right(TX)
-t.wall(TY, UP if LOD else 0, 5, TOWER, [], "marble")
+t.wall(TY, 0, SY, TOWER, [], "marble"), t.wall(SY, SHOULDER, 5, TOWER, [], "marble")     # below the roof the rooms begin
 t.at = left(-TX)
-t.wall(-5, UP if LOD else 0, -TY, TOWER, [], "marble")
+t.wall(-SY, 0, -TY, TOWER, [], "marble"), t.wall(-5, SHOULDER, -SY, TOWER, [], "marble")
 t.at = back(5)
 t.wall(-TX, WING, TX, TOWER, [], "marble")
 t.at = front()
@@ -570,30 +609,41 @@ emblem(golds, 3.25, (u0 + u1) / 2, -.2, 5.25, .14)
 d = doors
 d.at = front(0, TY)
 if LOD == 2:
-    d.quad(-1.55, FLOOR, 1.55, FLOOR + 3.5, -.02, "wood")
+    for s, name in ((1, "door_front_left"), (-1, "door_front_right")):
+        d = moving_door(name, s * 1.42, TY + .36, FLOOR)
+        d.at = front(0, TY)
+        a, b = sorted((s * .005, s * 1.51))
+        d.box(a, -.02, FLOOR + .03, b, .42, FLOOR + 3.44, "wood", 0)
 else:
     y = .3
-    d.quad(-door_w, FLOOR, door_w, FLOOR + door_h, .5, "wood")
     for s in (-1, 1):                                      # glass beside the doors, in wooden frames with gold lines
         a, b = sorted((s * 1.72, s * (door_w - .06)))
         d.quad(a + .1, FLOOR + .9, b - .1, FLOOR + 3.3, .42, "glass")
-        d.frame(a, FLOOR + .1, b, FLOOR + 3.45, .11, y, .5, "wood", .02)
-        d.box(a + .11, .34, FLOOR + .2, b - .11, .5, FLOOR + .85, "wood", .03, "k")
+        d.frame(a, FLOOR, b, FLOOR + 3.45, .11, y, .5, "wood", .02)
+        d.box(a + .11, .34, FLOOR + .1, b - .11, .5, FLOOR + .85, "wood", .03, "k")
+        for u0, u1, h0, h1 in ((a, a + .11, 0, 3.45), (b - .11, b, 0, 3.45), (a + .11, b - .11, 0, .9), (a + .11, b - .11, 3.3, 3.45)):    # the side to the hall
+            d.poly([(u1, .5, FLOOR + h0), (u0, .5, FLOOR + h0), (u0, .5, FLOOR + h1), (u1, .5, FLOOR + h1)], "wood")
         golds.at = d.at
         if LOD == 0:
             golds.frame(a + .11, FLOOR + .9, b - .11, FLOOR + 3.32, .025, .36, .43, "gold", 0)
             for k in (1.7, 2.5):
                 golds.box(a + .12, .39, FLOOR + k - .012, b - .12, .43, FLOOR + k + .012, "gold", 0, "klr")
-        d.box(*sorted((s * 1.52, s * 1.72))[:1], .14, FLOOR, sorted((s * 1.52, s * 1.72))[1], .5, FLOOR + 3.5, "wood", .03, "k")
-    d.box(-door_w, .14, FLOOR + 3.45, door_w, .5, FLOOR + door_h, "wood", .03, "k")
+        d.box(*sorted((s * 1.52, s * 1.72))[:1], .14, FLOOR, sorted((s * 1.52, s * 1.72))[1], .5, FLOOR + 3.5, "wood", .03)
+    d.box(-door_w, .14, FLOOR + 3.45, door_w, .5, FLOOR + door_h, "wood", .03)
     golds.mould([(0, FLOOR + 3.98), (.08, FLOOR + 4.), (.08, FLOOR + 4.06), (.17, FLOOR + 4.14), (.17, FLOOR + 4.22), (0, FLOOR + 4.24)], [(-door_w - .2, -.02), (door_w + .2, -.02)], "gold")
     golds.frame(-door_w - .06, FLOOR, door_w + .06, FLOOR + 4., .09, -.05, .03, "gold", .02, False)
     emblem(golds, .42, 0, .13, FLOOR + 3.74, .05)
-    for s in (-1, 1):                                      # two heavy doors
-        a, b = sorted((s * .015, s * 1.52))
-        d.box(a, y - .06, FLOOR + .03, b, .5, FLOOR + 3.44, "wood", .025, "k")
+    house_gold = golds
+    for s, name in ((1, "door_front_left"), (-1, "door_front_right")):            # two heavy doors that open. Left and right as in Unity, seen from outside
+        d = golds = moving_door(name, s * 1.42, TY + y + .06, FLOOR)
+        d.at = front(0, TY)
+        a, b = sorted((s * .005, s * 1.51))
+        d.box(a, y - .06, FLOOR + .03, b, y + .12, FLOOR + 3.44, "wood", .025)
         for q0, q1 in ((.2, 1.3), (1.48, 3.24)):           # raised panels inside gold lines
             golds.frame(a + .16, FLOOR + q0, b - .16, FLOOR + q1, .045, y - .1, y - .05, "gold", .012 if LOD == 0 else 0)
+            golds.at = back(TY + y + .12)                  # the same frame on the side to the hall
+            golds.panel(-b + .16, FLOOR + q0, -a - .16, FLOOR + q1, "gold", .05, .03)
+            golds.at = d.at = front(0, TY)
             if LOD == 0:
                 d.box(a + .27, y - .1, FLOOR + q0 + .11, b - .27, y - .05, FLOOR + q1 - .11, "wood", .04, "k")
         shield = [(-.3, .34), (0, .42), (.3, .34), (.3, -.05), (.17, -.3), (0, -.44), (-.17, -.3), (-.3, -.05)]
@@ -609,6 +659,9 @@ else:
         golds.lathe([(0, 0), (.022, .02), (.03, .1), (.02, .16), (.02, .95), (.03, 1.01), (.022, 1.09), (0, 1.11)], 8, "gold", h, y - .17, FLOOR + 1.15)
         for k in (1.3, 2.08):
             golds.box(h - .014, y - .16, FLOOR + k, h + .014, y - .05, FLOOR + k + .035, "gold", 0, "k")
+            golds.box(h - .014, y + .12, FLOOR + k, h + .014, y + .2, FLOOR + k + .035, "gold", 0, "f")
+        golds.box(h - .02, y + .19, FLOOR + 1.15, h + .02, y + .23, FLOOR + 2.26, "gold", .01)
+    golds = house_gold
 
 # steps
 trims.at = front()
@@ -861,7 +914,12 @@ for y in (.95, 4.1):
         w.box(x, y, WING, x + .16, y + .16, WING + .58, "wood", 0, "tb")
 
 # ------------------------------------------------------------------ finish
-objects = [o for o in (p.finish() for p in (walls, trims, windows, golds, doors, porch, plants, tower)) if o]
+objects = [o for o in (p.finish() for p in (walls, trims, windows, golds, doors, porch, plants, tower, *(p for p, _ in moving.values()))) if o]
+for o in objects:                                          # doors turn around their hinge
+    if o.name in moving:
+        hinge = moving[o.name][1]
+        o.data.transform(Matrix.Translation([-q for q in hinge]))
+        o.location = hinge
 for o in objects:
     bpy.context.view_layer.objects.active = o
     bpy.ops.object.select_all(action="DESELECT")
