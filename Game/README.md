@@ -5,7 +5,7 @@ Claude writes this folder. Nobody else changes files here.
 ## Open it
 1. Open this `Game` folder in Unity 6000.7.1f1 through Unity Hub.
 2. In the top menu choose **Sheru > 1  Set up project and build the map**. This makes the settings, materials and the scene `Assets/Scenes/Estate.unity`.
-3. Press Play. Keyboard: WASD to move, Shift to run, Space to jump, F to get on and off, right mouse button to look.
+3. Press Play. Keyboard: WASD to move, Shift to run or boost, Space to jump or hold the brake, F to get on and off, C punch, R roar, G dance, Q and E bike tricks, V camera view, Tab phone, right mouse button to look. A game controller works too: sticks to move and look, triggers to drive.
 4. **Sheru > 2** makes the Android test app (needs Android Build Support). **Sheru > 3** makes the Windows test game.
 5. **Sheru > 4** counts the triangles in four views and saves pictures in `Game/Builds/Pictures`.
 
@@ -19,5 +19,6 @@ Run `python Tools/to_unity.py` after new models, clips or textures arrive, then 
 | `Assets/Scripts` | The game: walking, bike, car, camera, weather, cheats, phone and buttons |
 | `Assets/Editor` | Project setup, import rules and the map builder |
 | `Assets/Shaders` | Sky, sea and sparks |
-| `Assets/UI` | Styles and the Telugu font (Baloo Tammudu 2, SIL Open Font License) |
+| `Assets/UI` | Styles and the font (Barlow Condensed, SIL Open Font License) |
+| `Assets/Resources/Hud` | White button icons, made by `Tools/hud_icons/make.js`. A few use Phosphor (MIT) and Material Design Icons (Apache 2.0) shapes. |
 | `Assets/Art` | Made by `Tools/to_unity.py`. Do not edit. |

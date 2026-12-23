@@ -5,9 +5,8 @@ using UnityEngine.UIElements;
 namespace SheruBhai
 {
     /// <summary>
-    /// Draws the premium look of every button and panel: colour that runs from light to dark, a gold rim that catches
-    /// light at the top, and a soft shadow. It is drawn from a few triangles, so there are no pictures to load and
-    /// it stays sharp on every screen. It is only drawn again when something changes.
+    /// Draws every button and panel after the owner's reference picture: flat, dark, see-through and without borders.
+    /// It is drawn from a few triangles, so there are no pictures to load and it stays sharp on every screen.
     /// </summary>
     public static class Skin
     {
@@ -26,15 +25,15 @@ namespace SheruBhai
 
         static readonly Color Shade = new Color(.01f, .015f, .03f, .5f);
 
-        public static readonly Look Button = new Look { top = C("#2B3344", .78f), bottom = C("#090B12", .8f), rimTop = C("#FFFFFF", .85f), rimBottom = C("#8C93A3", .4f), rim = 3, shadow = 15 };
-        public static readonly Look Accent = new Look { top = C("#4A3716", .86f), bottom = C("#120D08", .88f), rimTop = C("#FFF0B8", 1), rimBottom = C("#C98A2B", 1), glow = C("#FFC24D", .34f), rim = 6, shadow = 17 };
-        public static readonly Look Pressed = new Look { top = C("#FFE093", .97f), bottom = C("#B97A1E", .97f), rimTop = C("#FFF8DC", 1), rimBottom = C("#FFD677", 1), glow = C("#FFC24D", .6f), rim = 5, shadow = 20 };
-        public static readonly Look Gold = new Look { top = C("#FFE7A6", 1), bottom = C("#DB9A34", 1), rimTop = C("#FFFBE6", 1), rimBottom = C("#A66A17", 1), glow = C("#FFC24D", .3f), rim = 4, shadow = 16 };
-        public static readonly Look Panel = new Look { top = C("#262C39", .96f), bottom = C("#0B0D13", .95f), rimTop = C("#FFE8AE", 1), rimBottom = C("#A87A33", .9f), rim = 3, shadow = 14 };
-        public static readonly Look Phone = new Look { top = C("#2A241F", 1), bottom = C("#0A0C12", 1), rimTop = C("#FFEDB9", 1), rimBottom = C("#B27C2C", 1), rim = 8, shadow = 46 };
-        public static readonly Look Tile = new Look { top = C("#3A404D", 1), bottom = C("#1C1F27", 1), rimTop = C("#FFE8AE", .55f), rimBottom = C("#FFE8AE", .08f), rim = 2, shadow = 8 };
-        public static readonly Look Stick = new Look { top = C("#1B2230", .34f), bottom = C("#0A0D14", .5f), rimTop = C("#FFFFFF", .8f), rimBottom = C("#FFFFFF", .3f), rim = 4, shadow = 12 };
-        public static readonly Look Call = new Look { top = C("#36C880", 1), bottom = C("#0E6B3E", 1), rimTop = C("#C9FFE2", .9f), rimBottom = C("#0B5431", 1), rim = 3, shadow = 10 };
+        public static readonly Look Button = new Look { top = C("#26272C", 0.6f), bottom = C("#26272C", 0.6f), rimTop = C("#26272C", 0.6f), rimBottom = C("#26272C", 0.6f), rim = 0.6f, shadow = 0 };
+        public static readonly Look Pressed = new Look { top = C("#FFFFFF", 0.42f), bottom = C("#FFFFFF", 0.42f), rimTop = C("#FFFFFF", 0.42f), rimBottom = C("#FFFFFF", 0.42f), rim = 0.6f, shadow = 0 };
+        public static readonly Look Panel = new Look { top = C("#1D1E23", 0.72f), bottom = C("#1D1E23", 0.72f), rimTop = C("#1D1E23", 0.72f), rimBottom = C("#1D1E23", 0.72f), rim = 0.6f, shadow = 0 };
+        public static readonly Look Stick = new Look { top = C("#26272C", 0.5f), bottom = C("#26272C", 0.5f), rimTop = C("#26272C", 0.5f), rimBottom = C("#26272C", 0.5f), rim = 0.6f, shadow = 0 };
+        public static readonly Look Knob = new Look { top = C("#17181C", 0.62f), bottom = C("#17181C", 0.62f), rimTop = C("#17181C", 0.62f), rimBottom = C("#17181C", 0.62f), rim = 0.6f, shadow = 0 };
+        public static readonly Look Phone = new Look { top = C("#23283F", 1f), bottom = C("#0C0D13", 1f), rimTop = C("#4A4C55", 1f), rimBottom = C("#2B2C33", 1f), rim = 7f, shadow = 40 };
+        public static readonly Look Tile = new Look { top = C("#FFFFFF", 0.1f), bottom = C("#FFFFFF", 0.1f), rimTop = C("#FFFFFF", 0.1f), rimBottom = C("#FFFFFF", 0.1f), rim = 0.6f, shadow = 0 };
+        public static readonly Look Main = new Look { top = C("#FFC53D", 1f), bottom = C("#F5A81C", 1f), rimTop = C("#FFC53D", 1f), rimBottom = C("#F5A81C", 1f), rim = 0.6f, shadow = 0 };
+        public static readonly Look Call = new Look { top = C("#34C759", 1f), bottom = C("#34C759", 1f), rimTop = C("#34C759", 1f), rimBottom = C("#34C759", 1f), rim = 0.6f, shadow = 0 };
 
         const int Corner = 12, Points = Corner * 4;
         static readonly Vector2[] round = MakeRound();
@@ -63,6 +62,9 @@ namespace SheruBhai
             };
             return element;
         }
+
+        /// <summary>One bright colour, for the apps on the phone.</summary>
+        public static Look Paint(string light, string dark) => new Look { top = C(light, 1), bottom = C(dark, 1), rimTop = C(light, 1), rimBottom = C(dark, 1), rim = .6f };
 
         public static T Wear<T>(this T element, Look look) where T : VisualElement => element.Wear(() => look);
 
@@ -119,37 +121,6 @@ namespace SheruBhai
             Join(4, 5);
             Join(1, 2);
             Join(2, 3);
-            Send(c, v, n);
-        }
-
-        /// <summary>A round gauge line. Angles are in degrees from the top, clockwise.</summary>
-        public static void Arc(MeshGenerationContext c, Vector2 centre, float radius, float width, float from, float to, Color start, Color end)
-        {
-            if (Mathf.Abs(to - from) < .5f) return;
-            int steps = Mathf.Clamp(Mathf.CeilToInt(Mathf.Abs(to - from) / 6), 1, Points - 1), v = 0, n = 0;
-            for (int i = 0; i <= steps; i++)
-            {
-                float t = i / (float)steps, a = Mathf.Lerp(from, to, t) * Mathf.Deg2Rad;
-                var way = new Vector2(Mathf.Sin(a), -Mathf.Cos(a));
-                var color = Color.Lerp(start, end, t);
-                var clear = color;
-                clear.a = 0;
-                vertices[v++] = At(centre + way * (radius + width / 2 + 1), clear);
-                vertices[v++] = At(centre + way * (radius + width / 2), color);
-                vertices[v++] = At(centre + way * (radius - width / 2), color);
-                vertices[v++] = At(centre + way * (radius - width / 2 - 1), clear);
-                if (i == 0) continue;
-                for (int k = 0; k < 3; k++)
-                {
-                    int a0 = v - 8 + k, a1 = v - 4 + k;
-                    indices[n++] = (ushort)a0;
-                    indices[n++] = (ushort)a1;
-                    indices[n++] = (ushort)(a1 + 1);
-                    indices[n++] = (ushort)a0;
-                    indices[n++] = (ushort)(a1 + 1);
-                    indices[n++] = (ushort)(a0 + 1);
-                }
-            }
             Send(c, v, n);
         }
 

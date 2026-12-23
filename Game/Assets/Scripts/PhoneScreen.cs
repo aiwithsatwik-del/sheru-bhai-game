@@ -80,29 +80,27 @@ namespace SheruBhai
         {
             screen.Clear();
             title.text = Texts.Get(word);
-            body.EnableInClassList("narrow", word == "dialer");
             callEnds = 0;
             calling = null;
         }
 
         void Home()
         {
-            Page("phone");
-            var crown = Icons.Find("crown");
-            if (crown != null) Hud.Box("crown", screen).style.backgroundImage = crown;
+            Page("");
+            title.text = System.DateTime.Now.ToString("h:mm");
             Hud.Words("Sheru Bhai", "home-title", screen);
             var grid = Hud.Box("apps", screen);
-            App(grid, "dialer", "phone", Dialer);
-            App(grid, "map", "map", Map);
-            App(grid, "garage", "garage", Garage);
-            App(grid, "camera", "camera", null);
-            App(grid, "music", "music", null);
-            App(grid, "messages", "messages", null);
-            App(grid, "settings", "settings", Settings);
-            App(grid, "quests", "quest", null);
+            App(grid, "dialer", "#5BE37D", "#1FA84A", Dialer);
+            App(grid, "map", "#5AB8FF", "#1C74E0", Map);
+            App(grid, "garage", "#FFB347", "#F07B12", Garage);
+            App(grid, "quests", "#C08BFF", "#7A3FE0", null);
+            App(grid, "messages", "#6FE8C8", "#15A583", null);
+            App(grid, "music", "#FF7FA6", "#E22E63", null);
+            App(grid, "camera", "#A9AEBB", "#646A78", null);
+            App(grid, "settings", "#8C93A3", "#4A505E", Settings);
         }
 
-        void App(VisualElement grid, string name, string icon, System.Action open)
+        void App(VisualElement grid, string name, string light, string dark, System.Action open)
         {
             var b = new Button(() =>
             {
@@ -110,10 +108,9 @@ namespace SheruBhai
                 else hud.Toast(Texts.Get("soon"));
             });
             b.AddToClassList("app");
-            if (name == "dialer") b.AddToClassList("app-main");
             if (open == null) b.AddToClassList("app-locked");
-            var picture = Icons.Find(icon);
-            var tile = Hud.Box("app-tile", b).Wear(name == "dialer" ? Skin.Gold : Skin.Tile);
+            var picture = Icons.Find("app_" + name);
+            var tile = Hud.Box("app-tile", b).Wear(Skin.Paint(light, dark));
             if (picture != null) Hud.Box("app-icon", tile).style.backgroundImage = picture;
             else Hud.Words(Texts.Get(name).Substring(0, 1), "app-letter", tile);
             Hud.Words(Texts.Get(name), "app-name", b);
@@ -137,7 +134,7 @@ namespace SheruBhai
             }
             foreach (var v in Vehicle.All) Pin(v is Bike ? "pin-bike" : "pin-car", v.transform.position);
             var me = Pin("pin-me", game.player.transform.position);
-            var mine = Icons.Find("crown");
+            var mine = Icons.Find("pin_home");
             if (mine != null) me.style.backgroundImage = mine;
             var goal = Pin("pin-goal", hud.Goal ?? Vector3.zero);
             goal.style.display = hud.Goal.HasValue ? DisplayStyle.Flex : DisplayStyle.None;
@@ -167,7 +164,7 @@ namespace SheruBhai
             var b = new Button(press) { text = Texts.Get(word) };
             b.AddToClassList("tab");
             if (main) b.AddToClassList("tab-on");
-            b.Wear(main ? Skin.Gold : Skin.Tile);
+            b.Wear(main ? Skin.Main : Skin.Tile);
             parent.Add(b);
         }
 
@@ -203,7 +200,7 @@ namespace SheruBhai
             var b = new Button(open) { text = Texts.Get(word) };
             b.AddToClassList("tab");
             if (on) b.AddToClassList("tab-on");
-            b.Wear(on ? Skin.Gold : Skin.Tile);
+            b.Wear(on ? Skin.Main : Skin.Tile);
             tabs.Add(b);
         }
 
@@ -225,7 +222,7 @@ namespace SheruBhai
             call.AddToClassList("key");
             call.AddToClassList("call");
             call.Wear(Skin.Call);
-            Picture(call, "phone", "✓");
+            Picture(call, "app_dialer", "✓");
             keys.Add(call);
         }
 
@@ -313,16 +310,9 @@ namespace SheruBhai
             if (shown == 0) Hud.Words(Texts.Get("none"), "empty", list);
         }
 
-        void Settings()
+        public void Settings()
         {
             Page("settings");
-            Option("language", Texts.Telugu ? "తెలుగు" : "English", () =>
-            {
-                Texts.Telugu = !Texts.Telugu;
-                PlayerPrefs.SetInt("telugu", Texts.Telugu ? 1 : 0);
-                Close();
-                hud.Build();
-            });
             string[] levels = { "low", "medium", "high" };
             int now = Mathf.Clamp(QualitySettings.GetQualityLevel(), 0, 2);
             Option("quality", Texts.Get(levels[now]), () =>
@@ -340,6 +330,16 @@ namespace SheruBhai
                 PlayerPrefs.SetFloat("look", GameInput.LookSpeed);
                 Settings();
             });
+            if (!Application.isMobilePlatform)
+            {
+                Option("controls", Texts.Get(RoundButton.ShowKeys ? "yes" : "no"), () =>
+                {
+                    PlayerPrefs.SetInt("keys", RoundButton.ShowKeys ? 0 : 1);
+                    Close();
+                    hud.Build();
+                });
+                Option("quit", "", Application.Quit);
+            }
             Option("counter", Texts.Get(hud.Stats.Visible ? "yes" : "no"), () =>
             {
                 hud.Stats.Visible = !hud.Stats.Visible;

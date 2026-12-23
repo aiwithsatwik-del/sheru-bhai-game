@@ -68,7 +68,7 @@ namespace SheruBhai.EditorTools
         void OnPreprocessTexture()
         {
             var t = (TextureImporter)assetImporter;
-            if (assetPath.Contains("/Resources/Icons/"))
+            if (assetPath.Contains("/Resources/Icons/") || assetPath.Contains("/Resources/Hud/"))
             {
                 t.alphaIsTransparency = true;
                 t.mipmapEnabled = true;

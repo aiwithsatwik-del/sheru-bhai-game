@@ -937,7 +937,7 @@ namespace SheruBhai.EditorTools
             var hud = o.AddComponent<Hud>();
             hud.mapPicture = picture;
             hud.mapArea = MapArea;
-            hud.font = AssetDatabase.LoadAssetAtPath<Font>("Assets/UI/Fonts/BalooTammudu2.ttf");
+            hud.font = AssetDatabase.LoadAssetAtPath<Font>("Assets/UI/Fonts/BarlowCondensed-SemiBold.ttf");
         }
 
         static TextAsset CopyText(string from, string name)
