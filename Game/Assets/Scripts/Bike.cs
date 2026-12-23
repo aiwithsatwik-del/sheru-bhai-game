@@ -1,0 +1,121 @@
+using UnityEngine;
+
+namespace SheruBhai
+{
+    /// <summary>
+    /// Arcade bike. It cannot fall over by accident: the game holds it up, and the lean, wheelie and stoppie
+    /// are drawn on the visible part. Works well with thumbs on a small phone.
+    /// </summary>
+    public class Bike : Vehicle
+    {
+        public Transform visible;            // everything that leans
+        public float wheelBase = 1.4f;
+        public LayerMask ground = ~0;
+
+        float lean, wheelie, wheelieSpeed, heading, airTime;
+        Vector3 up = Vector3.up;
+        Quaternion forkRest = Quaternion.identity;
+        public Transform fork;
+
+        public float WheelieAngle => wheelie;
+
+        protected override void Awake()
+        {
+            base.Awake();
+            rb.mass = 260;
+            rb.constraints = RigidbodyConstraints.FreezeRotation;
+            heading = transform.eulerAngles.y;
+            if (fork != null) forkRest = fork.localRotation;
+        }
+
+        protected override float SteerAngle => 22;
+
+        public override void StartDriving(Player p)
+        {
+            base.StartDriving(p);
+            heading = transform.eulerAngles.y;
+        }
+
+        void FixedUpdate()
+        {
+            float dt = Time.fixedDeltaTime;
+            heading = Mathf.Abs(Mathf.DeltaAngle(heading, transform.eulerAngles.y)) > 45 ? transform.eulerAngles.y : heading;
+            var flat = Quaternion.Euler(0, heading, 0);
+            var middle = transform.position + Vector3.up * .6f;
+            const float reach = 1.05f;
+            bool front = Physics.Raycast(middle + flat * Vector3.forward * wheelBase * .5f, Vector3.down, out var a, reach, ground, QueryTriggerInteraction.Ignore);
+            bool rear = Physics.Raycast(middle - flat * Vector3.forward * wheelBase * .5f, Vector3.down, out var b, reach, ground, QueryTriggerInteraction.Ignore);
+            Grounded = front || rear;
+
+            var wantUp = Vector3.up;
+            if (front && rear)
+            {
+                var along = (a.point - b.point).normalized;
+                wantUp = Vector3.Cross(along, flat * Vector3.right);
+            }
+            up = Vector3.Slerp(up, wantUp, 1 - Mathf.Exp(-(Grounded ? 14 : 2) * dt));
+
+            var velocity = rb.linearVelocity;
+            var forward = Vector3.ProjectOnPlane(flat * Vector3.forward, up).normalized;
+            Speed = Vector3.Dot(velocity, forward);
+            steer = Mathf.MoveTowards(steer, SteerInput, dt * 4.5f);
+
+            // Turning: sharp when slow, wide when fast
+            float turn = steer * Mathf.Lerp(115, 42, Mathf.InverseLerp(5, 45, Mathf.Abs(Speed))) * Mathf.Clamp01(Mathf.Abs(Speed) / 4) * Mathf.Sign(Speed);
+            if (Handbrake && driver != null && Speed > 5) turn *= 1.6f;
+            if (!Grounded) turn *= .5f;
+            heading += turn * dt;
+
+            if (Grounded)
+            {
+                airTime = 0;
+                float push = 0;
+                if (Gas > 0 && Speed < Top) push = Pull * (1 - Mathf.Clamp01(Speed / Top) * .7f);
+                if (Brake > 0) push = Speed > .8f ? -17 : Speed > -3 ? -4 : 0;
+                if (driver == null) push = -Mathf.Clamp(Speed * 6, -12, 12);
+                else if (Handbrake) push -= Mathf.Clamp(Speed * 3, -9, 9);
+                else if (Gas == 0 && Brake == 0) push -= Mathf.Clamp(Speed, -1, 1) * 1.6f;
+                forward = Vector3.ProjectOnPlane(Quaternion.Euler(0, heading, 0) * Vector3.forward, up).normalized;
+                float slip = Handbrake && driver != null ? 2.2f : 11;
+                var sideways = Vector3.ProjectOnPlane(velocity, up) - forward * Speed;
+                velocity -= sideways * (1 - Mathf.Exp(-slip * dt));
+                velocity += forward * push * dt;
+                rb.linearVelocity = velocity;
+            }
+            else airTime += dt;
+
+            Lean(dt);
+            rb.MoveRotation(Quaternion.LookRotation(Vector3.ProjectOnPlane(Quaternion.Euler(0, heading, 0) * Vector3.forward, up), up));
+        }
+
+        void Lean(float dt)
+        {
+            float want = -steer * Mathf.Clamp01(Mathf.Abs(Speed) / 14) * 38;
+            if (driver == null) want = 9;                    // rests on its stand
+            lean = Mathf.Lerp(lean, want, 1 - Mathf.Exp(-7 * dt));
+
+            // Wheelie lifts the front, leaning forward lifts the back while braking
+            float pull = 0;
+            if (driver != null && GameInput.Wheelie && Speed > 3) pull = Gas > 0 ? 150 : 70;
+            if (driver != null && GameInput.LeanForward && Speed > 3 && (Brake > 0 || !Grounded)) pull = -130;
+            wheelieSpeed += (pull - wheelie * 3.2f) * dt;
+            wheelieSpeed *= Mathf.Exp(-3.5f * dt);
+            wheelie += wheelieSpeed * dt * 3;
+            if (pull == 0 && Grounded) wheelie = Mathf.MoveTowards(wheelie, 0, 60 * dt);
+            wheelie = Mathf.Clamp(wheelie, -32, 58);
+        }
+
+        protected override void Update()
+        {
+            base.Update();
+            if (fork != null) fork.localRotation = Quaternion.Euler(0, steer * SteerAngle * .6f, 0) * forkRest;
+            if (visible == null) return;
+            // The bike turns around the wheel that stays on the ground
+            float pivotZ = wheelie > 0 ? -wheelBase * .5f : wheelBase * .5f;
+            var tilt = Quaternion.Euler(-wheelie, 0, lean);
+            var pivot = new Vector3(0, 0, pivotZ);
+            visible.localRotation = tilt;
+            visible.localPosition = pivot - Quaternion.Euler(-wheelie, 0, 0) * pivot;
+        }
+    }
+}

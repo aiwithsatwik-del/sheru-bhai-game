@@ -1,0 +1,154 @@
+"""Turns finished models into Unity FBX files in Game/Assets/Art.
+
+Usage: python Tools/to_unity.py [name ...]      (no names = every model that is ready)
+
+Static models: all parts of one distance are joined into one mesh, NAME_LOD0/1/2.
+Unity makes the distance switching from those names. Characters are copied from Art/Rig.
+Needs: pip install bpy numpy pillow
+"""
+import os
+import shutil
+import sys
+
+import bpy
+import numpy as np
+from PIL import Image
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, "Game", "Assets", "Art")
+STATIC = {  # name: folder, and parts that must stay separate because they move
+    "mansion": ("Art/Kits/mansion", ()),
+    "gate_lion": ("Art/Kits/gate_lion", ("gate_leaf",)),
+    "wall_piece": ("Art/Kits/wall_piece", ()),
+    "fountain": ("Art/Models/fountain", ()),
+    "palm": ("Art/Models/palm", ()),
+    "bike_sport": ("Art/Models/bike_sport", ("wheel", "fork", "handle")),
+    "car_gold_sport": ("Art/Models/car_gold_sport", ("wheel", "door", "steer")),
+}
+CHARACTERS = {
+    "sheru": ("Art/Rig/sheru_rigged.fbx", "Art/Models/sheru/maps",
+              {"basecolor": "sheru_basecolor.png", "normal": "sheru_normal.png", "orm": "sheru_orm.png"}),
+    "gorilla_bodyguard": ("Art/Rig/gorilla_bodyguard_rigged.fbx", "Art/Kits/gorilla_bodyguard",
+                          {"basecolor": "gorilla_bodyguard_basecolor.png", "normal": "gorilla_bodyguard_normal.png",
+                           "orm": "gorilla_bodyguard_orm.png"}),
+}
+
+SURFACES = ["tex_stone", "tex_marble", "tex_gold", "tex_glass", "tex_wood", "tex_black_metal", "tex_hedge",
+            "cream_stone/tex_cream_stone", "road/tex_road", "grass/tex_grass", "sand/tex_sand"]
+
+
+def mask(path, metallic, ao, roughness):
+    """One picture for Unity: red is metallic, green is shadow, alpha is smoothness."""
+    full = np.full_like(ao, 255)
+    Image.fromarray(np.dstack([metallic, ao, full * 0, 255 - roughness])).save(path)
+
+
+def surfaces():
+    os.makedirs(os.path.join(OUT, "Textures"), exist_ok=True)
+    for s in SURFACES:
+        start, name = os.path.join(ROOT, "Art/Textures", s), os.path.basename(s)
+        def grey(kind):
+            return np.asarray(Image.open(f"{start}_{kind}.png").convert("L").resize((512, 512), Image.BOX))
+        shutil.copy2(start + "_basecolor.png", os.path.join(OUT, "Textures", name + "_basecolor.png"))
+        normal = Image.open(start + "_normal.png").convert("RGB")
+        if "stone" not in name:
+            normal = normal.resize((512, 512), Image.BOX)
+        normal.save(os.path.join(OUT, "Textures", name + "_normal.png"))
+        mask(os.path.join(OUT, "Textures", name + "_mask.png"), grey("metallic"), grey("ao"), grey("roughness"))
+        print("surface", name)
+
+
+def join(objects, name):
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in objects:
+        o.data = o.data.copy()
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = objects[0]
+    bpy.ops.object.parent_clear(type="CLEAR_KEEP_TRANSFORM")
+    if len(objects) > 1:
+        bpy.ops.object.join()
+    o = bpy.context.view_layer.objects.active
+    o.name = o.data.name = name
+    return o
+
+
+def static(name, folder, moving):
+    files = [os.path.join(ROOT, folder, f"{name}_lod{i}.glb") for i in range(3)]
+    files = [f for f in files if os.path.exists(f)]
+    if not files:
+        one = os.path.join(ROOT, folder, name + ".glb")
+        files = [one] if os.path.exists(one) else []
+    if not files:
+        print("not ready:", name)
+        return
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    counts, order = [], {}
+    for lod, f in enumerate(files):
+        before = set(bpy.data.objects)
+        bpy.ops.import_scene.gltf(filepath=f)
+        parts = [o for o in bpy.data.objects if o not in before and o.type == "MESH"]
+        for o in parts:                                         # material names repeat for each distance
+            for s in o.material_slots:
+                if s.material and s.material.name[-4:-3] == ".":
+                    s.material = bpy.data.materials[s.material.name[:-4]]
+        groups, seen = {}, {}
+        for o in parts:
+            key = next((m for m in moving if m in o.name.lower()), None)
+            part = o.name if key else name
+            if key and lod:                                     # Blender renames repeats, so match by order
+                part = order[key][seen.setdefault(key, 0)]
+                seen[key] += 1
+            elif key:
+                part = o.name.replace(".", "_")
+                order.setdefault(key, []).append(part)
+            groups.setdefault(part, []).append(o)
+        total = 0
+        for part, obs in groups.items():
+            keep = part != name
+            o = obs[0] if keep else join(obs, f"{part}_LOD{lod}")
+            if keep:
+                o.data = o.data.copy()
+                o.name = o.data.name = f"{part}_LOD{lod}"
+            o.data.calc_loop_triangles()
+            total += len(o.data.loop_triangles)
+        counts.append(total)
+    os.makedirs(os.path.join(OUT, name), exist_ok=True)
+    bpy.ops.object.select_all(action="SELECT")
+    bpy.ops.export_scene.fbx(filepath=os.path.join(OUT, name, name + ".fbx"), use_selection=True, object_types={"MESH"},
+                             apply_scale_options="FBX_SCALE_ALL", axis_forward="-Z", axis_up="Y", bake_space_transform=True,
+                             use_mesh_modifiers=True, mesh_smooth_type="FACE", use_tspace=False, path_mode="STRIP", bake_anim=False)
+    print(name, counts, sorted(m.name for m in bpy.data.materials if m.users))
+
+
+def character(name, fbx, maps, files):
+    os.makedirs(os.path.join(OUT, name), exist_ok=True)
+    shutil.copy2(os.path.join(ROOT, fbx), os.path.join(OUT, name, name + ".fbx"))
+    for kind, f in files.items():
+        if kind != "orm":
+            shutil.copy2(os.path.join(ROOT, maps, f), os.path.join(OUT, name, f"{name}_{kind}.png"))
+            continue
+        ao, roughness, metallic = np.moveaxis(np.asarray(Image.open(os.path.join(ROOT, maps, f)).convert("RGB")), 2, 0)
+        mask(os.path.join(OUT, name, name + "_mask.png"), metallic, ao, roughness)
+    print(name, "copied")
+
+
+def main():
+    want = sys.argv[1:] or [*STATIC, *CHARACTERS]
+    for n in want:
+        if n in STATIC:
+            static(n, *STATIC[n])
+        else:
+            character(n, *CHARACTERS[n])
+    if not sys.argv[1:]:
+        surfaces()
+        clips = os.path.join(ROOT, "Art", "Animations")
+        os.makedirs(os.path.join(OUT, "Animations"), exist_ok=True)
+        for f in sorted(os.listdir(clips)):
+            if f.endswith((".fbx", ".csv")):
+                shutil.copy2(os.path.join(clips, f), os.path.join(OUT, "Animations", f))
+                print("clip", f)
+        for f in ("lion_40", "lion_100", "lion_350", "lion_1200"):
+            shutil.copy2(os.path.join(ROOT, "Art/Kits/mansion", f + "_normal.png"), os.path.join(OUT, "mansion", f + "_normal.png"))
+
+
+main()

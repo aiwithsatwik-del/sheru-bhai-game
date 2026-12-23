@@ -1,0 +1,11 @@
+clip,last_frame,seconds,loop,speed_mps,events,bake_check
+idle,84,2.8,yes,0,,loop gap 0.00 mm at Chest | lowest toe bone: 0.030 m at frame 21 (standing is about 0.030 m) | bake error 0.01 mm
+walk,34,1.1333,yes,1.22,L0 R17,loop gap 0.00 mm at UpperChest | lowest toe bone: 0.030 m at frame 5 (standing is about 0.030 m) | bake error 0.01 mm
+sprint,18,0.6,yes,4.3,L0 R9,loop gap 0.00 mm at UpperChest | lowest toe bone: 0.030 m at frame 3 (standing is about 0.030 m) | bake error 0.01 mm
+idle_look_around,148,4.9333,yes,0,,loop gap 0.00 mm at Chest | lowest toe bone: 0.030 m at frame 35 (standing is about 0.030 m) | bake error 0.01 mm
+run,22,0.7333,yes,2.8,L0 R11,loop gap 0.00 mm at UpperChest | lowest toe bone: 0.030 m at frame 15 (standing is about 0.030 m) | bake error 0.01 mm
+jump_start,17,0.5667,no,0,launch 14,lowest toe bone: 0.030 m at frame 7 (standing is about 0.030 m) | bake error 0.01 mm
+jump_air,16,0.5333,yes,0,,loop gap 0.00 mm at Spine | lowest toe bone: 0.142 m at frame 0 (standing is about 0.030 m) | bake error 0.00 mm
+jump_land,19,0.6333,no,0,land 5,lowest toe bone: 0.030 m at frame 10 (standing is about 0.030 m) | bake error 0.01 mm
+turn_left,24,0.8,no,0,L12 R24,lowest toe bone: 0.030 m at frame 18 (standing is about 0.030 m) | bake error 0.01 mm
+turn_right,24,0.8,no,0,R12 L24,lowest toe bone: 0.030 m at frame 8 (standing is about 0.030 m) | bake error 0.01 mm

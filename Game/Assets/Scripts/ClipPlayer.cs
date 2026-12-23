@@ -1,0 +1,112 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Animations;
+using UnityEngine.Playables;
+
+namespace SheruBhai
+{
+    /// <summary>
+    /// Plays animation clips by name and blends between them. A new clip only has to be in the list, so
+    /// there is no controller to edit. Clip names leave out the character: "idle", "walk", "bike_ride".
+    /// </summary>
+    [RequireComponent(typeof(Animator))]
+    public class ClipPlayer : MonoBehaviour
+    {
+        public AnimationClip[] clips;
+
+        class Track
+        {
+            public AnimationClip clip;
+            public AnimationClipPlayable playable;
+            public int input;
+            public float weight;
+        }
+
+        readonly Dictionary<string, Track> tracks = new Dictionary<string, Track>();
+        PlayableGraph graph;
+        AnimationMixerPlayable mixer;
+        Track current;
+        float fade = .2f;
+
+        public string Playing { get; private set; } = "";
+        public bool Has(string clip) => tracks.ContainsKey(clip);
+        public bool Finished => current == null || !current.clip.isLooping && current.playable.GetTime() >= current.clip.length - .05f;
+
+        void Awake()
+        {
+            var animator = GetComponent<Animator>();
+            animator.applyRootMotion = false;
+            animator.cullingMode = AnimatorCullingMode.CullCompletely;
+            graph = PlayableGraph.Create(name);
+            mixer = AnimationMixerPlayable.Create(graph, clips?.Length ?? 0);
+            AnimationPlayableOutput.Create(graph, "pose", animator).SetSourcePlayable(mixer);
+            for (int i = 0; clips != null && i < clips.Length; i++)
+            {
+                if (clips[i] == null) continue;
+                var p = AnimationClipPlayable.Create(graph, clips[i]);
+                graph.Connect(p, 0, mixer, i);
+                tracks[ShortName(clips[i].name)] = new Track { clip = clips[i], playable = p, input = i };
+            }
+            if (tracks.Count > 0) graph.Play();
+        }
+
+        void OnDestroy()
+        {
+            if (graph.IsValid()) graph.Destroy();
+        }
+
+        /// <summary>"sheru_walk" becomes "walk".</summary>
+        public static string ShortName(string clip)
+        {
+            int cut = clip.IndexOf('_');
+            return cut < 0 ? clip : clip.Substring(cut + 1);
+        }
+
+        /// <summary>Plays the first clip in the list that exists. Returns false if none of them do.</summary>
+        public bool Play(float fadeTime, params string[] names)
+        {
+            foreach (var n in names)
+            {
+                if (!tracks.TryGetValue(n, out var t)) continue;
+                Playing = n;
+                if (t == current) return true;
+                if (t.weight < .01f || !t.clip.isLooping) t.playable.SetTime(0);
+                current = t;
+                fade = Mathf.Max(.01f, fadeTime);
+                return true;
+            }
+            return false;
+        }
+
+        /// <summary>Starts a clip again even if it is already playing.</summary>
+        public bool Restart(float fadeTime, params string[] names)
+        {
+            if (!Play(fadeTime, names)) return false;
+            current.playable.SetTime(0);
+            return true;
+        }
+
+        /// <summary>Starts partway through, if this is the clip that is playing.</summary>
+        public void SkipTo(string clip, float seconds)
+        {
+            if (Playing == clip) current.playable.SetTime(seconds);
+        }
+
+        public void SetSpeed(float speed)
+        {
+            if (current != null) current.playable.SetSpeed(speed);
+        }
+
+        void Update()
+        {
+            if (current == null) return;
+            float sum = 0;
+            foreach (var t in tracks.Values)
+            {
+                t.weight = Mathf.MoveTowards(t.weight, t == current ? 1 : 0, Time.deltaTime / fade);
+                sum += t.weight;
+            }
+            foreach (var t in tracks.Values) mixer.SetInputWeight(t.input, t.weight / Mathf.Max(sum, .0001f));
+        }
+    }
+}

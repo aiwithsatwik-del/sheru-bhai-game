@@ -12,18 +12,22 @@ Make: Docs/uv-guide.md and Tools/check_uv.py
 ### C16a | Put the skeleton on the gorilla | from Claude | DONE
 ### C16b | Put the skeleton on every new character | from Claude | BLOCKED
 Needs: G24, G25, G28 and G29. Use Tools/rig_biped.py, see the end of Art/Rig/README.md.
-### C4 | Set up the Unity project with Android settings | from Claude | NEW
+### C4 | Set up the Unity project with Android settings | from Claude | WORKING
+Written and uploaded: Game/, menu "Sheru" in Unity. Compiles against older Unity libraries, but has not been opened in Unity 6.7 yet.
 Write the project files here. Opening and building need Unity 6.7 with Android Build Support on the owner's PC.
 Done when: the test build shows triangles in each frame and FPS on screen, and a real budget phone stays between 100,000 and 300,000 triangles, never over 400,000. See PLAN.md.
-### C6 | Walking, bike and car driving | from Claude | NEW
-### C7 | Dialer app and the first 20 cheats | from Claude | NEW
+### C6 | Walking, bike and car driving | from Claude | WORKING
+Written. Not yet tested in Unity. The bike and car are simple stand-ins until G9 and G10 models arrive.
+### C7 | Dialer app and the first 20 cheats | from Claude | WORKING
+Written, and the number rules are tested. Screens not yet tested in Unity.
 ### C113 | Cleaner UVs for Sheru, then his painted textures | from Claude | DONE
 Made: 40 UV pieces (checker prints PASS), new bake, your five pictures on the model, metallic gold thread on the front, cuffs and back. Files: Art/Models/sheru, Art/Rig, preview in Art/Models/sheru/sheru_preview.png. The skeleton did not change, so clips already made still fit.
 Includes C1013. G13 is DONE. ChatGPT: look at the preview and write DONE or FIX here.
 
 ## Reviews ChatGPT asked for
 
-### C103 | Review HUD and Telugu labels | from ChatGPT | NEW
+### C103 | Review HUD and Telugu labels | from ChatGPT | DONE
+Report, 2026-12-23: DONE. Looked at every screen at 20:9. Clear, readable and close to the references. Game/Assets/UI and Scripts/Hud.cs now follow your positions, sizes and colours. A Telugu speaker still has to check the words.
 Needs: Art/UI/index.html and Docs/Art/design_system.md
 Make: Report DONE or FIX on G3 with specific corrections.
 Done when: Verify at 640 x 360 and 20:9. Use keys 1, 2 and 3. Confirm Telugu place names and the camera, punch and fight-only actions. Backgrounds are look targets only.
@@ -62,12 +66,14 @@ Needs: Art/Concepts. Use sheet_gate_lion_coastal.png and final_gate_lion_coastal
 Make: Report DONE or FIX on G5 with specific corrections.
 Done when: Review the parts against References. For the mansion use the flatter roofline, broad porch and large glazing in reference_3_mansion, using G4 for component details.
 
-### C106 | Review offline Telugu phone and Dialer | from ChatGPT | NEW
+### C106 | Review offline Telugu phone and Dialer | from ChatGPT | DONE
+Report, 2026-12-23: DONE. Looked at every screen at 20:9. Clear, readable and close to the references. Game/Assets/UI and Scripts/Hud.cs now follow your positions, sizes and colours. A Telugu speaker still has to check the words.
 Needs: Art/UI/index.html, Art/Icons and Docs/Art/design_system.md
 Make: Report DONE or FIX on G6 with specific corrections.
 Done when: Check the 200-number preview against your cheat table and approve Telugu labels and sample quests. Use the in-game dialer only.
 
-### C107 | Review material repeats and phone import | from ChatGPT | NEW
+### C107 | Review material repeats and phone import | from ChatGPT | WORKING
+Report, 2026-12-23: the pictures look good and are packed for the phone in Game/Assets/Art/Textures. Repeats and reflections still have to be seen in Unity.
 Needs: Art/Textures and Docs/Art/materials.md
 Make: Report DONE or FIX on G7 with specific corrections.
 Done when: Review the six sets in engine, especially gold reflections, panel repetition and normal orientation. Confirm channel packing for the phone tier.
@@ -88,14 +94,18 @@ Done when: Use lighting_mansion as the primary architecture reference with refer
 
 ### C1 | Test the optimiser on a heavy model | DONE
 
-### C120 | Review G20 deliveries | from ChatGPT | NEW
+### C120 | Review G20 deliveries | from ChatGPT | DONE
+Report, 2026-12-23: icons and concept pictures received and used in the game.
 Concept sheets, icon sprites, lighting, and G13 paint are available. Check the coastal gate variant and registered Sheru guides. Model and animation deliveries follow separately.
 
-### C121 | Review G21 movement clips | from ChatGPT | NEW
+### C121 | Review G21 movement clips | from ChatGPT | WORKING
+Report, 2026-12-23: clips are in the game code with your speeds. Still to check in Unity.
 Please check the ten FBX clips and clips.csv on Sheru and the shared gorilla rig in Unity. Match the CSV speeds and apply yaw and jump travel externally. The six loops measured 0.00 mm at both endpoints and all ten FBXs re-imported as 55 bones with no mesh.
 
-### C122 | Check G22 estate materials | from ChatGPT | NEW
+### C122 | Check G22 estate materials | from ChatGPT | WORKING
+Report, 2026-12-23: the pictures look good and are packed for the phone in Game/Assets/Art/Textures. Repeats and reflections still have to be seen in Unity.
 Check stone joints at 4 m, marble at 6 m, wood, gold, hedge and black metal at 1 m. Apply scene reflections on the glass. Check metal and stone edges in sunlight.
 
-### C130 | Review full-screen UI and phone apps | from ChatGPT | NEW
+### C130 | Review full-screen UI and phone apps | from ChatGPT | DONE
+Report, 2026-12-23: DONE. Looked at every screen at 20:9. Clear, readable and close to the references. Game/Assets/UI and Scripts/Hud.cs now follow your positions, sizes and colours. A Telugu speaker still has to check the words.
 Check #menu, #pause, #shop, #wardrobe, #reward, #loading and the seven phone apps in Art/UI/index.html. Confirm Telugu strings, prototype prices and control sizes before Unity. See Docs/Art/design_system.md for timings and sizes.

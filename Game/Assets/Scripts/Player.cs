@@ -1,0 +1,235 @@
+using UnityEngine;
+
+namespace SheruBhai
+{
+    /// <summary>Sheru on foot: walk, run, jump, dance, roar, and getting on and off vehicles.</summary>
+    [RequireComponent(typeof(CharacterController))]
+    public class Player : MonoBehaviour
+    {
+        public Transform model;
+        public ClipPlayer clips;
+        public FollowCamera follow;
+        public float walkSpeed = 1.5f, runSpeed = 4.9f, jumpHeight = 1.3f;
+
+        // Changed by cheats
+        [System.NonSerialized] public float runBoost = 1, jumpBoost = 1;
+
+        const float JumpPush = .38f;       // the clip crouches first, but a phone game has to jump at once
+
+        CharacterController body;
+        Vector3 velocity;
+        float speed, turnSpeed, lastGround, actionUntil, nextLookAround, standUp;
+        bool wasGrounded = true;
+        Vector3 safePlace;
+        Vehicle vehicle;
+
+        public Vehicle Vehicle => vehicle;
+        public Vehicle Nearby { get; private set; }
+        public float Size { get; private set; } = 1;
+        public float Health { get; private set; } = 100;
+        public bool OnGround => body.isGrounded;
+
+        void Awake()
+        {
+            body = GetComponent<CharacterController>();
+            safePlace = transform.position;
+        }
+
+        void Start() => follow.Follow(transform, this);
+
+        public void SetSize(float size)
+        {
+            Size = size;
+            transform.localScale = Vector3.one * size;
+            if (vehicle == null) Teleport(transform.position + Vector3.up * .2f, transform.rotation);
+        }
+
+        public void Heal() => Health = 100;
+
+        public void Teleport(Vector3 position, Quaternion rotation)
+        {
+            body.enabled = false;
+            transform.SetPositionAndRotation(position, rotation);
+            body.enabled = vehicle == null;
+            velocity = Vector3.zero;
+        }
+
+        void Update()
+        {
+            if (vehicle != null)
+            {
+                if (GameInput.TakeUse()) GetOff();
+                GameInput.TakeJump();
+                GameInput.TakeDance();
+                GameInput.TakePunch();
+                if (GameInput.TakeRoar()) Game.Instance.Roar(transform.position);
+                return;
+            }
+            Nearby = Vehicle.Closest(transform.position, 3.2f + Size);
+            if (GameInput.TakeUse() && Nearby != null)
+            {
+                GetOn(Nearby);
+                return;
+            }
+            Walk();
+            StayInWorld();
+        }
+
+        void Walk()
+        {
+            float dt = Time.deltaTime;
+            var move = GameInput.Move;
+            var forward = Quaternion.Euler(0, follow.Yaw, 0) * new Vector3(move.x, 0, move.y);
+            bool run = GameInput.Run || move.magnitude > .92f && GameInput.TouchMove != Vector2.zero;
+            float want = move.magnitude < .1f ? 0 : (run ? runSpeed * runBoost : walkSpeed) * Mathf.Sqrt(Size);
+            speed = Mathf.MoveTowards(speed, want, (want > speed ? 14 : 20) * runBoost * dt);
+
+            if (forward.sqrMagnitude > .01f)
+            {
+                float angle = Mathf.Atan2(forward.x, forward.z) * Mathf.Rad2Deg;
+                float turned = Mathf.SmoothDampAngle(transform.eulerAngles.y, angle, ref turnSpeed, .09f);
+                transform.rotation = Quaternion.Euler(0, turned, 0);
+            }
+
+            if (body.isGrounded)
+            {
+                lastGround = Time.time;
+                if (velocity.y < 0) velocity.y = -2;
+            }
+            // A jump still counts for a moment after leaving the ground, so it never feels ignored
+            if (GameInput.TakeJump() && Time.time - lastGround < .15f)
+            {
+                velocity.y = Mathf.Sqrt(2 * jumpHeight * jumpBoost * -Physics.gravity.y) * Mathf.Sqrt(Size);
+                lastGround = -1;
+                actionUntil = 0;
+                if (clips.Restart(.06f, "jump_start", "jump_air", "idle")) clips.SkipTo("jump_start", JumpPush);
+            }
+            velocity.y += Physics.gravity.y * dt;
+            var step = transform.forward * speed + Vector3.up * velocity.y;
+            body.Move(step * dt);
+
+            if (GameInput.TakeDance()) Act(6, "dance_1", "dance", "wave", "idle_look_around");
+            if (GameInput.TakeRoar())
+            {
+                Act(2, "roar", "lion_roar");
+                Game.Instance.Roar(transform.position);
+            }
+            if (GameInput.TakePunch()) Act(.6f, "punch_1", "punch");
+            Animate(want > .1f, run);
+        }
+
+        /// <summary>Plays a clip once. Walking away stops it.</summary>
+        public void Act(float seconds, params string[] names)
+        {
+            if (!body.isGrounded || !clips.Restart(.15f, names)) return;
+            actionUntil = Time.time + seconds;
+        }
+
+        void Animate(bool moving, bool running)
+        {
+            bool grounded = body.isGrounded || Time.time - lastGround < .1f;
+            if (grounded && !wasGrounded && velocity.y < -3)
+            {
+                follow.Shake(Mathf.Clamp(-velocity.y * .03f, 0, 1) * Size);
+                if (clips.Restart(.05f, "jump_land")) standUp = Time.time + .25f;
+            }
+            wasGrounded = grounded;
+            if (!grounded)
+            {
+                if (velocity.y < 0 || clips.Finished) clips.Play(.15f, "jump_air", "idle");
+                return;
+            }
+            if (moving) actionUntil = standUp = 0;
+            if (Time.time < actionUntil || Time.time < standUp) return;
+            if (moving)
+            {
+                // Feet match the ground when the clip runs at the speed it was made for
+                float pace = speed / Size;
+                bool sprint = running && pace > (ClipSpeeds.Run + ClipSpeeds.Sprint) / 2;
+                if (sprint) clips.Play(.2f, "sprint", "run", "walk");
+                else if (running && pace > ClipSpeeds.Walk * 1.3f) clips.Play(.2f, "run", "walk");
+                else clips.Play(.2f, "walk", "run");
+                float made = clips.Playing == "sprint" ? ClipSpeeds.Sprint : clips.Playing == "run" ? ClipSpeeds.Run : ClipSpeeds.Walk;
+                clips.SetSpeed(Mathf.Clamp(speed / (made * Size), .5f, 2.2f));
+                nextLookAround = Time.time + 9;
+                return;
+            }
+            if (Time.time > nextLookAround && clips.Has("idle_look_around"))
+            {
+                nextLookAround = Time.time + 14;
+                Act(4, "idle_look_around");
+                return;
+            }
+            clips.Play(.25f, "idle", "breathing");
+            clips.SetSpeed(1);
+        }
+
+        void GetOn(Vehicle v)
+        {
+            vehicle = v;
+            Nearby = null;
+            body.enabled = false;
+            speed = 0;
+            transform.SetParent(v.seat, false);
+            transform.localPosition = Vector3.zero;
+            transform.localRotation = Quaternion.identity;
+            transform.localScale = Vector3.one;
+            model.gameObject.SetActive(!v.hidesDriver);
+            if (!clips.Play(.1f, v.rideClips)) clips.Play(.1f, "idle");
+            clips.SetSpeed(1);
+            v.StartDriving(this);
+            follow.Follow(v.transform, this);
+            GameInput.Clear();
+        }
+
+        public void GetOff()
+        {
+            var v = vehicle;
+            if (v == null || Mathf.Abs(v.Speed) > 6) return;
+            vehicle = null;
+            v.StopDriving();
+            transform.SetParent(null, true);
+            model.gameObject.SetActive(true);
+            transform.localScale = Vector3.one * Size;
+            // Use the left side, or the right side if something is in the way
+            var side = -v.transform.right * v.exitDistance;
+            if (Physics.CheckSphere(v.transform.position + side + Vector3.up, .4f, ~0, QueryTriggerInteraction.Ignore)) side = -side;
+            var place = v.transform.position + side + Vector3.up * .3f;
+            Teleport(place, Quaternion.Euler(0, v.transform.eulerAngles.y, 0));
+            follow.Follow(transform, this);
+            GameInput.Clear();
+        }
+
+        void StayInWorld()
+        {
+            if (body.isGrounded && transform.position.y > .02f && Time.frameCount % 30 == 0) safePlace = transform.position;
+            if (transform.position.y < World.SeaLevel - .9f || transform.position.y < -20) Teleport(safePlace + Vector3.up * .3f, transform.rotation);
+        }
+    }
+
+    /// <summary>How fast each moving clip was animated, in metres per second. These come from clips.csv.</summary>
+    public static class ClipSpeeds
+    {
+        public static float Walk = 1.22f, Run = 2.8f, Sprint = 4.3f;
+
+        /// <summary>Reads lines such as "sheru_walk,...". The column that names speed is found from the first line.</summary>
+        public static void Read(string csv)
+        {
+            var lines = csv.Split('\n');
+            if (lines.Length < 2) return;
+            var head = lines[0].Split(',');
+            int column = System.Array.FindIndex(head, h => h.ToLowerInvariant().Contains("speed") || h.ToLowerInvariant().Contains("m/s"));
+            if (column < 0) return;
+            foreach (var line in lines)
+            {
+                var cells = line.Split(',');
+                if (cells.Length <= column || !float.TryParse(cells[column].Trim(), System.Globalization.NumberStyles.Float,
+                    System.Globalization.CultureInfo.InvariantCulture, out var value) || value <= .1f) continue;
+                var name = ClipPlayer.ShortName(cells[0].Trim().Replace(".fbx", ""));
+                if (name == "walk") Walk = value;
+                else if (name == "run") Run = value;
+                else if (name == "sprint") Sprint = value;
+            }
+        }
+    }
+}

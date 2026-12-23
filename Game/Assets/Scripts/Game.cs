@@ -1,0 +1,173 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace SheruBhai
+{
+    /// <summary>Starts everything, holds coins and cheats, and connects the player, world and screens.</summary>
+    [DefaultExecutionOrder(-100)]
+    public class Game : MonoBehaviour
+    {
+        public static Game Instance { get; private set; }
+
+        public Player player;
+        public World world;
+        public FollowCamera follow;
+        public ClipPlayer[] crowd;                 // bodyguards and others who can dance
+        public GameObject bikePrefab, carPrefab;
+        public Material goldMaterial;
+        public Transform headBone;
+        public Renderer[] sheruRenderers;
+        public TextAsset cheatList, clipTable;
+        public AudioSource voice;
+        public AudioClip roarClip;
+
+        public CheatBook Cheats { get; private set; }
+        public int Coins { get; private set; }
+        public event System.Action<int> CoinsChanged;
+
+        readonly Dictionary<Renderer, Material[]> normalLook = new Dictionary<Renderer, Material[]>();
+        readonly List<GameObject> called = new List<GameObject>();
+        float headSize = 1, slow = 1;
+        bool paused, everyoneDances;
+
+        void Awake()
+        {
+            Instance = this;
+            Application.targetFrameRate = 30;
+            QualitySettings.SetQualityLevel(PlayerPrefs.GetInt("quality", GoodQuality()), true);
+            QualitySettings.vSyncCount = 0;
+            Screen.sleepTimeout = SleepTimeout.NeverSleep;
+            Coins = PlayerPrefs.GetInt("coins", 500);
+            if (clipTable != null) ClipSpeeds.Read(clipTable.text);
+            Vehicle.SpeedCheat = 1;
+            Vehicle.EndlessBoost = false;
+            Physics.gravity = Vector3.down * 9.81f;
+            MakeCheats();
+        }
+
+        /// <summary>First choice of graphics from the phone's memory. The player can change it in Settings.</summary>
+        static int GoodQuality() => SystemInfo.systemMemorySize < 3600 ? 0 : SystemInfo.systemMemorySize < 6500 ? 1 : 2;
+
+        void Start()
+        {
+            foreach (var c in crowd) if (c != null) c.Play(0, "idle", "breathing");
+        }
+
+        void Update() => GameInput.ReadKeyboard();
+
+        void LateUpdate()
+        {
+            // Runs after the animation, so the big head is not undone each frame
+            if (headBone != null && !Mathf.Approximately(headSize, 1)) headBone.localScale = Vector3.one * headSize;
+        }
+
+        public void Pause(bool on)
+        {
+            paused = on;
+            GameInput.Clear();
+            SetTime();
+        }
+
+        void SetTime()
+        {
+            Time.timeScale = paused ? 0 : slow;
+            Time.fixedDeltaTime = .02f * Mathf.Max(slow, .1f);
+        }
+
+        public void AddCoins(int amount)
+        {
+            Coins = Mathf.Max(0, Coins + amount);
+            PlayerPrefs.SetInt("coins", Coins);
+            PlayerPrefs.Save();
+            CoinsChanged?.Invoke(Coins);
+        }
+
+        public void Roar(Vector3 from)
+        {
+            follow.Shake(1.6f);
+            if (voice != null && roarClip != null) voice.PlayOneShot(roarClip);
+        }
+
+        void MakeCheats()
+        {
+            var c = Cheats = new CheatBook();
+            c.Add("001", "Sports bike", _ => Call(bikePrefab), once: true);
+            c.Add("002", "Gold sports car", _ => Call(carPrefab), once: true);
+            c.Add("101", "Super speed", on => Vehicle.SpeedCheat = on ? 1.8f : 1);
+            c.Add("102", "Unlimited boost", on => Vehicle.EndlessBoost = on);
+            c.Add("201", "Super jump", on => player.jumpBoost = on ? 6 : 1);
+            c.Add("202", "Super run", on => player.runBoost = on ? 2.6f : 1);
+            c.Add("204", "Full health", _ => player.Heal(), once: true);
+            c.Add("301", "Giant Sheru", on => player.SetSize(on ? 3 : 1), "size");
+            c.Add("302", "Tiny Sheru", on => player.SetSize(on ? .35f : 1), "size");
+            c.Add("303", "Big head", on =>
+            {
+                headSize = on ? 2.1f : 1;
+                if (!on && headBone != null) headBone.localScale = Vector3.one;
+            });
+            c.Add("304", "Solid gold Sheru", Gold);
+            c.Add("503", "Sunset", on => world.SetMood(on ? World.Mood.Sunset : World.Mood.Day), "time");
+            c.Add("504", "Night", on => world.SetMood(on ? World.Mood.Night : World.Mood.Day), "time");
+            c.Add("508", "Low gravity", on => Physics.gravity = Vector3.down * (on ? 2.6f : 9.81f));
+            c.Add("511", "Slow motion", on =>
+            {
+                slow = on ? .35f : 1;
+                SetTime();
+            });
+            c.Add("603", "Heavy rain", world.SetRain);
+            c.Add("701", "Everyone dances", Dance);
+            c.Add("801", "Add 10,000 coins", _ => AddCoins(10000), once: true);
+            c.Add("912", "Fireworks show", _ => world.Fireworks(25), once: true);
+            if (cheatList == null) return;
+            foreach (var line in cheatList.text.Split('\n'))
+            {
+                var cells = line.Split('|');               // | number | name | build |
+                if (cells.Length > 3 && CheatBook.Digits(cells[1]).Length == 8) c.AddLater(CheatBook.Digits(cells[1]), cells[2].Trim());
+            }
+        }
+
+        void Call(GameObject prefab)
+        {
+            if (prefab == null) return;
+            // A budget phone should not fill up with bikes, so the oldest one goes away
+            called.RemoveAll(o => o == null);
+            for (int i = 0; called.Count >= 3 && i < called.Count; i++)
+            {
+                if (player.Vehicle != null && player.Vehicle.gameObject == called[i]) continue;
+                Destroy(called[i]);
+                called.RemoveAt(i);
+                break;
+            }
+            var from = player.Vehicle != null ? player.Vehicle.transform : player.transform;
+            var place = from.position + from.right * 3.2f + from.forward * 1.5f;
+            if (Physics.Raycast(place + Vector3.up * 6, Vector3.down, out var hit, 20, ~0, QueryTriggerInteraction.Ignore)) place = hit.point;
+            called.Add(Instantiate(prefab, place + Vector3.up * .4f, Quaternion.Euler(0, from.eulerAngles.y, 0)));
+        }
+
+        void Gold(bool on)
+        {
+            foreach (var r in sheruRenderers)
+            {
+                if (r == null) continue;
+                if (!normalLook.ContainsKey(r)) normalLook[r] = r.sharedMaterials;
+                var look = new Material[normalLook[r].Length];
+                for (int i = 0; i < look.Length; i++) look[i] = on ? goldMaterial : normalLook[r][i];
+                r.sharedMaterials = look;
+            }
+        }
+
+        void Dance(bool on)
+        {
+            everyoneDances = on;
+            foreach (var c in crowd)
+            {
+                if (c == null) continue;
+                if (on) c.Play(.3f, "dance_1", "dance_2", "dance", "wave", "idle_look_around");
+                else c.Play(.3f, "idle", "breathing");
+            }
+            if (on) player.Act(12, "dance_1", "dance_2", "dance", "wave", "idle_look_around");
+        }
+
+        public bool EveryoneDances => everyoneDances;
+    }
+}

@@ -1,0 +1,70 @@
+using System.Text;
+using Unity.Profiling;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace SheruBhai
+{
+    /// <summary>
+    /// Test panel: FPS, triangles in the frame and draw calls. The owner's budget is 100,000 to 300,000 triangles
+    /// and never over 400,000. Triangle counts need a development build.
+    /// </summary>
+    public class StatsPanel
+    {
+        const int Aim = 300000, Limit = 400000;
+
+        readonly Label label;
+        readonly StringBuilder text = new StringBuilder(96);
+        ProfilerRecorder triangles, draws, memory;
+        float next, time, slowest;
+        int frames;
+        long mostTriangles;
+
+        public StatsPanel(VisualElement root)
+        {
+            label = new Label { pickingMode = PickingMode.Ignore };
+            label.AddToClassList("stats");
+            root.Add(label);
+            triangles = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Triangles Count");
+            draws = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Draw Calls Count");
+            memory = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "System Used Memory");
+        }
+
+        public bool Visible
+        {
+            get => label.style.display != DisplayStyle.None;
+            set => label.style.display = value ? DisplayStyle.Flex : DisplayStyle.None;
+        }
+
+        public void Dispose()
+        {
+            triangles.Dispose();
+            draws.Dispose();
+            memory.Dispose();
+        }
+
+        public void Update()
+        {
+            float dt = Time.unscaledDeltaTime;
+            frames++;
+            time += dt;
+            slowest = Mathf.Max(slowest, dt);
+            long count = triangles.Valid ? triangles.LastValue : 0;
+            if (Time.timeSinceLevelLoad > 2) mostTriangles = System.Math.Max(mostTriangles, count);
+            if (Time.unscaledTime < next || !Visible) return;
+            next = Time.unscaledTime + .5f;
+            text.Clear();
+            text.Append("FPS ").Append(Mathf.RoundToInt(frames / Mathf.Max(time, .001f)));
+            text.Append("   slowest ").Append(Mathf.RoundToInt(slowest * 1000)).Append(" ms\n");
+            if (count > 0) text.Append("Triangles ").Append(count.ToString("N0")).Append("   most ").Append(mostTriangles.ToString("N0"));
+            else text.Append("Triangles: use a development build");
+            text.Append("\nDraw calls ").Append(draws.Valid ? draws.LastValue : 0);
+            text.Append("   memory ").Append(memory.Valid ? memory.LastValue / (1024 * 1024) : 0).Append(" MB");
+            label.text = text.ToString();
+            label.EnableInClassList("stats-warn", count > Aim && count <= Limit);
+            label.EnableInClassList("stats-bad", count > Limit);
+            frames = 0;
+            time = slowest = 0;
+        }
+    }
+}

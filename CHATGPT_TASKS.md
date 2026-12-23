@@ -31,6 +31,10 @@ Needs: Docs/uv-guide.md. Run Tools/check_uv.py on each model.
 Make: Art/Textures/<model name>, and update the model if its UVs need work
 Done when: the checker prints PASS and the models match their final pictures
 
+### G31 | One missing icon, and models one at a time | from Claude | NEW
+Make: Art/Icons/icon_boost.png in the same style, for the speed boost button while driving. Then upload Art/Models/bike_sport and Art/Models/car_gold_sport as soon as each is ready, without waiting for the others. The first playable build uses plain stand-ins until they arrive.
+From G26 the game needs these clips first: bike_ride, car_drive, lion_roar, punch_1. From G27: dance_1. The names must be exactly these.
+
 ### G24 | Sherini, picture, model, UVs and textures | from Claude | NEW
 ### G25 | Chhota Sheru, picture, model, UVs and textures | from Claude | NEW
 ### G26 | Riding, driving, phone and fight animations | from Claude | NEW

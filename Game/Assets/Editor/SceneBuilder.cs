@@ -1,0 +1,898 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.UIElements;
+
+namespace SheruBhai.EditorTools
+{
+    /// <summary>
+    /// Builds the first map from the models: mansion, gate, walls, beach road and sea.
+    /// Mansion front faces +Z. Gate at z = 60, road at z = 80, beach after z = 92. Run it again after new models arrive.
+    /// </summary>
+    public static class SceneBuilder
+    {
+        public const string ScenePath = "Assets/Scenes/Estate.unity";
+        const string Made = "Assets/Settings/Generated/";
+        const float GateZ = 60, RoadZ = 80, ShoreZ = 104, HalfWidth = 52, BackZ = -34;
+
+        static readonly Dictionary<string, Material> materials = new Dictionary<string, Material>();
+        static Transform map;
+
+        public static void Build()
+        {
+            materials.Clear();
+            Directory.CreateDirectory(Made);
+            Directory.CreateDirectory("Assets/Scenes");
+            AssetDatabase.Refresh();
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            map = new GameObject("Map").transform;
+
+            var road = RoadLine();
+            Land(road);
+            Estate();
+            Palms(road);
+            var world = Sky();
+            var lamps = Lamps();
+            world.lamps = lamps;
+
+            var bike = BikePrefab();
+            var car = CarPrefab();
+            Place(bike, new Vector3(9, .4f, 22), 0);
+            Place(car, new Vector3(-20, .5f, 8), 0);          // under the car porch
+            Place(car, new Vector3(16, .5f, 20), 20);
+
+            var player = Sheru(new Vector3(0, .1f, 26));
+            var camera = CameraRig();
+            var crowd = new[] { Guard(new Vector3(-7.6f, 0, 63), 0), Guard(new Vector3(7.6f, 0, 63), 0), Guard(new Vector3(-3.6f, 0, 9.4f), 0), Guard(new Vector3(3.6f, 0, 9.4f), 0) };
+
+            var game = new GameObject("Game").AddComponent<Game>();
+            game.player = player;
+            game.world = world;
+            game.follow = camera;
+            game.crowd = crowd.Where(c => c != null).ToArray();
+            game.bikePrefab = bike;
+            game.carPrefab = car;
+            game.goldMaterial = Mat("gold");
+            game.sheruRenderers = player.GetComponentsInChildren<Renderer>(true);
+            game.headBone = player.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "Head");
+            game.voice = camera.gameObject.AddComponent<AudioSource>();
+            game.roarClip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Art/Audio/roar.wav");
+            game.cheatList = CopyText("../Docs/cheat-codes.md", "cheats.txt");
+            game.clipTable = CopyText("../Art/Animations/clips.csv", "clips.txt");
+            player.follow = camera;
+
+            Screens(MapPicture());
+            Reflections();
+            foreach (var t in map.GetComponentsInChildren<Transform>(true))
+                GameObjectUtility.SetStaticEditorFlags(t.gameObject, StaticEditorFlags.BatchingStatic | StaticEditorFlags.ReflectionProbeStatic);
+            foreach (var t in moving)
+                foreach (var c in t.GetComponentsInChildren<Transform>(true)) GameObjectUtility.SetStaticEditorFlags(c.gameObject, 0);
+            moving.Clear();
+
+            EditorSceneManager.SaveScene(scene, ScenePath);
+            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
+            Count();
+        }
+
+        static readonly List<Transform> moving = new List<Transform>();
+
+        // ---------------------------------------------------------------- land
+
+        /// <summary>A closed loop with round corners. The front side runs along the beach.</summary>
+        static List<Vector3> RoadLine()
+        {
+            const float left = -250, right = 250, back = -190, r = 70;
+            var line = new List<Vector3>();
+            void Corner(float cx, float cz, float from)
+            {
+                for (int i = 0; i <= 12; i++)
+                {
+                    float a = (from + i * 7.5f) * Mathf.Deg2Rad;
+                    line.Add(new Vector3(cx + Mathf.Sin(a) * r, 0, cz + Mathf.Cos(a) * r));
+                }
+            }
+            void Straight(Vector3 to)
+            {
+                var from = line[line.Count - 1];
+                int n = Mathf.Max(1, Mathf.RoundToInt(Vector3.Distance(from, to) / 9));
+                for (int i = 1; i < n; i++) line.Add(Vector3.Lerp(from, to, i / (float)n));
+            }
+            Corner(right - r, RoadZ - r, 0);
+            Straight(new Vector3(right, 0, back + r));
+            Corner(right - r, back + r, 90);
+            Straight(new Vector3(left + r, 0, back));
+            Corner(left + r, back + r, 180);
+            Straight(new Vector3(left, 0, RoadZ - r));
+            Corner(left + r, RoadZ - r, 270);
+            Straight(line[0]);
+            return line;
+        }
+
+        static float Height(float x, float z)
+        {
+            if (z > 92) return Mathf.Lerp(-.06f, -2.6f, Mathf.InverseLerp(94, 116, z));      // the beach goes down into the sea
+            float outside = Mathf.Max(Mathf.Abs(x) - 268, -208 - z);
+            float hills = outside <= 0 ? 0 : Mathf.SmoothStep(0, 34, outside / 70) * (.7f + .3f * Mathf.PerlinNoise(x * .021f + 50, z * .021f + 50));
+            float inside = Mathf.Clamp01(Mathf.Min(Mathf.Min(232 - Mathf.Abs(x), z + 172), 62 - z) / 26);
+            bool estate = Mathf.Abs(x) < 76 && z > -62;
+            float bumps = estate ? 0 : inside * Mathf.Clamp01((Mathf.Max(Mathf.Abs(x) - 76, -62 - z)) / 25) * 6 * Mathf.PerlinNoise(x * .018f + 9, z * .018f + 3);
+            return -.06f + hills + bumps;
+        }
+
+        static void Land(List<Vector3> road)
+        {
+            Solid("Grass", new Shapes().Grid(new Rect(-380, -330, 760, 422), 76, 42, Height, 3).Make("grass"), "grass");
+            Solid("Beach", new Shapes().Grid(new Rect(-380, 92, 760, 30), 38, 6, Height, 1.8f).Make("beach"), "sand");
+            Solid("Road", new Shapes().Strip(road, 12, 0, 2).Make("road"), "road");
+            Show("Road lines", new Shapes().Strip(road, .22f, .025f, 1, 9, 9).Make("road_lines"), "paint");
+            Show("Pavement", new Shapes().Strip(road, 14.4f, -.03f, 2).Make("pavement"), "paving");
+            var plaza = new Shapes();
+            plaza.Quad(new Vector3(-34, 0, 0), new Vector3(-34, 0, 46), new Vector3(34, 0, 46), new Vector3(34, 0, 0), 2);
+            plaza.Quad(new Vector3(-5, 0, 46), new Vector3(-5, 0, RoadZ - 6), new Vector3(5, 0, RoadZ - 6), new Vector3(5, 0, 46), 2);
+            Solid("Plaza", plaza.Make("plaza"), "paving");
+
+            // Jumps on the beach road, because bikes need something to jump
+            var ramps = new Shapes();
+            foreach (var x in new[] { -120f, 130f })
+            {
+                float d = Mathf.Sign(x);
+                var a = new Vector3(x - 4 * d, -.02f, RoadZ + 1);
+                var b = new Vector3(x + 4 * d, 1.5f, RoadZ + 1);
+                var w = Vector3.forward * 4;
+                if (d > 0) ramps.Quad(a, a + w, b + w, b);
+                else ramps.Quad(b, b + w, a + w, a);
+                var c = new Vector3(b.x, 0, b.z);
+                ramps.Quad(c, c + w, b + w, b).Quad(b, b + w, c + w, c).Quad(a, b, c, c).Quad(a, c, b, b).Quad(a + w, c + w, b + w, b + w).Quad(a + w, b + w, c + w, c + w);
+            }
+            Solid("Ramps", ramps.Make("ramps"), "gold_paint");
+
+            var sea = Show("Sea", new Shapes().Grid(new Rect(-700, 94, 1400, 700), 14, 7, (x, z) => World.SeaLevel, 10).Make("sea"), "water");
+            sea.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
+
+            foreach (var (centre, size) in new[]
+            {
+                (new Vector3(-372, 30, -110), new Vector3(2, 90, 480)), (new Vector3(372, 30, -110), new Vector3(2, 90, 480)),
+                (new Vector3(0, 30, -322), new Vector3(760, 90, 2))
+            })
+            {
+                var wall = new GameObject("Edge of the map");
+                wall.transform.SetParent(map);
+                var box = wall.AddComponent<BoxCollider>();
+                box.center = centre;
+                box.size = size;
+            }
+        }
+
+        static GameObject Show(string name, Mesh mesh, string material)
+        {
+            var o = new GameObject(name);
+            o.transform.SetParent(map);
+            o.AddComponent<MeshFilter>().sharedMesh = Save(mesh);
+            var r = o.AddComponent<MeshRenderer>();
+            r.sharedMaterial = Mat(material);
+            r.shadowCastingMode = ShadowCastingMode.Off;
+            return o;
+        }
+
+        static GameObject Solid(string name, Mesh mesh, string material)
+        {
+            var o = Show(name, mesh, material);
+            o.AddComponent<MeshCollider>().sharedMesh = o.GetComponent<MeshFilter>().sharedMesh;
+            return o;
+        }
+
+        static Mesh Save(Mesh m)
+        {
+            var path = Made + m.name + ".asset";
+            var old = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            if (old == null)
+            {
+                AssetDatabase.CreateAsset(m, path);
+                return m;
+            }
+            EditorUtility.CopySerialized(m, old);
+            return old;
+        }
+
+        // ---------------------------------------------------------------- buildings
+
+        static void Estate()
+        {
+            var mansion = Model("mansion", new Vector3(0, 0, 0), 0);
+            if (mansion != null)
+            {
+                // Simple boxes are much cheaper to walk against than the real mesh
+                Block(mansion, new Vector3(1, 4.8f, -8), new Vector3(50.6f, 9.6f, 16.2f));
+                Block(mansion, new Vector3(0, 7.2f, 1), new Vector3(12, 14, 2.4f));
+                Block(mansion, new Vector3(0, .2f, 4.6f), new Vector3(13.6f, .4f, 5.2f));
+                foreach (var x in new[] { -5.4f, -2.6f, 2.6f, 5.4f }) Block(mansion, new Vector3(x, 2.4f, 5.2f), new Vector3(.8f, 4.8f, .8f));
+                foreach (var x in new[] { 27.3f, 22.4f, 17.6f, 12.7f }) Block(mansion, new Vector3(x, 2, 9.8f), new Vector3(1, 4, 1));
+                foreach (var x in new[] { 27.3f, 12.7f }) Block(mansion, new Vector3(x, 2, 4.6f), new Vector3(1, 4, 1));
+                Block(mansion, new Vector3(20, 4.8f, 5.3f), new Vector3(16.4f, 1.6f, 10.7f));
+            }
+            var gate = Model("gate_lion", new Vector3(0, 0, GateZ), 0);
+            if (gate != null)
+            {
+                foreach (var x in new[] { -4.95f, 4.95f }) Block(gate, new Vector3(x, 2.1f, 0), new Vector3(1.9f, 4.2f, 1.9f));
+                // Both halves stand open, so Sheru can drive straight out
+                foreach (var leaf in gate.GetComponentsInChildren<Transform>().Where(t => t.name.Contains("gate_leaf")).ToArray()) OpenLeaf(leaf, gate.transform);
+            }
+            const float step = 5;
+            for (float x = 6.4f; x < HalfWidth; x += step)
+            {
+                Wall(new Vector3(x + 4.5f, 0, GateZ), 0);
+                Wall(new Vector3(-x - .6f, 0, GateZ), 0);
+            }
+            for (float z = BackZ; z < GateZ - 1; z += step)
+            {
+                Wall(new Vector3(HalfWidth + 1, 0, z), 90);
+                Wall(new Vector3(-HalfWidth - 1, 0, z + 4.5f), -90);
+            }
+            for (float x = -HalfWidth; x < HalfWidth; x += step) Wall(new Vector3(x, 0, BackZ), 180);
+            foreach (var (c, s) in new[]
+            {
+                (new Vector3(29.5f, 1.5f, GateZ), new Vector3(47, 3, 1.2f)), (new Vector3(-29.5f, 1.5f, GateZ), new Vector3(47, 3, 1.2f)),
+                (new Vector3(HalfWidth + 1, 1.5f, 13), new Vector3(1.2f, 3, 95)), (new Vector3(-HalfWidth - 1, 1.5f, 13), new Vector3(1.2f, 3, 95)),
+                (new Vector3(0, 1.5f, BackZ), new Vector3(107, 3, 1.2f))
+            }) Block(map.gameObject, c, s);
+
+            if (Model("fountain", new Vector3(0, 0, 34), 0) is GameObject real) Block(real, new Vector3(0, .5f, 0), new Vector3(6, 1, 6));
+            else
+            {
+                var f = new Shapes().Tube(Vector3.zero, Vector3.up * .7f, 3.4f, 3.3f, 20).Tube(Vector3.up * .5f, Vector3.up * 2.3f, .45f, .35f, 10)
+                    .Tube(Vector3.up * 1.4f, Vector3.up * 1.7f, .7f, 1.7f, 16).Tube(Vector3.up * 2.2f, Vector3.up * 2.5f, .4f, 1f, 14).Make("fountain_standin");
+                var o = Solid("Fountain", f, "stone");
+                o.transform.position = new Vector3(0, 0, 34);
+            }
+        }
+
+        static void OpenLeaf(Transform leaf, Transform gate)
+        {
+            moving.Add(leaf);
+            var r = leaf.GetComponent<Renderer>();
+            if (r == null) return;
+            bool left = r.bounds.center.x < gate.position.x;
+            var hinge = new Vector3(gate.position.x + (left ? -4.1f : 4.1f), 0, gate.position.z);
+            leaf.RotateAround(hinge, Vector3.up, left ? 96 : -96);
+        }
+
+        static void Wall(Vector3 at, float turn) => Model("wall_piece", at, turn);
+
+        static void Block(GameObject owner, Vector3 centre, Vector3 size)
+        {
+            var o = new GameObject("Block");
+            o.transform.SetParent(owner.transform, false);
+            o.transform.position = owner.transform.position + centre;
+            o.transform.rotation = Quaternion.identity;
+            o.AddComponent<BoxCollider>().size = size;
+        }
+
+        static GameObject Load(string name) => AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Art/{name}/{name}.fbx");
+
+        static GameObject Model(string name, Vector3 at, float turn)
+        {
+            var asset = Load(name);
+            if (asset == null) return null;
+            var o = (GameObject)PrefabUtility.InstantiatePrefab(asset, map);
+            o.transform.SetPositionAndRotation(at, Quaternion.Euler(0, turn, 0) * asset.transform.rotation);
+            Dress(o, name);
+            return o;
+        }
+
+        /// <summary>Gives a model the game's materials and its close, medium and far versions.</summary>
+        static void Dress(GameObject o, string name)
+        {
+            foreach (var r in o.GetComponentsInChildren<Renderer>(true))
+                r.sharedMaterials = r.sharedMaterials.Select(m => name == "sheru" || name == "gorilla_bodyguard" ? Skin(name) : Mat(m == null ? "stone" : Clean(m.name), name)).ToArray();
+            var levels = new List<Renderer>[3];
+            foreach (var r in o.GetComponentsInChildren<Renderer>(true))
+            {
+                int i = r.name.IndexOf("_LOD", System.StringComparison.OrdinalIgnoreCase);
+                int level = i >= 0 && i + 4 < r.name.Length ? r.name[i + 4] - '0' : -1;
+                if (level < 0 || level > 2) level = r.name.EndsWith(".001") ? 1 : r.name.EndsWith(".002") ? 2 : 0;
+                (levels[level] ??= new List<Renderer>()).Add(r);
+                if (level == 2) r.shadowCastingMode = ShadowCastingMode.Off;
+            }
+            foreach (var old in o.GetComponentsInChildren<LODGroup>(true)) Object.DestroyImmediate(old);
+            if (levels[1] == null) return;
+            var group = o.AddComponent<LODGroup>();
+            bool big = name == "mansion";
+            float[] switches = big ? new[] { .55f, .2f, .01f } : new[] { .42f, .14f, .015f };
+            group.SetLODs(Enumerable.Range(0, 3).Where(i => levels[i] != null).Select(i => new LOD(switches[i], levels[i].ToArray())).ToArray());
+            group.RecalculateBounds();
+        }
+
+        static string Clean(string name)
+        {
+            name = name.Replace(" (Instance)", "");
+            int dot = name.LastIndexOf('.');
+            return (dot > 0 && int.TryParse(name.Substring(dot + 1), out _) ? name.Substring(0, dot) : name).ToLowerInvariant();
+        }
+
+        static void Palms(List<Vector3> road)
+        {
+            var places = new List<Vector3>();
+            for (int i = 0; i < road.Count; i += 3)
+            {
+                var side = Shapes.Side(road[(i + road.Count - 1) % road.Count], road[(i + 1) % road.Count]);
+                foreach (var s in new[] { -9.5f, 9.5f })
+                {
+                    var p = road[i] + side * s;
+                    if (Mathf.Abs(p.x) < 9 && p.z > 50) continue;               // keep the way to the gate open
+                    places.Add(p);
+                }
+            }
+            foreach (var x in new[] { -30f, 30f }) for (float z = 14; z < 56; z += 11) places.Add(new Vector3(x * 1.3f, 0, z));
+            var random = new System.Random(7);
+            bool ready = Load("palm") != null;
+            Mesh leaves = null, trunk = ready ? null : Save(Shapes.Palm(out leaves));
+            if (!ready) leaves = Save(leaves);
+            foreach (var p in places)
+            {
+                var at = new Vector3(p.x, Height(p.x, p.z), p.z);
+                float turn = random.Next(360), size = .85f + (float)random.NextDouble() * .4f;
+                GameObject o;
+                if (ready) o = Model("palm", at, turn);
+                else
+                {
+                    o = new GameObject("Palm");
+                    o.transform.SetParent(map);
+                    o.transform.SetPositionAndRotation(at, Quaternion.Euler(0, turn, 0));
+                    foreach (var (mesh, mat) in new[] { (trunk, "bark"), (leaves, "leaf") })
+                    {
+                        var part = new GameObject(mesh.name);
+                        part.transform.SetParent(o.transform, false);
+                        part.AddComponent<MeshFilter>().sharedMesh = mesh;
+                        part.AddComponent<MeshRenderer>().sharedMaterial = Mat(mat);
+                    }
+                    var group = o.AddComponent<LODGroup>();
+                    group.SetLODs(new[] { new LOD(.02f, o.GetComponentsInChildren<Renderer>()) });
+                    group.RecalculateBounds();
+                }
+                o.transform.localScale *= size;
+                var c = o.AddComponent<CapsuleCollider>();
+                c.radius = .25f;
+                c.height = 5;
+                c.center = Vector3.up * 2.5f;
+            }
+        }
+
+        // ---------------------------------------------------------------- light
+
+        static World Sky()
+        {
+            var o = new GameObject("World");
+            var world = o.AddComponent<World>();
+            var sun = new GameObject("Sun").AddComponent<Light>();
+            sun.transform.SetParent(o.transform);
+            sun.transform.rotation = Quaternion.Euler(48, 152, 0);
+            sun.type = LightType.Directional;
+            sun.intensity = 1.35f;
+            sun.color = new Color(1, .95f, .84f);
+            sun.shadows = LightShadows.Soft;
+            sun.shadowStrength = .8f;
+            world.sun = sun;
+            world.sky = Mat("sky");
+            world.water = Mat("water");
+            world.sparkMaterial = Mat("spark");
+            RenderSettings.sun = sun;
+            RenderSettings.skybox = world.sky;
+            RenderSettings.ambientMode = AmbientMode.Trilight;
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.Linear;
+            RenderSettings.fogStartDistance = 120;
+            RenderSettings.fogEndDistance = 430;
+            RenderSettings.fogColor = new Color(.72f, .84f, .93f);
+
+            var rain = new GameObject("Rain").AddComponent<ParticleSystem>();
+            rain.transform.SetParent(o.transform);
+            var main = rain.main;
+            main.startLifetime = .8f;
+            main.startSpeed = 0;
+            main.startSize = .035f;
+            main.maxParticles = 500;
+            main.startColor = new Color(.75f, .85f, 1, .55f);
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            var velocity = rain.velocityOverLifetime;
+            velocity.enabled = true;
+            velocity.space = ParticleSystemSimulationSpace.World;
+            velocity.y = -17;
+            velocity.x = velocity.z = 0;
+            var shape = rain.shape;
+            shape.shapeType = ParticleSystemShapeType.Box;
+            shape.scale = new Vector3(18, .5f, 18);
+            var emission = rain.emission;
+            emission.rateOverTime = 0;
+            var r = rain.GetComponent<ParticleSystemRenderer>();
+            r.renderMode = ParticleSystemRenderMode.Stretch;
+            r.lengthScale = 1;
+            r.velocityScale = .05f;
+            r.sharedMaterial = world.sparkMaterial;
+            r.shadowCastingMode = ShadowCastingMode.Off;
+            world.rain = rain;
+            return world;
+        }
+
+        static Light[] Lamps()
+        {
+            var lamps = new List<Light>();
+            foreach (var p in new[] { new Vector3(0, 4.2f, 8), new Vector3(-20, 3.6f, 7), new Vector3(0, 4.5f, GateZ + 4), new Vector3(0, 3, 34) })
+            {
+                var l = new GameObject("Lamp").AddComponent<Light>();
+                l.transform.position = p;
+                l.type = LightType.Point;
+                l.range = 17;
+                l.intensity = 9;
+                l.color = new Color(1, .74f, .42f);
+                l.enabled = false;
+                lamps.Add(l);
+            }
+            return lamps.ToArray();
+        }
+
+        /// <summary>One small picture of the estate that gold and glass reflect. It costs nothing while playing.</summary>
+        static void Reflections()
+        {
+            var o = new GameObject("Picture camera");
+            var c = o.AddComponent<Camera>();
+            c.transform.position = new Vector3(0, 2.4f, 24);
+            var cube = new Cubemap(128, TextureFormat.RGBA32, true);
+            if (c.RenderToCubemap(cube))
+            {
+                cube.SmoothEdges(4);
+                cube.Apply(true);
+                const string path = Made + "estate_reflection.asset";
+                AssetDatabase.DeleteAsset(path);
+                AssetDatabase.CreateAsset(cube, path);
+                RenderSettings.defaultReflectionMode = DefaultReflectionMode.Custom;
+                RenderSettings.customReflectionTexture = cube;
+            }
+            else Debug.LogWarning("SHERU: the reflection picture needs a graphics card, so gold will look plain");
+            Object.DestroyImmediate(o);
+        }
+
+        static Texture2D MapPicture()
+        {
+            var o = new GameObject("Map camera");
+            var c = o.AddComponent<Camera>();
+            o.transform.SetPositionAndRotation(new Vector3(0, 200, -50), Quaternion.Euler(90, 0, 0));
+            c.orthographic = true;
+            c.orthographicSize = MapArea.height / 2;
+            c.aspect = MapArea.width / MapArea.height;
+            c.farClipPlane = 400;
+            bool fog = RenderSettings.fog;
+            RenderSettings.fog = false;
+            var texture = Shoot(c, 1024, 1024);
+            RenderSettings.fog = fog;
+            Object.DestroyImmediate(o);
+            File.WriteAllBytes(Made + "minimap.png", texture.EncodeToPNG());
+            AssetDatabase.ImportAsset(Made + "minimap.png");
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(Made + "minimap.png");
+        }
+
+        static readonly Rect MapArea = new Rect(-300, -350, 600, 600);
+
+        public static Texture2D Shoot(Camera c, int width, int height)
+        {
+            var target = new RenderTexture(width, height, 24);
+            c.targetTexture = target;
+            c.Render();
+            var before = RenderTexture.active;
+            RenderTexture.active = target;
+            var t = new Texture2D(width, height, TextureFormat.RGB24, false);
+            t.ReadPixels(new Rect(0, 0, width, height), 0, 0);
+            t.Apply();
+            RenderTexture.active = before;
+            c.targetTexture = null;
+            target.Release();
+            return t;
+        }
+
+        // ---------------------------------------------------------------- characters
+
+        static Player Sheru(Vector3 at)
+        {
+            var o = new GameObject("Sheru") { tag = "Player", layer = 2 };        // layer 2: the camera ignores him
+            o.transform.position = at;
+            var body = o.AddComponent<CharacterController>();
+            body.height = 1.9f;
+            body.radius = .32f;
+            body.center = Vector3.up * .97f;
+            body.stepOffset = .45f;
+            body.slopeLimit = 48;
+            var player = o.AddComponent<Player>();
+            var model = Character("sheru", o.transform);
+            player.model = model.transform;
+            player.clips = model.GetComponent<ClipPlayer>();
+            return player;
+        }
+
+        static ClipPlayer Guard(Vector3 at, float turn)
+        {
+            if (Load("gorilla_bodyguard") == null) return null;
+            var o = new GameObject("Bodyguard");
+            o.transform.SetPositionAndRotation(at, Quaternion.Euler(0, turn, 0));
+            var c = o.AddComponent<CapsuleCollider>();
+            c.height = 1.8f;
+            c.radius = .4f;
+            c.center = Vector3.up * .9f;
+            return Character("gorilla_bodyguard", o.transform).GetComponent<ClipPlayer>();
+        }
+
+        static GameObject Character(string name, Transform parent)
+        {
+            var asset = Load(name);
+            GameObject o;
+            if (asset != null) o = (GameObject)PrefabUtility.InstantiatePrefab(asset, parent);
+            else
+            {
+                o = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+                Object.DestroyImmediate(o.GetComponent<Collider>());
+                o.transform.SetParent(parent, false);
+            }
+            o.transform.localPosition = asset != null ? Vector3.zero : Vector3.up;
+            Dress(o, name);
+            if (o.GetComponent<Animator>() == null) o.AddComponent<Animator>();
+            o.AddComponent<ClipPlayer>().clips = Clips();
+            return o;
+        }
+
+        static AnimationClip[] Clips()
+        {
+            if (!AssetDatabase.IsValidFolder("Assets/Art/Animations")) return new AnimationClip[0];
+            return AssetDatabase.FindAssets("t:AnimationClip", new[] { "Assets/Art/Animations" }).Select(AssetDatabase.GUIDToAssetPath).Distinct()
+                .SelectMany(AssetDatabase.LoadAllAssetsAtPath).OfType<AnimationClip>().Where(c => !c.name.StartsWith("__preview")).ToArray();
+        }
+
+        static FollowCamera CameraRig()
+        {
+            var o = new GameObject("Main Camera") { tag = "MainCamera" };
+            o.AddComponent<Camera>();
+            o.AddComponent<AudioListener>();
+            var f = o.AddComponent<FollowCamera>();
+            f.walls = ~(1 << 2);
+            o.transform.position = new Vector3(0, 3, 32);
+            return f;
+        }
+
+        // ---------------------------------------------------------------- vehicles
+
+        static GameObject BikePrefab()
+        {
+            var o = new GameObject("bike_sport") { layer = 2 };
+            var bike = o.AddComponent<Bike>();
+            bike.ground = ~(1 << 2);
+            var visible = new GameObject("Visible").transform;
+            visible.SetParent(o.transform, false);
+            bike.visible = visible;
+            bike.wheelRadius = .32f;
+            bike.cameraDistance = 4.6f;
+            bike.topSpeed = 50;
+            bike.power = 13;
+            bike.rideClips = new[] { "bike_ride" };
+            var asset = Load("bike_sport");
+            if (asset != null) Fit((GameObject)PrefabUtility.InstantiatePrefab(asset, visible), "bike_sport", bike);
+            else
+            {
+                Part(visible, "body", new Shapes().Box(new Vector3(0, .62f, .1f), new Vector3(.3f, .4f, 1.05f)).Box(new Vector3(0, .86f, -.45f), new Vector3(.24f, .1f, .7f))
+                    .Box(new Vector3(0, .9f, .62f), new Vector3(.34f, .34f, .3f)), "silver");
+                Part(visible, "bars", new Shapes().Box(new Vector3(0, 1.02f, .52f), new Vector3(.7f, .04f, .05f)).Box(new Vector3(0, .6f, .68f), new Vector3(.18f, .7f, .06f)), "black");
+                bike.frontWheels = new[] { Wheel(visible, new Vector3(0, .32f, .72f), .32f, .13f) };
+                bike.rearWheels = new[] { Wheel(visible, new Vector3(0, .32f, -.68f), .32f, .19f) };
+            }
+            bike.seat = Seat(visible, new Vector3(0, -.12f, -.28f));
+            var c = o.AddComponent<CapsuleCollider>();
+            c.direction = 2;
+            c.radius = .3f;
+            c.height = 1.9f;
+            c.center = Vector3.up * .52f;
+            c.sharedMaterial = Slippery();
+            return Prefab(o);
+        }
+
+        static GameObject CarPrefab()
+        {
+            var o = new GameObject("car_gold_sport") { layer = 2 };
+            var car = o.AddComponent<Car>();
+            car.ground = ~(1 << 2);
+            car.hidesDriver = true;                       // dark windows, so his body can stay switched off
+            car.wheelRadius = .35f;
+            car.cameraDistance = 6.4f;
+            car.cameraHeight = 1.5f;
+            car.exitDistance = 1.7f;
+            car.topSpeed = 58;
+            car.power = 14;
+            car.rideClips = new[] { "car_drive" };
+            var asset = Load("car_gold_sport");
+            if (asset != null) Fit((GameObject)PrefabUtility.InstantiatePrefab(asset, o.transform), "car_gold_sport", car);
+            else
+            {
+                Part(o.transform, "body", new Shapes().Box(new Vector3(0, .55f, 0), new Vector3(1.86f, .42f, 4.3f)).Box(new Vector3(0, .78f, -1.98f), new Vector3(1.7f, .06f, .34f)), "gold");
+                Part(o.transform, "roof", new Shapes().Box(new Vector3(0, .93f, -.25f), new Vector3(1.42f, .38f, 1.8f)), "glass");
+                car.frontWheels = new[] { Wheel(o.transform, new Vector3(-.82f, .35f, 1.35f), .35f, .24f), Wheel(o.transform, new Vector3(.82f, .35f, 1.35f), .35f, .24f) };
+                car.rearWheels = new[] { Wheel(o.transform, new Vector3(-.82f, .35f, -1.35f), .35f, .27f), Wheel(o.transform, new Vector3(.82f, .35f, -1.35f), .35f, .27f) };
+            }
+            car.seat = Seat(o.transform, new Vector3(.36f, -.25f, -.1f));    // right side, as in India
+            var c = o.AddComponent<BoxCollider>();
+            c.center = new Vector3(0, .72f, 0);
+            c.size = new Vector3(1.8f, .74f, 4.2f);
+            c.sharedMaterial = Slippery();
+            return Prefab(o);
+        }
+
+        /// <summary>Finds the wheels, handlebar and size of a finished model by name and place.</summary>
+        static void Fit(GameObject model, string name, Vehicle v)
+        {
+            Dress(model, name);
+            var wheels = model.GetComponentsInChildren<MeshFilter>().Where(f => f.name.ToLowerInvariant().Contains("wheel") && !f.name.ToLowerInvariant().Contains("steer"))
+                .Where(f => !f.name.Contains("_LOD1") && !f.name.Contains("_LOD2")).ToArray();
+            var pivots = new List<Transform>();
+            foreach (var w in wheels)
+            {
+                // Medium and far wheels go under the same turning point
+                var middle = w.GetComponent<Renderer>().bounds.center;
+                var pivot = new GameObject(w.name + "_pivot").transform;
+                pivot.SetParent(v is Bike b ? b.visible : v.transform, false);
+                pivot.position = middle;
+                var key = w.name.Split(new[] { "_LOD" }, System.StringSplitOptions.None)[0];
+                foreach (var part in model.GetComponentsInChildren<MeshFilter>().Where(f => f.name.Split(new[] { "_LOD" }, System.StringSplitOptions.None)[0] == key).ToArray())
+                    part.transform.SetParent(pivot, true);
+                pivots.Add(pivot);
+                v.wheelRadius = w.GetComponent<Renderer>().bounds.extents.y;
+            }
+            v.frontWheels = pivots.Where(p => p.localPosition.z > 0).OrderBy(p => p.localPosition.x).ToArray();
+            v.rearWheels = pivots.Where(p => p.localPosition.z <= 0).OrderBy(p => p.localPosition.x).ToArray();
+            if (v is Bike bike)
+            {
+                bike.fork = model.GetComponentsInChildren<Transform>().FirstOrDefault(t => t.name.ToLowerInvariant().Contains("fork") || t.name.ToLowerInvariant().Contains("handle"));
+                if (bike.frontWheels.Length > 0 && bike.rearWheels.Length > 0) bike.wheelBase = bike.frontWheels[0].localPosition.z - bike.rearWheels[0].localPosition.z;
+            }
+            else if (v is Car car && car.frontWheels.Length == 2 && car.rearWheels.Length == 2)
+                car.wheelCorner = new Vector3(Mathf.Abs(car.frontWheels[0].localPosition.x), car.wheelRadius + .12f, (car.frontWheels[0].localPosition.z - car.rearWheels[0].localPosition.z) / 2);
+        }
+
+        static Transform Seat(Transform parent, Vector3 at)
+        {
+            var s = new GameObject("Seat").transform;
+            s.SetParent(parent, false);
+            s.localPosition = at;
+            return s;
+        }
+
+        static GameObject Part(Transform parent, string name, Shapes shape, string material)
+        {
+            var o = new GameObject(name) { layer = 2 };
+            o.transform.SetParent(parent, false);
+            o.AddComponent<MeshFilter>().sharedMesh = Save(shape.Make(parent.root.name + "_" + name));
+            o.AddComponent<MeshRenderer>().sharedMaterial = Mat(material);
+            return o;
+        }
+
+        static Transform Wheel(Transform parent, Vector3 at, float radius, float width)
+        {
+            var side = Vector3.right * width / 2;
+            string size = Mathf.RoundToInt(radius * 100) + "_" + Mathf.RoundToInt(width * 100);
+            var o = Part(parent, "wheel_" + size, new Shapes().Tube(-side, side, radius, radius, 18), "tyre");
+            Part(o.transform, "rim_" + size, new Shapes().Tube(-side * 1.04f, side * 1.04f, radius * .62f, radius * .62f, 5), "silver");
+            o.transform.localPosition = at;
+            return o.transform;
+        }
+
+        static GameObject Prefab(GameObject o)
+        {
+            var prefab = PrefabUtility.SaveAsPrefabAsset(o, Made + o.name + ".prefab");
+            Object.DestroyImmediate(o);
+            return prefab;
+        }
+
+        static void Place(GameObject prefab, Vector3 at, float turn)
+        {
+            var o = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+            o.transform.SetPositionAndRotation(at, Quaternion.Euler(0, turn, 0));
+        }
+
+        // ---------------------------------------------------------------- materials
+
+        static Material Skin(string name)
+        {
+            if (materials.TryGetValue(name, out var m)) return m;
+            m = New(name, "Universal Render Pipeline/Lit");
+            var folder = $"Assets/Art/{name}/{name}_";
+            m.SetColor("_BaseColor", Color.white);
+            Pictures(m, folder);
+            return materials[name] = m;
+        }
+
+        /// <summary>Uses ChatGPT's pictures when they exist, and a plain colour until then.</summary>
+        static bool Pictures(Material m, string start)
+        {
+            var color = AssetDatabase.LoadAssetAtPath<Texture2D>(start + "basecolor.png");
+            if (color == null) return false;
+            m.SetTexture("_BaseMap", color);
+            var normal = AssetDatabase.LoadAssetAtPath<Texture2D>(start + "normal.png");
+            if (normal != null)
+            {
+                m.SetTexture("_BumpMap", normal);
+                m.EnableKeyword("_NORMALMAP");
+            }
+            var mask = AssetDatabase.LoadAssetAtPath<Texture2D>(start + "mask.png");
+            if (mask != null)
+            {
+                m.SetTexture("_MetallicGlossMap", mask);
+                m.EnableKeyword("_METALLICSPECGLOSSMAP");
+                m.SetTexture("_OcclusionMap", mask);
+                m.EnableKeyword("_OCCLUSIONMAP");
+                m.SetFloat("_Smoothness", 1);
+            }
+            return true;
+        }
+
+        static Material Mat(string name, string model = null)
+        {
+            if (materials.TryGetValue(name, out var found)) return found;
+            Material m;
+            switch (name)
+            {
+                case "sky": m = New(name, "Sheru/Sky"); break;
+                case "water":
+                    m = New(name, "Sheru/Water");
+                    m.SetFloat("_ShoreZ", 98);
+                    break;
+                case "spark": m = New(name, "Sheru/Spark"); break;
+                default:
+                    m = New(name, "Universal Render Pipeline/Lit");
+                    // colour, metallic, smoothness
+                    var (color, metal, smooth) = name switch
+                    {
+                        "stone" => ("#E6D9C3", 0f, .25f),
+                        "marble" => ("#15141A", 0f, .88f),
+                        "gold" => ("#EBC06A", 1f, .74f),
+                        "gold_paint" => ("#D9A02B", .2f, .5f),
+                        "silver" => ("#B9BEC6", .9f, .7f),
+                        "wood" => ("#6A3C1E", 0f, .5f),
+                        "black" => ("#17171C", .3f, .55f),
+                        "glass" => ("#23384A", .2f, .94f),
+                        "hedge" => ("#3F6A28", 0f, .1f),
+                        "leaf" => ("#4F8A35", 0f, .3f),
+                        "bark" => ("#8D745A", 0f, .1f),
+                        "grass" => ("#6E9A45", 0f, .05f),
+                        "sand" => ("#E8D3A4", 0f, .08f),
+                        "road" => ("#47484D", 0f, .2f),
+                        "paving" => ("#B7B1AA", 0f, .3f),
+                        "paint" => ("#F2EBD8", 0f, .2f),
+                        "tyre" => ("#1B1B1D", 0f, .25f),
+                        _ when name.StartsWith("gold_lion") => ("#EBC06A", 1f, .74f),
+                        _ => ("#B0A99F", 0f, .3f)
+                    };
+                    ColorUtility.TryParseHtmlString(color, out var c);
+                    m.SetColor("_BaseColor", c);
+                    m.SetFloat("_Metallic", metal);
+                    m.SetFloat("_Smoothness", smooth);
+                    var folder = $"Assets/Art/Textures/tex_{(name == "black" ? "black_metal" : name == "paving" ? "cream_stone" : name)}_";
+                    if (Pictures(m, folder)) m.SetColor("_BaseColor", Color.white);
+                    else if (model != null && Pictures(m, $"Assets/Art/{model}/{model}_")) m.SetColor("_BaseColor", Color.white);
+                    if (name.StartsWith("gold_lion"))
+                    {
+                        var bump = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/mansion/" + name.Substring(5) + "_normal.png");
+                        if (bump != null)
+                        {
+                            m.SetTexture("_BumpMap", bump);
+                            m.EnableKeyword("_NORMALMAP");
+                        }
+                    }
+                    break;
+            }
+            return materials[name] = m;
+        }
+
+        static Material New(string name, string shader)
+        {
+            var path = Made + "mat_" + name + ".mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            var s = Shader.Find(shader);
+            if (m == null)
+            {
+                m = new Material(s);
+                AssetDatabase.CreateAsset(m, path);
+            }
+            m.shader = s;
+            m.enableInstancing = true;
+            EditorUtility.SetDirty(m);
+            return m;
+        }
+
+        static PhysicsMaterial Slippery()
+        {
+            const string path = Made + "slippery.asset";
+            var m = AssetDatabase.LoadAssetAtPath<PhysicsMaterial>(path);
+            if (m != null) return m;
+            m = new PhysicsMaterial("slippery") { dynamicFriction = .05f, staticFriction = .05f, bounciness = .1f, frictionCombine = PhysicsMaterialCombine.Minimum };
+            AssetDatabase.CreateAsset(m, path);
+            return m;
+        }
+
+        // ---------------------------------------------------------------- screens and checks
+
+        static void Screens(Texture2D picture)
+        {
+            const string path = "Assets/Settings/Screens.asset";
+            var panel = AssetDatabase.LoadAssetAtPath<PanelSettings>(path);
+            if (panel == null)
+            {
+                panel = ScriptableObject.CreateInstance<PanelSettings>();
+                AssetDatabase.CreateAsset(panel, path);
+            }
+            panel.themeStyleSheet = AssetDatabase.LoadAssetAtPath<ThemeStyleSheet>("Assets/UI/Sheru.tss");
+            panel.scaleMode = PanelScaleMode.ScaleWithScreenSize;
+            panel.referenceResolution = new Vector2Int(1920, 1080);
+            panel.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight;
+            panel.match = 1;
+            EditorUtility.SetDirty(panel);
+            var o = new GameObject("Screens");
+            var document = o.AddComponent<UIDocument>();
+            document.panelSettings = panel;
+            var hud = o.AddComponent<Hud>();
+            hud.mapPicture = picture;
+            hud.mapArea = MapArea;
+            hud.font = AssetDatabase.LoadAssetAtPath<Font>("Assets/UI/Fonts/BalooTammudu2.ttf");
+        }
+
+        static TextAsset CopyText(string from, string name)
+        {
+            if (!File.Exists(from)) return null;
+            File.Copy(from, Made + name, true);
+            AssetDatabase.ImportAsset(Made + name);
+            return AssetDatabase.LoadAssetAtPath<TextAsset>(Made + name);
+        }
+
+        /// <summary>Counts triangles from places a player will stand, and saves a picture of each.</summary>
+        [MenuItem("Sheru/4  Count triangles and take pictures", priority = 4)]
+        public static void Count()
+        {
+            var camera = Camera.main;
+            if (camera == null) return;
+            Directory.CreateDirectory("Builds/Pictures");
+            foreach (var (name, at, look) in new[]
+            {
+                ("plaza", new Vector3(3, 2.4f, 33), new Vector3(0, 3, 0)), ("gate", new Vector3(3, 2.6f, 76), new Vector3(0, 2.5f, 40)),
+                ("road", new Vector3(-60, 2.4f, 82), new Vector3(60, 2, 82)), ("balcony", new Vector3(0, 8, 8), new Vector3(0, 2, 90))
+            })
+            {
+                camera.transform.position = at;
+                camera.transform.LookAt(look);
+                var planes = GeometryUtility.CalculateFrustumPlanes(camera);
+                long total = 0;
+                var inGroups = new HashSet<Renderer>();
+                foreach (var g in Object.FindObjectsByType<LODGroup>(FindObjectsSortMode.None))
+                {
+                    var levels = g.GetLODs();
+                    foreach (var l in levels) foreach (var r in l.renderers) inGroups.Add(r);
+                    float size = g.size * g.transform.lossyScale.y;
+                    float height = size / (2 * Vector3.Distance(at, g.transform.TransformPoint(g.localReferencePoint)) * Mathf.Tan(camera.fieldOfView * .5f * Mathf.Deg2Rad));
+                    foreach (var l in levels)
+                    {
+                        if (height < l.screenRelativeTransitionHeight) continue;
+                        foreach (var r in l.renderers) if (r != null && GeometryUtility.TestPlanesAABB(planes, r.bounds)) total += Triangles(r);
+                        break;
+                    }
+                }
+                foreach (var r in Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+                    if (!inGroups.Contains(r) && GeometryUtility.TestPlanesAABB(planes, r.bounds)) total += Triangles(r);
+                Debug.Log($"SHERU: {name} view has about {total:N0} triangles before shadows. The aim is 100,000 to 300,000, and never over 400,000.");
+                File.WriteAllBytes($"Builds/Pictures/{name}.png", Shoot(camera, 1600, 720).EncodeToPNG());
+            }
+        }
+
+        static long Triangles(Renderer r)
+        {
+            var mesh = r is SkinnedMeshRenderer s ? s.sharedMesh : r.TryGetComponent<MeshFilter>(out var f) ? f.sharedMesh : null;
+            long n = 0;
+            for (int i = 0; mesh != null && i < mesh.subMeshCount; i++) n += mesh.GetIndexCount(i) / 3;
+            return n;
+        }
+    }
+}

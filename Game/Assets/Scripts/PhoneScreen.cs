@@ -1,0 +1,286 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace SheruBhai
+{
+    /// <summary>Sheru's phone: home screen, Dialer where cheats are typed, and Settings.</summary>
+    public class PhoneScreen
+    {
+        const string FoundKey = "found_cheats";
+        static readonly string[] Letters = { "", "ABC", "DEF", "GHI", "JKL", "MNO", "PQRS", "TUV", "WXYZ" };
+
+        readonly Hud hud;
+        readonly Game game;
+        readonly VisualElement shade, body, screen;
+        readonly List<string> found = new List<string>();
+        Label title, number, answer;
+        VisualElement calling;
+        string typed = "";
+        float callEnds, closeAt;
+        CheatBook.Result result;
+        string resultName;
+        bool closeAfterCall;
+
+        public bool IsOpen { get; private set; }
+
+        public PhoneScreen(Hud hud, Game game, VisualElement root)
+        {
+            this.hud = hud;
+            this.game = game;
+            foreach (var n in PlayerPrefs.GetString(FoundKey, "").Split(',')) if (n != "") found.Add(n);
+            shade = Hud.Box("phone-shade", root);
+            shade.pickingMode = PickingMode.Position;
+            shade.RegisterCallback<PointerDownEvent>(e => { if (e.target == shade) Close(); });
+            body = Hud.Box("phone", shade);
+            body.pickingMode = PickingMode.Position;
+            var bar = Hud.Box("phone-bar", body);
+            Corner(bar, "home", "⌂", Home);
+            title = Hud.Words("", "phone-title", bar);
+            Corner(bar, "close", "✕", Close);
+            screen = Hud.Box("phone-screen", body);
+        }
+
+        static void Corner(VisualElement bar, string icon, string words, System.Action press)
+        {
+            var b = new Button(press);
+            b.AddToClassList("corner");
+            Picture(b, icon, words);
+            bar.Add(b);
+        }
+
+        static void Picture(VisualElement parent, string icon, string words)
+        {
+            var picture = Icons.Find(icon);
+            if (picture != null) Hud.Box("key-icon", parent).style.backgroundImage = picture;
+            else Hud.Words(words, "key-digit", parent);
+        }
+
+        public void Open()
+        {
+            IsOpen = true;
+            closeAt = 0;
+            Home();
+            shade.style.display = DisplayStyle.Flex;
+            shade.schedule.Execute(() => { if (IsOpen) shade.AddToClassList("open"); });
+        }
+
+        public void Close()
+        {
+            if (!IsOpen) return;
+            IsOpen = false;
+            callEnds = 0;
+            shade.RemoveFromClassList("open");
+            shade.schedule.Execute(() => { if (!IsOpen) shade.style.display = DisplayStyle.None; }).StartingIn(180);
+            hud.PhoneClosed();
+        }
+
+        void Page(string word)
+        {
+            screen.Clear();
+            title.text = Texts.Get(word);
+            body.EnableInClassList("narrow", word == "dialer");
+            callEnds = 0;
+            calling = null;
+        }
+
+        void Home()
+        {
+            Page("phone");
+            var crown = Icons.Find("crown");
+            if (crown != null) Hud.Box("crown", screen).style.backgroundImage = crown;
+            Hud.Words("Sheru Bhai", "home-title", screen);
+            var grid = Hud.Box("apps", screen);
+            App(grid, "dialer", "phone", Dialer);
+            App(grid, "map", "map", null);
+            App(grid, "garage", "garage", null);
+            App(grid, "camera", "camera", null);
+            App(grid, "music", "music", null);
+            App(grid, "messages", "messages", null);
+            App(grid, "settings", "settings", Settings);
+            App(grid, "quests", "quest", null);
+        }
+
+        void App(VisualElement grid, string name, string icon, System.Action open)
+        {
+            var b = new Button(() =>
+            {
+                if (open != null) open();
+                else hud.Toast(Texts.Get("soon"));
+            });
+            b.AddToClassList("app");
+            if (name == "dialer") b.AddToClassList("app-main");
+            if (open == null) b.AddToClassList("app-locked");
+            var picture = Icons.Find(icon);
+            var tile = Hud.Box("app-tile", b);
+            if (picture != null) Hud.Box("app-icon", tile).style.backgroundImage = picture;
+            else Hud.Words(Texts.Get(name).Substring(0, 1), "app-letter", tile);
+            Hud.Words(Texts.Get(name), "app-name", b);
+            grid.Add(b);
+        }
+
+        void Tabs(bool keypad)
+        {
+            var tabs = Hud.Box("tabs", screen);
+            Tab(tabs, "keypad", keypad, Dialer);
+            Tab(tabs, "found", !keypad, Found);
+        }
+
+        static void Tab(VisualElement tabs, string word, bool on, System.Action open)
+        {
+            var b = new Button(open) { text = Texts.Get(word) };
+            b.AddToClassList("tab");
+            if (on) b.AddToClassList("tab-on");
+            tabs.Add(b);
+        }
+
+        void Dialer()
+        {
+            Page("dialer");
+            Tabs(true);
+            typed = "";
+            number = Hud.Words("", "number", screen);
+            var keys = Hud.Box("keys", screen);
+            for (int i = 1; i <= 9; i++) Key(keys, i.ToString(), Letters[i - 1]);
+            var delete = new Button(() => Show(typed.Length > 0 ? typed.Substring(0, typed.Length - 1) : ""));
+            delete.AddToClassList("key");
+            Picture(delete, "delete", "✕");
+            keys.Add(delete);
+            Key(keys, "0", "+");
+            var call = new Button(Call);
+            call.AddToClassList("key");
+            call.AddToClassList("call");
+            Picture(call, "phone", "✓");
+            keys.Add(call);
+        }
+
+        void Key(VisualElement keys, string digit, string letters)
+        {
+            var b = new Button(() => { if (typed.Length < 12) Show(typed + digit); });
+            b.AddToClassList("key");
+            Hud.Words(digit, "key-digit", b);
+            Hud.Words(letters == "" ? " " : letters, "key-letters", b);
+            keys.Add(b);
+        }
+
+        void Show(string digits)
+        {
+            typed = digits;
+            number.text = digits.Length > 5 ? digits.Insert(5, " ") : digits;
+        }
+
+        void Call()
+        {
+            if (typed == "" || callEnds > 0) return;
+            result = game.Cheats.Dial(typed, out resultName);
+            calling = Hud.Box("calling", screen);
+            calling.pickingMode = PickingMode.Position;
+            Hud.Box("ring", calling);
+            Hud.Words(number.text, "number", calling);
+            answer = Hud.Words(Texts.Get("calling"), "answer", calling);
+            callEnds = Time.unscaledTime + .8f;
+        }
+
+        void Answer()
+        {
+            callEnds = 0;
+            bool good = result == CheatBook.Result.TurnedOn || result == CheatBook.Result.Done;
+            answer.text = Texts.Get(result switch
+            {
+                CheatBook.Result.TurnedOn => "on",
+                CheatBook.Result.TurnedOff => "off",
+                CheatBook.Result.Done => "done",
+                CheatBook.Result.AllOff => "alloff",
+                CheatBook.Result.NotReady => "soon",
+                _ => "wrong"
+            });
+            if (resultName != "") Hud.Words(resultName, "answer-name", calling);
+            calling.AddToClassList(result == CheatBook.Result.Wrong ? "bad" : "good");
+            if (result != CheatBook.Result.Wrong && result != CheatBook.Result.AllOff) Remember(CheatBook.Digits(typed));
+            closeAfterCall = good;
+            closeAt = Time.unscaledTime + 1.1f;
+        }
+
+        void Remember(string n)
+        {
+            if (found.Contains(n)) return;
+            found.Add(n);
+            PlayerPrefs.SetString(FoundKey, string.Join(",", found));
+            PlayerPrefs.Save();
+        }
+
+        void Found()
+        {
+            Page("dialer");
+            Tabs(false);
+            var list = new ScrollView();
+            list.AddToClassList("list");
+            screen.Add(list);
+            int shown = 0;
+            foreach (var c in game.Cheats.All)
+            {
+                if (!found.Contains(c.number)) continue;
+                shown++;
+                var number = c.number;
+                var row = new Button(() =>
+                {
+                    Dialer();
+                    Show(number);
+                    Call();
+                });
+                row.AddToClassList("row");
+                Hud.Words(c.name, "row-name", row);
+                Hud.Words(c.on ? Texts.Get("on") : c.number.Insert(5, " "), c.on ? "row-on" : "row-number", row);
+                list.Add(row);
+            }
+            if (shown == 0) Hud.Words(Texts.Get("none"), "empty", list);
+        }
+
+        void Settings()
+        {
+            Page("settings");
+            Option("language", Texts.Telugu ? "తెలుగు" : "English", () =>
+            {
+                Texts.Telugu = !Texts.Telugu;
+                PlayerPrefs.SetInt("telugu", Texts.Telugu ? 1 : 0);
+                Close();
+                hud.Build();
+            });
+            string[] levels = { "low", "medium", "high" };
+            int now = Mathf.Clamp(QualitySettings.GetQualityLevel(), 0, 2);
+            Option("quality", Texts.Get(levels[now]), () =>
+            {
+                int next = (now + 1) % Mathf.Min(3, QualitySettings.names.Length);
+                QualitySettings.SetQualityLevel(next, true);
+                PlayerPrefs.SetInt("quality", next);
+                Settings();
+            });
+            Option("counter", Texts.Get(hud.Stats.Visible ? "yes" : "no"), () =>
+            {
+                hud.Stats.Visible = !hud.Stats.Visible;
+                PlayerPrefs.SetInt("stats", hud.Stats.Visible ? 1 : 0);
+                Settings();
+            });
+        }
+
+        void Option(string word, string value, System.Action change)
+        {
+            var row = new Button(change);
+            row.AddToClassList("row");
+            Hud.Words(Texts.Get(word), "row-name", row);
+            Hud.Words(value, "row-on", row);
+            screen.Add(row);
+        }
+
+        public void Update()
+        {
+            if (!IsOpen) return;
+            float now = Time.unscaledTime;
+            if (callEnds > 0 && now > callEnds) Answer();
+            if (closeAt <= 0 || now < closeAt) return;
+            closeAt = 0;
+            if (closeAfterCall) Close();
+            else Dialer();
+        }
+    }
+}
