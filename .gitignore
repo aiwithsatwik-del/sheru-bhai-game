@@ -15,3 +15,9 @@ Game/[Uu]ser[Ss]ettings/
 
 # Python
 __pycache__/
+
+# Models from outside: this repository is public, so they stay on the PC
+Incoming/Models/*
+!Incoming/Models/README.md
+Game/Assets/Art/Props/
+Game/Assets/Art/Props.meta

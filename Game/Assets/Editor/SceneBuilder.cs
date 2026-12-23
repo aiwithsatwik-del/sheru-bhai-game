@@ -35,6 +35,7 @@ namespace SheruBhai.EditorTools
             Land(road);
             Estate();
             Palms(road);
+            NewModels(road);
             var world = Sky();
             var lamps = Lamps();
             world.lamps = lamps;
@@ -467,10 +468,10 @@ namespace SheruBhai.EditorTools
         }
 
         /// <summary>Gives a model the game's materials and its close, medium and far versions.</summary>
-        static void Dress(GameObject o, string name)
+        static void Dress(GameObject o, string name, System.Func<string, Material> own = null)
         {
             foreach (var r in o.GetComponentsInChildren<Renderer>(true))
-                r.sharedMaterials = r.sharedMaterials.Select(m => name == "sheru" || name == "gorilla_bodyguard" ? Skin(name) : name == "mansion_inside" ? Indoors(m == null ? "plaster" : Clean(m.name)) : Building(name, m == null ? "stone" : Clean(m.name))).ToArray();
+                r.sharedMaterials = r.sharedMaterials.Select(m => own != null ? own(m == null ? "m0" : Clean(m.name)) : name == "sheru" || name == "gorilla_bodyguard" ? Skin(name) : name == "mansion_inside" ? Indoors(m == null ? "plaster" : Clean(m.name)) : Building(name, m == null ? "stone" : Clean(m.name))).ToArray();
             var levels = new List<Renderer>[3];
             foreach (var r in o.GetComponentsInChildren<Renderer>(true))
             {
@@ -562,6 +563,139 @@ namespace SheruBhai.EditorTools
             name = name.Replace(" (Instance)", "");
             int dot = name.LastIndexOf('.');
             return (dot > 0 && int.TryParse(name.Substring(dot + 1), out _) ? name.Substring(0, dot) : name).ToLowerInvariant();
+        }
+
+#pragma warning disable 0649
+        [System.Serializable]
+        class Catalogue { public Found[] models; }
+
+        [System.Serializable]
+        class Found
+        {
+            public string name, kind, status;
+            public float[] size;
+            public Surface[] materials;
+        }
+
+        [System.Serializable]
+        class Surface
+        {
+            public float metallic, smoothness, alpha;
+            public float[] color;
+            public bool cutout, pictures, mesh_colors;
+        }
+#pragma warning restore 0649
+
+        /// <summary>
+        /// Models that Tools/bring_in.py prepared. Buildings stand along the inside of the road, cars and bikes park at
+        /// the roadside, small things line the beach, and plants grow in the open land. Every model gets a place.
+        /// </summary>
+        static void NewModels(List<Vector3> road)
+        {
+            const string folder = "Assets/Art/Props/";
+            if (!File.Exists(folder + "catalogue.json")) return;
+            var all = JsonUtility.FromJson<Catalogue>(File.ReadAllText(folder + "catalogue.json")).models.Where(m => m.status != "STOP").ToArray();
+            Found[] Kind(params string[] kinds) => all.Where(m => kinds.Contains(m.kind)).OrderBy(m => m.name).ToArray();
+            var random = new System.Random(11);
+            int placed = 0;
+
+            void Put(Found m, Vector3 at, float turn, bool solid = true)
+            {
+                var asset = AssetDatabase.LoadAssetAtPath<GameObject>(folder + m.name + "/" + m.name + ".fbx");
+                if (asset == null) return;
+                var o = (GameObject)PrefabUtility.InstantiatePrefab(asset, map);
+                o.transform.SetPositionAndRotation(at, Quaternion.Euler(0, turn, 0) * asset.transform.rotation);
+                Dress(o, m.name, material => Bought(m, material));
+                placed++;
+                if (!solid) return;
+                var box = new GameObject("Block");
+                box.transform.SetParent(map, false);
+                box.transform.SetPositionAndRotation(at, Quaternion.Euler(0, turn, 0));
+                var c = box.AddComponent<BoxCollider>();
+                c.size = new Vector3(m.size[0], m.size[2], m.size[1]);
+                c.center = Vector3.up * m.size[2] / 2;
+            }
+
+            // Walks along the road and hands out places on its inner side. Each model stands once, then they repeat.
+            void Along(Found[] models, float edge, float gap, int most, float start, bool parked)
+            {
+                if (models.Length == 0) return;
+                float free = start, gone = 0;
+                int n = 0;
+                for (int i = 0; i + 1 < road.Count && n < most; i++)
+                {
+                    gone += Vector3.Distance(road[i], road[i + 1]);
+                    var m = models[n % models.Length];
+                    float wide = parked ? Mathf.Max(m.size[0], m.size[1]) : m.size[0], deep = parked ? Mathf.Min(m.size[0], m.size[1]) : m.size[1];
+                    if (gone < free + wide / 2) continue;
+                    var way = (road[i + 1] - road[i]).normalized;
+                    var inner = Vector3.Cross(Vector3.up, way);
+                    if (Vector3.Dot(inner, new Vector3(0, 0, -55) - road[i]) < 0) inner = -inner;
+                    var p = road[i] + inner * (edge + deep / 2);
+                    if (road[i].z > 40 && Mathf.Abs(p.x) < 62 + wide / 2) continue;                    // the estate and its gate stay free
+                    float turn = Quaternion.LookRotation(parked ? way : -inner).eulerAngles.y;
+                    if (parked && m.size[0] > m.size[1]) turn += 90;
+                    float low = float.MaxValue;                                                         // no corner may hang in the air
+                    foreach (var x in new[] { -.5f, .5f }) foreach (var z in new[] { -.5f, .5f })
+                    {
+                        var corner = p + way * wide * x + inner * deep * z;
+                        low = Mathf.Min(low, Height(corner.x, corner.z));
+                    }
+                    Put(m, new Vector3(p.x, parked ? Mathf.Max(low, 0) : low, p.z), turn);
+                    free = gone + wide / 2 + gap;
+                    n++;
+                }
+            }
+            var buildings = Kind("buildings");
+            var vehicles = Kind("cars", "bikes");
+            Along(buildings, 13, 7, Mathf.Clamp(buildings.Length * 2, 0, 60), 10, false);
+            Along(vehicles, 5.2f, 16, Mathf.Clamp(vehicles.Length * 2, 0, 50), 24, true);
+
+            var things = Kind("props");
+            for (int i = 0; i < Mathf.Min(things.Length * 2, 70); i++)
+            {
+                float x = (i / 2 * 7 + 13) * (i % 2 == 0 ? 1 : -1);
+                if (Mathf.Abs(x) < 240) Put(things[i % things.Length], new Vector3(x, Height(x, 91), 91), 180);
+            }
+            var plants = Kind("plants");
+            for (int i = 0; plants.Length > 0 && i < 140; i++)
+            {
+                float x = random.Next(-205, 205), z = random.Next(-150, 40);
+                if (Mathf.Abs(x) < 80 && z > -70) continue;
+                Put(plants[i % plants.Length], new Vector3(x, Height(x, z), z), random.Next(360), plants[i % plants.Length].size[2] > 2.5f && plants[i % plants.Length].size[0] < 1.5f);
+            }
+            foreach (var m in Kind("people")) Debug.Log("SHERU: " + m.name + " waits for the skeleton");
+            Debug.Log("SHERU: placed " + placed + " of the new models");
+        }
+
+        static Material Bought(Found m, string material)
+        {
+            string own = m.name + " " + material;
+            if (materials.TryGetValue(own, out var found)) return found;
+            int number = material.Length > 1 && int.TryParse(material.Substring(1), out var n) ? n : 0;
+            if (m.materials == null || number >= m.materials.Length) return Mat("stone");
+            var info = m.materials[number];
+            if (info.mesh_colors) return materials[own] = Finish(own, info.metallic, info.smoothness);
+            var color = new Color(info.color[0], info.color[1], info.color[2]).gamma;
+            if (info.alpha < 1)
+            {
+                color.a = info.alpha;
+                return materials[own] = SeeThrough(own, color, Mathf.Max(.85f, info.smoothness));
+            }
+            var made = New(own, "Universal Render Pipeline/Lit");
+            made.SetFloat("_Metallic", info.metallic);
+            made.SetFloat("_Smoothness", info.smoothness);
+            made.SetColor("_BaseColor", color);
+            if (info.pictures && Pictures(made, $"Assets/Art/Props/{m.name}/{material}_")) made.SetColor("_BaseColor", Color.white);
+            if (info.cutout)
+            {
+                made.SetFloat("_AlphaClip", 1);
+                made.SetFloat("_Cutoff", .45f);
+                made.SetFloat("_Cull", 0);
+                made.EnableKeyword("_ALPHATEST_ON");
+                made.renderQueue = (int)RenderQueue.AlphaTest;
+            }
+            return materials[own] = made;
         }
 
         static void Palms(List<Vector3> road)
