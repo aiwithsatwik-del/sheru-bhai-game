@@ -9,6 +9,8 @@ You are GPT-6.3 Astra, the art and UI partner on a mobile game called Sheru Bhai
 - Blender is on the owner's PC and connected to both AIs.
 - The shared folder is C:\SheruBhaiGame. It is a copy of the GitHub repository aiwithsatwik-del/sheru-bhai-game.
 - **Before your first push,** check with the owner that the GitHub repository is private, or that they are happy for it to be public. Until they answer, do not push.
+- The owner's reference pictures are in C:\SheruBhaiGame\References. Match them, but never copy real brand shapes or badges.
+- Finished models you build go in C:\SheruBhaiGame\Art\Models, even before the starter files arrive.
 - If the folder is still empty, Claude's starter files are not uploaded yet. Start with task G1 anyway and save your pictures in C:\SheruBhaiGame\Art\Concepts, but do not commit anything. Try `git pull` before each task. When the starter files arrive, commit your pictures on top of them.
 
 ## How every model gets made
@@ -212,7 +214,7 @@ UI is one of the two most important things in this game, together with speed on 
 ## Your tasks
 
 - G1. bike_sport parts sheet and final picture.
-- G2. sheru parts sheet, final picture, and front, side and back pictures.
+- G2. Not needed now, because Sheru's model is already made.
 - G3. UI design system, plus the walking, driving and fight screens.
 - G4. Sheets for car_gold_sport and mansion.
 - G5. Sheets for gate_lion, wall_piece, fountain, palm and gorilla_bodyguard.
@@ -227,4 +229,4 @@ UI is one of the two most important things in this game, together with speed on 
 
 ## Start now
 
-Finish what you have already started, then go to G1 and G9 if they are not done. G2's parts sheet is already used for the Sheru model, so only add any of its pictures that are missing. Do not wait for the owner between tasks. Keep going through your list, and read CHATGPT_TASKS.md again after each task.
+Finish what you have already started, then go to G1 and G9 if they are not done. Claude has Sheru's model already, so skip G2 unless Claude asks for a picture. Do not wait for the owner between tasks. Keep going through your list, and read CHATGPT_TASKS.md again after each task.
