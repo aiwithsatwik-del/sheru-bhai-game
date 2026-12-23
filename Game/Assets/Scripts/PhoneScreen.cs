@@ -165,7 +165,8 @@ namespace SheruBhai
 
         static void Choice(VisualElement parent, string word, bool main, System.Action press)
         {
-            var b = new Button(press) { text = Texts.Get(word) };
+            var b = new Button(press);
+            Hud.Words(Texts.Get(word), "tab-words", b);          // its own label, or the gold is drawn over the words
             b.AddToClassList("tab");
             if (main) b.AddToClassList("tab-on");
             b.Wear(main ? Skin.Main : Skin.Tile);
@@ -177,6 +178,26 @@ namespace SheruBhai
         {
             Page("garage");
             var list = List();
+            var broken = game.LastVehicle;
+            if (broken != null && broken.Condition < .97f)
+            {
+                int price = Mathf.Min(game.Coins, Mathf.CeilToInt((1 - broken.Condition) * 30) * 10);       // never stuck without coins
+                var row = Hud.Box("row", list).Wear(Skin.Tile);
+                Hud.Words($"{Texts.Get("damaged")} {Mathf.RoundToInt(broken.Condition * 100)}%", "row-name", row);
+                var repair = new Button(() =>
+                {
+                    game.AddCoins(-price);
+                    broken.Repair();
+                    hud.Toast(Texts.Get("repaired"));
+                    Garage();
+                });
+                Hud.Words($"{Texts.Get("repair")}  {price}", "tab-words", repair);
+                repair.AddToClassList("tab");
+                repair.AddToClassList("tab-on");
+                repair.AddToClassList("repair");
+                repair.Wear(Skin.Main);
+                row.Add(repair);
+            }
             foreach (var (name, picture, bring) in new (string, string, System.Action)[]
                 { ("bike", "bike_sport", game.BringBike), ("car", "car_gold_sport", game.BringCar), ("whitecar", "car_white_gold", game.BringWhiteCar) })
             {
@@ -370,7 +391,8 @@ namespace SheruBhai
 
         static void Tab(VisualElement tabs, string word, bool on, System.Action open)
         {
-            var b = new Button(open) { text = Texts.Get(word) };
+            var b = new Button(open);
+            Hud.Words(Texts.Get(word), "tab-words", b);
             b.AddToClassList("tab");
             if (on) b.AddToClassList("tab-on");
             b.Wear(on ? Skin.Main : Skin.Tile);

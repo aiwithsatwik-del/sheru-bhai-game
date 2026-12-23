@@ -42,10 +42,10 @@ namespace SheruBhai.EditorTools
             var bike = BikePrefab();
             var car = CarPrefab("car_gold_sport");
             var whiteCar = CarPrefab("car_white_gold");
-            Place(bike, new Vector3(9, .4f, 22), 0);
-            Place(car, new Vector3(22.6f, .5f, 5), 0);         // under the car porch
-            Place(car, new Vector3(16, .5f, 20), 20);
-            Place(whiteCar, new Vector3(12.4f, .5f, 21.5f), 20);
+            Place(bike, new Vector3(9, .02f, 22), 0);
+            Place(car, new Vector3(22.6f, .02f, 5), 0);         // under the car porch
+            Place(car, new Vector3(16, .02f, 20), 20);
+            Place(whiteCar, new Vector3(12.4f, .02f, 21.5f), 20);
 
             var player = Sheru(new Vector3(0, .1f, 26));
             var camera = CameraRig();
@@ -59,6 +59,7 @@ namespace SheruBhai.EditorTools
             game.bikePrefab = bike;
             game.carPrefab = car;
             game.whiteCarPrefab = whiteCar;
+            game.fighterPrefab = FighterPrefab();
             game.goldMaterial = Mat("gold");
             game.sheruRenderers = player.GetComponentsInChildren<Renderer>(true);
             game.headBone = player.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "Head");
@@ -231,7 +232,7 @@ namespace SheruBhai.EditorTools
                 foreach (var leaf in gate.GetComponentsInChildren<Transform>().Where(t => t.name.Contains("gate_leaf")).ToArray()) OpenLeaf(leaf, gate.transform);
             }
             const float step = 5;
-            for (float x = 6.4f; x < HalfWidth; x += step)
+            for (float x = 5.9f; x < HalfWidth; x += step)
             {
                 Wall(new Vector3(x + 4.5f, 0, GateZ), 0);
                 Wall(new Vector3(-x - .6f, 0, GateZ), 0);
@@ -454,6 +455,9 @@ namespace SheruBhai.EditorTools
             RenderSettings.sun = sun;
             RenderSettings.skybox = world.sky;
             RenderSettings.ambientMode = AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = new Color(.55f, .72f, .95f) * .72f;       // the same day light and Fill as World.cs
+            RenderSettings.ambientEquatorColor = new Color(.6f, .64f, .656f) * .72f;
+            RenderSettings.ambientGroundColor = new Color(.42f, .4f, .34f) * .72f;
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Linear;
             RenderSettings.fogStartDistance = 120;
@@ -574,6 +578,7 @@ namespace SheruBhai.EditorTools
         {
             var target = new RenderTexture(width, height, 24);
             c.targetTexture = target;
+            c.Render();                                     // the first picture can have the wrong textures, so take it twice
             c.Render();
             var before = RenderTexture.active;
             RenderTexture.active = target;
@@ -595,7 +600,8 @@ namespace SheruBhai.EditorTools
             var body = o.AddComponent<CharacterController>();
             body.height = 1.9f;
             body.radius = .32f;
-            body.center = Vector3.up * .97f;
+            body.skinWidth = .03f;
+            body.center = Vector3.up * .98f;             // half the height plus the skin, so his shoes touch the ground
             body.stepOffset = .45f;
             body.slopeLimit = 48;
             var player = o.AddComponent<Player>();
@@ -616,6 +622,22 @@ namespace SheruBhai.EditorTools
             c.radius = .4f;
             c.center = Vector3.up * .9f;
             return Character("gorilla_bodyguard", o.transform).GetComponent<ClipPlayer>();
+        }
+
+        /// <summary>The bodyguard as an opponent. Rivals get their own bodies when their models are ready.</summary>
+        static GameObject FighterPrefab()
+        {
+            if (Load("gorilla_bodyguard") == null) return null;
+            var o = new GameObject("fighter") { layer = 2 };
+            var c = o.AddComponent<CharacterController>();
+            c.height = 1.8f;
+            c.radius = .38f;
+            c.center = Vector3.up * .92f;
+            var f = o.AddComponent<Fighter>();
+            var model = Character("gorilla_bodyguard", o.transform);
+            f.model = model.transform;
+            f.clips = model.GetComponent<ClipPlayer>();
+            return Prefab(o);
         }
 
         static GameObject Character(string name, Transform parent)
@@ -686,7 +708,7 @@ namespace SheruBhai.EditorTools
             c.direction = 2;
             c.radius = .3f;
             c.height = 1.9f;
-            c.center = Vector3.up * .52f;
+            c.center = Vector3.up * .32f;                 // its lowest point is where the tyres touch the road
             c.sharedMaterial = Slippery();
             return Prefab(o);
         }
@@ -928,7 +950,7 @@ namespace SheruBhai.EditorTools
                     if (name == "light")
                     {
                         m.EnableKeyword("_EMISSION");
-                        m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
+                        m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeIndirectEmission;
                         m.SetColor("_EmissionColor", new Color(1, .72f, .38f) * 1.6f);
                     }
                     if (name.StartsWith("gold_lion"))
@@ -1048,7 +1070,7 @@ namespace SheruBhai.EditorTools
                 var planes = GeometryUtility.CalculateFrustumPlanes(camera);
                 long total = 0;
                 var inGroups = new HashSet<Renderer>();
-                foreach (var g in Object.FindObjectsByType<LODGroup>(FindObjectsSortMode.None))
+                foreach (var g in Object.FindObjectsByType<LODGroup>())
                 {
                     var levels = g.GetLODs();
                     foreach (var l in levels) foreach (var r in l.renderers) inGroups.Add(r);
@@ -1061,7 +1083,7 @@ namespace SheruBhai.EditorTools
                         break;
                     }
                 }
-                foreach (var r in Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+                foreach (var r in Object.FindObjectsByType<Renderer>())
                     if (!inGroups.Contains(r) && GeometryUtility.TestPlanesAABB(planes, r.bounds)) total += Triangles(r);
                 Debug.Log($"SHERU: {name} view has about {total:N0} triangles before shadows. The limit is 600,000 on strong phones and about 300,000 on budget phones.");
                 File.WriteAllBytes($"Builds/Pictures/{name}.png", Shoot(camera, 1600, 720).EncodeToPNG());

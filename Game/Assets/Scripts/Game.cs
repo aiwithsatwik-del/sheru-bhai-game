@@ -13,7 +13,7 @@ namespace SheruBhai
         public World world;
         public FollowCamera follow;
         public ClipPlayer[] crowd;                 // bodyguards and others who can dance
-        public GameObject bikePrefab, carPrefab, whiteCarPrefab;
+        public GameObject bikePrefab, carPrefab, whiteCarPrefab, fighterPrefab;
         public Material goldMaterial;
         public Transform headBone;
         public Renderer[] sheruRenderers;
@@ -32,8 +32,8 @@ namespace SheruBhai
         readonly List<GameObject> called = new List<GameObject>();
         float headSize = 1, slow = 1;
         bool paused, everyoneDances;
-        float danceUntil;
-        AudioClip ding;
+        float danceUntil, momentUntil, moment = 1;
+        AudioClip ding, thump, crash;
 
         void Awake()
         {
@@ -45,7 +45,11 @@ namespace SheruBhai
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
             GameInput.LookSpeed = PlayerPrefs.GetFloat("look", 1);
             Coins = PlayerPrefs.GetInt("coins", 500);
-            if (clipTable != null) ClipSpeeds.Read(clipTable.text);
+            if (clipTable != null)
+            {
+                ClipSpeeds.Read(clipTable.text);
+                Move.Read(clipTable.text);
+            }
             Vehicle.SpeedCheat = 1;
             Vehicle.EndlessBoost = false;
             Physics.gravity = Vector3.down * 9.81f;
@@ -55,6 +59,8 @@ namespace SheruBhai
             Music = gameObject.AddComponent<MusicBox>();
             Photos = gameObject.AddComponent<PhotoCamera>();
             ding = Resources.Load<AudioClip>("Music/ding");
+            thump = Resources.Load<AudioClip>("Music/thump");
+            crash = Resources.Load<AudioClip>("Music/crash");
         }
 
         /// <summary>First choice of graphics from the phone's memory. The player can change it in Settings.</summary>
@@ -68,6 +74,12 @@ namespace SheruBhai
         void Update()
         {
             GameInput.ReadKeyboard();
+            if (momentUntil > 0 && Time.unscaledTime > momentUntil)
+            {
+                momentUntil = 0;
+                moment = 1;
+                SetTime();
+            }
             if (danceUntil <= 0 || Time.time < danceUntil) return;
             danceUntil = 0;
             if (!everyoneDances) foreach (var c in crowd) if (c != null) c.Play(.3f, "idle", "breathing");
@@ -78,6 +90,23 @@ namespace SheruBhai
         {
             danceUntil = Time.time + seconds;
             foreach (var c in crowd) if (c != null) c.Play(.3f, "dance_1", "wave", "idle_look_around");
+        }
+
+        /// <summary>Time runs slowly for a moment, in real seconds. Used for hits that should be felt.</summary>
+        public void SlowMoment(float speed, float seconds)
+        {
+            if (momentUntil > 0 && moment < speed) return;
+            moment = speed;
+            momentUntil = Time.unscaledTime + seconds;
+            SetTime();
+        }
+
+        public void Thump(float loud) => Sound(thump, loud);
+        public void Crash(float loud) => Sound(crash, loud);
+
+        void Sound(AudioClip clip, float loud)
+        {
+            if (voice != null && clip != null) voice.PlayOneShot(clip, loud);
         }
 
         /// <summary>The small sound for a ring, a crown or a finished step.</summary>
@@ -101,8 +130,9 @@ namespace SheruBhai
 
         void SetTime()
         {
-            Time.timeScale = paused ? 0 : slow;
-            Time.fixedDeltaTime = .02f * Mathf.Max(slow, .1f);
+            float now = slow * moment;
+            Time.timeScale = paused ? 0 : now;
+            Time.fixedDeltaTime = .02f * Mathf.Max(now, .1f);
         }
 
         public void AddCoins(int amount)
@@ -157,6 +187,9 @@ namespace SheruBhai
                 if (cells.Length > 3 && CheatBook.Digits(cells[1]).Length == 8) c.AddLater(CheatBook.Digits(cells[1]), cells[2].Trim());
             }
         }
+
+        /// <summary>What he drives now, or drove last.</summary>
+        public Vehicle LastVehicle { get; set; }
 
         public void BringBike() => Call(bikePrefab);
         public void BringCar() => Call(carPrefab);

@@ -23,13 +23,24 @@ namespace SheruBhai
         protected Rigidbody rb;
         protected Player driver;
         protected float steer, spin;
-        float boost = 1, stuckSince = -1;
+        float boost = 1, stuckSince = -1, stalledUntil, lastCrash, pullSide, nextSteam;
+        readonly List<(MeshFilter part, Vector3[] shape, Vector3[] normals)> dented = new List<(MeshFilter, Vector3[], Vector3[])>();
         Vector3 safePlace;
         Quaternion safeTurn;
         Quaternion[] frontRest, rearRest;
 
         public float Speed { get; protected set; }
         public float Boost => boost;
+
+        /// <summary>From -1 (left) to 1 (right).</summary>
+        public float SteerAmount => steer;
+
+        /// <summary>The wheel his hands hold, if the model has one as its own part, and the line it turns around.</summary>
+        public Transform steeringWheel;
+        public Vector3 steeringAxis = Vector3.forward;
+
+        /// <summary>1 is like new, 0 is a wreck that still crawls home. Crashes lower it, the garage repairs it.</summary>
+        public float Condition { get; private set; } = 1;
         public bool Boosting { get; private set; }
         public bool Grounded { get; protected set; }
 
@@ -72,6 +83,7 @@ namespace SheruBhai
         public virtual void StartDriving(Player p)
         {
             driver = p;
+            Game.Instance.LastVehicle = this;
             rb.WakeUp();
         }
 
@@ -80,9 +92,9 @@ namespace SheruBhai
         protected float Gas => driver != null ? GameInput.Gas : 0;
         protected float Brake => driver != null ? GameInput.Brake : 0;
         protected bool Handbrake => driver == null || GameInput.Handbrake;
-        protected float SteerInput => driver != null ? GameInput.Steer : 0;
-        protected float Top => topSpeed * SpeedCheat * (Boosting ? 1.35f : 1);
-        protected float Pull => power * SpeedCheat * (Boosting ? 1.9f : 1);
+        protected float SteerInput => driver != null ? Mathf.Clamp(GameInput.Steer + pullSide * Mathf.Clamp01(.5f - Condition) * Mathf.Clamp01(Mathf.Abs(Speed) / 8), -1, 1) : 0;
+        protected float Top => topSpeed * Mathf.Lerp(.35f, 1, Mathf.Sqrt(Condition)) * SpeedCheat * (Boosting ? 1.35f : 1);
+        protected float Pull => (Time.time < stalledUntil ? 0 : power) * Mathf.Lerp(.5f, 1, Condition) * SpeedCheat * (Boosting ? 1.9f : 1);
 
         protected virtual void Update()
         {
@@ -92,7 +104,86 @@ namespace SheruBhai
             spin += Speed / Mathf.Max(.1f, wheelRadius) * Mathf.Rad2Deg * Time.deltaTime;
             TurnWheels(frontWheels, frontRest, steer * SteerAngle);
             TurnWheels(rearWheels, rearRest, 0);
+            if (Condition < .45f && Time.time > nextSteam && driver != null)
+            {
+                nextSteam = Time.time + Mathf.Lerp(.05f, .16f, Condition / .45f);
+                Fx.Steam(transform.position + transform.forward * (this is Car ? 1.5f : .3f) + transform.up * .85f, 1 - Condition);
+            }
             Rescue();
+        }
+
+        /// <summary>How hard it hit decides the damage. Rolling over bumps and landing softly does nothing.</summary>
+        void OnCollisionEnter(Collision c)
+        {
+            if (Time.time - lastCrash < .25f || c.contactCount == 0) return;
+            if (c.rigidbody != null && c.rigidbody.TryGetComponent<SwingDoor>(out _)) return;
+            var touch = c.GetContact(0);
+            float hit = Mathf.Abs(Vector3.Dot(c.relativeVelocity, touch.normal));
+            hit -= touch.normal.y > .7f ? 10 : 4;                       // wheels and springs take most of a landing
+            if (hit <= 0) return;
+            lastCrash = Time.time;
+            float strength = Mathf.Clamp01(hit / 26);
+            Condition = Mathf.Clamp01(Condition - strength * .55f);
+            pullSide = transform.InverseTransformPoint(touch.point).x >= 0 ? 1 : -1;     // it drags to the broken side
+            if (strength > .3f) stalledUntil = Time.time + strength;
+            Dent(touch.point, touch.normal, .05f + strength * .2f, .45f + strength * .5f);
+            if (driver == null) return;
+            Fx.Crash(touch.point, strength);
+            driver.follow.Shake(.5f + strength * 2.5f);
+            Game.Instance.Crash(.3f + strength * .7f);
+        }
+
+        /// <summary>Pushes the metal in around the place that was hit. Wheels stay round.</summary>
+        void Dent(Vector3 point, Vector3 way, float depth, float radius)
+        {
+            if (dented.Count == 0)
+                foreach (var f in GetComponentsInChildren<MeshFilter>(true))
+                {
+                    if (f.sharedMesh == null || !f.sharedMesh.isReadable || IsWheel(f.transform)) continue;
+                    dented.Add((f, f.sharedMesh.vertices, f.sharedMesh.normals));
+                }
+            foreach (var (part, shape, _) in dented)
+            {
+                var mesh = part.mesh;                                    // its own copy, so other cars stay whole
+                var v = mesh.vertices;
+                var n = mesh.normals;
+                var at = part.transform.InverseTransformPoint(point);
+                var push = part.transform.InverseTransformDirection(way);
+                float scale = part.transform.lossyScale.x, r = radius / scale, deep = depth / scale, most = .24f / scale;
+                bool changed = false;
+                for (int i = 0; i < v.Length; i++)
+                {
+                    var from = v[i] - at;
+                    float d = from.magnitude / r;
+                    if (d >= 1) continue;
+                    float fall = (1 - d * d) * (1 - d * d), crease = .75f + .5f * Mathf.PerlinNoise(v[i].x * scale * 9 + 5, v[i].z * scale * 9 + v[i].y * scale * 7);
+                    v[i] = shape[i] + Vector3.ClampMagnitude(v[i] + push * deep * fall * crease - shape[i], most);
+                    if (n.Length == v.Length) n[i] = (n[i] - from.normalized * d * (1 - d) * 1.6f * Mathf.Clamp01(deep * scale * 6)).normalized;
+                    changed = true;
+                }
+                if (!changed) continue;
+                mesh.vertices = v;
+                mesh.normals = n;
+            }
+        }
+
+        bool IsWheel(Transform t)
+        {
+            foreach (var set in new[] { frontWheels, rearWheels })
+                foreach (var w in set ?? new Transform[0]) if (w != null && t.IsChildOf(w)) return true;
+            return false;
+        }
+
+        public void Repair()
+        {
+            Condition = 1;
+            stalledUntil = 0;
+            foreach (var (part, shape, normals) in dented)
+            {
+                var mesh = part.mesh;
+                mesh.vertices = shape;
+                mesh.normals = normals;
+            }
         }
 
         protected virtual float SteerAngle => 28;

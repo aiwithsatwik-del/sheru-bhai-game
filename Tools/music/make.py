@@ -195,7 +195,27 @@ def ding():
     write("ding", np.repeat((x / np.abs(x).max() * .7)[:, None], 1, 1))
 
 
+def thump():
+    n = int(.22 * SR)
+    t = np.arange(n) / SR
+    x = np.sin(2 * np.pi * (70 * t + 3 * (1 - np.exp(-t * 45)))) * fall(n, .05) + soft(rng.normal(size=n), 1900) * fall(n, .018) * .8
+    write("thump", (x / np.abs(x).max() * .9)[:, None])
+
+
+def crash():
+    n = int(1.1 * SR)
+    t = np.arange(n) / SR
+    metal = sum(np.sin(2 * np.pi * f * t + rng.uniform(0, 6)) * fall(n, k) for f, k in ((183, .16), (311, .12), (467, .2), (742, .1), (1190, .07), (1830, .05)))
+    x = soft(rng.normal(size=n), 3800) * fall(n, .09) * 2.4 + metal * .35 + np.sin(2 * np.pi * 52 * t) * fall(n, .12) * 1.6
+    for d in (.13, .21, .34, .47):                       # small pieces that fall afterwards
+        i = int(d * SR)
+        x[i:] += (soft(rng.normal(size=n - i), 6500, "high") * fall(n - i, .02)) * .8
+    write("crash", (x / np.abs(x).max() * .9)[:, None])
+
+
 king()
 beach()
 laddu()
 ding()
+thump()
+crash()

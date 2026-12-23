@@ -18,7 +18,10 @@ namespace SheruBhai
         readonly List<VisualElement> bikePins = new List<VisualElement>(), carPins = new List<VisualElement>();
         float shownHealth = -1;
         Label coins, speed, toastText, taskText, taskClock, bannerTitle, bannerText, badge;
-        VisualElement task, banner, photo;
+        VisualElement task, banner, photo, fight, foe, foeBar;
+        Label foeName;
+        Fighter shownFoe;
+        float shownFoeHealth = -1;
         float bannerUntil;
         int shownUnread = -1;
         bool? atCoast;
@@ -69,6 +72,13 @@ namespace SheruBhai
             walk.Add(new RoundButton("run", "RUN", null, on => GameInput.TouchRun = on).At(-164, 833, 176).Key("SHIFT"));
             walk.Add(new RoundButton("boost", "ROAR", GameInput.PressRoar).At(-264, 98, 132).Key("R"));
             walk.Add(new RoundButton("dance", "DANCE", GameInput.PressDance).At(166, 330, 86).Key("G"));
+            fight = Box("layer", walk);
+            fight.Add(new RoundButton("kick", "KICK", GameInput.PressKick).At(-375, 650, 146).Key("E"));
+            fight.Add(new RoundButton("block", "BLOCK", null, on => GameInput.TouchBlock = on).At(-375, 838, 156).Key("Q"));
+            fight.Add(new RoundButton("dodge", "DODGE", GameInput.PressDodge).At(-560, 744, 136).Key("X"));
+            foe = Box("foe", safe);
+            foeName = Words("", "foe-name", foe);
+            foeBar = Box("bar-fill bar-foe", Box("foe-bar", foe));
             use = new RoundButton("door", Texts.Get("ride"), GameInput.PressUse, null, "use").At(-160, 348, 130).Key("F");
             walk.Add(use);
 
@@ -101,7 +111,7 @@ namespace SheruBhai
             var bars = Box("bars", safe);
             healthBar = Box("bar-fill bar-health", Box("bar", bars));
             boostBar = Box("bar-fill bar-boost", Box("bar bar-short", bars));
-            shownHealth = shownCoins = -1;
+            shownHealth = shownCoins = shownFoeHealth = -1;
             atCoast = null;
 
             frame = Box("map-frame", safe);
@@ -132,7 +142,7 @@ namespace SheruBhai
 
             stats = new StatsPanel(safe) { Visible = statsOn };
             photo = Box("layer photo-mode", root);
-            photo.Add(new RoundButton("camera", "PHOTO", TakePhoto).At(-158, 540, 172));
+            photo.Add(new RoundButton("app_camera", "PHOTO", TakePhoto).At(-158, 540, 172));
             photo.Add(new RoundButton("close", "CLOSE", () => PhotoMode(false)).At(-105, 98, 110));
             phone = new PhoneScreen(this, game, root);
             task.style.display = photo.style.display = taskClock.style.display = DisplayStyle.None;
@@ -198,6 +208,23 @@ namespace SheruBhai
             banner.AddToClassList("show");
         }
 
+        /// <summary>Kick, block and dodge only show near an opponent, with his strength at the top.</summary>
+        void ShowFight()
+        {
+            var target = game.player.Vehicle == null ? game.player.Fight.Target : null;
+            if (target != shownFoe || shownFoeHealth < 0)
+            {
+                shownFoe = target;
+                shownFoeHealth = 0;
+                fight.style.display = foe.style.display = target != null ? DisplayStyle.Flex : DisplayStyle.None;
+                if (target != null) foeName.text = target.title;
+                else GameInput.TouchBlock = false;
+            }
+            if (target == null || Mathf.Approximately(target.Health, shownFoeHealth)) return;
+            shownFoeHealth = target.Health;
+            foeBar.style.width = Length.Percent(Mathf.Clamp01(shownFoeHealth) * 100);
+        }
+
         void ShowQuest()
         {
             var q = game.Quests;
@@ -249,6 +276,7 @@ namespace SheruBhai
             FitSafeArea();
             stats.Update();
             ShowQuest();
+            ShowFight();
             phone.Update();
             if (toastUntil > 0 && Time.unscaledTime > toastUntil)
             {
@@ -285,9 +313,10 @@ namespace SheruBhai
                 shownCoins = shownCoins < 0 ? game.Coins : Mathf.MoveTowards(shownCoins, game.Coins, Mathf.Max(60, Mathf.Abs(game.Coins - shownCoins) * 4) * Time.unscaledDeltaTime);
                 coins.text = Mathf.RoundToInt(shownCoins).ToString("N0");
             }
-            if (!Mathf.Approximately(shownHealth, player.Health))
+            float strong = driving ? player.Vehicle.Condition * 100 : player.Health;         // in a vehicle the green line is the vehicle
+            if (!Mathf.Approximately(shownHealth, strong))
             {
-                shownHealth = shownHealth < 0 ? player.Health : Mathf.MoveTowards(shownHealth, player.Health, 80 * Time.unscaledDeltaTime);
+                shownHealth = shownHealth < 0 ? strong : Mathf.MoveTowards(shownHealth, strong, 80 * Time.unscaledDeltaTime);
                 healthBar.style.width = Length.Percent(Mathf.Clamp(shownHealth, 0, 100));
                 healthBar.EnableInClassList("low", shownHealth < 35);
             }

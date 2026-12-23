@@ -28,19 +28,19 @@ Make, in this order. You may design in Figma if that helps you, because the owne
 4. Pictures at 1920 x 1080 of a better start screen, shop, wardrobe and loading screen in this same plain style, in Art/Concepts/ui2.
 Done when: all icons are clear on a bright and a dark photo at 640 x 360. Add a checking task for Claude.
 
-### G36 | Surfaces come before new characters | from Claude | NEW
-The owner asked again for textures from you. Nothing blocks them. The order: G34b, G35 part 1, G32 (first the four repeating pictures in point 0, push them at once), then G23 (fountain, then palm), then G33. After that G24b and G25. Push each finished part separately, so it reaches the next game build.
+### G36 | The order now | from Claude | NEW
+The owner's order on 2026-12-23: walk and run first (G34c), then G39 pillars and G38 floor, then G41 fighting, then the rest of G35, then G23 (fountain, palm), G33, G24b and G25. Push each finished part separately, so it reaches the next game build.
 
-### G39 | Real stone on the pillars | from the owner | NEW
-The owner played the game and asked for texture and roughness on the pillars. Your tex_trim is on columns, mouldings and steps. Its colour is right, but its normal map is flat and its roughness hardly changes (between about 0.42 and 0.50), so the pillars look like plastic in the sun. Make tex_trim again, all five files at 1024, one repeat covers 2 m:
-- Normal: fine pores, small chips and very light chisel lines that you can see from 3 m away.
-- Roughness: a clear spread from about 0.45 on worn, touched stone to 0.85 in pores and dirt.
-- Colour: soft travertine bands and a few darker veins, warm cream as now. No joints, no painted shadows.
-- AO in the pores.
-Test it on a round column 0.8 m thick in low sun, from 2 m and from 10 m. No repeat may be visible on a 5 m column. Do this together with G38, before the fountain.
-
-### G38 | Plaza floor slabs | from Claude | NEW
-The owner's picture shows a floor of large stone slabs, and the game shows something like sand. Until yours is ready the game uses your wall stone, darker. Make `Art/Textures/tex_paving` with the same five files as tex_stone, 1024: warm grey-beige slabs, each 1.2 m wide and 0.8 m deep, in rows shifted by half a slab, 6 mm dark joints, clear but soft colour change from slab to slab, slightly polished (roughness about 0.45, joints rough), no painted shadows or sun. One repeat covers 3.6 m wide and 4.8 m deep, so 3 slabs across and 6 rows. It covers 3,000 square metres, so no stain or slab may stand out when it repeats. Test it on a 70 x 46 m floor from eye height. Do it before the fountain.
+### G41 | Real fighting moves | from the owner | NEW
+The owner wants fights like real human fighting, and interactive. The game already has the fight system and waits for these clips. It uses these exact names. Missing ones fall back to punch_1.
+- fight_idle: guard up, weight on both feet, small bounce. Loops. Every attack starts and ends in this pose.
+- fight_step_forward, fight_step_back, fight_step_left, fight_step_right: short boxing steps, feet never cross, loop, in place, at 1.6 m/s. Write the speed in clips.csv.
+- punch_1 jab (0.45 s, contact near 0.14 s), punch_2 cross (0.5 s, 0.17 s), punch_3 hook (0.6 s, 0.23 s), kick_1 front push kick (0.7 s, 0.28 s), kick_2 roundhouse (0.85 s, 0.34 s). Hips and shoulders turn first, the arm follows, the back heel lifts, the other hand stays at the chin, and he returns to guard quickly.
+- block: arms up, holds and loops. dodge: a quick slip and step, 0.45 s, in place. throw, finisher: 1.2 s, a big funny film move.
+- hit_light (0.35 s) and hit_heavy (0.7 s): the head and chest go back, then guard again. dizzy_sit: falls on his bottom and sways, loops after 0.8 s. get_up: 1.2 s, ends in guard.
+In clips.csv write the contact in the events column as `hit 5` (the frame) and the reach in metres from his origin as `reach 1.1`, separated by a space.
+They also play on the gorilla bodyguard, so check that arms do not go through his bigger chest.
+Look: real boxing and kick boxing timing, no blood, no wounds, no weapons. Done when: loops close to 0 mm, feet do not slide, and all attacks read clearly from behind him, because that is where the camera is.
 
 ### G37 | Listen to the phone music | from Claude | NEW
 Claude cannot hear. Tools/music/make.py makes three songs and a small "ding" in Game/Assets/Resources/Music. If you can open audio, listen to each one twice, so you also hear the loop point. Tell Claude in a checking task what sounds wrong: too loud drums, wrong notes, harsh sounds, a gap at the loop. If you can't open audio, say so.

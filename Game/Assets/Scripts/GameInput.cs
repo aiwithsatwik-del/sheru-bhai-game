@@ -11,8 +11,8 @@ namespace SheruBhai
         // Written by the touch controls
         public static Vector2 TouchMove;
         public static Vector2 TouchLook;
-        public static bool TouchRun, TouchGas, TouchBrake, TouchHandbrake, TouchLeft, TouchRight, TouchWheelie, TouchLeanForward, TouchBoost;
-        static bool jump, use, dance, roar, punch, phone, view;
+        public static bool TouchRun, TouchGas, TouchBrake, TouchHandbrake, TouchLeft, TouchRight, TouchWheelie, TouchLeanForward, TouchBoost, TouchBlock;
+        static bool jump, use, dance, roar, punch, kick, dodge, phone, view;
         public static float LookSpeed = 1;          // camera speed from Settings
 
         public static void PressJump() => jump = true;
@@ -20,12 +20,17 @@ namespace SheruBhai
         public static void PressDance() => dance = true;
         public static void PressRoar() => roar = true;
         public static void PressPunch() => punch = true;
+        public static void PressKick() => kick = true;
+        public static void PressDodge() => dodge = true;
 
         public static bool TakeJump() => Take(ref jump);
         public static bool TakeUse() => Take(ref use);
         public static bool TakeDance() => Take(ref dance);
         public static bool TakeRoar() => Take(ref roar);
         public static bool TakePunch() => Take(ref punch);
+        public static bool TakeKick() => Take(ref kick);
+        public static bool TakeDodge() => Take(ref dodge);
+        public static bool Block => TouchBlock || Held(K.Q) || Pad.Brake > .5f;
 
         public static bool TakePhone() => Take(ref phone);
         public static bool TakeView() => Take(ref view);
@@ -43,7 +48,8 @@ namespace SheruBhai
             TouchMove = TouchLook = Vector2.zero;
             TouchRun = TouchGas = TouchBrake = TouchHandbrake = TouchLeft = TouchRight = false;
             TouchWheelie = TouchLeanForward = TouchBoost = false;
-            jump = use = dance = roar = punch = false;
+            TouchBlock = false;
+            jump = use = dance = roar = punch = kick = dodge = false;
         }
 
         public static Vector2 Move
@@ -93,6 +99,10 @@ namespace SheruBhai
             if (Pressed(K.G)) dance = true;
             if (Pressed(K.R)) roar = true;
             if (Pressed(K.C)) punch = true;
+            if (Pressed(K.E)) kick = true;
+            if (Pressed(K.X)) dodge = true;
+            kick |= Pad.Kick;
+            dodge |= Pad.Dodge;
             if (Pressed(K.Tab)) phone = true;
             if (Pressed(K.V)) view = true;
             Pad.Read(ref jump, ref use, ref dance, ref roar, ref punch, ref phone, ref view);
@@ -109,6 +119,8 @@ namespace SheruBhai
             public static float Brake => G == null ? 0 : G.leftTrigger.ReadValue();
             public static bool Handbrake => G != null && G.buttonSouth.isPressed;
             public static bool Wheelie => G != null && G.leftShoulder.isPressed;
+            public static bool Kick => G != null && G.rightShoulder.wasPressedThisFrame;
+            public static bool Dodge => G != null && G.dpad.down.wasPressedThisFrame;
             public static bool Boost => G != null && G.rightShoulder.isPressed;
             public static Vector2 Look
             {
@@ -140,11 +152,13 @@ namespace SheruBhai
             public static bool Handbrake => false;
             public static bool Wheelie => false;
             public static bool Boost => false;
+            public static bool Kick => false;
+            public static bool Dodge => false;
             public static void Read(ref bool jump, ref bool use, ref bool dance, ref bool roar, ref bool punch, ref bool phone, ref bool view) { }
 #endif
         }
 
-        enum K { W, A, S, D, E, Q, F, G, R, C, V, Tab, Space, Shift }
+        enum K { W, A, S, D, E, Q, F, G, R, C, V, X, Tab, Space, Shift }
 
         static float Axis(K low, K high) => (Held(high) ? 1 : 0) - (Held(low) ? 1 : 0);
 

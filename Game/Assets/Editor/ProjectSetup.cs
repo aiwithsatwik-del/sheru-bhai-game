@@ -1,6 +1,5 @@
 using System;
 using System.IO;
-using System.Linq;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
@@ -24,6 +23,7 @@ namespace SheruBhai.EditorTools
         public static void All()
         {
             CopyIcons();
+            Directory.CreateDirectory(Folder);
             AssetDatabase.Refresh();
             // The rig comes first, because every clip borrows its avatar
             if (File.Exists("Assets/Art/sheru/sheru.fbx")) AssetDatabase.ImportAsset("Assets/Art/sheru/sheru.fbx", ImportAssetOptions.ForceUpdate);
@@ -31,7 +31,6 @@ namespace SheruBhai.EditorTools
                 AssetDatabase.ImportAsset("Assets/Art/Animations", ImportAssetOptions.ImportRecursive | ImportAssetOptions.ForceUpdate);
             Graphics();
             Player();
-            AdvancedText();
             SceneBuilder.Build();
             AssetDatabase.SaveAssets();
             Debug.Log("SHERU: project is ready");
@@ -82,6 +81,9 @@ namespace SheruBhai.EditorTools
                 Set(s, "m_ShadowDistance", i == 0 ? 28f : i == 1 ? 42f : 65f);
                 Set(s, "m_ShadowCascadeCount", i == 2 ? 2 : 1);
                 Set(s, "m_SoftShadowsSupported", i > 0);
+                Set(s, "m_ShadowDepthBias", i == 0 ? .3f : .2f);         // small, so a shadow starts right at his shoes
+                Set(s, "m_ShadowNormalBias", i == 0 ? .2f : .1f);
+                Set(s, "m_Cascade2Split", .12f);                        // the sharp part is the 8 metres around him
                 Set(s, "m_AdditionalLightsPerObjectLimit", i == 0 ? 1 : 2);
                 Set(s, "m_AdditionalLightShadowsSupported", false);
                 Set(s, "m_UseSRPBatcher", true);
@@ -141,15 +143,6 @@ namespace SheruBhai.EditorTools
             var physics = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/DynamicsManager.asset")[0]);
             Set(physics, "m_AutoSyncTransforms", false);
             physics.ApplyModifiedPropertiesWithoutUndo();
-        }
-
-        /// <summary>Telugu letters only join correctly with Unity's advanced text. Its switch has no public script name.</summary>
-        static void AdvancedText()
-        {
-            var type = AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType("UnityEditor.UIElements.UIToolkitProjectSettings")).FirstOrDefault(t => t != null);
-            var property = type?.GetProperty("enableAdvancedText", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic);
-            if (property != null && property.CanWrite) property.SetValue(null, true);
-            else Debug.LogWarning("SHERU: turn on Project Settings > UI Toolkit > Enable Advanced Text Generator by hand");
         }
 
         [MenuItem("Sheru/2  Make the Android test app", priority = 2)]
