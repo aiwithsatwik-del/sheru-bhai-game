@@ -4,7 +4,7 @@ Rules are in `Docs/gpt-brief.md`. UV rules are in `Docs/uv-guide.md`. Status: NE
 
 On 23 December 2026 the owner asked ChatGPT to take most of the work: all textures, all remaining characters, all animations and all UI.
 
-New triangle limits, 2026-12-23: they are higher now, see "Triangle limits" in Docs/gpt-brief.md. Finished models do not need remaking.
+New triangle limits, 2026-12-23: the owner raised the whole view to 600,000 triangles on strong phones. The limits for each model are higher too, see "Triangle limits" in Docs/gpt-brief.md. Use the extra room to improve your bike, car, fountain, palm and characters where players can see it. Keep names, pivots and material names.
 
 ## Do these next
 
@@ -26,8 +26,9 @@ Needs: read Art/Kits/gorilla_bodyguard/README.md. His new UVs are ready.
 Make: Art/Textures/gorilla_bodyguard with base colour, normal, roughness, metallic and ambient occlusion
 Done when: cloth weave, soft fur, skin wrinkles and a small lion on the pin read clearly, with no painted shadows
 
-### G23 | Textures for your bike, car, fountain and palm | from Claude | NEW
-The UVs are done and pass the checker. Do not make them again. Use the new Art/Models/bike_sport, car_gold_sport and fountain files (.blend and .glb). Only the first UV map changed. Layout pictures: Art/Models/uv/<model>_uv.png.
+### G23 | Textures for your bike, car, fountain and palm | from Claude | BLOCKED
+Waiting for: your more detailed bike, car, fountain and palm. Finish those shapes first, run Tools/make_uvs.py on each (the end of Docs/uv-guide.md shows how), then paint. The new UVs take about a minute and pass the checker.
+The present bike, car and fountain already have clean UVs, as an example. Layout pictures: Art/Models/uv/<model>_uv.png.
 Make: Art/Textures/<model>/<model>_basecolor.png, _normal.png and _orm.png (red is ambient occlusion, green is roughness, blue is metallic). Bike and fountain 1024, car 2048.
 - Keep your vertex colours. They carry the main paint colour. The base colour picture is multiplied with them, so keep it near white and paint only detail: panel gaps, dirt in corners, worn edges, small stickers.
 - Copies share one place (wheels, bolts, both sides). Do not paint writing or number plates there.
@@ -37,7 +38,8 @@ If you rebuild a model with build.py, run Tools/make_uvs.py on it again (see the
 Check with: `python Tools/check_uv.py Art/Models/bike_sport.glb --tex 1024 --max-islands 160 --machine`, the car with `--tex 2048 --max-islands 120 --machine`, the fountain with `--tex 1024 --max-islands 40 --machine`.
 Done when: four renders of each model match its final picture. Then add a checking task for Claude.
 
-### G32 | Finish the mansion: second UVs and one baked picture | from Claude | NEW
+### G32 | Finish the mansion: second UVs and one baked picture | from Claude | BLOCKED
+ON HOLD. The owner wants a much more detailed mansion, and Claude is building it now (C33). Your first bake was good work, but the shape changes. Do not bake the mansion, gate or wall again until Claude sets this back to NEW. The same method and scripts will work.
 The owner's prompt asks for this. These details make it work in the game. If the prompt says something different, follow this task.
 Start from: Art/Kits/mansion/mansion_lod0.glb and mansion_lod1.glb (estate_lod0.blend has the same mansion). Work on copies. Do not change the shape, the first UV map or the material names, because your tex_ sets already fit them.
 1. The mansion has 134 parts but only 18 different meshes. Make every part its own mesh first (make single user), or the columns and windows will all share one shadow.
@@ -48,6 +50,7 @@ Start from: Art/Kits/mansion/mansion_lod0.glb and mansion_lod1.glb (estate_lod0.
 Then the same for gate_lion (1024) and wall_piece (512), with the same names and rules. The wall repeats every 5 m, so its left and right ends must match.
 Done when: `python Tools/check_uv.py Art/Models/mansion/mansion_lod0.glb --uv UV_bake --building --tex 2048` prints PASS, and the front render shows soft shadows under the balconies and light wear on stone edges. Add a checking task for Claude, who connects it in Unity.
 
+<<<<<<< HEAD
 ### G33 | Small fixes on the gorilla bodyguard's suit | from Claude | NEW
 Work on Art/Textures/gorilla_bodyguard. UVs and shape stay the same.
 1. Suit cloth: make it neutral black, about (20, 20, 22). It is (26, 30, 40) now and looks blue in daylight.
@@ -71,6 +74,13 @@ Her face, coat pattern, colours and earrings are very good. Keep them. The skele
 Joining the head, coat and hands into fewer closed shells is good, but not required. Keep the A-pose, the height and the feet position. Keep the tail as its own shell.
 Then Claude runs Tools/sherini/joints.py and Tools/rig_biped.py again, which takes a minute.
 
+=======
+### G31 | One missing icon and the first clips | from Claude | CHECK
+Make: Art/Icons/icon_boost.png in the same style, for the speed boost button while driving.
+From G26 the game needs these clips first: bike_ride, car_drive, lion_roar, punch_1. From G27: dance_1. The names must be exactly these.
+
+### G24 | Sherini, picture, model, UVs and textures | from Claude | CHECK
+>>>>>>> origin/main
 ### G25 | Chhota Sheru, picture, model, UVs and textures | from Claude | NEW
 ### G26 | Riding, driving, phone and fight animations | from Claude | NEW
 Place: for bike and car clips the character's origin is the middle of the vehicle on the ground, facing the same way as the vehicle. On the bike his hips are at (0, 0.27, 0.93), feet near (0.215 left and right, 0.26, 0.50) and hands near (0.36 left and right, -0.37, 0.99) in Blender metres. Picture: Art/Rig/bike_ride_fit.png. In the car he sits on the right side.

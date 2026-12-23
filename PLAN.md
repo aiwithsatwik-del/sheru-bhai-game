@@ -21,27 +21,27 @@ Buildings should look as good as Tripo or better. The bike and car should be cle
 
 ## Triangle budget for the whole view
 
-The owner decided this on 2026-12-23. It counts everything the camera draws in one frame: map, characters, vehicles, traffic and shadows.
+The owner raised this on 2026-12-23. It counts everything the camera draws in one frame: map, characters, vehicles, traffic and shadows.
 
-- Aim for 100,000 to 300,000 triangles in each frame on budget phones.
-- Never go over 400,000.
+- High setting, for strong phones: up to 600,000 triangles in each frame.
+- Low setting, for budget phones: about 300,000. The game chooses the setting by itself and shows lighter versions sooner.
 - Claude puts a triangle and FPS counter in the test build and checks it on a real budget phone.
 
 ## Triangle limits for one model (close / medium / far)
 
 | Model | Close | Medium | Far |
 |---|---|---|---|
-| Sheru | 20,000 | 8,000 | 2,400 |
-| Other characters | 12,000 | 4,800 | 1,440 |
-| Bikes | 15,000 | 6,000 | 1,800 |
-| Cars | 20,000 | 8,000 | 2,400 |
-| Mansion, all pieces | 30,000 | 12,000 | 3,600 |
-| Fountain | 8,000 | 3,200 | 960 |
-| Palm | 2,500 | 1,000 | 300 |
-| Gate | 3,000 | 1,200 | 360 |
-| Wall piece | 500 | 200 | 60 |
+| Sheru | 30,000 | 12,000 | 3,600 |
+| Other characters | 18,000 | 7,200 | 2,160 |
+| Bikes | 25,000 | 10,000 | 3,000 |
+| Cars | 35,000 | 14,000 | 4,200 |
+| Mansion, all pieces | 60,000 | 24,000 | 7,200 |
+| Fountain | 12,000 | 4,800 | 1,440 |
+| Palm | 4,000 | 1,600 | 480 |
+| Gate | 8,000 | 3,200 | 960 |
+| Wall piece | 1,200 | 480 | 140 |
 
-These are the most allowed, not targets. Finished models stay as they are. Only the player, his vehicle and one or two things beside him use the close version at once. Everything else uses medium or far.
+These are the most allowed. Use the room where players can see it: round edges, faces, trims and wheels. Only the player, his vehicle and one or two things beside him use the close version at once. Everything else uses medium or far.
 
 Go lower whenever the picture looks the same on a phone.
 

@@ -1,0 +1,35 @@
+gate_lion_lod0.glb UV_bake
+FAIL: gate_leaf has no UV map called UV_bake
+gate_lion_lod0.glb UVMap.001
+ok   Pieces: 450 (any)
+ok   Tiny pieces: 400 (any)
+ok   Filled space: 67% (at least 65%)
+ok   Overlap: 0.0% (under 0.5%)
+ok   Stretched area: 0.0% (under 5%)
+ok   Smallest gap: 9 px (at least 4 px)
+ok   Outside the square: False (False)
+     Pixels for each metre: 104, mirrored area 0%, triangles 2788
+PASS
+gate_lion_lod1.glb UV_bake
+FAIL: gate_leaf has no UV map called UV_bake
+gate_lion_lod1.glb UVMap.001
+ok   Pieces: 284 (any)
+ok   Tiny pieces: 234 (any)
+ok   Filled space: 67% (at least 65%)
+ok   Overlap: 0.0% (under 0.5%)
+ok   Stretched area: 0.0% (under 5%)
+ok   Smallest gap: 9 px (at least 4 px)
+ok   Outside the square: False (False)
+     Pixels for each metre: 104, mirrored area 0%, triangles 836
+PASS
+gate_lion_textured.blend UV_bake
+ok   Pieces: 450 (any)
+ok   Tiny pieces: 400 (any)
+ok   Filled space: 67% (at least 65%)
+ok   Overlap: 0.0% (under 0.5%)
+ok   Stretched area: 0.0% (under 5%)
+ok   Smallest gap: 9 px (at least 4 px)
+ok   Outside the square: False (False)
+     Pixels for each metre: 104, mirrored area 0%, triangles 2788
+PASS
+18 relative textures found, no missing links

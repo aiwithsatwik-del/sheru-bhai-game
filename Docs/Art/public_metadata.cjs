@@ -41,7 +41,7 @@ for(let file of fs.readdirSync('Art/Animations').filter(x=>x.endsWith('.fbx'))){
  }
  if(changed)fs.writeFileSync(p,b)
 }
-for(let p of list){
+for(let p of list.filter(Boolean)){
  let s=fs.readFileSync(p).toString('latin1')
  if(/(?:[A-Z]:[\\/]Users[\\/]|\/home\/|\/Users\/|OneDrive[\\/])/i.test(s)){console.error('Check private metadata in',p);process.exitCode=1}
 }

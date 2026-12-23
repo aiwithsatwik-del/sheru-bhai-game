@@ -27,14 +27,14 @@ Only use these if a Blender version doesn't look good enough.
 
 | Model | File name | Light size (triangles) |
 |---|---|---|
-| Sheru Bhai | `sheru` | 20,000 |
-| Sports bike | `bike_sport` | 15,000 |
-| Gold sports car | `car_gold_sport` | 20,000 |
-| Mansion | `mansion` | 30,000 |
+| Sheru Bhai | `sheru` | 30,000 |
+| Sports bike | `bike_sport` | 25,000 |
+| Gold sports car | `car_gold_sport` | 35,000 |
+| Mansion | `mansion` | 60,000 |
 | Gate | `gate_lion` | 3,000 |
 | Wall piece | `wall_piece` | 500 |
-| Fountain | `fountain` | 8,000 |
-| Palm tree | `palm` | 2,500 |
+| Fountain | `fountain` | 12,000 |
+| Palm tree | `palm` | 4,000 |
 
 ### Sheru Bhai
 
@@ -88,7 +88,7 @@ Single tall coconut palm tree, slightly curved ringed trunk, ten large broad lea
 
 ## Stage 2: family
 
-Light size is 12,000 triangles each for Sherini and Chhota Sheru.
+Light size is 18,000 triangles each for Sherini and Chhota Sheru.
 
 ### Sherini (`sherini`)
 
@@ -104,7 +104,7 @@ Anthropomorphic white lion cub boy, child proportions, large head, full body, st
 
 ## Stage 2: friends and bodyguards
 
-Light size is 12,000 triangles each. Make the bodyguard once. Claude copies him to make the whole team, so the phone loads only one model.
+Light size is 18,000 triangles each. Make the bodyguard once. Claude copies him to make the whole team, so the phone loads only one model.
 
 ### Tiger Bhai (`tiger_bhai`)
 
@@ -150,7 +150,7 @@ Anthropomorphic gorilla man, massive wide shoulders and strong arms, full body, 
 
 ## Stage 3: rivals
 
-Light size is 12,000 triangles each. Make Kaal Bhai first, then one rival at a time as each map area opens. They look proud and funny, with no weapons, wounds or blood. Fight moves are animations that Claude adds later, so keep the A-pose.
+Light size is 18,000 triangles each. Make Kaal Bhai first, then one rival at a time as each map area opens. They look proud and funny, with no weapons, wounds or blood. Fight moves are animations that Claude adds later, so keep the A-pose.
 
 ### Kaal Bhai (`kaal_bhai`)
 

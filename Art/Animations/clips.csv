@@ -9,3 +9,8 @@ jump_air,16,0.5333,yes,0,,loop gap 0.00 mm at Spine | lowest toe bone: 0.142 m a
 jump_land,19,0.6333,no,0,land 5,lowest toe bone: 0.030 m at frame 10 (standing is about 0.030 m) | bake error 0.01 mm
 turn_left,24,0.8,no,0,L12 R24,lowest toe bone: 0.030 m at frame 18 (standing is about 0.030 m) | bake error 0.01 mm
 turn_right,24,0.8,no,0,R12 L24,lowest toe bone: 0.030 m at frame 8 (standing is about 0.030 m) | bake error 0.01 mm
+bike_ride,60,2.0,yes,0,rider origin 0.15 m aft of vehicle centre,loop gap 0.00 mm at LeftRingIntermediate | lowest toe bone: 0.421 m at frame 22 (standing is about 0.030 m) | bake error 0.00 mm
+car_drive,72,2.4,yes,0,driver origin on steering axis at x=-0.412 y=0.06,loop gap 0.00 mm at Spine | lowest toe bone: 0.202 m at frame 59 (standing is about 0.030 m) | bake error 0.01 mm
+lion_roar,60,2.0,no,0,roar 22,lowest toe bone: 0.030 m at frame 11 (standing is about 0.030 m) | bake error 0.01 mm
+punch_1,18,0.6,no,0,hit 8,lowest toe bone: 0.030 m at frame 6 (standing is about 0.030 m) | bake error 0.01 mm
+dance_1,60,2.0,yes,0,L0 R15 L30 R45,loop gap 0.00 mm at Chest | lowest toe bone: 0.030 m at frame 9 (standing is about 0.030 m) | bake error 0.01 mm
