@@ -174,18 +174,41 @@ def sample(points, v, f, W):
     return out
 
 
+def shells(n, e):
+    """Vertices joined by edges get the same number."""
+    par = np.arange(n)
+    while True:
+        m = np.minimum(par[e[:, 0]], par[e[:, 1]]); new = par.copy()
+        np.minimum.at(new, e[:, 0], m); np.minimum.at(new, e[:, 1], m); new = new[new]
+        if (new == par).all():
+            return par
+        par = new
+
+
+def skirt_weights(W, P, e, ix, d):
+    """A long coat or dress: each side goes with its own thigh, so the legs do not come through."""
+    top, bottom, blend = d["skirt"]["top"], d["skirt"]["bottom"], d["skirt"]["blend"]
+    par = shells(len(P), e)
+    for s in np.unique(par):
+        k = par == s; q = P[k]
+        if np.ptp(q[:, 0]) < .3 or q[:, 2].min() > bottom or q[:, 2].max() < top + .1:
+            continue
+        ease = lambda t: t * t * (3 - 2 * t)
+        down = ease(np.clip((top - q[:, 2]) / (top - bottom), 0, 1)); left = ease(np.clip(q[:, 0] / blend / 2 + .5, 0, 1))
+        N = W[k]; legs = [i for n, i in ix.items() if "Leg" in n or "Foot" in n or "Toes" in n or "Tail" in n]
+        N[:, ix["Hips"]] += N[:, legs].sum(1); N[:, legs] = 0; N *= 1 - down[:, None]
+        N[:, ix["LeftUpperLeg"]] += down * left; N[:, ix["RightUpperLeg"]] += down * (1 - left)
+        W[k] = N
+        print("skirt vertices:", int((down > 0).sum()))
+    return W
+
+
 def skin_from(ob, rig, d, root):
     """For bodies made from Sheru's: copy his weights. A separate head shell follows Neck and Head."""
     s = np.load(os.path.join(root, d["weights_from"])); names = [str(n) for n in s["names"]]
     P = np.array([v.co for v in ob.data.vertices]); e = neighbours(ob)
     W = sample([v.co for v in ob.data.vertices], s["v"], s["f"], s["w"])
-    par = np.arange(len(P))                           # vertices joined by edges share a shell
-    while True:
-        m = np.minimum(par[e[:, 0]], par[e[:, 1]]); new = par.copy()
-        np.minimum.at(new, e[:, 0], m); np.minimum.at(new, e[:, 1], m); new = new[new]
-        if (new == par).all():
-            break
-        par = new
+    par = shells(len(P), e)
     low = np.full(len(P), 9.); np.minimum.at(low, par, P[:, 2])
     head = low[par] > d.get("head_shell_above", 9)
     W = smooth(W, e, 3, ~head)
@@ -225,6 +248,8 @@ def skin_body(ob, rig, d, root):
     for s in ("Left", "Right"):
         i = ix[s + "UpperLeg"]; W[:, ix["Hips"]] += W[:, i] * k; W[:, i] *= 1 - k
     W = smooth(W, e, 2)
+    if d.get("skirt"):
+        W = skirt_weights(W, P, e, ix, d)
     hair = hair_vertices(ob, d, root)
     if hair.any():
         neck, head = J["Neck"][1], J["Head"][1]

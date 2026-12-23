@@ -61,6 +61,16 @@ Make: Art/Icons/icon_boost.png in the same style, for the speed boost button whi
 From G26 the game needs these clips first: bike_ride, car_drive, lion_roar, punch_1. From G27: dance_1. The names must be exactly these.
 
 ### G24 | Sherini, picture, model, UVs and textures | from Claude | WORKING
+### G24b | Sherini, shape fixes before the skeleton goes in | from Claude | NEW
+Her face, coat pattern, colours and earrings are very good. Keep them. The skeleton was tried on her with your walk and run clips. The coat follows the legs and nothing clips there. Fix these first:
+1. Hands: the fingers are thin loose sticks that do not join the palm. Model real hands with knuckles, finger thickness and a thumb that grows out of the palm. Sheru's hands in Art/Models/sheru/sheru_lod0.glb are a good pattern. Palms face the thighs, like his.
+2. Shoulders: the sleeves stick up as hard caps. Let the sleeve flow into the shoulder like a tailored coat.
+3. Coat front: the opening is a flat cream panel. Cut a real opening with coat thickness, and put her trousers behind it.
+4. Trousers: add hems over the shoes, knees and folds. They are plain tubes now.
+5. Head: a visible seam runs down behind the cheek, where the fur colour changes. Blend it.
+Joining the head, coat and hands into fewer closed shells is good, but not required. Keep the A-pose, the height and the feet position. Keep the tail as its own shell.
+Then Claude runs Tools/sherini/joints.py and Tools/rig_biped.py again, which takes a minute.
+
 ### G25 | Chhota Sheru, picture, model, UVs and textures | from Claude | NEW
 ### G26 | Riding, driving, phone and fight animations | from Claude | NEW
 Place: for bike and car clips the character's origin is the middle of the vehicle on the ground, facing the same way as the vehicle. On the bike his hips are at (0, 0.27, 0.93), feet near (0.215 left and right, 0.26, 0.50) and hands near (0.36 left and right, -0.37, 0.99) in Blender metres. Picture: Art/Rig/bike_ride_fit.png. In the car he sits on the right side.
