@@ -677,6 +677,10 @@ namespace SheruBhai.EditorTools
             car.seat = Seat(o.transform, HasClip("car_drive") ? new Vector3(.41f, 0, -.06f) : new Vector3(.36f, -.25f, -.1f));    // right side, as in India
             if (name == "car_white_gold")
             {
+                // See-through windows, so he is visible. A little smaller and lower, or his mane goes through the roof.
+                car.hidesDriver = false;
+                car.seat.localPosition = new Vector3(.36f, -.08f, .17f);
+                car.seat.localScale = Vector3.one * .85f;
                 Bumper(o, new Vector3(0, .57f, .14f), new Vector3(1.84f, .44f, 4.4f));       // body
                 Bumper(o, new Vector3(0, .95f, -.12f), new Vector3(1.3f, .36f, 1.7f));       // roof
             }
@@ -826,6 +830,7 @@ namespace SheruBhai.EditorTools
                 case "car gloss": m = Finish(name, 0, .92f); break;
                 case "car gold": m = Finish(name, 1, .8f); break;
                 case "car rubber": m = Finish(name, 0, .3f); break;
+                case "car glass": m = SeeThrough(name, new Color(.03f, .035f, .042f, .45f), .95f); break;
                 case "cream limestone": m = Finish(name, .02f, .49f, "fountain/lotus_inlay"); break;
                 case "gilt bronze": m = Finish(name, .86f, .77f); break;
                 case "ringed bark": m = Finish(name, 0, .2f, "palm/bark_rings"); break;
@@ -904,6 +909,29 @@ namespace SheruBhai.EditorTools
                     break;
             }
             return materials[name] = m;
+        }
+
+        /// <summary>Tinted glass. It only darkens what is behind it, which is the cheapest kind for a phone.</summary>
+        static Material SeeThrough(string name, Color tint, float smoothness)
+        {
+            var m = New(name, "Universal Render Pipeline/Lit");
+            m.SetColor("_BaseColor", tint);
+            m.SetFloat("_Metallic", 0);
+            m.SetFloat("_Smoothness", smoothness);
+            m.SetFloat("_Surface", 1);
+            m.SetFloat("_Blend", 0);
+            m.SetFloat("_BlendModePreserveSpecular", 1);          // reflections stay bright on clear glass
+            m.SetFloat("_SrcBlend", (float)BlendMode.One);
+            m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+            m.SetFloat("_SrcBlendAlpha", (float)BlendMode.One);
+            m.SetFloat("_DstBlendAlpha", (float)BlendMode.OneMinusSrcAlpha);
+            m.SetFloat("_ZWrite", 0);
+            m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            m.EnableKeyword("_ALPHAPREMULTIPLY_ON");
+            m.SetOverrideTag("RenderType", "Transparent");
+            m.SetShaderPassEnabled("DepthOnly", false);
+            m.renderQueue = (int)RenderQueue.Transparent;
+            return m;
         }
 
         static Material Finish(string name, float metallic, float smoothness, string picture = null, bool leaves = false)
