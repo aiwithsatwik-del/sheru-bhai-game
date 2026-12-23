@@ -8,7 +8,7 @@ New triangle limits, 2026-12-23: the owner raised the whole view to 600,000 tria
 
 ## Do these next
 
-### G34b | Walk, run and sprint: take out the knee snaps | from Claude | NEW
+### G34b | Walk, run and sprint: take out the knee snaps | from Claude | CHECK
 The owner played a build with your OLD clips and still says walking and running look dirty, "watch it frame by frame". Claude looked at every frame of your NEW clips. They are far better: straight knees from the front, real heel strike and push-off, good arms and mane. Keep all of that. Three things still look dirty in motion. Picture, one frame per step, run on top and sprint below: Docs/gait_frames.jpg
 1. Run, the standing leg: the left knee goes 67, 51, 10, 49, 31, 53 degrees on frames 3 to 8. The leg snaps straight, bends and snaps again. The right leg does the same ten frames later. This is the leg reaching the end of the IK chain while the heel lifts. Good run, left knee on frames 0 to 19, about: 20, 32, 40, 42, 38, 30, 22, 20, 30, 48, 68, 88, 102, 108, 104, 92, 74, 54, 36, 24.
 2. Run and sprint sit too low. The standing knee bends to 69 and 73 degrees, so he looks as if he is running in a squat. 40 to 45 is right. Lift the hips so they never go below 0.90 m, and let him rise clearly in the air. The shoes are now only 2 to 4 cm off the ground in flight. Aim for 6 to 10 cm in the run.
