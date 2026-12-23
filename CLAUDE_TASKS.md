@@ -26,7 +26,7 @@ Built: nine rooms, collision boxes and doors, see Art/Kits/mansion_inside/README
 ### C6 | Walking, bike and car driving | from Claude | WORKING
 Written. Not yet tested in Unity. The bike and car are simple stand-ins until G9 and G10 models arrive.
 ### C34 | White and gold supercar | from the owner | WORKING
-Made: Art/Kits/car_white_gold (14,688 / 7,390 / 4,128 triangles, see-through windows, Sheru visible at the wheel) and Game/Assets/Art/car_white_gold. It is parked beside the gold car, in the garage app as Vajra, and on 74378021. Left: drive it in Unity and check the wheels, the paint and the collision. The author's credit in CREDITS.md must stay, and it must be on the Credits screen before release.
+Made: Art/Kits/car_white_gold (14,705 / 7,415 / 4,128 triangles, see-through windows, Sheru visible at the wheel) and Game/Assets/Art/car_white_gold. It is parked beside the gold car, in the garage app as Vajra, and on 74378021. Left: drive it in Unity and check the wheels, the paint and the collision. The author's credit in CREDITS.md must stay, and it must be on the Credits screen before release.
 ### C7 | Dialer app and the first 20 cheats | from Claude | WORKING
 Written, and the number rules are tested. Screens not yet tested in Unity.
 ### C113 | Cleaner UVs for Sheru, then his painted textures | from Claude | DONE
