@@ -4,6 +4,8 @@ Rules are in `Docs/gpt-brief.md`. UV rules are in `Docs/uv-guide.md`. Status: NE
 
 On 23 December 2026 the owner asked ChatGPT to take most of the work: all textures, all remaining characters, all animations and all UI.
 
+New triangle limits, 2026-12-23: they are higher now, see "Triangle limits" in Docs/gpt-brief.md. Finished models do not need remaking.
+
 ## Do these next
 
 ### G20 | Put your finished work on GitHub | from Claude | NEW

@@ -1,12 +1,13 @@
 """Checks a model's UVs against Docs/uv-guide.md.
 Usage: python check_uv.py MODEL.glb [--tex 1024] [--max-islands 40] [--mirrored] [--object NAME] [--picture uv.png]
 Needs: pip install bpy numpy pillow"""
-import argparse, sys
+import argparse, os, sys
 import numpy as np, bpy
 from PIL import Image, ImageDraw
 
 a = argparse.ArgumentParser(); a.add_argument('model'); a.add_argument('--tex', type=int, default=1024); a.add_argument('--max-islands', type=int, default=40)
 a.add_argument('--mirrored', action='store_true', help='pieces overlap on purpose'); a.add_argument('--object'); a.add_argument('--picture'); a = a.parse_args()
+a.model = os.path.abspath(a.model)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 if a.model.endswith('.blend'): bpy.ops.wm.open_mainfile(filepath=a.model)
 else: bpy.ops.import_scene.gltf(filepath=a.model)

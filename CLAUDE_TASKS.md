@@ -13,6 +13,7 @@ Make: Docs/uv-guide.md and Tools/check_uv.py
 Needs: C5
 ### C4 | Set up the Unity project with Android settings | from Claude | NEW
 Write the project files here. Opening and building need Unity 6.7 with Android Build Support on the owner's PC.
+Done when: the test build shows triangles in each frame and FPS on screen, and a real budget phone stays between 100,000 and 300,000 triangles, never over 400,000. See PLAN.md.
 ### C6 | Walking, bike and car driving | from Claude | NEW
 ### C7 | Dialer app and the first 20 cheats | from Claude | NEW
 ### C113 | Put Sheru's painted textures on the model | from Claude | BLOCKED

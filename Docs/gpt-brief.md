@@ -35,14 +35,27 @@ The folder has your files but no Git history yet, so a plain `git pull` is refus
 6. **Animation:** you make every clip.
 7. **Final step:** Claude makes the medium and far versions, checks everything and puts it in the game. You check how it looks.
 
-### Triangle limits
+### Triangle budget for the whole view
+
+The owner decided this on 2026-12-23. It counts everything the camera draws in one frame: map, characters, vehicles, traffic and shadows.
+
+- Aim for 100,000 to 300,000 triangles in each frame on budget phones.
+- Never go over 400,000.
+- Claude puts a triangle and FPS counter in the test build and checks it on a real budget phone.
+
+### Triangle limits for one model
 
 | Model | Close | Medium | Far |
 |---|---|---|---|
-| Sheru | 12,000 | 4,800 | 1,440 |
-| Other characters | 8,000 | 3,200 | 960 |
-| Bikes and cars | 10,000 | 4,000 | 1,200 |
-| Fountain / palm | 4,000 / 1,500 | 40% | 12% |
+| Sheru | 20,000 | 8,000 | 2,400 |
+| Other characters | 12,000 | 4,800 | 1,440 |
+| Bikes | 15,000 | 6,000 | 1,800 |
+| Cars | 20,000 | 8,000 | 2,400 |
+| Mansion, all pieces | 30,000 | 12,000 | 3,600 |
+| Fountain | 8,000 | 3,200 | 960 |
+| Palm | 2,500 | 1,000 | 300 |
+
+These are the most allowed, not targets. Finished models stay as they are. Only the player, his vehicle and one or two things beside him use the close version at once. Everything else uses medium or far.
 
 Never edit a model the other AI is building. Write a FIX task instead.
 
