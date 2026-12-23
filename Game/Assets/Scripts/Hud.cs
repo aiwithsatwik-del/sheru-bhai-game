@@ -1,9 +1,10 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace SheruBhai
 {
-    /// <summary>The buttons on the screen while walking and driving, the minimap, coins and speed.</summary>
+    /// <summary>The buttons on the screen while walking and driving, the minimap, coins and speed. Places and sizes follow the owner's reference pictures.</summary>
     [RequireComponent(typeof(UIDocument))]
     public class Hud : MonoBehaviour
     {
@@ -13,14 +14,16 @@ namespace SheruBhai
 
         const float MapZoom = 1.5f;                              // screen pixels for each metre
 
-        VisualElement safe, walk, drive, map, arrow, dial, ring, toast, placeMark;
-        float shownHealth = -1, shownBoost = -1, dialShown = -1;
-        Label coins, speed, toastText, place;
+        VisualElement safe, walk, drive, frame, map, arrow, healthBar, boostBar, speedRow, toast, homePin, coastPin;
+        readonly List<VisualElement> bikePins = new List<VisualElement>(), carPins = new List<VisualElement>();
+        float shownHealth = -1;
+        Label coins, speed, toastText;
         bool? atCoast;
         Label north;
         VisualElement goalMark;
         Vector3? goal;
-        RoundButton use, leave;
+        RoundButton use;
+        Vehicle near;
         PhoneScreen phone;
         StatsPanel stats;
         Rect lastSafe;
@@ -35,13 +38,12 @@ namespace SheruBhai
         void Start()
         {
             game = Game.Instance;
-            Texts.Telugu = PlayerPrefs.GetInt("telugu", 1) == 1;
             Build();
         }
 
         void OnDestroy() => stats?.Dispose();
 
-        /// <summary>Makes every screen again, for example after the language changes.</summary>
+        /// <summary>Makes every screen again.</summary>
         public void Build()
         {
             bool statsOn = stats?.Visible ?? PlayerPrefs.GetInt("stats", Debug.isDebugBuild ? 1 : 0) == 1;
@@ -55,60 +57,58 @@ namespace SheruBhai
             safe = Box("safe", root);
             lastSafe = default;
 
-            // Places and sizes come from Art/UI/hud.js
             walk = Box("layer", safe);
             walk.Add(new Joystick());
-            walk.Add(new RoundButton("punch", "PUNCH", GameInput.PressPunch, null, "accent").At(-210, 827, 194).Key("C"));
-            walk.Add(new RoundButton("jump", "JUMP", GameInput.PressJump).At(-163, 620, 142).Key("SPACE"));
-            walk.Add(new RoundButton("run", "RUN", null, on => GameInput.TouchRun = on).At(-414, 899, 144).Key("SHIFT"));
-            walk.Add(new RoundButton("roar", "ROAR", GameInput.PressRoar, null, "accent").At(-368, 533, 150).Key("R"));
-            walk.Add(new RoundButton("wave", "DANCE", GameInput.PressDance).At(-302, 283, 124).Key("G"));
-            use = new RoundButton(null, Texts.Get("ride"), GameInput.PressUse, null, "use").Key("F");
+            walk.Add(new RoundButton("punch", "PUNCH", GameInput.PressPunch).At(-375, 452, 170).Key("C"));
+            walk.Add(new RoundButton("jump", "JUMP", GameInput.PressJump).At(-163, 605, 182).Key("SPACE"));
+            walk.Add(new RoundButton("run", "RUN", null, on => GameInput.TouchRun = on).At(-164, 833, 176).Key("SHIFT"));
+            walk.Add(new RoundButton("boost", "ROAR", GameInput.PressRoar).At(-264, 98, 132).Key("R"));
+            walk.Add(new RoundButton("dance", "DANCE", GameInput.PressDance).At(166, 330, 86).Key("G"));
+            use = new RoundButton("door", Texts.Get("ride"), GameInput.PressUse, null, "use").At(-160, 348, 130).Key("F");
             walk.Add(use);
 
             drive = Box("layer", safe);
-            drive.Add(new RoundButton("left", "◀", null, on => GameInput.TouchLeft = on).At(190, 884, 180).Key("A"));
-            drive.Add(new RoundButton("right", "▶", null, on => GameInput.TouchRight = on).At(398, 884, 180).Key("D"));
-            drive.Add(new RoundButton("accelerator", "GO", null, on => GameInput.TouchGas = on, "accent").At(-202, 864, 210).Key("W"));
-            drive.Add(new RoundButton("brake", "STOP", null, on => GameInput.TouchBrake = on).At(-430, 915, 166).Key("S"));
-            drive.Add(new RoundButton("handbrake", "(P)", null, on => GameInput.TouchHandbrake = on).At(-440, 718, 136).Key("SPACE"));
-            drive.Add(new RoundButton("boost", "BOOST", null, on => GameInput.TouchBoost = on, "accent").At(-612, 812, 136).Key("SHIFT"));
-            drive.Add(new RoundButton("lean", "DOWN", null, on => GameInput.TouchLeanForward = on, "bike").At(-318, 574, 130).Key("Q"));
-            drive.Add(new RoundButton("wheelie", "UP", null, on => GameInput.TouchWheelie = on, "bike").At(-148, 627, 124).Key("E"));
-            leave = new RoundButton("exit", Texts.Get("leave"), Leave).At(-302, 283, 124).Key("F");
-            drive.Add(leave);
-            dial = Box("dial", drive).Wear(Skin.Panel);
-            dial.generateVisualContent += DrawDial;
-            speed = Words("0", "speed-number", dial);
-            Words(Texts.Get("kmh"), "speed-unit", dial);
-            shownBoost = dialShown = shownHealth = -1;
+            drive.Add(new RoundButton("left", "LEFT", null, on => GameInput.TouchLeft = on).At(191, 783, 172).Key("A"));
+            drive.Add(new RoundButton("right", "RIGHT", null, on => GameInput.TouchRight = on).At(399, 783, 172).Key("D"));
+            drive.Add(new RoundButton("gas", "GO", null, on => GameInput.TouchGas = on).At(-158, 895, 172).Key("W"));
+            drive.Add(new RoundButton("brake", "STOP", null, on => GameInput.TouchBrake = on).At(-368, 895, 168).Key("S"));
+            drive.Add(new RoundButton("handbrake", "HOLD", null, on => GameInput.TouchHandbrake = on).At(-549, 895, 136).Key("SPACE"));
+            drive.Add(new RoundButton("boost", "BOOST", null, on => GameInput.TouchBoost = on).At(-549, 735, 124).Key("SHIFT"));
+            drive.Add(new RoundButton("lean", "DOWN", null, on => GameInput.TouchLeanForward = on, "bike").At(-397, 655, 148).Key("Q"));
+            drive.Add(new RoundButton("wheelie", "UP", null, on => GameInput.TouchWheelie = on, "bike").At(-180, 655, 148).Key("E"));
+            drive.Add(new RoundButton("door", Texts.Get("leave"), Leave).At(-160, 348, 110).Key("F"));
 
-            safe.Add(new RoundButton("phone", "PHONE", OpenPhone).At(-151, 119, 124).Key("TAB"));
-            safe.Add(new RoundButton("camera", "VIEW", () => game.follow.NextView()).At(-151, 283, 124).Key("V"));
-            var money = Box("coins", safe).Wear(Skin.Panel);
-            var crown = Icons.Find("crown");
-            var coin = Box("coin", money);
-            if (crown != null) coin.style.backgroundImage = crown;
+            safe.Add(new RoundButton("phone", "PHONE", OpenPhone).At(565, 963, 132).Key("TAB"));
+            safe.Add(new RoundButton("camera", "VIEW", () => game.follow.NextView()).At(-105, 98, 132).Key("V"));
+            safe.Add(new RoundButton("back", "MENU", OpenMenu).At(67, 330, 86));
+
+            // Speed and coins stand on the thin health line. The yellow part is boost.
+            var line = Box("line", safe);
+            speedRow = Box("speed", line);
+            speed = Words("0", "speed-number", speedRow);
+            Words(Texts.Get("kmh"), "speed-unit", speedRow);
+            var money = Box("coins", line);
+            Box("coin", money).style.backgroundImage = Icons.Find("pin_home");
             coins = Words("", "coins-number", money);
-            shownCoins = -1;
-
-            var tag = Box("tag", safe).Wear(Skin.Panel);
-            placeMark = Box("tag-mark", tag);
-            place = Words("", "tag-text", tag);
+            var bars = Box("bars", safe);
+            healthBar = Box("bar-fill bar-health", Box("bar", bars));
+            boostBar = Box("bar-fill bar-boost", Box("bar bar-short", bars));
+            shownHealth = shownCoins = -1;
             atCoast = null;
 
-            var frame = Box("map-frame", safe).Wear(Skin.Accent);
+            frame = Box("map-frame", safe);
             map = Box("map", Box("map-clip", frame));
             map.style.backgroundImage = mapPicture;
             map.style.width = mapArea.width * MapZoom;
             map.style.height = mapArea.height * MapZoom;
+            bikePins.Clear();
+            carPins.Clear();
+            coastPin = Pin("coast");
+            homePin = Pin("home");
+            goalMark = Box("map-goal", frame);
+            north = Words("N", "map-north", frame);
             arrow = Box("map-arrow", frame);
             arrow.generateVisualContent += DrawArrow;
-
-            ring = Box("map-ring", frame);
-            ring.generateVisualContent += DrawHealth;
-            north = Words("N", "map-north", frame);
-            goalMark = Box("map-goal", frame);
 
             toast = Box("toast", safe);
             toastText = Words("", "toast-text", Box("toast-box", toast).Wear(Skin.Panel));
@@ -118,6 +118,14 @@ namespace SheruBhai
             foreach (var e in safe.Children()) if (!(e is RoundButton)) e.pickingMode = PickingMode.Ignore;
             first = true;
             lastSpeed = -1;
+        }
+
+        /// <summary>A small coloured sign at the edge of the map.</summary>
+        VisualElement Pin(string kind)
+        {
+            var pin = Box("sign sign-" + kind, frame);
+            Box("sign-icon", pin).style.backgroundImage = Icons.Find("pin_" + kind);
+            return pin;
         }
 
         public static VisualElement Box(string cssClass, VisualElement parent)
@@ -140,6 +148,12 @@ namespace SheruBhai
         {
             phone.Open();
             game.Pause(true);
+        }
+
+        void OpenMenu()
+        {
+            OpenPhone();
+            phone.Settings();
         }
 
         public void PhoneClosed() => game.Pause(false);
@@ -177,21 +191,21 @@ namespace SheruBhai
                 walk.style.display = driving ? DisplayStyle.None : DisplayStyle.Flex;
                 drive.style.display = driving ? DisplayStyle.Flex : DisplayStyle.None;
                 drive.EnableInClassList("in-car", driving && player.Vehicle is Car);
+                speedRow.style.display = boostBar.parent.style.display = driving ? DisplayStyle.Flex : DisplayStyle.None;
                 wasDriving = driving;
                 first = false;
             }
             use.EnableInClassList("hidden", player.Nearby == null);
+            if (player.Nearby != near)
+            {
+                near = player.Nearby;
+                if (near != null) use.ShowIcon(near is Bike ? "pin_bike" : "door");
+            }
             if (driving)
             {
                 int now = Mathf.RoundToInt(Mathf.Abs(player.Vehicle.Speed) * 3.6f);
                 if (now != lastSpeed) speed.text = (lastSpeed = now).ToString();
-                float boost = player.Vehicle.Boost;
-                if (dialShown != now || Mathf.Abs(boost - shownBoost) > .01f)
-                {
-                    dialShown = now;
-                    shownBoost = boost;
-                    dial.MarkDirtyRepaint();
-                }
+                boostBar.style.width = Length.Percent(Mathf.Round(Mathf.Clamp01(player.Vehicle.Boost) * 100));
             }
             if (!Mathf.Approximately(shownCoins, game.Coins))
             {
@@ -202,7 +216,8 @@ namespace SheruBhai
             if (!Mathf.Approximately(shownHealth, player.Health))
             {
                 shownHealth = shownHealth < 0 ? player.Health : Mathf.MoveTowards(shownHealth, player.Health, 80 * Time.unscaledDeltaTime);
-                ring.MarkDirtyRepaint();
+                healthBar.style.width = Length.Percent(Mathf.Clamp(shownHealth, 0, 100));
+                healthBar.EnableInClassList("low", shownHealth < 35);
             }
             if (GameInput.TakePhone())
             {
@@ -213,76 +228,79 @@ namespace SheruBhai
             MoveMap(player);
         }
 
-        static readonly Color GoldLight = new Color(1, .9f, .62f), GoldDark = new Color(.93f, .6f, .16f), Teal = new Color(.35f, .89f, .71f), Dim = new Color(1, 1, 1, .13f);
-
-        /// <summary>Gold line for speed, teal line inside it for boost.</summary>
-        void DrawDial(MeshGenerationContext c)
-        {
-            var size = dial.layout.size;
-            if (float.IsNaN(size.x)) return;
-            var centre = size / 2;
-            float r = size.x / 2 - 24, share = Mathf.Clamp01(dialShown / 260);
-            Skin.Arc(c, centre, r, 14, -130, 130, Dim, Dim);
-            Skin.Arc(c, centre, r, 14, -130, -130 + 260 * share, GoldDark, share > .75f ? new Color(1, .42f, .27f) : GoldLight);
-            Skin.Arc(c, centre, r - 17, 7, -130, 130, Dim, Dim);
-            Skin.Arc(c, centre, r - 17, 7, -130, -130 + 260 * Mathf.Clamp01(shownBoost), new Color(.12f, .6f, .62f), Teal);
-        }
-
-        void DrawHealth(MeshGenerationContext c)
-        {
-            var size = ring.layout.size;
-            if (float.IsNaN(size.x)) return;
-            float full = Mathf.Clamp01(shownHealth / 100);
-            Skin.Arc(c, size / 2, size.x / 2 - 5, 9, 188, 352, new Color(.05f, .06f, .09f, .85f), new Color(.05f, .06f, .09f, .85f));
-            var color = full > .35f ? Teal : new Color(1, .4f, .33f);
-            Skin.Arc(c, size / 2, size.x / 2 - 5, 9, 190, 190 + 160 * full, color * new Color(.55f, .8f, .8f, 1), color);
-        }
-
         /// <summary>A place to go. It shows as a gold mark on the small map until he gets there.</summary>
         public void SetGoal(Vector3? place) => goal = place;
         public Vector3? Goal => goal;
 
+        /// <summary>The map turns with the camera, so up on the map is always straight ahead.</summary>
         void MoveMap(Player player)
         {
+            const float halfWidth = 162, halfHeight = 122;
             var from = player.Vehicle != null ? player.Vehicle.transform : player.transform;
-            float x = (from.position.x - mapArea.xMin) * MapZoom, y = (mapArea.yMax - from.position.z) * MapZoom;
-            const float half = 124;
-            map.style.translate = new Translate(half - x, half - y, 0);
-            bool coast = from.position.z > 66 || Mathf.Abs(from.position.x) > 58;
+            var here = from.position;
+            float x = (here.x - mapArea.xMin) * MapZoom, y = (mapArea.yMax - here.z) * MapZoom, yaw = game.follow.Yaw;
+            map.style.transformOrigin = new TransformOrigin(x, y, 0);
+            map.style.translate = new Translate(halfWidth - x, halfHeight - y, 0);
+            map.style.rotate = new Rotate(new Angle(-yaw, AngleUnit.Degree));
+            arrow.style.rotate = new Rotate(new Angle(from.eulerAngles.y - yaw, AngleUnit.Degree));
+
+            float a = -yaw * Mathf.Deg2Rad, cos = Mathf.Cos(a), sin = Mathf.Sin(a);
+            void Put(VisualElement e, Vector3 place, float inside = 0)
+            {
+                var d = new Vector2(place.x - here.x, here.z - place.z) * MapZoom;
+                d = new Vector2(d.x * cos - d.y * sin, d.x * sin + d.y * cos);
+                // A place outside the picture waits at the edge, in its own direction
+                d /= Mathf.Max(1, Mathf.Abs(d.x) / (halfWidth - inside), Mathf.Abs(d.y) / (halfHeight - inside));
+                e.style.translate = new Translate(d.x, d.y, 0);
+            }
+            Put(north, here + Vector3.forward * 1000);
+            Put(homePin, Vector3.zero);
+            Put(coastPin, new Vector3(0, 0, mapArea.yMax * .5f));
+            int bikes = 0, cars = 0;
+            foreach (var v in Vehicle.All)
+            {
+                if (v == null || v == player.Vehicle) continue;
+                bool bike = v is Bike;
+                var pins = bike ? bikePins : carPins;
+                int n = bike ? bikes++ : cars++;
+                if (n >= 3) continue;
+                if (n == pins.Count)
+                {
+                    pins.Add(Pin(bike ? "bike" : "car"));
+                    arrow.BringToFront();
+                }
+                pins[n].style.display = DisplayStyle.Flex;
+                Put(pins[n], v.transform.position);
+            }
+            for (int i = bikes; i < bikePins.Count; i++) bikePins[i].style.display = DisplayStyle.None;
+            for (int i = cars; i < carPins.Count; i++) carPins[i].style.display = DisplayStyle.None;
+
+            bool coast = here.z > 66 || Mathf.Abs(here.x) > 58;
             if (coast != atCoast)
             {
+                if (atCoast.HasValue) Toast(Texts.Get(coast ? "coast" : "estate"));
                 atCoast = coast;
-                place.text = Texts.Get(coast ? "coast" : "estate");
-                placeMark.EnableInClassList("coast", coast);
             }
-            arrow.style.rotate = new Rotate(new Angle(from.eulerAngles.y, AngleUnit.Degree));
-            if (goal.HasValue && Vector2.Distance(new Vector2(goal.Value.x, goal.Value.z), new Vector2(from.position.x, from.position.z)) < 7)
+            if (goal.HasValue && Vector2.Distance(new Vector2(goal.Value.x, goal.Value.z), new Vector2(here.x, here.z)) < 7)
             {
                 goal = null;
                 Toast(Texts.Get("arrived"));
             }
             goalMark.style.display = goal.HasValue ? DisplayStyle.Flex : DisplayStyle.None;
-            if (!goal.HasValue) return;
-            var away = new Vector2(goal.Value.x - from.position.x, from.position.z - goal.Value.z) * MapZoom;
-            away = Vector2.ClampMagnitude(away, half - 14);
-            goalMark.style.translate = new Translate(away.x, away.y, 0);
+            if (goal.HasValue) Put(goalMark, goal.Value, 14);
         }
 
         static void DrawArrow(MeshGenerationContext c)
         {
             var p = c.painter2D;
             p.fillColor = Color.white;
-            p.strokeColor = new Color(.08f, .09f, .13f);
-            p.lineWidth = 5;
-            p.lineJoin = LineJoin.Round;
             p.BeginPath();
-            p.MoveTo(new Vector2(26, 4));
-            p.LineTo(new Vector2(47, 50));
-            p.LineTo(new Vector2(26, 39));
-            p.LineTo(new Vector2(5, 50));
+            p.MoveTo(new Vector2(18, 1));
+            p.LineTo(new Vector2(31, 34));
+            p.LineTo(new Vector2(18, 26));
+            p.LineTo(new Vector2(5, 34));
             p.ClosePath();
             p.Fill();
-            p.Stroke();
         }
 
         /// <summary>Keeps buttons away from the camera notch and round corners.</summary>

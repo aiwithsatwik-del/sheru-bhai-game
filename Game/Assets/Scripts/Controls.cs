@@ -9,6 +9,7 @@ namespace SheruBhai
     {
         readonly Action<bool> held;
         readonly Action pressed;
+        VisualElement image;
         int finger = -1;
 
         public RoundButton(string icon, string words, Action onPress, Action<bool> onHold = null, string extraClass = null)
@@ -16,13 +17,12 @@ namespace SheruBhai
             pressed = onPress;
             held = onHold;
             AddToClassList("round");
-            bool accent = extraClass != null && extraClass.Contains("accent"), use = extraClass == "use";
-            this.Wear(() => finger >= 0 ? Skin.Pressed : use ? Skin.Gold : accent ? Skin.Accent : Skin.Button);
+            this.Wear(() => finger >= 0 ? Skin.Pressed : Skin.Button);
             if (extraClass != null) AddToClassList(extraClass);
             var picture = Icons.Find(icon);
             if (picture != null)
             {
-                var image = new VisualElement { pickingMode = PickingMode.Ignore };
+                image = new VisualElement { pickingMode = PickingMode.Ignore };
                 image.AddToClassList("round-icon");
                 image.style.backgroundImage = picture;
                 Add(image);
@@ -41,7 +41,7 @@ namespace SheruBhai
         }
 
         /// <summary>
-        /// Puts the middle of the button at a place in ChatGPT's 1920 x 1080 design. A minus x counts from the right side.
+        /// Puts the middle of the button at a place on the owner's 1920 x 1080 reference picture. A minus x counts from the right side.
         /// Heights count from the bottom for controls, so thumbs find them on every screen shape.
         /// </summary>
         public RoundButton At(float x, float y, float size)
@@ -55,10 +55,18 @@ namespace SheruBhai
             return this;
         }
 
+        public void ShowIcon(string icon)
+        {
+            if (image != null) image.style.backgroundImage = Icons.Find(icon);
+        }
+
+        /// <summary>Key names are only for a PC, and Settings can hide them.</summary>
+        public static bool ShowKeys => !Application.isMobilePlatform && PlayerPrefs.GetInt("keys", 1) == 1;
+
         /// <summary>Shows which key does the same on a PC.</summary>
         public RoundButton Key(string key)
         {
-            if (Application.isMobilePlatform) return this;
+            if (!ShowKeys) return this;
             var hint = new Label(key) { pickingMode = PickingMode.Ignore };
             hint.AddToClassList("key-hint");
             Add(hint);
@@ -91,7 +99,7 @@ namespace SheruBhai
     /// <summary>Joystick that appears where the thumb lands.</summary>
     public class Joystick : VisualElement
     {
-        const float Reach = 125, Half = 168;
+        const float Reach = 100, Half = 142;
         readonly VisualElement ring = new VisualElement(), knob = new VisualElement();
         int finger = -1;
         Vector2 start;
@@ -102,15 +110,8 @@ namespace SheruBhai
             ring.AddToClassList("stick-ring");
             knob.AddToClassList("stick-knob");
             ring.Wear(Skin.Stick);
-            knob.Wear(() => finger >= 0 ? Skin.Pressed : Skin.Accent);
+            knob.Wear(() => finger >= 0 ? Skin.Pressed : Skin.Knob);
             ring.pickingMode = knob.pickingMode = PickingMode.Ignore;
-            foreach (var side in new[] { "up", "down", "west", "east" })
-            {
-                var arrow = new VisualElement { pickingMode = PickingMode.Ignore };
-                arrow.AddToClassList("stick-arrow");
-                arrow.AddToClassList("stick-" + side);
-                ring.Add(arrow);
-            }
             ring.Add(knob);
             Add(ring);
             RegisterCallback<PointerDownEvent>(e =>
@@ -184,9 +185,10 @@ namespace SheruBhai
         }
     }
 
-    /// <summary>Icons drawn by ChatGPT. They are in Resources/Icons after setup. A missing one shows a word instead.</summary>
+    /// <summary>Solid white icons made by Tools/hud_icons. A missing one is looked for in ChatGPT's set, then shows a word instead.</summary>
     public static class Icons
     {
-        public static Texture2D Find(string name) => string.IsNullOrEmpty(name) ? null : Resources.Load<Texture2D>("Icons/icon_" + name);
+        public static Texture2D Find(string name) => string.IsNullOrEmpty(name) ? null : 
+            Resources.Load<Texture2D>("Hud/hud_" + name) ?? Resources.Load<Texture2D>("Icons/icon_" + name);
     }
 }
