@@ -24,6 +24,7 @@ namespace SheruBhai
         Vector3 seatedFrom;
         Quaternion turnedFrom = Quaternion.identity;
         RiderFit rider;
+        DriverFit driver;
         Vector3 safePlace;
         Vehicle vehicle;
 
@@ -38,6 +39,7 @@ namespace SheruBhai
             body = GetComponent<CharacterController>();
             safePlace = transform.position;
             rider = model.GetComponent<RiderFit>();
+            driver = model.GetComponent<DriverFit>();
             Fight = gameObject.AddComponent<PlayerFight>();
             Fight.Begin(this);
         }
@@ -271,6 +273,7 @@ namespace SheruBhai
             }
             clips.SetSpeed(1);
             if (rider != null && v is Bike bike) rider.Mount(bike);
+            if (driver != null && v is Car car && !v.hidesDriver) driver.Mount(car);
             v.StartDriving(this);
             follow.Follow(v.transform, this);
             GameInput.Clear();
@@ -282,6 +285,7 @@ namespace SheruBhai
             if (v == null || Mathf.Abs(v.Speed) > 6) return;
             vehicle = null;
             if (rider != null) rider.Dismount();
+            if (driver != null) driver.Dismount();
             v.StopDriving();
             transform.SetParent(null, true);
             model.gameObject.SetActive(true);

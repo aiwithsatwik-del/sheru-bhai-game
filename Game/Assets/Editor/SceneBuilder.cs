@@ -777,6 +777,7 @@ namespace SheruBhai.EditorTools
             var model = Character("sheru", o.transform);
             player.model = model.transform;
             model.AddComponent<RiderFit>();
+            model.AddComponent<DriverFit>();
             player.clips = model.GetComponent<ClipPlayer>();
             return player;
         }
@@ -950,7 +951,14 @@ namespace SheruBhai.EditorTools
                 bike.fork = Pivot(model, fork, fork.transform.position, home);
                 foreach (var w in bike.frontWheels) w.SetParent(bike.fork, true);
             }
-            else if (v is Car car && car.frontWheels.Length == 2 && car.rearWheels.Length == 2)
+            if (!(v is Car car)) return;
+            var steering = model.GetComponentsInChildren<MeshFilter>().FirstOrDefault(f => f.name.ToLowerInvariant().Contains("steer") && !f.name.Contains("_LOD1") && !f.name.Contains("_LOD2"));
+            if (steering != null)
+            {
+                car.steeringWheel = Pivot(model, steering, steering.transform.position, home);
+                car.cabin.wheel = car.steeringWheel.localPosition;
+            }
+            if (car.frontWheels.Length == 2 && car.rearWheels.Length == 2)
                 car.wheelCorner = new Vector3(Mathf.Abs(car.frontWheels[0].localPosition.x), car.wheelRadius + .12f, (car.frontWheels[0].localPosition.z - car.rearWheels[0].localPosition.z) / 2);
         }
 
