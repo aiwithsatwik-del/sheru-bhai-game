@@ -149,6 +149,12 @@ namespace SheruBhai
             Animate(want > .1f);
         }
 
+        void OnControllerColliderHit(ControllerColliderHit hit)
+        {
+            if (hit.moveDirection.y < -.3f || hit.rigidbody == null) return;
+            if (hit.rigidbody.TryGetComponent<SwingDoor>(out var door)) door.Push(hit.point, transform.forward, Mathf.Max(speed, 1));
+        }
+
         /// <summary>His body tips into a turn, forward when he sets off and back when he stops.</summary>
         void LeanInto(float push, float dt)
         {

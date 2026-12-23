@@ -18,7 +18,7 @@ from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "Game", "Assets", "Art")
 STATIC = {  # name: folder, and parts that must stay separate because they move
-    "mansion": ("Art/Kits/mansion", ()),
+    "mansion": ("Art/Kits/mansion", ("door_front_left", "door_front_right", "door_balcony")),
     "gate_lion": ("Art/Kits/gate_lion", ("gate_leaf",)),
     "wall_piece": ("Art/Kits/wall_piece", ()),
     "fountain": ("Art/Models", ()),
