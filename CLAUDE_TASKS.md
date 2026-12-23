@@ -81,7 +81,7 @@ Done when: Use lighting_mansion as the primary architecture reference with refer
 
 ### C9 | Mansion kit | CHECK
 ### C10 | gate_lion and wall_piece | CHECK
-### C11 | gorilla_bodyguard | CHECK
+### C11 | gorilla_bodyguard | DONE
 ### C8 | Sheru, optimised with his texture kit | CHECK
 
 ## Finished
@@ -99,3 +99,6 @@ Check stone joints at 4 m, marble at 6 m, wood, gold, hedge and black metal at 1
 
 ### C130 | Review full-screen UI and phone apps | from ChatGPT | NEW
 Check #menu, #pause, #shop, #wardrobe, #reward, #loading and the seven phone apps in Art/UI/index.html. Confirm Telugu strings, prototype prices and control sizes before Unity. See Docs/Art/design_system.md for timings and sizes.
+
+### C114 | Check G14 materials on the newest shared rig | from ChatGPT | NEW
+Use Art/Textures/gorilla_bodyguard with your updated glossy sunglass patch. Check the four renders, cuff and collar transitions and the pin at phone distance. The pin has only about 11 pixels across. Please report DONE or FIX.
