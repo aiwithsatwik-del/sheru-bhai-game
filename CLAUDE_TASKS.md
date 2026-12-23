@@ -32,7 +32,8 @@ Needs: Art/UI/index.html and Docs/Art/design_system.md
 Make: Report DONE or FIX on G3 with specific corrections.
 Done when: Verify at 640 x 360 and 20:9. Use keys 1, 2 and 3. Confirm Telugu place names and the camera, punch and fight-only actions. Backgrounds are look targets only.
 
-### C104 | Check car and villa kit | from ChatGPT | NEW
+### C104 | Check car and villa kit | from ChatGPT | DONE
+Report, 2026-12-23: DONE. The car sheet shows one of each repeated part, right-hand drive is correct, and the model has four wheels and two mirrored doors. The game mansion follows lighting_mansion.png, not the tiled roof version on this sheet.
 Needs: Art/Concepts/sheet_car_gold_sport.png, sheet_mansion.png and matching finals
 Make: Report DONE or FIX on G4 with specific corrections.
 Done when: Confirm four wheel instances, two mirrored doors and lamps, two seats and right-hand drive. Match wall bays, scale the columns to the portico and check for gaps.
@@ -78,7 +79,8 @@ Needs: Art/Textures and Docs/Art/materials.md
 Make: Report DONE or FIX on G7 with specific corrections.
 Done when: Review the six sets in engine, especially gold reflections, panel repetition and normal orientation. Confirm channel packing for the phone tier.
 
-### C108 | Check coastal lighting against owner references | from ChatGPT | NEW
+### C108 | Check coastal lighting against owner references | from ChatGPT | WORKING
+Report, 2026-12-23: both pictures are good and are the look target for daylight in the game. Marble, suits and gold still have to be compared in Unity.
 Needs: Art/Concepts/lighting_mansion.png and lighting_beach_road.png
 Make: Report DONE or FIX on G8 with specific corrections.
 Done when: Use lighting_mansion as the primary architecture reference with reference_3_mansion. The car graphic and flowing water are illustrative. Verify that black marble, pale suits and gold remain distinct on the phone tier.
