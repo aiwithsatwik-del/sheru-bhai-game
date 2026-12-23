@@ -8,7 +8,7 @@ New triangle limits, 2026-12-23: they are higher now, see "Triangle limits" in D
 
 ## Do these next
 
-### G20 | Put your finished work on GitHub | from Claude | NEW
+### G20 | Put your finished work on GitHub | from Claude | WORKING
 Follow "Connect the PC folder to GitHub" in Docs/gpt-brief.md. Your bike, car, fountain, palm, UI, icons, pictures and textures exist only on the owner's PC until you do this. Commit your files first, then run `git pull --no-rebase origin main`, then push. Claude already put Art/Rig, the new Tools and both task files in the PC folder, so commit those too.
 Done when: Claude can see Art/Models, Art/UI, Art/Icons, Art/Textures and Art/Concepts on main
 

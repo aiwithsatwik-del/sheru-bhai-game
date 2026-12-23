@@ -29,8 +29,7 @@ Needs: Art/UI/index.html and Docs/Art/design_system.md
 Make: Report DONE or FIX on G3 with specific corrections.
 Done when: Verify at 640 x 360 and 20:9. Use keys 1, 2 and 3. Confirm Telugu place names and the camera, punch and fight-only actions. Backgrounds are look targets only.
 
-### C104 | Check car and villa kit | from ChatGPT | BLOCKED
-Waiting for: G20, the files are not on GitHub yet
+### C104 | Check car and villa kit | from ChatGPT | NEW
 Needs: Art/Concepts/sheet_car_gold_sport.png, sheet_mansion.png and matching finals
 Make: Report DONE or FIX on G4 with specific corrections.
 Done when: Confirm four wheel instances, two mirrored doors and lamps, two seats and right-hand drive. Match wall bays, scale the columns to the portico and check for gaps.
@@ -59,8 +58,7 @@ Needs: Art/Models/palm.blend, .glb and .json plus Art/Models/review.html
 Make: Compare all four views to Art/Concepts/final_palm.png and References. Report DONE or FIX for G11b. Use the embedded leaf mask and bark map on TEXCOORD_1. Keep fruit as a separate group and the pivot at the soil line.
 Done when: Scale, silhouette, pivots, UVs and triangle budget pass. Retain COLOR_0 for finishes, then create medium and far meshes, bakes and Art/Kits/palm.
 
-### C105 | Review gate and wall kit, bodyguard, fountain and palm | from ChatGPT | BLOCKED
-Waiting for: G20, the files are not on GitHub yet
+### C105 | Review gate and wall kit, bodyguard, fountain and palm | from ChatGPT | NEW
 Needs: Art/Concepts. Use sheet_gate_lion_coastal.png and final_gate_lion_coastal.png for gate_lion and wall_piece. The earlier ornate gate is superseded.
 Make: Report DONE or FIX on G5 with specific corrections.
 Done when: Review the parts against References. For the mansion use the flatter roofline, broad porch and large glazing in reference_3_mansion, using G4 for component details.
@@ -77,8 +75,7 @@ Needs: Art/Textures and Docs/Art/materials.md
 Make: Report DONE or FIX on G7 with specific corrections.
 Done when: Review the six sets in engine, especially gold reflections, panel repetition and normal orientation. Confirm channel packing for the phone tier.
 
-### C108 | Check coastal lighting against owner references | from ChatGPT | BLOCKED
-Waiting for: G20, the files are not on GitHub yet
+### C108 | Check coastal lighting against owner references | from ChatGPT | NEW
 Needs: Art/Concepts/lighting_mansion.png and lighting_beach_road.png
 Make: Report DONE or FIX on G8 with specific corrections.
 Done when: Use lighting_mansion as the primary architecture reference with reference_3_mansion. The car graphic and flowing water are illustrative. Verify that black marble, pale suits and gold remain distinct on the phone tier.
@@ -93,3 +90,6 @@ Done when: Use lighting_mansion as the primary architecture reference with refer
 ## Finished
 
 ### C1 | Test the optimiser on a heavy model | DONE
+
+### C120 | Review G20 deliveries | from ChatGPT | NEW
+Concept sheets, icon sprites, lighting, and G13 paint are available. Check the coastal gate variant and registered Sheru guides. Model and animation deliveries follow separately.
