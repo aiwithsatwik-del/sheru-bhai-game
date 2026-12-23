@@ -17,6 +17,7 @@ namespace SheruBhai
         public event System.Action<string> Said;
 
         readonly HashSet<string> done = new HashSet<string>(), read = new HashSet<string>();
+        readonly List<Fighter> rivals = new List<Fighter>();
         readonly List<Transform> marks = new List<Transform>();
         Game game;
         Material glow;
@@ -35,6 +36,12 @@ namespace SheruBhai
             crown = Crown();
             ring = Ring();
             game.player.Did += Did;
+            game.player.Fight.Lost += () =>
+            {
+                if (Now == null || Now.steps[step].kind != QuestStep.Kind.Fight) return;
+                Said?.Invoke("You got dizzy! Rest a moment and try again");
+                Stop();
+            };
         }
 
         static void Load(string key, HashSet<string> into)
@@ -95,6 +102,8 @@ namespace SheruBhai
         {
             foreach (var m in marks) if (m != null) Destroy(m.gameObject);
             marks.Clear();
+            foreach (var f in rivals) if (f != null && !f.Beaten) Destroy(f.gameObject);
+            rivals.Clear();
             Target = null;
             Hurry = false;
         }
@@ -109,6 +118,19 @@ namespace SheruBhai
             lastNumber = -1;
             lastClock = null;
             Clock = "";
+            if (s.kind == QuestStep.Kind.Fight)
+            {
+                for (int i = 0; i < s.amount && game.fighterPrefab != null; i++)
+                {
+                    var spot = OnGround(s.places[0] + Quaternion.Euler(0, i * 360 / s.amount, 0) * Vector3.forward * (s.amount > 1 ? 2.2f : 0));
+                    var f = Instantiate(game.fighterPrefab, spot + Vector3.up * .1f, Quaternion.Euler(0, 180, 0)).GetComponent<Fighter>();
+                    f.title = s.action;
+                    f.skill = s.skill;
+                    if (s.action != "Bodyguard") f.Tint(new Color(.62f, .5f, .55f));
+                    rivals.Add(f);
+                }
+                return;
+            }
             if (s.places == null) return;
             foreach (var p in s.places)
             {
@@ -251,6 +273,21 @@ namespace SheruBhai
                         return;
                     }
                     break;
+                case QuestStep.Kind.Fight:
+                    reached = 0;
+                    Target = null;
+                    foreach (var f in rivals)
+                    {
+                        if (f == null || f.Beaten) reached++;
+                        else Target = f.transform.position;
+                    }
+                    number = reached;
+                    if (reached >= rivals.Count)
+                    {
+                        Next();
+                        return;
+                    }
+                    break;
                 case QuestStep.Kind.Speed:
                     if (right && v != null && Mathf.Abs(v.Speed) * 3.6f >= s.amount)
                     {
@@ -269,6 +306,7 @@ namespace SheruBhai
                 _ when !right => s.words + "  (get off first)",
                 QuestStep.Kind.Go => $"{s.words}  {number:0} m",
                 QuestStep.Kind.Race or QuestStep.Kind.Collect => $"{s.words}  {reached}/{s.places.Length}",
+                QuestStep.Kind.Fight => $"{s.words}  {reached}/{s.amount:0}",
                 QuestStep.Kind.Wheelie => $"{s.words}  {number:0.0}/{s.amount:0} s",
                 _ => s.words
             };

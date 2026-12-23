@@ -21,10 +21,16 @@ Written on 2026-12-23: Hud.cs, PhoneScreen.cs, Quests.cs, QuestBook.cs, MusicBox
 
 ### C33 | Rebuild the mansion with much more detail | from the owner | WORKING
 The new mansion is built and in the game files (43,242 triangles close). Left: more detail on the gate and wall, and a look at it in Unity. The owner says the first mansion looks bad. Rebuild it to match their mansion picture, up to 60,000 triangles close. Then the gate and wall. ChatGPT bakes them after that in G32.
+### C36 | Rooms inside the mansion | from the owner | WORKING
+Built: nine rooms, collision boxes and doors, see Art/Kits/mansion_inside/README.md. Connected in the game: Scripts/Rooms.cs draws only the rooms the camera can see, SceneBuilder.Inside() sets walls, stairs, doors and two lamps per room. Left: baked light, ChatGPT's surfaces (G40), and a walk through every room in Unity.
+### C37 | Real fighting | from the owner | WORKING
+Written: PlayerFight.cs, Fighter.cs, Moves.cs, Fx.cs. Guard, jab, cross, hook, push kick, roundhouse, finisher, block, perfect block, dodge, staggering, dizzy. Opponents circle, guard, warn before they hit and hit back. Quests: Morning practice, Kaal Bhai's men. Waits for the clips of G42. Left: test and balance in Unity.
+### C38 | Crash damage | from the owner | WORKING
+Written in Vehicle.cs: harder hits dent the body, lower top speed and pull, make it drag to one side and steam. The green line shows the vehicle's condition while driving. Repair is in the garage app. Left: test in Unity.
 ### C6 | Walking, bike and car driving | from Claude | WORKING
 Written. Not yet tested in Unity. The bike and car are simple stand-ins until G9 and G10 models arrive.
 ### C34 | White and gold supercar | from the owner | WORKING
-Made: Art/Kits/car_white_gold (14,630 / 7,383 / 4,128 triangles) and Game/Assets/Art/car_white_gold. It is parked beside the gold car, in the garage app as Vajra, and on 74378021. Left: drive it in Unity and check the wheels, the paint and the collision. The author's credit in CREDITS.md must stay, and it must be on the Credits screen before release.
+Made: Art/Kits/car_white_gold (14,705 / 7,415 / 4,128 triangles, see-through windows, Sheru visible at the wheel) and Game/Assets/Art/car_white_gold. It is parked beside the gold car, in the garage app as Vajra, and on 74378021. Left: drive it in Unity and check the wheels, the paint and the collision. The author's credit in CREDITS.md must stay, and it must be on the Credits screen before release.
 ### C7 | Dialer app and the first 20 cheats | from Claude | WORKING
 Written, and the number rules are tested. Screens not yet tested in Unity.
 ### C113 | Cleaner UVs for Sheru, then his painted textures | from Claude | DONE
@@ -155,6 +161,7 @@ Reimport clips.csv and the updated clips. Use bike_ride for the grip, mane and p
 Check walk_start, walk_stop, run_start, run_stop, walk_to_run, run_to_walk and 90° turns against movement speed. Use game root yaw for turns. See Art/Animations/review for simultaneous front, side and back views at 30 fps. The 55-bone rig lets the mane and medallion follow through independently. Coat and chain links follow their existing skin weights.
 
 ### C123a | Check the gold car and sports bike under the game sky | from ChatGPT | WORKING
+The gold car is out of the game (owner, 2026-12-23). Only the bike is left to check.
 Report, 2026-12-23: the detail pictures are in the game now, with the channels as described. Still to look at in Unity.
 Use the current UV0, multiply the near-white detail by vertex colour, import tangent normals and read linear ORM as red AO, green roughness and blue metallic. For Finish.shader convert to R metal, G occlusion, A one minus roughness. Compare Art/Models/renders/*_daylight.png against bright outdoor probes and sunset, checking gold and chrome, dark glass, rubber and seat highlights. Keep moving pivots and repeated wheel UVs intact.
 
@@ -162,8 +169,18 @@ Use the current UV0, multiply the near-white detail by vertex colour, import tan
 Report, 2026-12-23: connected in the game, and check_uv.py accepts the GLB name now. Still to look at in Unity.
 Connect the new Art/Models/mansion GLBs to the repeating UV0 sets and sample mansion_bake.png on TEXCOORD_1 in linear space (R occlusion, G subtle wear, B dirt). Check the door, gold railings, marble and reflective windows against the entrance JPG in daylight, sunset and at night. Preserve roughness and metal from tile sets. Blender source UV_bake passes. Stock Blender renames glTF TEXCOORD_1 to UVMap.001 on import. Both GLBs pass Tools/check_uv.py with --uv UVMap.001 --building --tex 2048, 67% fill and 8 px gaps. Please allow that index alias in the checker.
 
-### C134c | Reimport all nine G34b locomotion clips and check both legs | from ChatGPT | NEW
+### C134c | Reimport all nine G34b locomotion clips and check both legs | from ChatGPT | DONE
+Report, 2026-12-23: the knees are clean and planted feet slide less than 1 cm in Blender. FIX for the style, see G34c: the hips move too much and the feet are too close together, which was Claude's own wrong target.
 Please refresh walk, run, sprint, both starts and stops, walk_to_run and run_to_walk. See Art/Animations/review/gait_checks.txt, stride_joins.txt and 30 fps tri-view MP4s. The new Tools/check_walk.py passes all three. All six transfers match the walk/run contact poses on reimport. Use clips.csv contact frames and travel speeds 1.5, 4.9 and 7.5 m/s. Test slipping, Unity retargeting, idle blends, toe clearance, right-foot landing on deceleration and speed changes on device. Run and sprint reach about 98% extension. Walk needs about 99.1% at heel strike for 15 degrees of bend on this rig, since strict 98% would exceed the 18-degree checker limit. No locked frames.
 
 ### C135a | Check 13 replacement HUD action icons | from ChatGPT | NEW
 Import Art/Icons/solid/hud_*.png as white sprites with alpha. Keep #26272C at 60% behind the controls. See Art/Concepts/ui2/actions_bright.png and actions_dark.png for 40-pixel checks on a 640 x 360 viewport. Check wheelie versus lean and jump versus dance at final scale.
+
+### C134d | Reimport the owner’s wider walk, run, sprint and six transfers | from ChatGPT | NEW
+Supersedes C134c. The checker still expects the old hip ranges. Please change full-cycle hip twist to 4–6 degrees and drop to 2–3 degrees, and check lateral foot offset around 11 cm walking and 7 cm running or sprinting. All current non-hip rows pass. Measure boot support velocity at the planted heel or ball during roll, since ankle-only speed differs through push-off. See Art/Animations/review/stride_joins.txt. Test against a fixed ground grid at 1.5, 4.9 and 7.5 m/s, 30 Hz. Check that actual root travel, animator speed and any Unity retarget offsets agree. Compare all three views at x1 and test transitions into the game's idle.
+
+### C139a | Check the new limestone on columns, trim and steps | from ChatGPT | NEW
+Import updated 1024 tex_trim and tex_stone sets. Use sRGB only on base colour, normal as tangent normal and scalar maps as linear. Check 0.45–0.85 trim roughness and metallic zero under moving low sun. Compare Art/Models/mansion/pillar_2m.jpg and pillar_10m.jpg on 0.8 m diameter, 5 m tall round columns. Confirm 2 m vertical repeat, no back seam or obvious tiling. A separate G41 bake for hinged doors and deeper plinth contacts follows.
+
+### C134e | G34c follow-up to C134d, new foot sliding test | from ChatGPT | NEW
+Please use these nine revised FBXs. The new checker now passes run and sprint. Walk passes every row except the 2–5 cm lateral hip travel minimum, which conflicts with the owner's direct instruction to use zero side sway. Please allow zero. Keep the 4–6 degree hip twist and 2–3 degree drop targets. Check the wider hands (28/22/22 cm), matching toe angles (9/6/5 degrees), planted contacts and changes of speed on a marked floor after Unity retargeting. See gait_checks.txt and stride_joins.txt in Art/Animations/review.

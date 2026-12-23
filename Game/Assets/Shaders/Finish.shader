@@ -14,6 +14,7 @@ Shader "Sheru/Finish"
         _Polish ("Least smoothness for buildings", Range(0,1)) = 0
         _DetailMap ("Detail colour (first UVs)", 2D) = "white" {}
         [Normal] _BumpMap ("Detail normal (first UVs)", 2D) = "bump" {}
+        _BumpPower ("Detail normal strength", Range(0,3)) = 1
         _MaskMap ("Metal, shadow, smoothness (first UVs)", 2D) = "white" {}
         _Metallic ("Metallic", Range(0,1)) = 0
         _Smoothness ("Smoothness", Range(0,1)) = .5
@@ -33,7 +34,7 @@ Shader "Sheru/Finish"
         CBUFFER_START(UnityPerMaterial)
         float4 _BaseMap_ST;
         half4 _Tint;
-        half _Metallic, _Smoothness, _Cutoff, _Polish;
+        half _Metallic, _Smoothness, _Cutoff, _Polish, _BumpPower;
         CBUFFER_END
         struct A { float4 p : POSITION; float3 n : NORMAL; half4 c : COLOR; float4 t : TANGENT; float2 uv0 : TEXCOORD0; float2 uv : TEXCOORD1; UNITY_VERTEX_INPUT_INSTANCE_ID };
         ENDHLSL
@@ -52,7 +53,7 @@ Shader "Sheru/Finish"
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #pragma multi_compile_fragment _ _REFLECTION_PROBE_BOX_PROJECTION
             #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
-            #pragma multi_compile _ _FORWARD_PLUS _CLUSTER_LIGHT_LOOP
+            #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             struct V { float4 p : SV_POSITION; float3 w : TEXCOORD0; half3 n : TEXCOORD1; float2 uv : TEXCOORD2; half4 fog : TEXCOORD3; half4 c : COLOR;
                 #if defined(_DETAIL)
                 float2 uv0 : TEXCOORD4; half4 t : TEXCOORD5;
@@ -86,7 +87,7 @@ Shader "Sheru/Finish"
                 c.rgb *= SAMPLE_TEXTURE2D(_DetailMap, sampler_DetailMap, i.uv0).rgb;
                 half4 mask = SAMPLE_TEXTURE2D(_MaskMap, sampler_DetailMap, i.uv0);
                 metallic = mask.r; shadow = mask.g; smoothness = mask.a;
-                half3 bump = UnpackNormal(SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, i.uv0));
+                half3 bump = UnpackNormalScale(SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, i.uv0), _BumpPower);
                 n = normalize(TransformTangentToWorld(bump, half3x3(i.t.xyz, cross(n, i.t.xyz) * i.t.w, n)));
                 #endif
                 #if defined(_BUILDING)

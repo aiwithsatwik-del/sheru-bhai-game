@@ -17,13 +17,14 @@ namespace SheruBhai
         const float JumpPush = .38f;       // the clip crouches first, but a phone game has to jump at once
 
         CharacterController body;
-        Vector3 velocity;
+        Vector3 velocity, heading = Vector3.forward;
         float speed, pace, leanSide, leanForward, turnSpeed, lastGround, actionUntil, nextLookAround, standUp;
         bool wasGrounded = true;
         float seated = 1;
         Vector3 seatedFrom;
         Quaternion turnedFrom = Quaternion.identity;
         RiderFit rider;
+        DriverFit driver;
         Vector3 safePlace;
         Vehicle vehicle;
 
@@ -38,6 +39,9 @@ namespace SheruBhai
             body = GetComponent<CharacterController>();
             safePlace = transform.position;
             rider = model.GetComponent<RiderFit>();
+            driver = model.GetComponent<DriverFit>();
+            Fight = gameObject.AddComponent<PlayerFight>();
+            Fight.Begin(this);
         }
 
         void Start() => follow.Follow(transform, this);
@@ -49,7 +53,11 @@ namespace SheruBhai
             if (vehicle == null) Teleport(transform.position + Vector3.up * .2f, transform.rotation);
         }
 
+        public PlayerFight Fight { get; private set; }
         public void Heal() => Health = 100;
+        public void Heal(float amount) => Health = Mathf.Min(100, Health + amount);
+        public float Hurt(float amount) => Health = Mathf.Max(0, Health - amount);
+        public void Tell(string action) => Did?.Invoke(action);
 
         /// <summary>Tells quests what he just did: "roar", "dance", "punch" or "jump".</summary>
         public event System.Action<string> Did;
@@ -71,6 +79,8 @@ namespace SheruBhai
                 GameInput.TakeJump();
                 GameInput.TakeDance();
                 GameInput.TakePunch();
+                GameInput.TakeKick();
+                GameInput.TakeDodge();
                 if (GameInput.TakeRoar())
                 {
                     Game.Instance.Roar(transform.position);
@@ -93,14 +103,26 @@ namespace SheruBhai
             float dt = Time.deltaTime;
             var move = GameInput.Move;
             var forward = Quaternion.Euler(0, follow.Yaw, 0) * new Vector3(move.x, 0, move.y);
+            Fight.Tick(forward);
             bool run = GameInput.Run || move.magnitude > .92f && GameInput.TouchMove != Vector2.zero;
             // A light push walks and a full push runs. In between he jogs, so the stick feels exact.
             float push = move.magnitude, goal = run ? runSpeed : GameInput.TouchMove != Vector2.zero ? Mathf.Lerp(walkSpeed * .8f, runSpeed * .8f, Mathf.InverseLerp(.35f, .92f, push)) : walkSpeed;
             float want = push < .12f ? 0 : goal * (run ? runBoost : 1) * Mathf.Sqrt(Size);
+            // Close to an opponent he keeps his eyes on him and steps sideways, unless the run button takes him away
+            bool guard = Fight.Target != null && !GameInput.Run;
+            if (Fight.Busy || Fight.Blocking) want = 0;
+            else if (guard && want > 0) want = 2;
             speed = Mathf.MoveTowards(speed, want, (want > speed ? 11 : 16) * runBoost * dt);
             float before = pace;
 
-            if (forward.sqrMagnitude > .01f)
+            if (guard && !Fight.Dizzy)
+            {
+                var way = Fight.Target.transform.position - transform.position;
+                way.y = 0;
+                if (way.sqrMagnitude > .04f) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(way), 1 - Mathf.Exp(-14 * dt));
+                turnSpeed = 0;
+            }
+            else if (forward.sqrMagnitude > .01f && !Fight.Busy)
             {
                 float angle = Mathf.Atan2(forward.x, forward.z) * Mathf.Rad2Deg;
                 float turned = Mathf.SmoothDampAngle(transform.eulerAngles.y, angle, ref turnSpeed, .09f);
@@ -113,7 +135,7 @@ namespace SheruBhai
                 if (velocity.y < 0) velocity.y = -2;
             }
             // A jump still counts for a moment after leaving the ground, so it never feels ignored
-            if (GameInput.TakeJump() && Time.time - lastGround < .15f)
+            if (GameInput.TakeJump() && !Fight.Busy && Time.time - lastGround < .15f)
             {
                 velocity.y = Mathf.Sqrt(2 * jumpHeight * jumpBoost * -Physics.gravity.y) * Mathf.Sqrt(Size);
                 lastGround = -1;
@@ -122,7 +144,8 @@ namespace SheruBhai
                 if (clips.Restart(.06f, "jump_start", "jump_air", "idle")) clips.SkipTo("jump_start", JumpPush);
             }
             velocity.y += Physics.gravity.y * dt;
-            var step = transform.forward * speed + Vector3.up * velocity.y;
+            if (forward.sqrMagnitude > .01f) heading = forward.normalized;
+            var step = (guard ? heading : transform.forward) * speed + Fight.Dash + Vector3.up * velocity.y;
             body.Move(step * dt);
             // What he really does, so his legs slow down when he walks into a wall
             var real = body.velocity;
@@ -140,13 +163,15 @@ namespace SheruBhai
                 Act(2, "roar", "lion_roar");
                 Game.Instance.Roar(transform.position);
                 Did?.Invoke("roar");
+                Fight.Roar();
             }
-            if (GameInput.TakePunch())
+            if (Fight.Busy || Fight.Blocking)
             {
-                Act(.6f, "punch_1", "punch");
-                Did?.Invoke("punch");
+                actionUntil = 0;
+                return;                         // the fight chooses the clip
             }
-            Animate(want > .1f);
+            if (guard && body.isGrounded && Time.time > actionUntil) Guard(want > .1f);
+            else Animate(want > .1f);
         }
 
         void OnControllerColliderHit(ControllerColliderHit hit)
@@ -162,7 +187,22 @@ namespace SheruBhai
             float ahead = body.isGrounded ? Mathf.Clamp(push / Size * .55f, -5, 7) : 0;
             leanSide = Mathf.Lerp(leanSide, side, 1 - Mathf.Exp(-9 * dt));
             leanForward = Mathf.Lerp(leanForward, ahead, 1 - Mathf.Exp(-7 * dt));
-            model.localRotation = Quaternion.Euler(leanForward, 0, leanSide);
+            model.localRotation = Quaternion.Euler(leanForward - Fight.Jolt.x, Fight.Jolt.y, leanSide);
+        }
+
+        /// <summary>Guard up, with short steps in every direction.</summary>
+        void Guard(bool moving)
+        {
+            wasGrounded = true;
+            if (!moving)
+            {
+                clips.Play(.15f, "fight_idle", "idle");
+                return;
+            }
+            var local = transform.InverseTransformDirection(heading);
+            string side = Mathf.Abs(local.x) > Mathf.Abs(local.z) ? local.x > 0 ? "fight_step_right" : "fight_step_left" : local.z > 0 ? "fight_step_forward" : "fight_step_back";
+            if (clips.Has(side)) clips.Play(.12f, side);
+            else clips.Move(pace / Size, .14f);
         }
 
         /// <summary>Plays a clip once. Walking away stops it.</summary>
@@ -233,6 +273,7 @@ namespace SheruBhai
             }
             clips.SetSpeed(1);
             if (rider != null && v is Bike bike) rider.Mount(bike);
+            if (driver != null && v is Car car && !v.hidesDriver) driver.Mount(car);
             v.StartDriving(this);
             follow.Follow(v.transform, this);
             GameInput.Clear();
@@ -244,6 +285,7 @@ namespace SheruBhai
             if (v == null || Mathf.Abs(v.Speed) > 6) return;
             vehicle = null;
             if (rider != null) rider.Dismount();
+            if (driver != null) driver.Dismount();
             v.StopDriving();
             transform.SetParent(null, true);
             model.gameObject.SetActive(true);

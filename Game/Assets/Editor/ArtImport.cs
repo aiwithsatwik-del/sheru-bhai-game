@@ -18,7 +18,7 @@ namespace SheruBhai.EditorTools
             m.importBlendShapes = false;
             m.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription;
             m.meshCompression = ModelImporterMeshCompression.Low;
-            m.isReadable = false;
+            m.isReadable = assetPath.Contains("/car_") || assetPath.Contains("/bike_");         // crashes push their metal in
             bool clip = assetPath.StartsWith(Art + "Animations/");
             bool character = assetPath.Contains("/sheru/") || assetPath.Contains("/gorilla_bodyguard/");
             if (clip || character)
@@ -27,6 +27,7 @@ namespace SheruBhai.EditorTools
                 m.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
                 m.importAnimation = clip;
                 m.optimizeGameObjects = false;
+                m.preserveHierarchy = true;                     // or a clip file loses "sheru_rig" and no longer fits his avatar
                 m.importTangents = ModelImporterTangents.CalculateMikk;
                 if (!clip) return;
                 var avatar = AssetDatabase.LoadAssetAtPath<Avatar>(RigPath);

@@ -6,13 +6,14 @@ namespace SheruBhai
     /// <summary>One thing to do in a quest.</summary>
     public class QuestStep
     {
-        public enum Kind { Go, Race, Collect, Do, Wheelie, Speed }
+        public enum Kind { Go, Race, Collect, Do, Wheelie, Speed, Fight }
         public enum By { Any, Foot, Bike, Car }
 
         public Kind kind;
         public By by;
         public string words, action;
         public Vector3[] places;
+        public float skill;
         public float amount, seconds;         // seconds: 0 means there is no hurry
 
         static Vector3[] On(params float[] xz)
@@ -27,6 +28,8 @@ namespace SheruBhai
         public static QuestStep Collect(string words, float seconds, params float[] xz) => new QuestStep { kind = Kind.Collect, words = words, places = On(xz), seconds = seconds };
         public static QuestStep Do(string words, string action, int times) => new QuestStep { kind = Kind.Do, words = words, action = action, amount = times };
         public static QuestStep Wheelie(string words, float seconds) => new QuestStep { kind = Kind.Wheelie, words = words, amount = seconds, by = By.Bike };
+        /// <summary>amount is how many, skill from 0 (easy) to 1 (hard).</summary>
+        public static QuestStep Fight(string words, string who, int many, float skill, float x, float z) => new QuestStep { kind = Kind.Fight, words = words, action = who, amount = many, skill = skill, places = On(x, z), by = By.Foot };
         public static QuestStep Speed(string words, float kmh, By by) => new QuestStep { kind = Kind.Speed, words = words, amount = kmh, by = by };
     }
 
@@ -76,7 +79,7 @@ namespace SheruBhai
             new Quest
             {
                 id = "sweets", name = "Golden delivery", from = "Sherini", coins = 1200,
-                message = "I made laddus for our neighbours. Take the gold car and deliver all three boxes while they are still warm. And no eating on the way!",
+                message = "I made laddus for our neighbours. Take your car and deliver all three boxes while they are still warm. And no eating on the way!",
                 thanks = "Everyone loved the laddus. But one box was half empty... Sheru?",
                 steps = new[]
                 {
@@ -101,6 +104,17 @@ namespace SheruBhai
             },
             new Quest
             {
+                id = "practice", name = "Morning practice", from = "Bodyguards", coins = 900,
+                message = "Boss, we heard Kaal Bhai is sending his men to the beach. Let's practise in the garden first. Don't go easy on me!",
+                thanks = "Ouch. I mean... very good, boss. I will sit here for a while.",
+                steps = new[]
+                {
+                    QuestStep.Go("Meet your bodyguard on the lawn", -26, 26, QuestStep.By.Foot),
+                    QuestStep.Fight("Win the practice fight", "Bodyguard", 1, .15f, -26, 31)
+                }
+            },
+            new Quest
+            {
                 id = "wheelie", name = "Front wheel up", from = "Chhota Sheru", coins = 1000,
                 message = "Bhai, my friends say nobody can hold a wheelie for four seconds. I told them you can. Please don't make me look silly!",
                 thanks = "FOUR SECONDS! They are all quiet now. Helmet first, right Bhai?",
@@ -109,9 +123,20 @@ namespace SheruBhai
             new Quest
             {
                 id = "speed", name = "Faster than the wind", from = "Tiger Bhai", coins = 1500,
-                message = "My old jeep can do 150. What can that golden car of yours do?",
+                message = "My old jeep can do 150. What can that fancy car of yours do?",
                 thanks = "I felt the wind from here. My jeep is hiding in the garage.",
                 steps = new[] { QuestStep.Speed("Reach 170 km/h in a car", 170, QuestStep.By.Car) }
+            },
+            new Quest
+            {
+                id = "beachfight", name = "Kaal Bhai's men", from = "Kaal Bhai", coins = 2000,
+                message = "So you are back, white lion. My men are waiting at the beach. Let's see if you still have it.",
+                thanks = "They came home with stars around their heads. This is not over, Sheru.",
+                steps = new[]
+                {
+                    QuestStep.Go("Go to the beach", 40, 88),
+                    QuestStep.Fight("Teach Kaal Bhai's men some manners", "Kaal Bhai's man", 3, .45f, 40, 92)
+                }
             },
             new Quest
             {

@@ -6,7 +6,7 @@ namespace SheruBhai
     public class World : MonoBehaviour
     {
         public const float SeaLevel = -.6f;
-        const float Fill = .72f;           // light in the shade: lower gives more shape to faces and clothes
+        const float Fill = .56f;           // light in the shade: lower gives more shape to faces and clothes
 
         public enum Mood { Day, Sunset, Night }
 
@@ -25,7 +25,7 @@ namespace SheruBhai
 
         static readonly Look Day = new Look
         {
-            sun = new Color(1, .95f, .84f), power = 1.6f, angle = new Vector3(48, 152, 0),
+            sun = new Color(1, .95f, .84f), power = 2, angle = new Vector3(40, 126, 0),
             skyTop = new Color(.55f, .72f, .95f), horizon = new Color(.75f, .8f, .82f), ground = new Color(.42f, .4f, .34f), fog = new Color(.72f, .84f, .93f)
         };
         static readonly Look Sunset = new Look

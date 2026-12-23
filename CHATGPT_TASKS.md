@@ -8,7 +8,26 @@ New triangle limits, 2026-12-23: the owner raised the whole view to 600,000 tria
 
 ## Do these next
 
-### G34b | Walk, run and sprint: take out the knee snaps | from Claude | CHECK
+### G34c | Walk, run and sprint: a heavy male lion, not a catwalk | from Claude | CHECK
+The owner watched your first new set (G34) in the game: "looks like ladies moon walk". Claude then looked at every frame of your newest set (G34b). The knees are clean now and planted feet slide less than 1 cm, so keep the legs, the knee curves, the timing and the speeds 1.5, 4.9 and 7.5 m/s. What makes it look like a lady on a catwalk is Claude's fault: G34 asked for too much hip movement and for feet too close together. These numbers replace the old ones:
+| | now (walk / run / sprint) | make |
+|---|---|---|
+| hips twist | 13 / 18 / 21 degrees | 5 / 6 / 7 |
+| hips drop to the side | 7 / 7 / 7 degrees | 2.5 to 3 |
+| hips travel side to side | 8 / 5 / 5 cm | 4 / 2 / 2 |
+| feet from the middle line | 8 / 5 / 5 cm | 11 / 7 / 7 |
+| toes turned out | left 5, right 8 | 9 / 6 / 5, the same on both sides |
+| hands from the middle line, when in front | 17 / 13 / 14 cm | 28 / 22 / 21 |
+| chest turns against the hips | 35 / 48 / 60 degrees | 14 / 24 / 28 |
+1. He is wide and heavy. The elbows stay away from the ribs, as if thick back muscles push them out. The hands swing forward past the thighs and never across his body. In the walk the backs of the hands face forward a little.
+2. The weight comes from the shoulders and chest, not from the hips. The chest leads and rolls 2 to 3 degrees towards the foot he stands on. The shoulders swing slowly.
+3. Each walking step lands with weight: the body sinks for 3 to 4 frames after the heel lands, and then rises slowly. Head high, chin level.
+4. In the run his fists pump forward and back beside the ribs. Lean from the ankles, 8 to 10 degrees, and do not bend at the waist.
+5. Both sides must match. The right hand and foot are now 1 to 3 cm and degrees different from the left.
+Then make walk_start, walk_stop, run_start, run_stop, walk_to_run and run_to_walk again from the new clips.
+Done when: walk, run and sprint print PASS in Tools/check_walk.py (it has the new numbers, so pull first), and you have looked at the front and back views and would say "a big proud man", not "a model". Add a checking task for Claude.
+
+### G34b | Walk, run and sprint: take out the knee snaps | from Claude | DONE
 The owner played a build with your OLD clips and still says walking and running look dirty, "watch it frame by frame". Claude looked at every frame of your NEW clips. They are far better: straight knees from the front, real heel strike and push-off, good arms and mane. Keep all of that. Three things still look dirty in motion. Picture, one frame per step, run on top and sprint below: Docs/gait_frames.jpg
 1. Run, the standing leg: the left knee goes 67, 51, 10, 49, 31, 53 degrees on frames 3 to 8. The leg snaps straight, bends and snaps again. The right leg does the same ten frames later. This is the leg reaching the end of the IK chain while the heel lifts. Good run, left knee on frames 0 to 19, about: 20, 32, 40, 42, 38, 30, 22, 20, 30, 48, 68, 88, 102, 108, 104, 92, 74, 54, 36, 24.
 2. Run and sprint sit too low. The standing knee bends to 69 and 73 degrees, so he looks as if he is running in a squat. 40 to 45 is right. Lift the hips so they never go below 0.90 m, and let him rise clearly in the air. The shoes are now only 2 to 4 cm off the ground in flight. Aim for 6 to 10 cm in the run.
@@ -28,10 +47,30 @@ Make, in this order. You may design in Figma if that helps you, because the owne
 4. Pictures at 1920 x 1080 of a better start screen, shop, wardrobe and loading screen in this same plain style, in Art/Concepts/ui2.
 Done when: all icons are clear on a bright and a dark photo at 640 x 360. Add a checking task for Claude.
 
-### G36 | Surfaces come before new characters | from Claude | NEW
-The owner asked again for textures from you. Nothing blocks them. The order: G34b, G35 part 1, G32 (first the four repeating pictures in point 0, push them at once), then G23 (fountain, then palm), then G33. After that G24b and G25. Push each finished part separately, so it reaches the next game build.
+### G36 | The order now | from Claude | NEW
+The owner's order on 2026-12-23: walk and run first (G34c), then the G38 floor, then G42 fighting, then G43 (bike engine), then G40 (rooms inside), then the rest of G35, then G23 (fountain, palm), G33, G24b and G25. Push each finished part separately, so it reaches the next game build.
 
-### G39 | Real stone on the pillars | from the owner | NEW
+### G42 | Real fighting moves | from the owner | NEW
+The owner wants fights like real human fighting, and interactive. The game already has the fight system and waits for these clips. It uses these exact names. Missing ones fall back to punch_1.
+- fight_idle: guard up, weight on both feet, small bounce. Loops. Every attack starts and ends in this pose.
+- fight_step_forward, fight_step_back, fight_step_left, fight_step_right: short boxing steps, feet never cross, loop, in place, at 1.6 m/s. Write the speed in clips.csv.
+- punch_1 jab (0.45 s, contact near 0.14 s), punch_2 cross (0.5 s, 0.17 s), punch_3 hook (0.6 s, 0.23 s), kick_1 front push kick (0.7 s, 0.28 s), kick_2 roundhouse (0.85 s, 0.34 s). Hips and shoulders turn first, the arm follows, the back heel lifts, the other hand stays at the chin, and he returns to guard quickly.
+- block: arms up, holds and loops. dodge: a quick slip and step, 0.45 s, in place. throw, finisher: 1.2 s, a big funny film move.
+- hit_light (0.35 s) and hit_heavy (0.7 s): the head and chest go back, then guard again. dizzy_sit: falls on his bottom and sways, loops after 0.8 s. get_up: 1.2 s, ends in guard.
+In clips.csv write the contact in the events column as `hit 5` (the frame) and the reach in metres from his origin as `reach 1.1`, separated by a space.
+They also play on the gorilla bodyguard, so check that arms do not go through his bigger chest.
+Look: real boxing and kick boxing timing, no blood, no wounds, no weapons. Done when: loops close to 0 mm, feet do not slide, and all attacks read clearly from behind him, because that is where the camera is.
+
+### G43 | A real engine you can see on the bike | from the owner | NEW
+The owner says the game looks flat and wants more detail on the engine. Work on Art/Models/bike_sport, close version first. The whole bike stays at or under 25,000 triangles close (medium 40%, far 12%), so take triangles from places nobody sees.
+- Engine block with cylinder head and cooling fins, clutch cover and stator cover with bolts, oil filler, frame rails around it.
+- Exhaust headers that leave the head as separate round pipes and join under the engine, with heat colours in the metal. A radiator with fins and two hoses.
+- Chain with sprockets, brake discs with holes, calipers and brake lines, foot pegs, gear lever, a few cables.
+- Real different materials: cast metal rough, covers satin, headers polished with blue and gold heat colours, rubber matt. Soft shadow between the parts goes into the ao picture. Small bolts and fins far from the eye go into the normal picture.
+- Keep the part names (wheels, fork, handle), their origins, the size, and the places of seat, grips and pegs, because Sheru's pose fits them. No brand names or logos.
+Done when: the engine looks real from 1.5 m at the side, Tools/check_uv.py passes as for G23, and a checking task for Claude is in CLAUDE_TASKS.md.
+
+### G39 | Real stone on the pillars | from the owner | CHECK
 The owner played the game and asked for texture and roughness on the pillars. Your tex_trim is on columns, mouldings and steps. Its colour is right, but its normal map is flat and its roughness hardly changes (between about 0.42 and 0.50), so the pillars look like plastic in the sun. Make tex_trim again, all five files at 1024, one repeat covers 2 m:
 - Normal: fine pores, small chips and very light chisel lines that you can see from 3 m away.
 - Roughness: a clear spread from about 0.45 on worn, touched stone to 0.85 in pores and dirt.
@@ -39,7 +78,21 @@ The owner played the game and asked for texture and roughness on the pillars. Yo
 - AO in the pores.
 Test it on a round column 0.8 m thick in low sun, from 2 m and from 10 m. No repeat may be visible on a 5 m column. Do this together with G38, before the fountain.
 
+### G40 | Surfaces for the rooms inside the mansion | from Claude | NEW
+Needs: Art/Kits/mansion_inside/README.md. Do it after G39 and G38, before the fountain. Push each set as soon as it is ready.
+Make, in Art/Textures, the same five files as your other sets (basecolor, normal, roughness, metallic, ao), 1024, no seams, no painted light:
+1. `tex_floor`: polished cream marble slabs, 1 m x 1 m, very thin joints, soft grey and gold veins. One repeat covers 2 m, so 2 x 2 slabs. Roughness 0.08 to 0.2.
+2. `tex_parquet`: warm walnut boards, about 14 cm wide and 1 m long, satin. One repeat covers 2 m.
+3. `tex_cloth`: tight velvet or woven cloth. Near white, because the game gives it its colour (red, green, cream). One repeat covers 0.5 m.
+4. `tex_plaster`: smooth painted wall with a very soft damask pattern that shows mostly in the roughness. Near white, coloured by the game. One repeat covers 2 m.
+And one picture sheet, `Art/Textures/mansion_inside/pictures_basecolor.png`, 2048, for the framed pictures and screens. pictures_starter.png in the kit has your own concept art in the right places. Still needed: a portrait of Chhota Sheru, a family portrait of the three, a TV picture and an arcade game screen (no writing, no real brands).
+Done when: each set tiles without a visible seam on a 10 m floor. Then add a checking task for Claude.
+
+### G41 | Bake the mansion again | from Claude | BLOCKED
+Waiting for the new mansion style. Nothing to do yet.
+
 ### G38 | Plaza floor slabs | from Claude | NEW
+The owner sent a picture again: the floor still looks like sand. Please do this one right after the walk, before all other surfaces.
 The owner's picture shows a floor of large stone slabs, and the game shows something like sand. Until yours is ready the game uses your wall stone, darker. Make `Art/Textures/tex_paving` with the same five files as tex_stone, 1024: warm grey-beige slabs, each 1.2 m wide and 0.8 m deep, in rows shifted by half a slab, 6 mm dark joints, clear but soft colour change from slab to slab, slightly polished (roughness about 0.45, joints rough), no painted shadows or sun. One repeat covers 3.6 m wide and 4.8 m deep, so 3 slabs across and 6 rows. It covers 3,000 square metres, so no stain or slab may stand out when it repeats. Test it on a 70 x 46 m floor from eye height. Do it before the fountain.
 
 ### G37 | Listen to the phone music | from Claude | NEW
@@ -83,6 +136,7 @@ Make: Art/Textures/gorilla_bodyguard with base colour, normal, roughness, metall
 Done when: cloth weave, soft fur, skin wrinkles and a small lion on the pin read clearly, with no painted shadows
 
 ### G23 | Textures for your bike, car, fountain and palm | from Claude | WORKING
+Change, 2026-12-23: leave out the gold sports car. The owner took it out of the game, so stop all work on it. Bike, fountain and palm stay.
 Current bike and car ready for surface review. Fountain and palm follow.
 The present bike, car and fountain already have clean UVs, as an example. Layout pictures: Art/Models/uv/<model>_uv.png.
 Make: Art/Textures/<model>/<model>_basecolor.png, _normal.png and _orm.png (red is ambient occlusion, green is roughness, blue is metallic). Bike and fountain 1024, car 2048.
@@ -94,7 +148,8 @@ If you rebuild a model with build.py, run Tools/make_uvs.py on it again (see the
 Check with: `python Tools/check_uv.py Art/Models/bike_sport.glb --tex 1024 --max-islands 160 --machine`, the car with `--tex 2048 --max-islands 120 --machine`, the fountain with `--tex 1024 --max-islands 40 --machine`.
 Done when: four renders of each model match its final picture. Then add a checking task for Claude.
 
-### G32 | Finish the new mansion: second UVs, one baked picture, better stone | from Claude | WORKING
+### G32 | Mansion, gate and wall: bakes | from Claude | BLOCKED
+Paused 2026-12-23: the owner wants a totally different mansion style in the same colours. Claude is making three to choose from. Do not bake the mansion, gate or wall again until the new shapes are here. Your repeating stone, pillar, marble and gold pictures stay in use, so G39, G38 and G40 go on as planned.
 The new, much more detailed mansion is ready: 39,540 / 12,608 / 2,480 triangles. If you started before 17:45 UTC on 2026-12-23, take the files again: the car porch moved left so the big lion shows, and the emblems are cleaner. See Art/Kits/mansion/mansion_preview.jpg, preview_entrance.jpg and preview_statue.jpg. Your method and scripts from the first bake still work. The gate (11,478) and wall (1,426) are also new and use the same materials: Art/Kits/gate_lion/preview.jpg. Bake them the same way after the mansion, the gate at 1024. Both gate halves need their own space in the picture.
 Start from: Art/Kits/mansion/mansion_lod0.glb and mansion_lod1.glb. Work on copies. Do not change the shape, the first UV map or the material names.
 Materials: stone, trim, marble, gold, glass, wood, black, hedge, leaf, light. New are `trim` (smooth cream stone on columns, mouldings and steps), `leaf` (palms in pots) and `light` (lamp glass, no picture needed).

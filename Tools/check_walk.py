@@ -8,6 +8,7 @@ import numpy as np
 from mathutils import Vector
 
 FPS = 30
+PACE = {"walk": 1.5, "run": 4.9, "sprint": 7.5}       # metres per second in the game
 # name: (unit, walk, run, sprint), each as (lowest, highest)
 GOOD = {
     "speed the feet are made for": ("m/s", (1.3, 1.7), (4.2, 5.2), (6.5, 8.5)),
@@ -23,11 +24,15 @@ GOOD = {
     "ankle lift": ("cm", (12, 24), (28, 55), (38, 70)),
     "toe above heel when the foot lands": ("deg", (12, 30), (-8, 20), (-20, 12)),
     "heel above toe just before lift-off": ("deg", (28, 60), (35, 75), (40, 80)),
-    "foot from the middle line, on the ground": ("cm", (4, 11), (0, 8), (0, 7)),
+    "foot from the middle line, on the ground": ("cm", (9, 13), (5, 10), (5, 10)),
     "hips up and down": ("cm", (3, 6), (6, 12), (6, 12)),
-    "hips twist": ("deg", (8, 18), (10, 24), (12, 28)),
-    "hips drop to the side": ("deg", (4, 10), (5, 12), (5, 12)),
-    "chest turns against the hips": ("deg", (12, 40), (20, 55), (24, 60)),
+    "hips twist": ("deg", (3, 7), (3, 9), (3, 10)),
+    "hips drop to the side": ("deg", (1.5, 4), (1.5, 4), (1.5, 4)),
+    "hips travel side to side": ("cm", (2, 5), (0, 3), (0, 3)),
+    "toes point outwards": ("deg", (6, 14), (2, 10), (0, 10)),
+    "hand from the middle line, in front": ("cm", (24, 36), (18, 30), (17, 30)),
+    "planted foot slides at the game's speed": ("cm", (0, 1.5), (0, 1.5), (0, 1.5)),
+    "chest turns against the hips": ("deg", (8, 20), (15, 32), (18, 38)),
     "elbow bend changes by": ("deg", (12, 60), (15, 70), (20, 80)),
     "head turns": ("deg", (0, 6), (0, 7), (0, 8)),
 }
@@ -87,9 +92,16 @@ def main(kind, path):
         out["toe above heel when the foot lands"].append(-tilt[ground[0]])
         out["heel above toe just before lift-off"].append(tilt[ground[-1]])
         out["foot from the middle line, on the ground"].append(abs(ankle[mid, 0].mean() - at("Hips")[:, 0].mean()) * 100)
+        way = (toe - ankle)[mid]
+        out["toes point outwards"].append(np.degrees(np.arctan2(way[:, 0] * (1 if s == "Left" else -1), -way[:, 1])).mean())
+        hand = at(s + "Hand")
+        out["hand from the middle line, in front"].append(abs(hand[hand[:, 1].argmin(), 0] - at("Hips")[:, 0].mean()) * 100)
+        flat_now = [i for i in ground if toe[i, 2] < toe[:, 2].min() + .01 and toe[(i + 1) % n, 2] < toe[:, 2].min() + .01]
+        out["planted foot slides at the game's speed"].append(sum(abs(toe[(i + 1) % n, 1] - toe[i, 1] - PACE[kind] / FPS) for i in flat_now) * 100)
         elbow = bend(along(s + "UpperArm"), along(s + "LowerArm"))
         out["elbow bend changes by"].append(np.ptp(elbow))
     out["time with both feet in the air"] = [air.mean() * 100]
+    out["hips travel side to side"] = [np.ptp(at("Hips")[:, 0]) * 100]
     out["hips up and down"] = [np.ptp(at("Hips")[:, 2]) * 100]
     out["lowest height of the hips"] = [at("Hips")[:, 2].min()]
     hips, chest = yaw("LeftUpperLeg", "RightUpperLeg"), yaw("LeftUpperArm", "RightUpperArm")
