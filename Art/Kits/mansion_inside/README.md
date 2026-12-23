@@ -26,7 +26,7 @@ Metres in one repeat: trim 2, marble 6, floor 2, parquet 2, plaster 2, cloth 0.5
 ## Build it again
 
 ```
-python Tools/build_mansion_inside.py DIR
+python Tools/build_mansion_inside.py DIR          (add --wing for the doorways to the back wing)
 python Tools/bake_inside_light.py DIR --glb
 python Tools/bake_inside_light.py DIR
 python Tools/check_inside_walk.py DIR/mansion_inside.json

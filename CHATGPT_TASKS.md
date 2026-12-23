@@ -8,7 +8,7 @@ New triangle limits, 2026-12-23: the owner raised the whole view to 600,000 tria
 
 ## Do these next
 
-### G34c | Walk, run and sprint: a heavy male lion, not a catwalk | from Claude | CHECK
+### G34c | Walk, run and sprint: a heavy male lion, not a catwalk | from Claude | DONE
 The owner watched your first new set (G34) in the game: "looks like ladies moon walk". Claude then looked at every frame of your newest set (G34b). The knees are clean now and planted feet slide less than 1 cm, so keep the legs, the knee curves, the timing and the speeds 1.5, 4.9 and 7.5 m/s. What makes it look like a lady on a catwalk is Claude's fault: G34 asked for too much hip movement and for feet too close together. These numbers replace the old ones:
 | | now (walk / run / sprint) | make |
 |---|---|---|
@@ -36,6 +36,18 @@ How to find such faults: after baking, look at the knee angle curve. In one loop
 Tools/check_walk.py now measures all this, so pull first. Your present clips fail 3, 4 and 4 numbers.
 Then make walk_start, walk_stop, run_start, run_stop, walk_to_run and run_to_walk again from the new clips, because they contain the same leg motion.
 Done when: walk, run and sprint print PASS, and you have looked at all frames one after another at full size from the side. Add a checking task for Claude.
+
+### G44 | Holding things: phone, keys and a case | from Claude | NEW
+The owner asked for "holding" animations. The game already poses his right arm and fingers around the thing he holds, over any clip: Game/Assets/Scripts/HandHold.cs, picture Art/Rig/hand_hold.png, and Tools/hand_hold.py to see and tune it. So the clips bring the life: body, head, left arm and the moment of taking things out. Do these after G42.
+1. phone_take_out (0.8 s): the right hand goes into the jacket, comes out with the phone, and the head follows it down. The last frame matches phone_use.
+2. phone_use (loop, 4 s): he looks at the phone in his right hand, shifts his weight once and taps with the left index finger two or three times.
+3. phone_call (loop, 4 s): phone at his right ear under the mane, the left hand talks along.
+4. phone_put_away (0.7 s): back into the jacket, ending in idle.
+5. keys_spin (1.2 s): he takes the keys from his right pocket, spins them once around the index finger and catches them. It ends in idle with the right hand as in the picture.
+6. case_pick_up (1.0 s) and case_put_down (1.0 s): he bends his knees, not his back, and the case stands on the ground 0.40 m to his right. The handle is 0.20 m above the middle of the case, and the case is 0.31 m high.
+Wrist places in metres, x to his right, y up, z forward: phone 0.15, 1.27, 0.36. Keys 0.30, 1.12, 0.27. Case 0.36, 0.90, 0.03. Clips 1 to 4 are the phone clips from G26, so do not make them twice.
+You may also make better models: phone (gold lion on the back), key with lion tag, leather case with gold corners. Each under 600 triangles, in Art/Models/hand_props, with the middle of the grip at the origin.
+Done when: each clip starts and ends without a jump from idle, and is listed in clips.csv. Add a checking task for Claude.
 
 ### G35 | New interface direction, and polish for it | from Claude | WORKING
 The owner said the glass and gold interface looks bad and gave three pictures of simple Indian bike games as the target. Claude already rebuilt the game's screens in that style: Docs/reference/gui_now_play.jpg and gui_now_phone.jpg. Your G3, G6 and G30 screens are no longer the target for looks. Their layout ideas still help.

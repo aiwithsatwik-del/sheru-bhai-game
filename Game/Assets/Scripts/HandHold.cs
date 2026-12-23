@@ -1,0 +1,267 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace SheruBhai
+{
+    /// <summary>
+    /// Puts things in his right hand: the phone while it is open, the keys next to a car or bike, and a case to carry.
+    /// Only the right arm, its fingers and, for the phone, the head are posed. The clip moves the rest, so he can walk with it.
+    /// The places were found with Tools/hand_hold.py, which shows them in Blender.
+    /// </summary>
+    [DefaultExecutionOrder(-50)]
+    public class HandHold : BodyFit
+    {
+        public enum Item { None, Phone, Keys, Case }
+
+        /// <summary>Glossy material that takes its colours from the mesh.</summary>
+        public Material material;
+
+        class Grip
+        {
+            public Vector3 wrist, elbow, fingers, index;        // in his own space: x right, y up, z forward
+            public Vector3 curl;                                // how far each of the three finger joints bends
+            public Transform thing;
+        }
+
+        static readonly HumanBodyBones[] FingerNames =
+        {
+            HumanBodyBones.RightIndexProximal, HumanBodyBones.RightIndexIntermediate, HumanBodyBones.RightIndexDistal,
+            HumanBodyBones.RightMiddleProximal, HumanBodyBones.RightMiddleIntermediate, HumanBodyBones.RightMiddleDistal,
+            HumanBodyBones.RightRingProximal, HumanBodyBones.RightRingIntermediate, HumanBodyBones.RightRingDistal,
+            HumanBodyBones.RightLittleProximal, HumanBodyBones.RightLittleIntermediate, HumanBodyBones.RightLittleDistal
+        };
+        const int Index = 0, Middle = 3, Little = 9;
+
+        readonly Transform[] fingers = new Transform[12];
+        readonly Quaternion[] fingerRest = new Quaternion[12];          // compared with the hand
+        readonly Quaternion[] fingerBefore = new Quaternion[12];
+        readonly Dictionary<Item, Grip> grips = new Dictionary<Item, Grip>();
+        Vector3 chestRest;
+        Item item, wanted;
+        float amount;
+        bool fingersChanged, usable;
+
+        protected override void Awake()
+        {
+            base.Awake();
+            if (!Ready || bones[UpperChest] == null) return;
+            var animator = GetComponent<Animator>();
+            var hand = Quaternion.Inverse(bones[Right + Hand].rotation);
+            for (int i = 0; i < fingers.Length; i++)
+            {
+                fingers[i] = animator.GetBoneTransform(FingerNames[i]);
+                if (fingers[i] == null) return;
+                fingerRest[i] = hand * fingers[i].rotation;
+            }
+            chestRest = transform.InverseTransformPoint(bones[UpperChest].position);
+            usable = true;
+        }
+
+        void Start()
+        {
+            if (!usable) return;
+            Color dark = new Color(.02f, .02f, .025f), gold = new Color(.83f, .6f, .2f), leather = new Color(.13f, .06f, .03f);
+            grips[Item.Phone] = new Grip
+            {
+                wrist = new Vector3(.15f, 1.27f, .36f), elbow = new Vector3(.55f, -.8f, -.25f),
+                fingers = new Vector3(-.75f, .25f, .45f), index = new Vector3(.2f, .85f, .38f), curl = new Vector3(12, 52, 38),
+                thing = new Boxes()
+                    .Add(Vector3.zero, new Vector3(.085f, .18f, .011f), dark)
+                    .Add(new Vector3(0, 0, .0055f), new Vector3(.077f, .168f, .0014f), new Color(.45f, .75f, 1))
+                    .Add(new Vector3(.021f, .066f, -.006f), new Vector3(.032f, .034f, .003f), gold)
+                    .Make("Phone in hand", material, gameObject.layer)
+            };
+            grips[Item.Keys] = new Grip
+            {
+                wrist = new Vector3(.3f, 1.12f, .27f), elbow = new Vector3(.5f, -.6f, -.6f),
+                fingers = new Vector3(-.12f, .25f, 1), index = new Vector3(-.35f, 1, -.2f), curl = new Vector3(55, 70, 40),
+                thing = new Boxes()
+                    .Add(Vector3.zero, new Vector3(.034f, .062f, .014f), dark)
+                    .Add(new Vector3(0, .008f, 0), new Vector3(.02f, .02f, .016f), gold)
+                    .Add(new Vector3(0, .055f, 0), new Vector3(.009f, .05f, .003f), new Color(.75f, .76f, .78f))
+                    .Make("Keys in hand", material, gameObject.layer)
+            };
+            grips[Item.Case] = new Grip
+            {
+                wrist = new Vector3(.36f, .9f, .03f), elbow = new Vector3(.4f, 0, -1),
+                fingers = new Vector3(.03f, -1, .06f), index = new Vector3(-.1f, .06f, 1), curl = new Vector3(68, 88, 50),
+                thing = new Boxes()
+                    .Add(new Vector3(0, -.2f, 0), new Vector3(.11f, .31f, .44f), leather)
+                    .Add(new Vector3(0, -.13f, 0), new Vector3(.114f, .008f, .444f), gold)
+                    .Add(new Vector3(0, -.09f, .16f), new Vector3(.116f, .05f, .035f), gold)
+                    .Add(new Vector3(0, -.09f, -.16f), new Vector3(.116f, .05f, .035f), gold)
+                    .Add(Vector3.zero, new Vector3(.02f, .018f, .13f), leather)
+                    .Add(new Vector3(0, -.024f, .06f), new Vector3(.02f, .05f, .014f), gold)
+                    .Add(new Vector3(0, -.024f, -.06f), new Vector3(.02f, .05f, .014f), gold)
+                    .Make("Case in hand", material, gameObject.layer)
+            };
+        }
+
+        /// <summary>Takes this in his hand, or puts it away with None. Call it as often as you like.</summary>
+        public void Hold(Item what) => wanted = what;
+
+        /// <summary>Puts it away at once, for when he gets on a bike or into a car.</summary>
+        public void Drop()
+        {
+            PutBack();
+            wanted = Item.None;
+            Swap();
+        }
+
+        protected override void OnDisable()
+        {
+            base.OnDisable();
+            Swap();
+        }
+
+        void OnDestroy()
+        {
+            foreach (var g in grips.Values)
+            {
+                if (g.thing == null) continue;
+                Destroy(g.thing.GetComponent<MeshFilter>().sharedMesh);
+                Destroy(g.thing.gameObject);
+            }
+        }
+
+        void Swap()
+        {
+            if (grips.TryGetValue(item, out var old) && old.thing != null) old.thing.gameObject.SetActive(false);
+            item = wanted;
+            amount = 0;
+        }
+
+        protected override void PutBack()
+        {
+            base.PutBack();
+            if (!fingersChanged) return;
+            fingersChanged = false;
+            for (int i = 0; i < fingers.Length; i++) fingers[i].localRotation = fingerBefore[i];
+        }
+
+        void LateUpdate()
+        {
+            if (!usable) return;
+            // The phone stops the game's clock, so this uses the real one
+            float dt = Mathf.Min(Time.unscaledDeltaTime, .05f);
+            amount = Mathf.MoveTowards(amount, item == wanted ? 1 : 0, dt / .28f);
+            if (item != wanted && amount <= 0) Swap();
+            if (item == Item.None || amount <= 0) return;
+
+            var g = grips[item];
+            Remember();
+            for (int i = 0; i < fingers.Length; i++) fingerBefore[i] = fingers[i].localRotation;
+            fingersChanged = true;
+            Pose(g);
+            float w = Mathf.SmoothStep(0, 1, amount);
+            Mix(w);
+            for (int i = 0; i < fingers.Length; i++) fingers[i].localRotation = Quaternion.Slerp(fingerBefore[i], fingers[i].localRotation, w);
+            Place(g);
+            if (g.thing.gameObject.activeSelf != amount > .45f) g.thing.gameObject.SetActive(amount > .45f);
+        }
+
+        void Pose(Grip g)
+        {
+            var space = transform.rotation;
+            if (item == Item.Phone)
+            {
+                Turn(Neck, space, 8, 5, 0);
+                Turn(Head, space, 20, 8, 0);
+            }
+            // The hand moves along with the chest, so it stays in place on his body when he walks
+            var chest = transform.InverseTransformPoint(bones[UpperChest].position) - chestRest;
+            Bend(Right + UpperArm, Right + LowerArm, Right + Hand, transform.TransformPoint(g.wrist + chest), space * g.elbow);
+            TurnHand(Right, space * g.fingers, space * g.index);
+
+            Directions(out var along, out _, out var palm);
+            var axis = Vector3.Cross(along, palm);
+            var hand = bones[Right + Hand].rotation;
+            for (int finger = 0; finger < 4; finger++)
+            {
+                float bend = 0;
+                for (int joint = 0; joint < 3; joint++)
+                {
+                    bend += g.curl[joint];
+                    fingers[finger * 3 + joint].rotation = Quaternion.AngleAxis(bend, axis) * hand * fingerRest[finger * 3 + joint];
+                }
+            }
+        }
+
+        /// <summary>Where the fingers point, the side of the index finger, and the way the palm looks.</summary>
+        void Directions(out Vector3 along, out Vector3 index, out Vector3 palm)
+        {
+            along = (fingers[Middle].position - bones[Right + Hand].position).normalized;
+            index = Vector3.ProjectOnPlane(fingers[Index].position - fingers[Little].position, along).normalized;
+            palm = Vector3.Cross(along, index);
+        }
+
+        void Place(Grip g)
+        {
+            Directions(out var along, out var index, out var palm);
+            float size = transform.lossyScale.y;
+            Vector3 at, up;
+            var face = palm;
+            if (item == Item.Phone)
+            {
+                up = (index * .97f + along * .2f).normalized;
+                at = along * .085f + palm * .036f + up * .035f;
+            }
+            else if (item == Item.Keys)
+            {
+                up = (along * .75f + index * .65f).normalized;
+                at = along * .105f + palm * .045f + index * .045f;
+            }
+            else
+            {
+                up = Vector3.up;                        // it hangs
+                face = transform.forward;
+                at = along * .1f + palm * .035f;
+            }
+            face = Vector3.ProjectOnPlane(face, up);
+            g.thing.SetPositionAndRotation(bones[Right + Hand].position + at * size, Quaternion.LookRotation(face, up));
+            g.thing.localScale = Vector3.one * size;
+        }
+
+        /// <summary>Makes one small mesh out of coloured boxes.</summary>
+        class Boxes
+        {
+            readonly List<Vector3> points = new List<Vector3>(), normals = new List<Vector3>();
+            readonly List<Color> colours = new List<Color>();
+            readonly List<int> triangles = new List<int>();
+
+            public Boxes Add(Vector3 middle, Vector3 size, Color colour)
+            {
+                foreach (var facing in new[] { Vector3.right, Vector3.left, Vector3.up, Vector3.down, Vector3.forward, Vector3.back })
+                {
+                    var side = Mathf.Abs(facing.y) > .5f ? Vector3.right : Vector3.up;
+                    var other = Vector3.Cross(facing, side);
+                    int first = points.Count;
+                    for (int i = 0; i < 4; i++)
+                    {
+                        var corner = facing + side * (i == 0 || i == 3 ? -1 : 1) + other * (i < 2 ? -1 : 1);
+                        points.Add(middle + Vector3.Scale(corner, size) / 2);
+                        normals.Add(facing);
+                        colours.Add(colour);
+                    }
+                    triangles.AddRange(new[] { first, first + 1, first + 2, first, first + 2, first + 3 });
+                }
+                return this;
+            }
+
+            public Transform Make(string name, Material material, int layer)
+            {
+                var mesh = new Mesh { name = name };
+                mesh.SetVertices(points);
+                mesh.SetNormals(normals);
+                mesh.SetColors(colours);
+                mesh.SetTriangles(triangles, 0);
+                mesh.RecalculateBounds();
+                var o = new GameObject(name) { layer = layer };
+                o.AddComponent<MeshFilter>().sharedMesh = mesh;
+                o.AddComponent<MeshRenderer>().sharedMaterial = material;
+                o.SetActive(false);
+                return o.transform;
+            }
+        }
+    }
+}

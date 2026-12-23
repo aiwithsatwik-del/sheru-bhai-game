@@ -188,6 +188,7 @@ namespace SheruBhai
         void OpenPhone()
         {
             phone.Open();
+            game.player.PhoneOut = true;
             game.Pause(true);
         }
 
@@ -264,7 +265,11 @@ namespace SheruBhai
             badge.style.display = unread > 0 ? DisplayStyle.Flex : DisplayStyle.None;
         }
 
-        public void PhoneClosed() => game.Pause(false);
+        public void PhoneClosed()
+        {
+            game.player.PhoneOut = false;
+            game.Pause(false);
+        }
 
         void Leave()
         {
