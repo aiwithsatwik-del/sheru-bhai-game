@@ -132,7 +132,7 @@ Button { background-color: rgba(0, 0, 0, 0); border-width: 0; margin: 0; padding
 .pin-goal { width: 42px; height: 42px; margin-left: -21px; margin-top: -21px; border-radius: 21px; background-color: #ff6b4a; border-color: #ffffff; }
 .buttons { flex-direction: row; height: 88px; margin-bottom: 6px; }
 .card { height: 412px; margin: 10px 0; padding: 16px; border-radius: 34px; }
-.card-picture { height: 268px; border-radius: 22px; background-color: #ffffff; -unity-background-scale-mode: scale-to-fit; }
+.card-picture { height: 268px; border-radius: 22px; background-color: #ffffff; -unity-background-scale-mode: scale-and-crop; }
 .card-side { flex-grow: 1; flex-direction: row; align-items: center; justify-content: space-between; padding: 8px 8px 0 12px; }
 .card-name { font-size: 40px; }
 .card-side .tab { flex-grow: 0; flex-basis: auto; width: 200px; height: 80px; }

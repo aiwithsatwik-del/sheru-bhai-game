@@ -1,12 +1,17 @@
 // For ChatGPT's bike, car, fountain and palm. Their colours are stored in the mesh, so one material covers
 // many finishes without big pictures. The leaf, bark and lotus pictures use the second UV set. Fine detail
 // (panel gaps, dirt, worn edges) uses the first set and is multiplied with the colours.
+// Buildings use it the other way round: the repeating picture is on the first UVs, and the second set carries
+// ChatGPT's baked picture. Red is soft shadow, green is worn edges, blue is dirt in corners.
 Shader "Sheru/Finish"
 {
     Properties
     {
         _BaseMap ("Picture (second UVs)", 2D) = "white" {}
         [Toggle(_DETAIL)] _UseDetail ("Use detail pictures", Float) = 0
+        [Toggle(_BUILDING)] _UseBake ("The picture is a building bake", Float) = 0
+        _Tint ("Tint for buildings", Color) = (1,1,1,1)
+        _Polish ("Least smoothness for buildings", Range(0,1)) = 0
         _DetailMap ("Detail colour (first UVs)", 2D) = "white" {}
         [Normal] _BumpMap ("Detail normal (first UVs)", 2D) = "bump" {}
         _MaskMap ("Metal, shadow, smoothness (first UVs)", 2D) = "white" {}
@@ -27,7 +32,8 @@ Shader "Sheru/Finish"
         TEXTURE2D(_DetailMap); SAMPLER(sampler_DetailMap); TEXTURE2D(_BumpMap); SAMPLER(sampler_BumpMap); TEXTURE2D(_MaskMap);
         CBUFFER_START(UnityPerMaterial)
         float4 _BaseMap_ST;
-        half _Metallic, _Smoothness, _Cutoff;
+        half4 _Tint;
+        half _Metallic, _Smoothness, _Cutoff, _Polish;
         CBUFFER_END
         struct A { float4 p : POSITION; float3 n : NORMAL; half4 c : COLOR; float4 t : TANGENT; float2 uv0 : TEXCOORD0; float2 uv : TEXCOORD1; UNITY_VERTEX_INPUT_INSTANCE_ID };
         ENDHLSL
@@ -40,6 +46,7 @@ Shader "Sheru/Finish"
             #pragma fragment frag
             #pragma multi_compile_fog
             #pragma shader_feature_local _DETAIL
+            #pragma shader_feature_local_fragment _BUILDING
             #pragma multi_compile_instancing
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
@@ -69,12 +76,25 @@ Shader "Sheru/Finish"
                 clip(c.a - _Cutoff);
                 half metallic = _Metallic, smoothness = _Smoothness, shadow = 1;
                 half3 n = normalize(i.n);
+                half3 paint = i.c.rgb;
+                #if defined(_BUILDING)
+                half3 bake = c.rgb;
+                c = half4(_Tint.rgb, 1);
+                paint = 1;
+                #endif
                 #if defined(_DETAIL)
                 c.rgb *= SAMPLE_TEXTURE2D(_DetailMap, sampler_DetailMap, i.uv0).rgb;
                 half4 mask = SAMPLE_TEXTURE2D(_MaskMap, sampler_DetailMap, i.uv0);
                 metallic = mask.r; shadow = mask.g; smoothness = mask.a;
                 half3 bump = UnpackNormal(SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, i.uv0));
                 n = normalize(TransformTangentToWorld(bump, half3x3(i.t.xyz, cross(n, i.t.xyz) * i.t.w, n)));
+                #endif
+                #if defined(_BUILDING)
+                c.rgb = lerp(c.rgb, c.rgb * half3(.62, .55, .47), bake.b * .55);
+                c.rgb = lerp(c.rgb, c.rgb * 1.18 + .03, bake.g * .6);
+                c.rgb *= lerp(.72, 1, bake.r);              // the sun is bright here, so contact shadows need a little help
+                shadow *= bake.r;
+                smoothness = max(smoothness, _Polish) * (1 - .4 * bake.b);
                 #endif
                 n *= IS_FRONT_VFACE(side, 1, -1);
                 InputData d = (InputData)0;
@@ -83,7 +103,7 @@ Shader "Sheru/Finish"
                 d.fogCoord = i.fog.x; d.vertexLighting = i.fog.yzw; d.bakedGI = SampleSH(n);
                 d.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(i.p); d.shadowMask = 1;
                 SurfaceData s = (SurfaceData)0;
-                s.albedo = c.rgb * i.c.rgb; s.metallic = metallic; s.smoothness = smoothness; s.occlusion = shadow; s.alpha = 1;
+                s.albedo = c.rgb * paint; s.metallic = metallic; s.smoothness = smoothness; s.occlusion = shadow; s.alpha = 1;
                 half4 lit = UniversalFragmentPBR(d, s);
                 return half4(MixFog(lit.rgb, i.fog.x), 1);
             }

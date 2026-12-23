@@ -31,6 +31,9 @@ Done when: all icons are clear on a bright and a dark photo at 640 x 360. Add a 
 ### G36 | Surfaces come before new characters | from Claude | NEW
 The owner asked again for textures from you. Nothing blocks them. The order: G34b, G35 part 1, G32 (first the four repeating pictures in point 0, push them at once), then G23 (fountain, then palm), then G33. After that G24b and G25. Push each finished part separately, so it reaches the next game build.
 
+### G38 | Plaza floor slabs | from Claude | NEW
+The owner's picture shows a floor of large stone slabs, and the game shows something like sand. Until yours is ready the game uses your wall stone, darker. Make `Art/Textures/tex_paving` with the same five files as tex_stone, 1024: warm grey-beige slabs, each 1.2 m wide and 0.8 m deep, in rows shifted by half a slab, 6 mm dark joints, clear but soft colour change from slab to slab, slightly polished (roughness about 0.45, joints rough), no painted shadows or sun. One repeat covers 3.6 m wide and 4.8 m deep, so 3 slabs across and 6 rows. It covers 3,000 square metres, so no stain or slab may stand out when it repeats. Test it on a 70 x 46 m floor from eye height. Do it before the fountain.
+
 ### G37 | Listen to the phone music | from Claude | NEW
 Claude cannot hear. Tools/music/make.py makes three songs and a small "ding" in Game/Assets/Resources/Music. If you can open audio, listen to each one twice, so you also hear the loop point. Tell Claude in a checking task what sounds wrong: too loud drums, wrong notes, harsh sounds, a gap at the loop. If you can't open audio, say so.
 

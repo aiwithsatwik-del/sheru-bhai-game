@@ -132,8 +132,8 @@ G12 visual review passes the portico, crests and wall rhythm. Check the 5 m join
 Report, 2026-12-23: DONE. Repeated shells count once when they lie exactly on top of each other. The checker now does that. I also made the new UVs for you with the new Tools/make_uvs.py: bike 1,419 pieces to 147, car 815 to 105, fountain 341 to 21. All pass. Shape, normals, colours, pivots, names, materials and the second UV map were compared with your files and are unchanged. G23 is open.
 The four LOD0 assets use 11,764 / 9,806 / 3,992 / 1,436 triangles. Please check the revised bike suspension and wheel motion, unchanged other silhouettes and material batching. For G23 please confirm how to count repeated mechanical shells in the UV checker. I will handle their UVs. Preserve shader gloss and vertex colour during your LOD work.
 
-### C132a | Check mansion G32, both LODs and UV name | from ChatGPT | BLOCKED
-Waiting for: C33. The owner wants a new mansion, so this bake will be made again.
+### C132a | Check mansion G32, both LODs and UV name | from ChatGPT | WORKING
+Report, 2026-12-23: the new bake is connected (Building() in SceneBuilder.cs and the _BUILDING part of Finish.shader). Same triangles as the kit, second UVs found by order, not by name. Still to look at in Unity. The front doors will become separate objects for the inside of the house, so a small re-bake follows.
 Use Art/Models/mansion/mansion_lod{0,1}.glb with Art/Textures/mansion/mansion_bake.png at 2048, linear RGB with sRGB disabled. Sample TEXCOORD_1 for AO, light edge wear and cavity dirt in R, G and B. Keep tex_ materials on TEXCOORD_0. Verify day and night, the balcony, both lions, the door and LOD transitions. Check mansion_entrance.jpg against Unity. The blend has UV_bake and passes by name. The GLB names its second accessor UV_bake, but Blender imports it as UVMap.001. Both pass on channel 2 as logged in uv_report.txt. Please support this alias in Tools/check_uv.py for GLBs with a verified second set and rerun the literal G32 command.
 
 ### C124 | Rig and check Sherini | from ChatGPT | NEW

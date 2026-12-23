@@ -299,7 +299,7 @@ namespace SheruBhai.EditorTools
         static void Dress(GameObject o, string name)
         {
             foreach (var r in o.GetComponentsInChildren<Renderer>(true))
-                r.sharedMaterials = r.sharedMaterials.Select(m => name == "sheru" || name == "gorilla_bodyguard" ? Skin(name) : Mat(m == null ? "stone" : Clean(m.name), name)).ToArray();
+                r.sharedMaterials = r.sharedMaterials.Select(m => name == "sheru" || name == "gorilla_bodyguard" ? Skin(name) : Building(name, m == null ? "stone" : Clean(m.name))).ToArray();
             var levels = new List<Renderer>[3];
             foreach (var r in o.GetComponentsInChildren<Renderer>(true))
             {
@@ -316,6 +316,27 @@ namespace SheruBhai.EditorTools
             float[] switches = big ? new[] { .55f, .2f, .01f } : new[] { .42f, .14f, .015f };
             group.SetLODs(Enumerable.Range(0, 3).Where(i => levels[i] != null).Select(i => new LOD(switches[i], levels[i].ToArray())).ToArray());
             group.RecalculateBounds();
+        }
+
+        /// <summary>A building's own material with its baked shadows, worn edges and dirt. Without a bake it gets the shared one.</summary>
+        static Material Building(string model, string name)
+        {
+            var bake = AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Art/{model}/{model}_bake.png");
+            Texture2D Get(string kind) => AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Art/Textures/tex_{(name == "black" ? "black_metal" : name)}_{kind}.png");
+            if (bake == null || name == "glass" || name == "light" || name == "leaf" || Get("basecolor") == null || Get("normal") == null || Get("mask") == null) return Mat(name, model);
+            string own = model + " " + name;
+            if (materials.TryGetValue(own, out var found)) return found;
+            var m = New(own, "Sheru/Finish");
+            m.SetTexture("_BaseMap", bake);
+            m.SetTexture("_DetailMap", Get("basecolor"));
+            m.SetTexture("_BumpMap", Get("normal"));
+            m.SetTexture("_MaskMap", Get("mask"));
+            m.SetFloat("_UseDetail", 1);
+            m.SetFloat("_UseBake", 1);
+            m.SetFloat("_Polish", name == "marble" ? .9f : 0);
+            m.EnableKeyword("_DETAIL");
+            m.EnableKeyword("_BUILDING");
+            return materials[own] = m;
         }
 
         static string Clean(string name)
@@ -842,7 +863,7 @@ namespace SheruBhai.EditorTools
                     m.SetColor("_BaseColor", c);
                     m.SetFloat("_Metallic", metal);
                     m.SetFloat("_Smoothness", smooth);
-                    var folder = $"Assets/Art/Textures/tex_{(name == "black" ? "black_metal" : name == "paving" ? "cream_stone" : name)}_";
+                    var folder = $"Assets/Art/Textures/tex_{(name == "black" ? "black_metal" : name == "paving" ? AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/Textures/tex_paving_basecolor.png") != null ? "paving" : "stone" : name)}_";
                     if (Pictures(m, folder)) m.SetColor("_BaseColor", Color.white);
                     else if (model != null && Pictures(m, $"Assets/Art/{model}/{model}_")) m.SetColor("_BaseColor", Color.white);
                     if (name == "glass" || name == "marble")
@@ -857,6 +878,12 @@ namespace SheruBhai.EditorTools
                             m.SetTexture("_BaseMap", null);
                             m.SetColor("_BaseColor", new Color(.58f, .68f, .76f));
                         }
+                    }
+                    if (name == "paving") m.SetTextureScale("_BaseMap", new Vector2(2 / 3.6f, 2 / 4.8f));         // slabs of 1.2 x 0.8 m
+                    if (name == "paving" && !folder.Contains("paving"))
+                    {
+                        // Until ChatGPT's own floor picture is here: the wall stone as big, darker slabs
+                        m.SetColor("_BaseColor", new Color(.66f, .67f, .71f));
                     }
                     if (name == "leaf") m.SetFloat("_Cull", 0);          // thin leaves are seen from both sides
                     if (name == "light")

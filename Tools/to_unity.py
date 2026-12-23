@@ -6,6 +6,7 @@ Static models: all parts of one distance are joined into one mesh, NAME_LOD0/1/2
 Unity makes the distance switching from those names. Characters are copied from Art/Rig.
 Needs: pip install bpy numpy pillow
 """
+import json
 import os
 import shutil
 import sys
@@ -35,7 +36,7 @@ CHARACTERS = {
 }
 
 SURFACES = ["tex_stone", "tex_marble", "tex_gold", "tex_glass", "tex_wood", "tex_black_metal", "tex_hedge",
-            "cream_stone/tex_cream_stone", "road/tex_road", "grass/tex_grass", "sand/tex_sand"]
+            "tex_trim", "tex_leaf", "tex_paving", "cream_stone/tex_cream_stone", "road/tex_road", "grass/tex_grass", "sand/tex_sand"]
 
 
 def mask(path, metallic, ao, roughness):
@@ -48,6 +49,9 @@ def surfaces():
     os.makedirs(os.path.join(OUT, "Textures"), exist_ok=True)
     for s in SURFACES:
         start, name = os.path.join(ROOT, "Art/Textures", s), os.path.basename(s)
+        if not os.path.exists(start + "_basecolor.png"):
+            print("not ready:", name)
+            continue
         def grey(kind):
             return np.asarray(Image.open(f"{start}_{kind}.png").convert("L").resize((512, 512), Image.BOX))
         shutil.copy2(start + "_basecolor.png", os.path.join(OUT, "Textures", name + "_basecolor.png"))
@@ -98,6 +102,37 @@ def distances(name, parts):
     return counts
 
 
+def triangles(path):
+    """Triangle count of a GLB file, read from its header."""
+    with open(path, "rb") as f:
+        f.seek(12)
+        size = int.from_bytes(f.read(4), "little")
+        f.read(4)
+        g = json.loads(f.read(size))
+    return sum(g["accessors"][p["indices"]]["count"] // 3 for n in g["nodes"] if "mesh" in n for p in g["meshes"][n["mesh"]]["primitives"])
+
+
+def baked(name, files):
+    """Uses ChatGPT's copies with a second UV set, as long as they still have the same shape as Claude's model.
+    Also gives a clean spot in the baked picture (no shadow, wear or dirt) for the far version, which has no second UVs."""
+    picture = os.path.join(ROOT, "Art/Textures", name, name + "_bake.png")
+    out = os.path.join(OUT, name, name + "_bake.png")
+    mine = [os.path.join(ROOT, "Art/Models", name, f"{name}_lod{i}.glb") for i in (0, 1)]
+    if len(files) < 3 or not all(map(os.path.exists, [picture, *mine])) or [triangles(f) for f in mine] != [triangles(f) for f in files[:2]]:
+        if os.path.exists(out):
+            os.remove(out)
+        return files, None
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    shutil.copy2(picture, out)
+    a = np.asarray(Image.open(picture).convert("RGB")).astype(int)
+    n = 16
+    h, w = a.shape[0] // n, a.shape[1] // n
+    worst = (255 - a[..., 0] + a[..., 1] + a[..., 2])[:h * n, :w * n].reshape(h, n, w, n).max((1, 3))
+    y, x = divmod(int(worst.argmin()), w)
+    print(name, "uses its bake, clean spot off by", worst.min())
+    return mine + files[2:], ((x + .5) / w, 1 - (y + .5) / h)
+
+
 def static(name, folder, moving):
     files = [os.path.join(ROOT, folder, f"{name}_lod{i}.glb") for i in range(3)]
     files = [f for f in files if os.path.exists(f)]
@@ -107,6 +142,7 @@ def static(name, folder, moving):
     if not files:
         print("not ready:", name)
         return
+    files, bake = baked(name, files)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     counts, order = [], {}
     for lod, f in enumerate(files):
@@ -117,6 +153,13 @@ def static(name, folder, moving):
             for s in o.material_slots:
                 if s.material and s.material.name[-4:-3] == ".":
                     s.material = bpy.data.materials[s.material.name[:-4]]
+        for o in parts:                                         # the second UVs carry the baked picture
+            uvs = o.data.uv_layers
+            if bake is not None and len(uvs) == 1:
+                clean = uvs.new(name="UV_bake")
+                clean.data.foreach_set("uv", np.tile(bake, len(clean.data)))
+            elif bake is not None:
+                uvs[1].name = "UV_bake"
         groups, seen = {}, {}
         for o in parts:
             key = next((m for m in moving if m in o.name.lower()), None)
