@@ -1,15 +1,16 @@
 # Tripo prompts
 
-Make the eight Stage 1 models first and send them before generating the rest. That way we fix any problem once, not twenty times.
+ChatGPT now draws a parts sheet for each model, and you load that picture into Tripo. Use the text prompts below only when a picture doesn't work.
 
 ## Before you start
 
+- **Start with the bike.** It tests whether Tripo keeps the parts separate. Wait for the result before making the others.
+- **Use image-to-3D** with the `sheet_` picture from `Art/Concepts`. For characters, use the front, side and back pictures together.
+- **Choose the highest detail.** 2 to 3 million polygons is fine. Claude makes the light versions.
+- **Turn on PBR textures** and set style to None.
+- **Skip Tripo's retopology and rigging.** Claude does both.
 - **Use a paid Tripo plan for models that go in the game.** Free models are [public and non-commercial](https://troiana.net/guides/tripo/).
-- **Use a picture for Sheru.** Ask Astra for clean front, side and back pictures, then use Tripo's image-to-3D with all three. This keeps his face right. The text prompt is a backup.
-- **Paste the "avoid" line** into the negative prompt box. If you don't see that box, add it to the end of the prompt.
-- **Turn on PBR textures.** Set style to None. Choose the highest texture quality for characters and vehicles.
-- **Make a detailed version first.** Then use Tripo's retopology on it to reach the light size in the tables. Send both, because baking needs the detailed one.
-- **Skip Tripo's rigging for now.** Claude will rig one test character first and tell you if Tripo's rig is better.
+- **For text prompts,** paste the "avoid" line into the negative prompt box. If you don't see that box, add it to the end of the prompt.
 
 Avoid line for every model:
 
@@ -297,8 +298,8 @@ Don't use Tripo for roads, ground, sea, hills or grass. Claude builds those as r
 
 ## How to send a model
 
-1. Check it from all sides. Look at the hands, face and wheels.
+1. Look at it from all sides, especially the hands, face and wheels.
 2. Export as GLB with textures.
-3. Name it like the table, adding `_high` or `_light`, such as `sheru_high.glb` and `sheru_light.glb`.
-4. Put it in `C:\SheruBhaiGame\Incoming\Models` once the shared folder is set up. Until then, send it in the project chat.
-5. If it looks wrong, send a screenshot and Claude will change the prompt.
+3. Name it like the table with `_high`, such as `bike_sport_high.glb`.
+4. Put it in `C:\SheruBhaiGame\Incoming\Models`.
+5. If it looks wrong, send a screenshot and Claude will change the plan for that model.

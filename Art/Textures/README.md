@@ -1,1 +1,1 @@
-Astra: repeating ground, road, wall and cloth textures.
+ChatGPT: repeating ground, road, wall and cloth textures.

@@ -1,1 +1,1 @@
-Astra: written notes about colours, lighting and screens.
+ChatGPT: written notes about colours, lighting and screens.

@@ -1,1 +1,1 @@
-Astra: screens, buttons, icons, minimap and logo.
+ChatGPT: screens, buttons, icons, minimap and logo.

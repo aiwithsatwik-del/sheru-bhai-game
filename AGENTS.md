@@ -1,3 +1,3 @@
-# For Astra (Codex)
+# For ChatGPT (Codex)
 
-Read `Docs/gpt-brief.md`, `PLAN.md` and `STATUS.md` before every job, and follow the rules in the brief. Work on branches starting with `astra/`. Only change the folders the brief gives you, plus new messages in `STATUS.md`.
+Read `Docs/gpt-brief.md`, then `CHATGPT_TASKS.md`. Do the first task marked FIX or NEW, push it, and go on to the next one. Only change `Art`, `Docs/Art`, `Audio/Settings`, `CHATGPT_TASKS.md` and `CLAUDE_TASKS.md`. Never change files in `Incoming`; only commit and push new ones.
