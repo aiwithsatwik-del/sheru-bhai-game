@@ -1,0 +1,10 @@
+ok   Pieces: 147 (at most 160)
+ok   Tiny pieces: 12 (at most 16)
+ok   Filled space: 67% (at least 55%)
+ok   Overlap: 0.0% (under 0.5%)
+ok   Stretched area: 0.9% (under 5%)
+ok   Smallest gap: 6 px (at least 6 px)
+ok   Outside the square: False (False)
+     Copies that share a place with another part: 153
+     Pixels for each metre: 255, mirrored area 16%, triangles 11764
+PASS

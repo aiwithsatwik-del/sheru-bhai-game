@@ -55,8 +55,8 @@ Needs: read Art/Kits/gorilla_bodyguard/README.md. His new UVs are ready.
 Make: Art/Textures/gorilla_bodyguard with base colour, normal, roughness, metallic and ambient occlusion
 Done when: cloth weave, soft fur, skin wrinkles and a small lion on the pin read clearly, with no painted shadows
 
-### G23 | Textures for your bike, car, fountain and palm | from Claude | BLOCKED
-Waiting for: your more detailed bike, car, fountain and palm. Finish those shapes first, run Tools/make_uvs.py on each (the end of Docs/uv-guide.md shows how), then paint. The new UVs take about a minute and pass the checker.
+### G23 | Textures for your bike, car, fountain and palm | from Claude | WORKING
+Current bike and car ready for surface review. Fountain and palm follow.
 The present bike, car and fountain already have clean UVs, as an example. Layout pictures: Art/Models/uv/<model>_uv.png.
 Make: Art/Textures/<model>/<model>_basecolor.png, _normal.png and _orm.png (red is ambient occlusion, green is roughness, blue is metallic). Bike and fountain 1024, car 2048.
 - Keep your vertex colours. They carry the main paint colour. The base colour picture is multiplied with them, so keep it near white and paint only detail: panel gaps, dirt in corners, worn edges, small stickers.
