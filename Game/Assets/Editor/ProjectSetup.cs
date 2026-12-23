@@ -71,15 +71,16 @@ namespace SheruBhai.EditorTools
                     asset = UniversalRenderPipelineAsset.Create(renderer);
                     AssetDatabase.CreateAsset(asset, path);
                 }
+                Picture.Renderer(AssetDatabase.LoadAssetAtPath<UniversalRendererData>(Folder + "Renderer_" + Names[i] + ".asset"), i);
                 var s = new SerializedObject(asset);
-                Set(s, "m_SupportsHDR", i == 2);
+                Set(s, "m_SupportsHDR", i > 0);
                 Set(s, "m_MSAA", i == 0 ? 1 : i == 1 ? 2 : 4);
                 Set(s, "m_RenderScale", i == 0 ? .75f : i == 1 ? .88f : 1f);
                 Set(s, "m_RequireDepthTexture", false);
                 Set(s, "m_RequireOpaqueTexture", false);
                 Set(s, "m_MainLightShadowmapResolution", i == 0 ? 1024 : 2048);
-                Set(s, "m_ShadowDistance", i == 0 ? 28f : i == 1 ? 42f : 65f);
-                Set(s, "m_ShadowCascadeCount", i == 2 ? 2 : 1);
+                Set(s, "m_ShadowDistance", i == 0 ? 28f : i == 1 ? 48f : 80f);
+                Set(s, "m_ShadowCascadeCount", i == 0 ? 1 : 2);
                 Set(s, "m_SoftShadowsSupported", i > 0);
                 Set(s, "m_ShadowDepthBias", i == 0 ? .3f : .2f);         // small, so a shadow starts right at his shoes
                 Set(s, "m_ShadowNormalBias", i == 0 ? .2f : .1f);

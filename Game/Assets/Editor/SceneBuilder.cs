@@ -68,6 +68,7 @@ namespace SheruBhai.EditorTools
             game.cheatList = CopyText("../Docs/cheat-codes.md", "cheats.txt");
             game.clipTable = CopyText("../Art/Animations/clips.csv", "clips.txt");
             player.follow = camera;
+            Picture.Colours(camera.GetComponent<Camera>());
 
             Screens(MapPicture());
             Reflections();
@@ -610,12 +611,12 @@ namespace SheruBhai.EditorTools
             var world = o.AddComponent<World>();
             var sun = new GameObject("Sun").AddComponent<Light>();
             sun.transform.SetParent(o.transform);
-            sun.transform.rotation = Quaternion.Euler(48, 152, 0);
+            sun.transform.rotation = Quaternion.Euler(40, 126, 0);
             sun.type = LightType.Directional;
-            sun.intensity = 1.35f;
+            sun.intensity = 2;
             sun.color = new Color(1, .95f, .84f);
             sun.shadows = LightShadows.Soft;
-            sun.shadowStrength = .8f;
+            sun.shadowStrength = .9f;
             world.sun = sun;
             world.sky = Mat("sky");
             world.water = Mat("water");
@@ -623,9 +624,9 @@ namespace SheruBhai.EditorTools
             RenderSettings.sun = sun;
             RenderSettings.skybox = world.sky;
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(.55f, .72f, .95f) * .72f;       // the same day light and Fill as World.cs
-            RenderSettings.ambientEquatorColor = new Color(.6f, .64f, .656f) * .72f;
-            RenderSettings.ambientGroundColor = new Color(.42f, .4f, .34f) * .72f;
+            RenderSettings.ambientSkyColor = new Color(.55f, .72f, .95f) * .56f;       // the same day light and Fill as World.cs
+            RenderSettings.ambientEquatorColor = new Color(.6f, .64f, .656f) * .56f;
+            RenderSettings.ambientGroundColor = new Color(.42f, .4f, .34f) * .56f;
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Linear;
             RenderSettings.fogStartDistance = 120;
