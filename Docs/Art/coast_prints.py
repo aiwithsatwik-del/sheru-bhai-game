@@ -170,9 +170,59 @@ for j in range(5):
     d.line((8,1056+j*123,1015,1056+j*123),fill="#aeac8e",width=2)
 d.rectangle((12,1060,1012,1544),outline=teal,width=12)
 
+# A hand-painted wave border. Both ends match at their crests.
+tile("waves",16,1576,1008,132,"#f1dfbe")
+for c,y,w in ((gold,1585,5),(ink,1699,6),(teal,1691,4)):
+    d.line((16,y,1024,y),fill=c,width=w)
+for j in range(4):
+    x=16+252*j
+    for a,b,c in ((38,0,"#98b4a3"),(18,22,teal),(5,24,cream)):
+        d.line([(x+i,1631+b-23*cos(2*pi*i/252)) for i in range(253)],fill=c,width=a)
+    for i in (0,1):
+        pts=[(x+116+i*21+(30-.18*k)*cos(k/14),1649-14*i+(30-.18*k)*sin(k/14)) for k in range(98)]
+        d.line(pts,fill=(teal,cream)[i],width=(9,4)[i])
+    blossom(x+73,1614,12)
+for i,name in enumerate(("CHILLI","HALDI","CUMIN","GINGER","TEA","TIPS")):
+    x=16+166*i
+    tile("tin_"+str(i),x,1728,150,84,cream)
+    d.rounded_rectangle((x+2,1730,x+147,1809),12,outline=teal,width=5)
+    type_at(x+75,1767,name,44,ink)
+tile("clock",1040,1060,376,376,"#113538")
+for r,col in ((186,gold),(179,ink),(168,cream)):
+    d.ellipse((1228-r,1248-r,1228+r,1248+r),fill=col)
+for j in range(1,13):
+    a=j*pi/6
+    type_at(1228+124*sin(a),1248-124*cos(a),str(j),44,ink)
+    for i in range(5):
+        b=a+i*pi/30
+        d.line((1228+142*sin(b),1248-142*cos(b),1228+159*sin(b),1248-159*cos(b)),fill=ink,width=5 if not i else 2)
+d.line((1160,1211,1228,1248,1345,1186),fill=ink,width=12)
+d.line((1220,1220,1256,1363),fill=coral,width=5)
+d.ellipse((1215,1235,1241,1261),fill=gold)
+tile("radio",1440,1060,580,310,"#593421")
+d.rounded_rectangle((1449,1068,2011,1361),24,fill=ink,outline=gold,width=8)
+for i in range(27):
+    x=1471+i*13
+    d.line((x,1095,x,1331),fill="#c89559",width=8)
+    for j in range(14):
+        y=1095+j*17
+        d.line((x-4,y,x+4,y+6),fill="#98632c",width=4)
+d.rectangle((1836,1094,1988,1224),fill=cream)
+for x in range(1842,1988,9):
+    d.line((x,1100,x,1126 if x%3 else 1114),fill=ink,width=3)
+type_at(1913,1160,"COAST FM",35,ink)
+d.line((1892,1094,1892,1224),fill=coral,width=4)
+for x in (1873,1951):
+    d.ellipse((x-33,1250,x+33,1316),fill=gold)
+    d.line((x,1283,x+9,1255),fill=ink,width=7)
+tile("ticket",1450,1390,130,200,cream)
+type_at(1515,1420,"KITCHEN",29,teal)
+for i in range(6):
+    d.line((1466,1450+i*22,1555-i%3*11,1453+i*22),fill=ink,width=3)
+d.line((1478,1495,1502,1554,1560,1418),fill=coral,width=5)
+
 rng=np.random.default_rng(8123)
 paper=np.asarray(atlas).astype(float)
 paper[:1551]+=rng.normal(0,1.6,(1551,2048,1))
 Image.fromarray(np.clip(paper,0,255).astype("uint8")).save(out/"town_pictures_basecolor.png")
 (out/"town_pictures.json").write_text(json.dumps(registry,indent=2)+"\n")
-

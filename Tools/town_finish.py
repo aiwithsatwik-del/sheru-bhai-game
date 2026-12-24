@@ -851,3 +851,228 @@ def feather(r):
                 spray(r,front(),x,y,0,rng.uniform(.246,.829),i,4)
             elif not building.LOD:
                 turned(r,front(),[(.113,-.074),(.122,.021),(0,.089)],"stone",x,y,0,5)
+
+
+def rug(r,x,y,w,h,z,base=SEA):
+    for i,(edge,col) in enumerate(((0,(.012,.038,.04)),(.028,CREAM),(.04,CLAY),(.072,WICKER),(.09,base),(.15,CREAM),(.164,base))):
+        a,b=x-w/2+edge,y-h/2+edge
+        c,d=2*x-a,2*y-b
+        if i==6:
+            floor(r,a,b,c,d,z,"cloth",col)
+            break
+        t=(.028,.012,.032,.018,.06,.014)[i]
+        for rect in ((a,b,c,b+t),(a,d-t,c,d),(a,b+t,a+t,d-t),(c-t,b+t,c,d-t)):
+            floor(r,*rect,z,"cloth",col)
+
+
+def shade(r,at,u,z):
+    rail(r,at,[(u,-.014,z+.035),(u,-.203,z+.035),(u,-.203,z-.069)],.023,"gold",WHITE,5)
+    turned(r,at,[(.138,0),(.161,.02),(.064,.14),(.033,.15)],"gold",u,-.203,z-.21,10)
+    turned(r,at,[(0,-.04),(.075,-.015),(.098,0)],"glow",u,-.203,z-.21,8,CREAM)
+    lamp(*at(u,-.255,z-.31),11,.24)
+
+
+def hall(r,west,north,east,south,wins):
+    from town_kit import star_tiles
+    rug(r,-3.4,5.995,4.12,4.6,.306)
+    star_tiles(r,-4.21,5.39,-2.59,7.01,.31,.4,SEA,WICKER,CLAY,CREAM)
+    # Woven diamonds along the inner border.
+    for s in (-1,1):
+        for j in range(15):
+            for x,y in ((-3.4+1.835*s,5.995+j*.259-1.813),(-3.4+j*.243-1.701,5.995+2.074*s)):
+                flat(r,front(),[(x-.077,y,.31),(x,y-.043,.31),(x+.077,y,.31),(x,y+.043,.31)],"cloth",WICKER if j%2 else CREAM)
+    for at,length in ((north,11.35),(south,11.35),(west,10.3),(east,10.3)):
+        for i in range(4):
+            # Above the menu the clearance is smaller.
+            print_face(r,at,"waves",(i+.5)*length/4,-.009,3.839 if at==east else 3.63,length/4,.16 if at==east else .277)
+    for k in range(38):
+        y=.35+10.3*k/38
+        # Ceiling boards face down into the room.
+        flat(r,front(),[(-8.15,y,4.089),(-8.15,y+.267,4.089),(3.2,y+.267,4.089),(3.2,y,4.089)],
+             "wood",(.96,.88+.05*sin(k*33),.79))
+    for i in range(3):
+        rail(r,east,[(3.85+1.62*i,0,3.735),(3.85+1.62*i,-.179,3.781),(3.85+1.62*i,-.258,3.71)],.012,"gold",WHITE,5)
+        rail(r,east,[(3.58+1.62*i,-.258,3.71),(4.12+1.62*i,-.258,3.71)],.032,"gold",WHITE,7)
+    print_face(r,north,"boat",8.97,-.019,2.52,3.56,1.77)
+    for j,name in enumerate(("chai","fish","sweets")):
+        print_face(r,west,name,2.13+1.303*j,-.018,2.48,1.208,1.264)
+    for u in (.472,2.6,4.8,6.91,11.004):
+        shade(r,north,u,2.86)
+    for u in (1.07,5.73,7.61):
+        shade(r,west,u,2.85)
+    for x,q,lo,sp in wins:
+        u=3.2-x
+        rail(r,south,[(u-.78,-.067,1.924),(u+.78,-.067,1.924)],.015,"gold",WHITE,5)
+        for s in (-1,1):
+            for i in range(9):
+                def p(n,v):
+                    return (u+s*(.723-n*(.041 if v else .049)), -.093+.032*cos(n*2.4), 1.917 if v else 1.127+.012*cos(n*2.4))
+                pts=[p(i,0),p(i+1,0),p(i+1,1),p(i,1)][::-s]
+                flat(r,south,pts,"cloth",CREAM if i!=7 else CLAY)
+                flat(r,south,pts[::-1],"cloth",CREAM if i!=7 else CLAY)
+    # Vintage receiver and mother-of-pearl shells on the book ledges.
+    for c in (1.5,5.9):
+        box(r,north,c-.235,-.22,1.95,c+.235,-.018,2.207,"wood",WHITE,.019,"kb")
+        print_face(r,north,"radio",c,-.223,2.08,.446,.229)
+        for i in range(5):
+            u=c-.46+i*.046
+            turned(r,north,[(.034,0),(.04,.036),(.018,.066),(.008,.083)],"marble",u,-.119,1.95,5,CREAM,"u")
+        for k in range(8):
+            u=c+.433+.05*sin(3*k)
+            jar_y=3.067-k*.103
+            flat(r,north,[(u-.068,-.214,jar_y),(u-.05,-.252,jar_y-.07),(u+.04,-.261,jar_y-.103),(u+.073,-.212,jar_y+.004)],"leaf")
+    for i in range(3):
+        jar(r,front(),-6.4+1.04*i,.506,1.37,.126,CLAY,i)
+    stage(r)
+    # Standing bentwood rack just inside the entrance.
+    at=place(-3.923,.716,.3)
+    turned(r,at,[(.23,0),(.228,.036),(.05,.106),(.032,1.58),(.061,1.68),(0,1.76)],"wood",sides=9)
+    for k in range(5):
+        a=k*2*pi/5
+        rail(r,at,[(cos(a)*d,sin(a)*d,z) for d,z in ((0,1.42),(.19,1.61),(.19,1.71),(.14,1.738))],.018,"gold",WHITE,4)
+    block(at,-.204,-.204,0,.204,.204,1.76)
+
+
+def stage(r):
+    at=place(.743,10.086,.3)
+    box(r,at,-.908,-.506,0,.908,.51,.152,"wood",WHITE,.016,"b")
+    box(r,at,-.9,-.51,.101,.9,-.506,.125,"gold",WHITE,0,"kb")
+    block(at,-.91,-.51,0,.91,.51,.16)
+    g=place(.606,10.074,.452,-19)
+    rail(r,g,[(0,.11,0),(0,.11,.82),(0,0,.82)],.015,"black",WHITE,5)
+    for s in (-1,1):
+        rail(r,g,[(s*.198,-.11,0),(0,.11,.07),(s*.165,.272,0)],.015,"black",WHITE,5)
+        rail(r,g,[(0,.11,.065),(s*.073,.087,.081),(s*.074,-.097,.081),(s*.074,-.097,.117)],.012,"black",WHITE,5)
+    # Guitar outline pinches at the waist. The soundboard is built up in strips.
+    profile=((.012,.06),(.092,.084),(.189,.14),(.201,.237),(.17,.305),(.111,.37),(.146,.445),(.127,.516),(.066,.55))
+    for (a,z),(b,h) in zip(profile,profile[1:]):
+        for d in (-.07,.066):
+            flat(r,g,[(-a,d,z),(a,d,z),(b,d,h),(-b,d,h)][::1 if d<0 else -1],"paint",(.81,.384,.084))
+        for s in (-1,1):
+            flat(r,g,[(s*a,-.07,z),(s*a,.066,z),(s*b,.066,h),(s*b,-.07,h)][::s],"wood")
+    turned(r,g,[(0,-.003),(.051,-.003)],"black",0,-.071,.385,14,WHITE,"d")
+    for a,b,z,h in ((.028,.025,.47,1.017),(.048,.032,1.01,1.139),(.078,.015,.207,.234)):
+        box(r,g,-a,-.07-b,z,a,-.03,h,"wood",WHITE,0,"b")
+    for i in range(3):
+        x=(i-1)*.017
+        flat(r,g,[(x-.002,-.098,.22),(x+.002,-.098,.22),(x+.002,-.098,1.04),(x-.002,-.098,1.04)],"steel")
+    for i in range(8):
+        z=.55+.05*i
+        box(r,g,-.028,-.097,z,.028,-.095,z+.005,"gold",WHITE,0,"kb")
+    jar(r,at,.54,.112,.152,.476,SEA)
+    block(at,-.42,-.16,.15,.76,.31,1.28)
+
+def display_case(r,at,n,east):
+    # Curved tambour on both ends, capped with the same stone and inlay as the case.
+    for end,s in ((0,-1),(n,1)):
+        for z,h,radius,mat,col in ((0,.1,.239,"black",WHITE),(.1,.49,.277,"paint",SEA),
+                                   (.49,.53,.29,"gold",WHITE),(1.264,1.28,.299,"gold",WHITE),
+                                   (1.28,1.32,.295,"marble",WHITE)):
+            def v(i,k):
+                return end+s*radius*sin(i*pi/10),.32-radius*cos(i*pi/10),k
+            for i in range(10):
+                flat(r,at,[v(i,z),v(i+1,z),v(i+1,h),v(i,h)][::s],mat,col)
+                if h in (.53,1.32):
+                    flat(r,at,[(end,.32,h),v(i,h),v(i+1,h)][::s],mat,col)
+        for i in range(1,10):
+            u=end+.277*s*sin(i*pi/10)
+            d=.32-.277*cos(i*pi/10)
+            rail(r,at,[(u,d,.1),(u,d,.49)],.007,"gold",WHITE,4,False)
+        block(at,end-.28 if s<0 else end,.04,0,end if s<0 else end+.28,.61,1.32)
+    # Cake on a glass-footed brass pedestal, piped cream and cherries.
+    turned(r,at,[(.103,0),(.106,.017),(.026,.06),(.029,.155),(.239,.188),(.251,.21),(0,.21)],"gold",3.61,.344,1.32,16)
+    turned(r,at,[(.175,0),(.181,.105),(.169,.131),(0,.131)],"paint",3.61,.344,1.53,16,(.46,.154,.058))
+    turned(r,at,[(.181,.034),(.18,.058)],"paint",3.61,.344,1.53,16,CREAM)
+    for j in range(10):
+        a=2*pi*j/10
+        turned(r,at,[(.019,0),(.021,.023),(0,.042)],"paint",3.61+.135*sin(a),.344+.135*cos(a),1.66,5,CLAY if j%2 else CREAM)
+    turned(r,at,[(.076,0),(.101,.025),(.101,.19),(.082,.224)],"clear",.943,.296,1.32,10)
+    turned(r,at,[(.082,0),(.09,.082),(0,.085)],"gold",.943,.296,1.32,8)
+    turned(r,at,[(.09,0),(.09,.029),(0,.029)],"gold",.943,.296,1.544,10)
+    print_face(r,at,"tin_5",.943,.191,1.46,.142,.073)
+    # Twin tap chai machine beside the hatch.
+    u=3.446
+    box(r,east,u-.34,-.598,1.26,u+.34,-.038,1.337,"steel",WHITE,.017,"bk")
+    box(r,east,u-.32,-.303,1.33,u+.32,-.041,1.97,"paint",SEA,.036,"bk")
+    box(r,east,u-.337,-.54,1.73,u+.337,-.058,1.938,"gold",WHITE,.026,"bk")
+    for s in (-1,1):
+        x=u+.158*s
+        turned(r,east,[(.037,0),(.071,.055),(.081,.083)],"steel",x,-.444,1.652,8)
+        turned(r,east,[(0,-.01),(.061,-.01),(.067,0)],"paint",x,-.54,1.835,10,CREAM,"d")
+        rail(r,east,[(x,-.44,1.684),(x+.023*s,-.645,1.664)],.02,"black",WHITE,6)
+        rail(r,east,[(u+s*.31,-.45,1.76),(u+s*.374,-.449,1.674),(u+s*.34,-.552,1.456)],.014,"steel",WHITE,6)
+        turned(r,east,[(.039,0),(.073,.109),(.059,.11),(0,.091)],"paint",x,-.441,1.34,9,CREAM)
+
+def cooks(r,west,north,south):
+    # A bent wire for service slips and wooden pegs in front of the hatch lintel.
+    rail(r,west,[(3.85,-.07,2.54),(6.25,-.07,2.54)],.017,"steel",WHITE,6)
+    for x in (3.89,6.21):
+        rail(r,west,[(x,-.071,2.54),(x,0,2.54)],.02,"steel",WHITE,5)
+    for i in range(7):
+        u=4.016+i*.221+.023*cos(i*3)
+        print_face(r,west,"ticket",u,-.092,2.43-.021*sin(i*4),.166,.279)
+        box(r,west,u-.013,-.112,2.48,u+.013,-.062,2.568,"wood",WHITE,0,"k")
+    # Copper utensils and deep stock pots by the oven.
+    rail(r,north,[(.43,-.12,3.19),(2.28,-.12,3.19)],.021,"steel",WHITE,7)
+    for x in (.45,2.26):
+        rail(r,north,[(x,-.123,3.19),(x,0,3.19)],.024,"steel",WHITE,6)
+    for i in range(4):
+        x=.69+.434*i
+        q=.136+.015*(i%3)
+        rail(r,north,[(x,-.09,3.19),(x,-.21,3.18),(x,-.21,2.77-.092*sin(i))],.017,"black",WHITE,5)
+        turned(r,north,[(0,-.128),(q,-.117),(q+.01,.022),(q-.015,.023),(0,.003)],"gold" if i%2 else "steel",x,-.126,2.69-.092*sin(i),12,WHITE,"d")
+    box(r,north,3.042,-.074,2.955,3.792,0,3.705,"wood",WHITE,.038,"k")
+    print_face(r,north,"clock",3.417,-.078,3.33,.714,.714)
+    # Wall fan with a pressed cage, three pitched blades and a switch cord.
+    x=6.913
+    rail(r,west,[(x,0,2.81),(x,-.212,3.069)],.055,"steel",WHITE,7)
+    for d,q in ((-.212,.383),(-.34,.315),(-.383,.147)):
+        rail(r,west,[(x+q*sin(j*pi/10),d,3.12+q*cos(j*pi/10)) for j in range(21)],.01,"black",WHITE,4,False)
+    for i in range(10):
+        a=i*pi/5
+        rail(r,west,[(x+q*cos(a),d,3.12+q*sin(a)) for q,d in ((.015,-.399),(.294,-.349),(.383,-.21))],.009,"steel",WHITE,4)
+    for i in range(3):
+        a=i*2*pi/3
+        pts=[(x+q*cos(a+b),-.23+.14*b,3.12+q*sin(a+b)) for q,b in ((.03,-.25),(.282,-.25),(.335,.124),(.304,.361),(.086,.6))]
+        flat(r,west,pts,"paint",SEA)
+    turned(r,west,[(0,-.05),(.089,-.019),(.086,.163),(0,.183)],"steel",x,-.378,3.12,9,WHITE,"d")
+    rail(r,west,[(x,-.048,2.821),(x+.025,-.04,2.114)],.007,"black",WHITE,4)
+    # An apron folded along the neck strap.
+    x=7.748
+    turned(r,west,[(0,-.119),(.036,-.102),(.019,0)],"gold",x,0,2.472,6,WHITE,"d")
+    rail(r,west,[(x-.126,-.094,2.22),(x,-.082,2.486),(x+.126,-.094,2.22)],.013,"cloth",CLAY,4)
+    def apron(i,j):
+        return (x+(i-4)*(.034,.056,.065)[j],-.093-.03*cos(2.46*i), (2.235,1.92,1.188+.022*sin(4*i))[j])
+    for i in range(8):
+        for j in range(2):
+            flat(r,west,[apron(i,j+1),apron(i+1,j+1),apron(i+1,j),apron(i,j)],"cloth",SEA if i%3 else CREAM)
+    for s in (-1,1):
+        rail(r,west,[(x+.21*s,-.104,1.926),(x+.323*s,-.062,1.876),(x+.281*s,-.074,1.583)],.017,"cloth",CLAY,4)
+    rug(r,6.673,5.52,.944,2.935,.307,(.068,.104,.093))
+    # Slatted market crates beneath the prep bench.
+    for k in range(2):
+        at=place(5.6,5.19+.763*k,.575,90)
+        box(r,at,-.319,-.241,0,.319,.241,.02,"wood",WHITE,0,"b")
+        for s in (-1,1):
+            for t in (-1,1):
+                box(r,at,.278*s-.024,.213*t-.019,.02,.278*s+.024,.213*t+.019,.29,"wood",WHITE,0,"b")
+            for j in range(3):
+                z=.018+j*.094
+                box(r,at,-.323,s*.245-.012,z,.323,s*.245+.012,z+.072,"wood",WHITE)
+                box(r,at,s*.318-.011,-.233,z,s*.318+.011,.233,z+.072,"wood",WHITE)
+        for i in range(12):
+            u,d=(i%4-1.5)*.14,(i//4-1)*.143
+            turned(r,at,[(.052,0),(.074,.091),(.061,.16),(0,.19)],"paint",u,d,.149+.025*sin(i*2),6,
+                   (.122,.394+.074*sin(i),.034) if k else (.82,.071+.06*sin(i),.016))
+            spray(r,at,u,d,.329,.11,i,3)
+
+    # Herb pots along the kitchen sill with a hanging rail for towels.
+    box(r,south,1.53,-.274,1.187,3.17,-.006,1.25,"wood",WHITE,.007,"kb")
+    for j in range(3):
+        jar(r,south,1.882+.487*j,-.141,1.25,.18,(CLAY,SEA,CREAM)[j],j+2)
+    rail(r,south,[(.32,0,2.121),(.32,-.091,2.121),(1.232,-.091,2.121),(1.232,0,2.121)],.017,"steel",WHITE,5)
+    for j in range(2):
+        for i in range(6):
+            def hem(k,h):
+                return (.422+.37*j+.05*k,-.125+.027*sin(2*k),2.144 if h else 1.574-.083*j+.017*sin(k))
+            flat(r,south,[hem(i,0),hem(i+1,0),hem(i+1,1),hem(i,1)],"cloth",CREAM if i!=1 else (SEA if j else CLAY))
