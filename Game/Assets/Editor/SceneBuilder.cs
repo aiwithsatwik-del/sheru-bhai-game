@@ -316,25 +316,6 @@ namespace SheruBhai.EditorTools
                 // Both halves stand open, so Sheru can drive straight out
                 foreach (var leaf in gate.GetComponentsInChildren<Transform>().Where(t => t.name.Contains("gate_leaf")).ToArray()) OpenLeaf(leaf, gate.transform);
             }
-            const float step = 5;
-            for (float x = 5.9f; x < HalfWidth; x += step)
-            {
-                Wall(new Vector3(x + 4.5f, 0, GateZ), 0);
-                Wall(new Vector3(-x - .6f, 0, GateZ), 0);
-            }
-            for (float z = BackZ; z < GateZ - 1; z += step)
-            {
-                Wall(new Vector3(HalfWidth + 1, 0, z), 90);
-                Wall(new Vector3(-HalfWidth - 1, 0, z + 4.5f), -90);
-            }
-            for (float x = -HalfWidth; x < HalfWidth; x += step) Wall(new Vector3(x, 0, BackZ), 180);
-            foreach (var (c, s) in new[]
-            {
-                (new Vector3(29.5f, 1.5f, GateZ), new Vector3(47, 3, 1.2f)), (new Vector3(-29.5f, 1.5f, GateZ), new Vector3(47, 3, 1.2f)),
-                (new Vector3(HalfWidth + 1, 1.5f, (GateZ + BackZ) / 2), new Vector3(1.2f, 3, GateZ - BackZ + 1)), (new Vector3(-HalfWidth - 1, 1.5f, (GateZ + BackZ) / 2), new Vector3(1.2f, 3, GateZ - BackZ + 1)),
-                (new Vector3(0, 1.5f, BackZ), new Vector3(107, 3, 1.2f))
-            }) Block(map.gameObject, c, s);
-
             if (Model("fountain", new Vector3(0, 0, 34), 0) is GameObject real)
             {
                 foreach (float turn in new[] { 0, 45 })                                    // eight sides
@@ -778,7 +759,6 @@ namespace SheruBhai.EditorTools
             leaf.RotateAround(hinge, Vector3.up, left ? 96 : -96);
         }
 
-        static void Wall(Vector3 at, float turn) => Model("wall_piece", at, turn);
 
         internal static GameObject Block(GameObject owner, Vector3 centre, Vector3 size)
         {
