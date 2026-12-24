@@ -6,6 +6,7 @@ namespace SheruBhai
     /// <summary>
     /// The rooms inside the mansion. Only the room around the camera and the rooms it can see through open doorways
     /// are drawn, so nine full rooms cost about as much as one or two.
+    /// Town buildings also have "near": from further away nothing inside is drawn, and dark glass stands behind the windows.
     /// </summary>
     public class Rooms : MonoBehaviour
     {
@@ -25,15 +26,25 @@ namespace SheruBhai
             public int a, b;                     // -1 is the garden
             public Bounds bounds;
             public Transform[] doors;            // it only opens the view while one of these stands open
+            public RollDoor[] shutters;          // the same for doors that roll up
         }
 
         public Room[] rooms;
         public Doorway[] doorways;
+        public float near;                       // 0 means always
+        public Renderer[] shades;                // dark glass for when the rooms are switched off
 
         Camera cam;
+        Bounds all;
+        bool shaded = true;
         readonly bool[] used = new bool[64];
 
-        void Start() => cam = Game.Instance.follow.GetComponent<Camera>();
+        void Start()
+        {
+            cam = Game.Instance.follow.GetComponent<Camera>();
+            all = rooms[0].bounds;
+            foreach (var r in rooms) all.Encapsulate(r.bounds);
+        }
 
         /// <summary>The room at this place, or -1 for the garden.</summary>
         public int At(Vector3 place)
@@ -53,7 +64,13 @@ namespace SheruBhai
         void LateUpdate()
         {
             foreach (var r in rooms) r.seen = false;
-            Look(At(cam.transform.position), new Rect(0, 0, 1, 1), 0);
+            bool close = near <= 0 || all.SqrDistance(cam.transform.position) < near * near;
+            if (close) Look(At(cam.transform.position), new Rect(0, 0, 1, 1), 0);
+            if (shades != null && shaded == close)
+            {
+                shaded = !close;
+                foreach (var s in shades) s.enabled = shaded;
+            }
             foreach (var r in rooms)
             {
                 if (r.seen == r.shown) continue;
@@ -81,6 +98,11 @@ namespace SheruBhai
 
         static bool Open(Doorway d)
         {
+            if (d.shutters != null && d.shutters.Length > 0)
+            {
+                foreach (var s in d.shutters) if (s == null || s.Open > .01f) return true;
+                return false;
+            }
             if (d.doors == null || d.doors.Length == 0) return true;
             foreach (var t in d.doors) if (t == null || Mathf.Abs(Mathf.DeltaAngle(t.localEulerAngles.y, 0)) > .4f) return true;
             return false;

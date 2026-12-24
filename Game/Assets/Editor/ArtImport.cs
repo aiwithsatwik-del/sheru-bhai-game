@@ -92,7 +92,7 @@ namespace SheruBhai.EditorTools
             if (!assetPath.StartsWith(Art)) return;
             bool normal = assetPath.EndsWith("_normal.png");
             bool data = assetPath.EndsWith("_mask.png") || assetPath.EndsWith("_orm.png") || assetPath.EndsWith("_bake.png");
-            if (assetPath.Contains("/mansion_inside/light_"))
+            if (assetPath.Contains("_inside/light_"))
             {
                 data = true;
                 t.wrapMode = TextureWrapMode.Clamp;
@@ -109,7 +109,7 @@ namespace SheruBhai.EditorTools
             {
                 name = "Android",
                 overridden = true,
-                maxTextureSize = assetPath.Contains("/sheru/") || assetPath.EndsWith("_bake.png") || assetPath.EndsWith("/light_hall.png") ? 2048 : 1024,
+                maxTextureSize = assetPath.Contains("/sheru/") || assetPath.EndsWith("_bake.png") || assetPath.EndsWith("/light_hall.png") || assetPath.EndsWith("/light_workshop.png") ? 2048 : 1024,
                 format = normal ? TextureImporterFormat.ASTC_5x5 : TextureImporterFormat.ASTC_6x6
             });
         }

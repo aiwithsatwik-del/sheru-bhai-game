@@ -20,6 +20,8 @@ OUT = os.path.join(ROOT, "Game", "Assets", "Art")
 STATIC = {  # name: folder, and parts that must stay separate because they move
     "mansion": ("Art/Kits/mansion", ("door_front_left", "door_front_right", "door_balcony_left", "door_balcony_right")),
     "mansion_inside": ("Art/Kits/mansion_inside", ("room_", "golden_crown")),
+    "garage": ("Art/Kits/garage", ("door_", "shutter_", "shade_")),
+    "garage_inside": ("Art/Kits/garage", ("room_",)),
     "gate_lion": ("Art/Kits/gate_lion", ("gate_leaf",)),
     "wall_piece": ("Art/Kits/wall_piece", ()),
     "fountain": ("Art/Models", ()),
@@ -79,7 +81,7 @@ def join(objects, name):
     return o
 
 
-ONE_VERSION = {"mansion_inside"}       # the game switches whole rooms off instead
+ONE_VERSION = {"mansion_inside", "garage_inside"}       # the game switches whole rooms off instead
 SHARES = {"palm": (.55, .28)}      # leaves with holes in them break if they lose too many triangles
 
 
@@ -202,6 +204,10 @@ def static(name, folder, moving):
         if i.size[0] and i.packed_file and len(files) == 1:
             i.filepath_raw, i.file_format = os.path.join(OUT, name, i.name.lower() + "_basecolor.png"), "PNG"
             i.save()
+    if name.endswith("_inside") and name != "mansion_inside":    # baked light, one picture for each room
+        for f in sorted(os.listdir(os.path.join(ROOT, folder))):
+            if f.startswith("light_") and f.endswith(".png"):
+                shutil.copy2(os.path.join(ROOT, folder, f), os.path.join(OUT, name, f))
     if name == "mansion_inside":                                 # ChatGPT's picture sheet, or the first one until it is there
         sheet = os.path.join(ROOT, "Art/Textures/mansion_inside/pictures_basecolor.png")
         first = os.path.join(ROOT, folder, "pictures_starter.png")
