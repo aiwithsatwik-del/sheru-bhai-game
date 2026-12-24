@@ -40,7 +40,8 @@ In clips.csv: put the speed in speed_mps, and in events the frames `right_in 0 l
 Look at every single frame before you push, from behind, from the side and from the front, with the blue plane at 1.50 m. The first walk passed all numbers and the owner still disliked it. Check that: no hand, elbow or knee jumps between two frames, hands never go through the head, mane or legs, the arm coming forward really leaves the water, no part of the leg jumps out of the water in the crawl except the heels, and the loop does not stop for a moment at its start. Compare with film of real swimmers if you can see any.
 Done when: all loops close to 0 mm, the listed first and last frames match, a review video or frame sheet from three sides is in Art/Animations/review for each clip, and a checking task for Claude is in CLAUDE_TASKS.md.
 
-### G50 | Surfaces you can feel: roughness, relief, metal | from the owner | NEW
+### G50 | Surfaces you can feel: roughness, relief, metal | from the owner | WORKING
+Part A delivered for review (1/7) — tex_paving. Part B remains queued.
 The owner, 2026-12-24: "make the things very good and add roughness, all of that stuff". Claude measured every set. The colours are good. The other maps are almost empty, and that is why the game looks flat and like plastic:
 | set | roughness now | slope of the normal map now | make: roughness from ... to ... | make: slope at least |
 |---|---|---|---|---|
@@ -295,7 +296,7 @@ Needs: Art/Kits/mansion/README.md. Do it together with G40.
 2. `tex_wood` again: it now covers large wood ceilings and walls of upright round strips, and looks blotchy there. Dark walnut with long, straight, quiet grain that runs up the picture, no stains or bright spots, satin roughness 0.35 to 0.5. One repeat still covers 1 m, and it must not stand out on a 10 x 5 m ceiling.
 3. `tex_cloth` from G40 is now on all sofas, beds, chairs and rugs, so do it first of the four.
 
-### G38 | Plaza floor slabs | from Claude | NEW
+### G38 | Plaza floor slabs | from Claude | CHECK
 The owner sent a picture again: the floor still looks like sand. Please do this one right after the walk, before all other surfaces.
 The owner's picture shows a floor of large stone slabs, and the game shows something like sand. Until yours is ready the game uses your wall stone, darker. Make `Art/Textures/tex_paving` with the same five files as tex_stone, 1024: warm grey-beige slabs, each 1.2 m wide and 0.8 m deep, in rows shifted by half a slab, 6 mm dark joints, clear but soft colour change from slab to slab, slightly polished (roughness about 0.45, joints rough), no painted shadows or sun. One repeat covers 3.6 m wide and 4.8 m deep, so 3 slabs across and 6 rows. It covers 3,000 square metres, so no stain or slab may stand out when it repeats. Test it on a 70 x 46 m floor from eye height. Do it before the fountain.
 
