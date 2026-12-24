@@ -32,7 +32,7 @@ Rules for the code:
 - Every MonoBehaviour that the scene builder puts on an object has its own file with the same name, or the built game crashes at the start.
 - Nothing in `Game.Awake` or your own `Awake` may use what `Player.Awake` makes. Use `Start`.
 - Pools only. After the first 10 seconds nothing is created or destroyed, and nothing allocates memory each frame (no LINQ, no new lists, no string building in `Update`).
-- Roads, lanes and pavements come only from `CityMap` (made in G70): `Length`, `Lane`, `Nearest`, `Exits`, `Route`, `WalkLength`, `Walk`. Never write road positions into the code.
+- Roads, lanes and pavements come only from `CityMap` (made in G70): `Length`, `Lane`, `Nearest`, `Exits`, `Route`, `WalkLength`, `Walk`, `Turn`, `TurnLength` and `StopAt`. The lights come from `CityLights`: `Green`, `Yellow` and `Walk(crossing)`. Never write road positions into the code.
 - Everything on layer 2, like the player and his vehicles. Look for walls and ground with the mask `~(1 << 2)` and `QueryTriggerInteraction.Ignore`.
 - Time comes from `Time.deltaTime`, so slow motion and the pause work by themselves.
 
