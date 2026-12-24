@@ -56,7 +56,7 @@ Needs: G95, later G97 and G98. Look at every frame with Tools/look_at_clip.py fr
 ### C96 | Sitting, sleeping: the code | from Claude | BLOCKED
 Needs: G96, G97 on the branch `chatgpt/rest`. Compile check, read, merge. Read closely: Leave() is used on every way out, the controller is always on again, the undo order of RestFit and HandHold, E still kicks in a fight, the dark screen can never stay.
 ### C97 | Furniture he can use | from Claude | BLOCKED
-Needs: the villa and building updates. Beds with a flat place 2.05 m long, a pillow 0.12 m high and the place about 1.05 m from the head board, chairs with arms 0.80 m free in front. Then run the seat list again and `SheruBhai.exe -resttest` (G99).
+Needs: the villa and building updates. Beds with a flat place 2.05 m long, a pillow 0.12 m high and the place about 1.05 m from the head board, chairs with arms 0.80 m free in front. Then run `Tools/check_seats.py` for every kit (which seats he can reach, rules of G98) and `SheruBhai.exe -resttest` (G99).
 ### C98 | Clips for the bathroom: review | from Claude | BLOCKED
 Needs: G106. Every frame from three sides with a basin block. Hands and mane, planted feet, events. Then Tools/to_unity.py, props into Game/Assets/Art.
 ### C99 | The bathroom: code and test | from Claude | BLOCKED
