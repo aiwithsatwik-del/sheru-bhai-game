@@ -716,6 +716,115 @@ Needs: G102 and G103, and Claude's C161 and C162.
 5. One video of a full story: they walk out of the villa behind him, he takes the car, they follow, he stops at the beach and swims, they wait, he drives home.
 Done when: all tests PASS, the triangle limit holds, and the owner can play it.
 
+### G95 to G99 | Sitting and sleeping: E at a chair, a sofa or a bed | from the owner | NEW
+The owner, 2026-12-24: go to a chair or a bed, press E, and Sheru sits down, lies down, sleeps, "all of that stuff". You make the clips and the code, Claude checks and puts it in the build. Do the steps in order: G95 clips for sitting, G96 the code, G97 lying and sleeping, G98 seats at tables, G99 a last look. After G96 the game already has something to show.
+
+**Who sits:** a big, heavy lion boss in a suit. He takes his time, he owns the chair, and the cushion feels his weight. Never a dainty lady, never a robot that folds.
+
+**Where the seats are.** The rooms already hold 157 places in the kit files (`"places"` in Art/Kits/mansion, mansion_inside, mansion_wing, garage, cafe and house, kinds `sit`, `sleep` and `throne`). `at` is a point S on top of the seat, `yaw` is the way he looks. Unity metres, y up. Do not type places by hand, because the rooms still change.
+
+**One rule for all seats.** The clips are made for a seat 0.50 m high with S 0.48 m behind his origin. He stands at S + 0.48 m forward with his back to the seat, and that point is his origin in all sitting clips. Real seats are 0.28 to 0.78 m high, and the code moves his hips up or down for that (see G96). Do not make a clip for each height.
+
+**What you may change:** new files in `Game/Assets/Scripts/Rest/`, `Game/Assets/Editor/Rest/` and `Tools/rest/`, clips in `Art/Animations`, and two icons, `Art/Icons/solid/hud_sit.png` and `hud_sleep.png` (G35 style; Claude copies them into the game, and until then the button shows words). Nothing else in Game. Furniture is not yours in this task. Read "Rules for game code" first. Code on the branch `chatgpt/rest`.
+
+### G95 | Clips for sitting | from the owner | NEW
+Same rig and 30 fps, `Art/Animations/sheru_<clip>.fbx`, exported with Tools/export_clip.py, a line for each in clips.csv.
+Put these blocks into Blender while you work (Sheru faces -Y there): a sofa 0.50 m high whose front edge is 0.06 m behind his origin, with a back rest from 0.50 to 0.90 m high that begins 0.64 m behind his origin at the bottom and 0.74 m at the top, and arms 0.62 m high, 0.36 m to each side. A chair is the same, but its front edge is 0.18 m behind the origin and its back rest begins 0.73 m behind it.
+
+| Clip | Length | Loop | What he does |
+|---|---|---|---|
+| `sit_down` | 1.3 s | no | Frame 0 is frame 0 of idle. Both feet stay planted. A short look over his shoulder, he hitches up his trousers with both hands, bends hips and knees with the chest forward over the feet, and lets the last 10 cm drop. Body and mane settle for 6 frames. The last frame is frame 0 of sit_idle. |
+| `sit_idle` | 4.0 s | yes | Upright, knees 45 to 55 cm apart, feet flat under the knees, forearms on the thighs, hands loose. Slow breath, one small look to each side. |
+| `sit_relaxed` | 5.0 s | yes | The boss on his sofa: he leans back 15 degrees, right ankle on the left knee, one arm along the top of the back rest (0.40 m above the seat), the other hand on the thigh. The upper foot bobs a little. |
+| `throne_idle` | 5.0 s | yes | King: straight back, chin up, both forearms on arm rests 0.31 m above the seat and 0.59 m to each side, knees wide. He taps two fingers once. |
+| `sit_nod` | 5.0 s | yes | He falls asleep sitting: the head sinks slowly, jerks up, and sinks again. Head and neck together at most 30 degrees, Head alone at most 20. |
+| `sit_get_up` | 1.1 s | no | From sit_idle: hands on the knees, chest over the feet, he pushes up and pulls his jacket straight. Feet planted. Ends in frame 0 of idle. |
+
+- Hips travel in sit_down and sit_get_up: at the end of sit_down the lowest point of his seat is 0.48 to 0.49 m high and over S. The coat, thighs and hands do not go more than 2 cm into the blocks in any frame.
+- Planted feet do not move at all. The knees stay over the feet and never fall inwards. Thighs do not go through each other or the belly.
+- In events write the frame where he touches the seat, such as `touch 24`, and in sit_get_up where he leaves it, `free 12`.
+- The face belongs to the game. Do not key it.
+Look at every frame from the front, the side and behind with the blocks in the picture. A passed number is not enough: the first walk passed, and the owner still disliked it.
+Done when: loops close to 0 mm, first and last frames match as written, a frame sheet with the sofa from three sides is in Art/Animations/review for each clip, and C95 has a line that the clips are ready.
+
+### G96 | Press E and sit: the code | from the owner | NEW
+Needs: G95. The connections are on main. They compile, but have not run in Unity, so write in C96 if one does not do what it says here.
+- `Player.Rest` (a `Func<bool>`): Player calls it in every Update when he is on foot, dry and not getting into a car. While it returns true, Player does nothing itself and throws away all other key presses after your method, so take the ones you need inside it: kick (E), jump, roar. `Player.Resting` and the event `Player.Moved` (he was teleported).
+- `FollowCamera.Own` (a `Shot?` with at on the ground, height, distance; it glides there and back by itself in half a second), `Hud.HideWalk` (hides all walk buttons, also USE and TALK), `Game.SetTimeOfDay(mood)`, and in the editor `SceneBuilder.Places()` with building, name, kind, at and yaw of every place in the world.
+
+**Files**
+1. `Editor/Rest/RestPart.cs`, a `MapPart` that builds nothing. In `Connect(game)` it adds `Resting` to the player and `RestFit` to `player.model`, and gives `Resting` the list of seats. Leave out: `music_drums`, kinds other than sit, sleep and throne, and a seat closer than 0.35 m to one that is already in the list. Save for each seat: S, yaw, kind, floor height (a ray down from S + 0.48 m forward and 0.3 m up, which only counts if the floor is 0.2 to 0.9 m below S), and type: `throne`, `lounger` (name contains lounger or cafe_sun), `bed`, `stool` (more than 0.68 m high) or `seat`.
+2. `Scripts/Rest/Seat.cs`: the plain data, `[System.Serializable]`.
+3. `Scripts/Rest/Resting.cs`: the steps below. It sets `player.Rest = Tick` in Start.
+4. `Scripts/Rest/RestFit.cs`, made from `BodyFit`: fits his body to the height of the seat. (`SeatFit` is the name for the car passenger in G101.)
+5. `Scripts/Rest/RestScreen.cs`: buttons and the dark screen.
+
+**Finding a seat.** Five times a second, from the seats within 1.5 m of him and at most 0.6 m above or below his feet + 0.5 m, take the one most in front of him. Only when: Size is 0.9 to 1.1, he is on the ground, `Nearby` and `NearDoor` are null, `Fight.Target` is null and he is not dizzy. The seat is free when a capsule (radius 0.24, from 0.35 to 1.5 m above the floor) at S + 0.75 m forward touches no collider except his own, and a line at 1.0 m height from him to that point is clear, so he never sits down through a wall. Seats that fail simply show no button. Today 93 seats pass the front test, and G98 brings most of the others.
+
+**The button.** Keyboard and gamepad: E is kick, so while a seat is offered and nobody fights, Tick takes `GameInput.TakeKick()` itself, and E sits down instead of kicking. Without a seat it leaves kick alone. Touch: a round button in `Hud.Now.Extra` at `At(-160, 348, 130).Key("E")` with hud_sit or hud_sleep. The door button uses the same spot and never shows at the same time, because of the rule above. Listen to `Hud.Now.Built`, because the screen can be made again.
+
+**The steps**
+| Step | What happens |
+|---|---|
+| Walk | He walks to S + 0.75 m forward with his CharacterController at 1.5 m/s (`clips.Move`), then turns his back to the seat in at most 0.35 s. More than 2.5 s, or the stick pushed beyond 0.5: he stops and is free again. |
+| Sit down | Switch the CharacterController off. In 0.25 s he glides back to S + 0.48 m, facing yaw, feet on the floor height, with `clips.Move` so that it reads as a step. Then `sit_down`. |
+| Sit | `sit_idle`, after 6 s `sit_relaxed` (on the throne `throne_idle` at once, on a stool always sit_idle), after 60 s without any touch `sit_nod`. Blend 0.4 s. He heals 12 a second. Roar works and leaves him seated. The phone works. |
+| Get up | E, jump or the stick beyond 0.5. `sit_get_up`, then the CharacterController on again at S + 0.48 m. If something stands there now (test with the capsule), use the 0.75 m point, then 0.6 m left or right of the seat. |
+
+He gets up at once, without the clip, when `Moved` fires, his health drops, or a fighter comes closer than 4 m. Every way out must leave the controller on, `Own` null, `HideWalk` false and the model's local rotation zero. Write one method `Leave()` for all of them.
+
+**RestFit.** `lift` = S.y - floor - 0.50. Give the hips `lift * w` upwards, where w is 0 standing and 1 seated: while sit_down and sit_get_up play, take it from the height of the Hips bone in the clip (0.985 m is 0, sit_idle's height is 1), otherwise 1. Remember both feet before you move the hips, then bring them back with `Bend(UpperLeg, LowerLeg, Foot, ...)`, knees forward, and give each foot its old rotation. On a stool the feet go up 0.25 m onto the foot ring, also with w. Three traps:
+- Order: RestFit poses before HandHold (`[DefaultExecutionOrder(-60)]`), because the phone hand hangs on the body. But then its undo must come after HandHold's. So override `Update()` with nothing, and call your own `Restore()` (it calls PutBack) at the start of Tick, before anything else, in every frame.
+- Do not use EaseIn, w already blends.
+- With `Time.timeScale` 0 (phone open) nothing may drift: check that his hips stay at the same height for 100 frames.
+
+**Camera.** Seated: at = S on the floor height, height 1.15, distance 3.2. Looking around stays free.
+**Buttons while seated.** `HideWalk = true`. One button GET UP at `At(-163, 605, 182).Key("E")`. Phone, camera and menu stay. Roar is hidden with the walk buttons, but the R key works.
+Done when: in your own Unity copy he sits down and gets up 20 times in a row on the big sofa, the throne, a cinema seat in the last row, a kitchen stool from the front if free, a lounger as a plain seat and the court bench, with no step in height at the end, and the walk test of G99 passes for these. Push the branch and fill in C96.
+
+### G97 | Lie down and sleep | from the owner | NEW
+Needs: G96 for the code part. The clips can come earlier.
+He always sits down on the side of the bed or lounger first, facing away from it, with `sit_down`. Then the game turns him 90 degrees around S, so that his feet point to the foot end, while the clip lifts his legs and lays him back. So the clip itself does not turn: in it he always faces forward. It has to look right with a turn to the left and to the right.
+Blocks for Blender: bed top 0.50 m high (the game lifts him to the real 0.70 to 0.75), its flat pillow 0.12 m high from 1.10 to 1.55 m behind his origin. Lounger: seat 0.50 m high, its back starts 0.88 m behind the origin and rises at 40 degrees.
+
+| Clip | Length | Loop | What he does |
+|---|---|---|---|
+| `bed_lie_down` | 2.0 s | no | From sit_idle: one hand on the mattress behind him, he lifts both legs, swings them up and rolls down through the back, the head last. Ends in frame 0 of bed_sleep. The turn happens between the frames `turn 8` and `flat 34`, write them in events. |
+| `bed_sleep` | 6.0 s | yes | On his back, pelvis over S, head on the pillow, one hand on the belly, the other arm beside him, feet falling outwards. Deep breath in belly and chest, 2 cm. A proud lion who sleeps very well. |
+| `bed_wake_up` | 3.0 s | no | A big stretch with both arms, a yawn, he sits up and swings his legs out. Ends in frame 0 of sit_idle. Turn frames in events, as above. |
+| `lounger_lie_down` | 1.6 s | no | From sit_idle: legs up, he leans back into the 40 degrees. Pelvis ends 0.25 m behind S. |
+| `lounger_idle` | 6.0 s | yes | Hands behind the head, one knee up, the other leg long, slow breath. |
+| `lounger_get_up` | 1.4 s | no | The way back to sit_idle. |
+
+The back of the mane is thick: let it rest on the pillow and not sink through it. No hand or foot goes into the bed more than 2 cm.
+
+**Code.**
+- Bed: kind `sleep`. The place is where his pelvis lies, and yaw points from the head to the feet. The two long sides are at right angles to yaw. Find the edge of the mattress on each side with a ray from outside, 1.2 m high above the floor going down in steps of 5 cm. Sit point: 0.30 m inside the edge, looking outwards. Use the side nearest to him that passes the capsule test. While he lies down, glide him from the sit point to the place, between the frames turn and flat.
+- Lounger: the same, but the sit point is S itself, and yaw is the way he looks when he lies.
+- `chhota_bed` and `house_kid_bed` are too short for him. He only sits on their edge.
+- RestFit: w stays 1 and the feet are left to the clip from the frame `turn` on.
+- **Sleeping in the game:** after bed_lie_down he sleeps 2.5 s, the screen goes dark in 1.0 s and stays dark for 0.8 s. In the dark: from Day to Sunset, from Sunset or Night to Day, with `Game.SetTimeOfDay`, full health, no rain. Light again in 1.0 s, then bed_wake_up, and he sits on the edge until the player moves him. A short line: `Hud.Now.Toast("Good morning, full health")` or `"Good evening, full health"`. Never a reward or a penalty for real time.
+- The stick or E before the dark: he wakes up at once, and the time does not change. During the dark no key does anything, also not the phone.
+- While a quest clock runs (`Game.Instance.Quests.Clock` is not empty) he does not sleep: `Toast("Finish the race first")`.
+- Dark screen: a black element over the whole screen, also under the notch, so add it to `Hud.Now.Extra.panel.visualTree` and not to the safe layer. It must go away in `Leave()` and in `OnDestroy`.
+- Camera: bed at = place, height 1.3, distance 3.4, start at the side of the bed he came from. Lounger height 1.0, distance 3.4.
+Done when: he sleeps in the big bed from both sides, in Sherini's bed and on a pool lounger. Today the beds have too many pillows and only about 1.6 m of flat mattress. The villa and building tasks clear them (G63 and G90 to G94). Until then test on a plain block 2.1 m long.
+
+### G98 | Seats at tables | from the owner | NEW
+Needs: G96. At cafe tables, booths, bars and dining tables the table is only 0.36 to 0.46 m in front of S, so nobody can stand there. He gets in from the side: he sits down sideways with `sit_down`, looking away from the table's middle line, and then turns 90 degrees on the seat with his legs under the table.
+- Clip `seat_turn` (0.8 s, once, from and to frame 0 of sit_idle): he leans back a little, lifts both feet 12 cm and the knees with them, and puts them down again. The knees stay below 0.66 m, or they hit the table top at 0.71. The game turns him around S between the events `turn 4` and `down 20`.
+- Only for seats without arms: `cafe_booth_`, `cafe_chair_`, `cafe_bench_`, `cafe_stool_`, `garage_stool_`, `kitchen_stool_`, `house_dining_`, `house_desk`. All other seats need the free front.
+- When the front test fails, test left and right: a capsule at 0.60 m to the side of S. In booths and benches the side can be up to 1.2 m away, so move the sit point along the seat until it is 0.30 m inside the open end, and he stays there.
+- Getting up is the same way back.
+Done when: he sits in a cafe booth, on a cafe chair and on a bar stool, and no leg goes through a table top from the camera's normal view.
+
+### G99 | Check everything about sitting and sleeping | from the owner | NEW
+1. `Scripts/Rest/RestTest.cs`, only active with `SheruBhai.exe -resttest FOLDER`: it goes to every seat in the list, sits, waits 1 s, takes a picture from the side, gets up, and writes `rest.csv` with name, result, the lowest point of his hips against the seat in cm, the distance of each foot from the floor in cm, and how far he stands from where he should. Look at MotionTest.cs for the method.
+2. Limits: hips within 3 cm of the seat, feet within 2 cm of the floor (stools: the ring), and he never ends inside a collider or below the floor.
+3. Look at every picture. Fix what looks wrong, even if the numbers pass.
+4. Try to break it: phone while sitting down, a cheat number while he sleeps, giant and tiny size, a bodyguard in the way, leaving through a teleport, the sprint button held all the time, E pressed ten times a second.
+Done when: rest.csv, 12 good pictures in `Docs/Art/rest/` and the list of seats that still fail are pushed, and C95 to C97 are filled in.
+
 ### G42 | Real fighting moves | from the owner | CHECK
 The owner wants fights like real human fighting, and interactive. The game already has the fight system and waits for these clips. It uses these exact names. Missing ones fall back to punch_1.
 - fight_idle: guard up, weight on both feet, small bounce. Loops. Every attack starts and ends in this pose.
