@@ -39,6 +39,7 @@ You may write C# now. Several people work in the game at once, so this keeps any
    - City: `Game/Assets/Scripts/City/`, `Game/Assets/Editor/City/`, `Game/Assets/Resources/City/`, `Tools/city/`, `Docs/city/` and `Art/Kits/city_*`.
    - People and police: `Game/Assets/Scripts/Street/`, `Game/Assets/Editor/Street/` and `Tools/street/`.
    - Bodyguards: `Game/Assets/Scripts/Guards/` and `Game/Assets/Editor/Guards/`.
+   - Missions, the beginning, tips and the route line: `Game/Assets/Scripts/Guide/`, `Game/Assets/Editor/Guide/` and `Game/Assets/Resources/Guide/`.
    - Sitting and sleeping: `Game/Assets/Scripts/Rest/` and `Game/Assets/Editor/Rest/`.
    - Fighting styles and the villa: the files that their tasks name. Buildings: the files that G60 to G63 name.
 2. **Do not change** other files in `Game` or `Tools`, unless your task names them. If you need a change there, write what and why in CLAUDE_TASKS.md, and Claude makes it. A new character needs one line in ArtImport.cs: ask for it the same way.
@@ -699,6 +700,93 @@ The owner, 2026-12-24: "add npcs, they are walking beside the road. When we hit 
 - "Rules for game code" at the top of this file count here too. Your places: `Game/Assets/Scripts/Street`, `Game/Assets/Editor/Street`, `Game/Assets/Resources/Street` and `Tools/street`. No other file in Game changes. If a hook is missing, write it in CLAUDE_TASKS.md.
 - Branch: `chatgpt/street`, one commit or more for each task. Compile in your copy with `Unity.exe -batchmode -quit -projectPath Game -executeMethod SheruBhai.EditorTools.ProjectSetup.All -logFile setup.log` and look for `error CS` and `Exception` in the log. Unity makes many extra files (.meta, Assets/Made, Assets/Scenes, Assets/Settings): add your files by name and never use `git add .`.
 - Push after each task. Set it to CHECK and set the matching task C80 to C89 to NEW, with what you tested, what is not tested, pictures in `Docs/Art/street`, and the report of the test. Go on with the next task without waiting. FIX goes first.
+
+### G110 | People give missions | from the owner | NEW
+Needs: nothing new, so it can come before the city. Read `Docs/guide.md` first: files, hooks, look and rules for G110 to G115. "Rules for game code" above count too. The owner, 2026-12-24: characters give the missions. Today every quest starts from the phone. That stays, and now Sheru can also walk up to somebody and talk.
+1. `GuidePart.cs`, `Guide.cs`, `GuideTalks.cs`: the object in the scene, the lines from guide_lines.csv, and conversations made from them.
+2. **Who gives what**, in `Resources/Guide/givers.json`, so that a new person needs one line and no code: `who`, `title`, `model`, `at`, `yaw`, `quests`.
+   | who | Stands | Quests |
+   |---|---|---|
+   | `guard_gate` | is there already | welcome |
+   | `guard_door` | is there already | party, practice |
+   | `sherini` | is there already | sweets |
+   | `chhota_sheru` | on the lawn near (-12, 0, 28) | crowns, wheelie |
+   | `tiger` | in front of his garage, beside the reception door and not in front of a shutter (the garage is at (100, 0, 66)) | beach, speed |
+   | `kaal` | at the inner edge of the beach road near (44, 0, 74) | beachfight, circle |
+   The first three only get the "!" on their `Talker`. If two have the same `who`, only the first one gets it. The others are placed by `GuidePart` with `SceneBuilder.Character`, a capsule collider and a `Talker`, like `SceneBuilder.Sherini`, on free ground, looking at the way he comes from. **A person whose model or own clips are not in the project is skipped without an error**, and his quests come only by phone. No stand-ins: a gorilla is not Tiger Bhai.
+3. **The mark:** a gold "!" over the head of whoever has the first open quest that is not done, 0.45 m high, 0.35 m above the head, turning slowly, at most 120 triangles, seen up to 60 m. The same mark as a small sign on the small map, waiting at its edge when it is far, and as a pin on the big map once G78 is there. Hidden while a quest is on.
+4. **Talking:** `TalkBook.Special` returns the conversation `offer_<quest id>` when he has the mark, and `Talker.wants` is true. After the last line the mission card comes (see "The look"). Start: `MarkRead`, then `StartQuest`. Later, walking 5 m away, or getting into a vehicle: the card goes, and he can be asked again. Keys on a PC: Enter and Backspace. In the card, the first goal is `steps[0].words`.
+5. Without a mission, and during a quest, everybody talks as before.
+6. `GuideTest.cs` with test 1.
+Done when: test 1 is all PASS, and pictures at 1600 x 720 show the mark from 5 and 40 m, a conversation, and the card. Branch `chatgpt/guide`, checking task C170.
+
+### G111 | The beginning: learn by playing | from the owner | NEW
+Needs: G110. A small introduction, so that people understand what to do. At most two minutes, nothing to read for long, and SKIP is always there. It uses the first quest that exists ("Boss is back"), so nothing has to be done twice.
+
+It starts by itself when the quest `welcome` is not done and PlayerPrefs `guide_beginning` is 0. Players who have finished it before never see it, but Settings has "Play the beginning". When it starts, Sheru stands at (0, 0.1, 20), looking at the house.
+
+| Step | Hint on a phone | Hint on a PC | Ring | Goes on when |
+|---|---|---|---|---|
+| Title | the words SHERU BHAI, large, 3 s | the same | | the camera has flown 6 s from high above the gate to its place behind him, or any touch or key |
+| Look | Drag on the right side to look around | Hold the right mouse button to look around | | the camera has turned 60 degrees in all |
+| Walk | Push the stick. Sherini is waiting at the door | Walk with W A S D. Sherini is waiting at the door | stick | he is within 2.6 m of her |
+| Talk | Tap TALK | Press T | `talk` | conversation `intro_home` was heard, then quest `welcome` starts |
+| Run | Hold RUN to get there faster | Hold SHIFT to run | `run` | he has run 2 s, or reached the gate |
+| Roar | Now roar! | Press R to roar | `boost` | the quest goes on |
+| Ride | Your bike is at the steps. Tap the button beside it | Stand beside your bike and press F | `door` | he sits in any vehicle, or the quest is finished on foot |
+| Drive | Hold GO, and steer with the arrows | W to go, A and D to steer | `gas`, then `left` and `right` | he has driven 40 m |
+| Stop | Hold STOP to brake | S to brake | `brake` | he has braked once, or the quest is finished |
+| Phone | New missions come on your phone. A gold ! is somebody who needs you | the same, and "TAB opens it" | `phone` | the phone was opened, or 10 s |
+
+- Nothing is locked. If he does something else first, the step waits, and the hint goes away after 12 s and comes back after 20 s. A step he has already done by himself is skipped.
+- The title flight turns `game.follow` off, moves the camera, and turns it on again with `Snap()` in every case, also when he skips, opens the phone or the scene is left. It never flies through the house or a palm.
+- If Sherini is not in the scene, Look goes straight to the quest, and Walk and Talk are left out.
+- While walking to Sherini and to the bike, a light like the one of the quests stands there. Use the material `game.world.sparkMaterial`.
+- If he falls into the water, fights or leaves the quest: the beginning ends quietly and counts as done. After SKIP: done, all of it goes away, the quest stays as it is.
+Done when: test 2 is all PASS, a video of the whole beginning at phone size (1600 x 720) and one on a PC are in `Art/UI/review`, and nothing covers a button. Branch `chatgpt/guide`, checking task C171.
+
+### G112 | Tips at the right moment | from the owner | NEW
+Needs: G111. What the beginning leaves out is explained when it is needed for the first time, with the same hint box and ring, for 6 seconds, and without stopping the game.
+
+| Tip | When, for the first time | Phone (PC keys in the same way) |
+|---|---|---|
+| fight | `player.Fight.Target` is there | PUNCH again and again for a combo. Hold BLOCK when he swings |
+| dizzy | he lost a fight | Block and dodge. Health comes back by itself |
+| swim | in the water | UP and DOWN to swim. The yellow line is your air |
+| car | first time in a car | BOOST makes you faster. HOLD makes you slide |
+| wheelie | on the bike, faster than 8 m/s, after 20 s | Hold UP for a wheelie |
+| damage | `Condition` under 0.6 | Your vehicle is damaged. Repair it in the garage, or with the Garage app |
+| door | a `NearDoor` | Tap the button to open the door |
+| map | the first time a goal is over 300 m away | The gold line shows the way. Open the map to choose your own place |
+| photo | 10 minutes of play | Take photos with the Camera app on your phone |
+| cheats | 15 minutes of play | Try numbers in the Dialer. They all begin with 74378 |
+| stars | `Wanted.Now.Stars` is over 0 (only when that file is there) | The police are after you. Get out of their sight until the stars go out |
+| sit | near a seat (only when Scripts/Rest is there) | Sit down here |
+
+One tip at a time and at least 40 s apart, except fight, swim and stars, which come at once. Never during the beginning, a race, a clock, a conversation or a dance. Each is saved in PlayerPrefs and comes once, and "Play the beginning" makes them new. The list is `Resources/Guide/tips.json` for words and icons, and the conditions are in code.
+**What now?** If no quest and no goal is on for 90 s, he stands or walks, and an open mission is there: once in each game "<name> has a mission for you", with the mark of G110 pulsing on the small map for 6 s. If that person is not in the scene: "You have a new message", and the ring at the phone.
+Done when: test 3 is all PASS and there is a picture of each tip. Branch `chatgpt/guide`, checking task C172.
+
+### G113 | The way on both maps | from the owner | NEW
+Needs: G70 and G78. The owner wants a waypoint system. He sets a place on the big map, or a quest has a goal, and a line shows the way along the roads.
+1. `RoadWay.cs`: the way from Sheru to `Hud.Now.Heading`, as in "The way" in Docs/guide.md. It has the points, the length that is left, and the turns: at which point, left, right or straight on, the name of the next road, and at Lion Circle which exit. A turn counts when the direction changes by more than 35 degrees, or when the road has another name and there is a choice.
+2. `WayLine.cs`, small map: one element in `Hud.Now.MapSheet`, drawn with `generateVisualContent` and `painter2D`. Gold #FFC533, 10 px on the screen at every `MapScale`, with a dark edge of 2 px on each side, round corners, below the arrow and the signs. The part behind him disappears. Draw it again only when the way changes, every 10 m, or when `MapScale` has changed by 10 percent.
+3. Big map: the same line in `BigMap.Sheet`, 8 px at every zoom. It is there at once when he taps a place, with the length in km and the time, such as "2.4 km, 3 min". The time comes from the speed of the roads.
+4. The goal has a flag on both maps in place of the plain dot of a place he chose himself. The quest's goal stays a gold mark.
+5. `Resources/Guide/estate.json` for the ways on the estate.
+Done when: tests 4 and 5 are all PASS, and there are pictures of both maps with a way from the villa to Lion Circle, to the harbour, over the flyover, over Lighthouse Bridge and up Temple Hill. Branch `chatgpt/guide-way`, checking task C173.
+
+### G114 | The way on the road, and turn signs | from the owner | NEW
+Needs: G113.
+1. **Arrows on the road:** gold chevrons, 1.1 m wide, 3 m apart, 0.05 m above the road, from 8 m to 90 m in front of him (45 m on foot, 60 m on Low). They follow curves, slopes and bridges and flow gently forward at 4 m/s. They fade in and out over 10 m at both ends, and are at most 60 percent solid. One mesh with fixed buffers that are filled again, at most 400 triangles, no shadow, no collider. Material: a copy of `sparkMaterial` made in GuidePart. They do not flicker against the lane markings and do not shine through hills, cars and people. On the estate they lie on the drive.
+2. **Place he chose himself:** a slim light like the one of the quests, with a small label over it that shows the metres, seen from 400 m. A quest has its own light already, so do not make a second one.
+3. **Turn sign:** a strip inside the lower edge of the small map (`MapSheet.parent.parent`), 46 px high: an arrow, the metres and the next road, such as "120 m  Marina Street". It comes 250 m before a turn while driving and 60 m on foot, and grows for a moment at 60 m. Without a turn it shows the metres to the goal. It does not cover the sign N or the road name of G78.
+4. New icons in `Art/Icons/solid`, G35 style, 256 x 256: `hud_way_left`, `hud_way_right`, `hud_way_straight`, `hud_way_circle`, `hud_way_uturn`, `hud_flag`, `hud_mission`. Ask Claude in C174 to copy them, and show words until then.
+5. Settings are Claude's file. Read PlayerPrefs `way_line` (1 is on), and Claude adds the switch.
+Done when: videos from the bike and the car over three ways at normal speed, by day, at night and in the rain. The road ahead can still be seen well, and somebody who does not know the city finds Lion Circle without opening the map. Branch `chatgpt/guide-way`, checking task C174.
+
+### G115 | Everything together | from the owner | NEW
+Needs: G112 and G114. Run all tests with the city, people, police and bodyguards that are there by then. Then let the game start as on a new phone and play the first 30 minutes yourself, at 1600 x 720 and with the touch buttons. Write down every moment when you did not know what to do, had two hints at once, or could not see something because of a hint, and repair it. Give the triangles, the draw calls, the milliseconds and the memory of the guide code on High and on Low. Branch `chatgpt/guide`, checking task C175.
 
 ### G80 | People walk beside the road | from the owner | NEW
 Needs: G70 (roads and `CityMap`). Everything about the road plan is in `Docs/city/README.md`.
