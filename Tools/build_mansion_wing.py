@@ -462,14 +462,20 @@ turned(r, f, [(1.42, .34), (1.5, .42), (1.5, .58), (1.4, .68), (0, .7)], "cloth"
 r.at, r.tint = f, ROSE
 n = 20
 arc = [(1.53 * math.cos(math.pi + math.pi * i / n), 1.53 * math.sin(math.pi + math.pi * i / n)) for i in range(n + 1)]
+drape = [(1.02, .3), (1.025, .6), (.99, .69), (.92, .725), (0, .735)]        # blanket falling over the round edge
 for (a, b), (c, e) in zip(arc, arc[1:]):
-    r.poly([(a, b, U + .36), (c, e, U + .36), (c * .96, e * .96, U + .69), (a * .96, b * .96, U + .69)], "cloth")
-r.poly([(a * .96, b * .96, U + .715) for a, b in arc], "cloth")
+    for (k0, h0), (k1, h1) in zip(drape, drape[1:]):
+        p = [(a * k0, b * k0, U + h0), (c * k0, e * k0, U + h0), (c * k1, e * k1, U + h1), (a * k1, b * k1, U + h1)]
+        r.poly(p if k1 else p[:3], "cloth")
 r.tint = WHITE
 f = place(bx, by, U)
-for i, t in enumerate((IVORY, PINK, ROSE, IVORY)):
-    r.at, r.tint = f, t
-    r.puff(-1.05 + .53 * i, .55 + .1 * (i in (1, 2)), .7, -.55 + .53 * i, .85 + .1 * (i in (1, 2)), 1.12, "cloth", .08, .04)
+r.at, r.tint = f, SAND
+r.box(-1.5, -.06, .7, 1.5, .02, .75, "cloth", .015, "b")
+for row, (d, tilt, size, high, t) in enumerate(((.86, .16, .46, .5, IVORY), (.62, .3, .4, .42, PINK), (.42, .42, .25, .32, ROSE))):
+    for s in (-1, 1):
+        r.at, r.tint = (lambda u, k, z, d=d, tilt=tilt: f(u, d + k + (z - .7) * tilt, z)), t
+        r.puff(s * (size + .03) - size, -.09, .69, s * (size + .03) + size, .09, .69 + high, "cloth", .09, .045)
+r.tint = WHITE
 for i in range(9):                                         # tall shell headboard
     a0_, a1_ = math.pi * i / 9, math.pi * (i + 1) / 9
     r.at, r.tint = f, ROSE if i % 2 else PINK
@@ -484,6 +490,9 @@ block(f, -1.45, -1.3, 0, 1.45, 1.7, .72), spot("sherini_bed", "sleep", bx, by - 
 for s in (-1, 1):
     n_ = place(bx + s * 1.755, R1 - .35, U)
     r.cabinet(n_, -.32, -.25, 0, .32, .3, .6, 1, "paint", "marble", IVORY, 2), r.table_lamp(n_, .6, 1.05, 12)
+r.tint = PINK                                              # soft channelled wall behind the dressing table
+r.slats(east, 2.9, 6.3, U + .115, C2 - .26, "cloth", .17)
+r.tint = WHITE
 q = 4.6                                                    # dressing table with a mirror and round bulbs
 r.cabinet(east, q - 1., -.5, U, q + 1., 0, U + .78, 3, "paint", "marble", PINK, 3)
 r.at = east

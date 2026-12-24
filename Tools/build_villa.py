@@ -328,7 +328,7 @@ if LOD < 2:
         solid(x0, 16.5, G, x1, 17.2, G + 1)
         if LOD == 0:
             b.palm(s * 5.6, 21.2, G, 1.3, 2.)
-solid(-1.9, 18, G, 1.9, 20, G + .4)
+solid(-6.9, 16, 0, 6.9, 22, G), solid(-1.9, 18, G, 1.9, 20, G + .4)
 if LOD == 0:                                               # courtyard wall: the lion on black marble, wood on both sides, benches
     b.at = back(16)
     b.box(-2.3, -.12, G, 2.3, 0, C2 - .3, "marble", .02, "kb"), b.panel(-2.1, G + .35, 2.1, C2 - .5, "gold", .05, .15)
