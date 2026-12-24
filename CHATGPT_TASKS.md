@@ -564,7 +564,7 @@ The owner, 2026-12-24: "add npcs, they are walking beside the road. When we hit 
 - Push after each task. Set it to CHECK and set the matching task C80 to C88 to NEW, with what you tested, what is not tested, pictures in `Docs/Art/street`, and the report of the test. Go on with the next task without waiting. FIX goes first.
 
 ### G80 | People walk beside the road | from the owner | NEW
-Needs: the first city step (roads and `CityMap`, in G70 to G79).
+Needs: G70 (roads and `CityMap`). Everything about the road plan is in `Docs/city/README.md`.
 1. `Editor/Street/StreetPart.cs`: a `MapPart`. `Build` does nothing. `Connect(game)` puts one object "Street" at the top of the scene, not under the map, because everything under the map stands still. It has the `Street` component with the prefabs and the lines. Save your prefabs in `Assets/Made/street_*.prefab`, and copy `../Dialogue/Telugu/street_lines.csv` to `Assets/Made/street_lines.txt` as a TextAsset.
 2. Every person has the root component `Walker`, which is an `ICanBeHit`, and one capsule collider set to **trigger** on layer 2. Then a car drives through him instead of stopping as at a wall, and a punch still finds him.
 3. Stand-in for a person: `Character("gorilla_bodyguard", ...)`, coloured with `_Tint` like `Fighter.Tint` in six calm colours, so nobody takes him for a guard, and with a height from 0.92 to 1. Give his `ClipPlayer` only the clips he needs (idle, idle_look_around, walk, run, phone_use, phone_call, dizzy_sit, get_up, dodge, hit_heavy), because each clip costs time. Remove `Face`.
@@ -583,7 +583,7 @@ Done when: test 2 is all PASS at every speed, and it looks funny and never cruel
 
 ### G82 | Traffic | from the owner | NEW
 Needs: G81.
-1. `TrafficCar.cs` follows the lanes on the left, keeps the speed limit, slows for corners, stops for people on a crossing, for Sheru, for a car in front and at signals and stop signs if `CityMap` has them, and turns its wheels.
+1. `TrafficCar.cs` follows the lanes on the left, keeps the speed limit, slows for corners, stops for people on a crossing, for Sheru, for a car in front and at junctions of kind `signal` and `stop`, gives way at `merge` and `roundabout`, and turns its wheels. Ask `CityLights.Green(int junction, int road)` for the lights. It comes in G72. Until then use a timer of your own behind one method, so it is swapped in one line.
 2. Stand-ins: `car_white_gold`, medium and far versions only, in five plain paints (never gold, that is Sheru's). Every new car the owner brings joins by adding its name to one list.
 3. More than 60 m away it moves along the lane without physics. Closer it is a normal body of 1200 kg that steers along the lane, so ramming pushes it away. After a crash it stands for 4 seconds, honks, and drives on or goes away out of sight.
 4. Nobody can get into it: it is not a `Vehicle`.

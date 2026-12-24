@@ -31,7 +31,7 @@ Rules for the code:
 - Every MonoBehaviour that the scene builder puts on an object has its own file with the same name, or the built game crashes at the start.
 - Nothing in `Game.Awake` or your own `Awake` may use what `Player.Awake` makes. Use `Start`.
 - Pools only. After the first 10 seconds nothing is created or destroyed, and nothing allocates memory each frame (no LINQ, no new lists, no string building in `Update`).
-- Roads, lanes and pavements come only from `CityMap` (made in the first city step): `Length`, `Lane`, `Nearest`, `Exits`, `Route`, `WalkLength`, `Walk`. Never write road positions into the code.
+- Roads, lanes and pavements come only from `CityMap` (made in G70): `Length`, `Lane`, `Nearest`, `Exits`, `Route`, `WalkLength`, `Walk`. Never write road positions into the code.
 - Everything on layer 2, like the player and his vehicles. Look for walls and ground with the mask `~(1 << 2)` and `QueryTriggerInteraction.Ignore`.
 - Time comes from `Time.deltaTime`, so slow motion and the pause work by themselves.
 
@@ -53,7 +53,7 @@ Read the level with `QualitySettings.GetQualityLevel()` (0, 1, 2) and follow it 
 
 ## People
 
-They appear between 25 and 90 m from the player, never where the camera can see them closer than 60 m, and go away beyond 110 m. Some districts are busier: multiply by the district kind (market 1.5, beach 1.2, homes 0.8, hills 0.2).
+They appear between 25 and 90 m from the player, never where the camera can see them closer than 60 m, and go away beyond 110 m. Some districts are busier. A walk names its district, and the `blocks` of that district have a kind: bazaar 1.5, beach 1.2, towers and offices 1, homes and harbour 0.7, village 0.5, hill 0.2. The table above stays the most.
 
 They keep to the left half of the pavement with a small offset of their own, walk 1.1 to 1.5 m/s and turn smoothly. At a corner they go on, or take a crossing if no car is nearer than 20 m or 3 seconds. Now and then one stops for 3 to 8 seconds, looks around, looks at a phone or talks with another one who stops too. Two people never stand in each other, and nobody walks through Sheru: they step around him.
 
@@ -107,7 +107,7 @@ Sheru runs 4.9 m/s, so at first he can outrun an officer.
 - On foot: an officer stays within 1.4 m for 1 second.
 - In a vehicle: it is slower than 1.5 m/s for 2.5 seconds with an officer or police car within 6 m.
 - A ring around the stars fills up while this happens and runs back when he gets loose. He can always still break free before it is full.
-- Then: controls off, the officer puts a hand on his shoulder and says a line, the screen goes dark for 0.4 s, and Sheru stands at the nearest entry of `stations` in city.json. Without one he stands outside his gate at (0, 0, 74). His vehicle stands beside him. Health is full, stars are gone.
+- Then: controls off, the officer puts a hand on his shoulder and says a line, the screen goes dark for 0.4 s, and Sheru stands at the nearest entry of `stations` in city.json, on the real floor (the file has the road height, and the pavement is 0.15 m higher). Without one he stands outside his gate at (0, 0, 74). His vehicle stands beside him. Health is full, stars are gone.
 - The fine is 50 coins for each star, but never more than a quarter of his coins. The words on the screen: "Caught! Fine: 100 coins".
 - If a quest is on, he keeps the quest and stays where he is. Only the stars go, and the fine is paid.
 - No waiting time, no lost vehicle, no lost progress.
