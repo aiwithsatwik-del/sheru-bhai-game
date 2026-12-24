@@ -23,6 +23,13 @@ GRAPHITE, SMOKE, BONE, TIGER, HAZARD = (.045, .047, .055), (.2, .205, .22), (.8,
 SILVER, IRON, TYRE = (.75, .76, .78), (.25, .26, .28), (.02, .02, .022)
 
 
+def front(x0=0, y0=0):
+    """Like front() in building.py, and block() can use it too."""
+    f = building.front(x0, y0)
+    f.info = (x0, y0, 0, 0)
+    return f
+
+
 def box(r, at, u0, d0, z0, u1, d1, z1, mat, tint=WHITE, soft=.0, skip=""):
     r.at, r.tint = at, tint
     r.box(min(u0, u1), min(d0, d1), min(z0, z1), max(u0, u1), max(d0, d1), max(z0, z1), mat, soft, skip)

@@ -473,7 +473,7 @@ for level in (0, 1, 2):
     building.LOD = level
     p = Part("out")
     f = front()
-    soft = .015 if level == 0 else 0
+    soft = 0
     WALL = (.93, .8, .6)
     hs = sorted([DOOR, *WINS, KWIN])
     arched(p, f, -W, F - .3, W, T, hs, WALL, .14)

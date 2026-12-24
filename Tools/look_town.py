@@ -47,6 +47,23 @@ VIEWS = {  # camera, looks at, lens, shutters open, night
         "kitchen": ((4.8, .75, 1.95), (7.4, 8.5, 1.3), 17, True, False),
         "kitchen2": ((7.8, 10.2, 2.), (4.4, 2.6, 1.2), 17, True, False),
     },
+    "house": {
+        "front": ((-8, -16, 2.3), (.3, 0, 3.9), 24, True, False),
+        "dusk": ((8.5, -15.5, 2.), (-.4, 0, 3.8), 24, True, True),
+        "corner": ((17, -14, 6.5), (1, 2, 3.6), 26, True, False),
+        "veranda": ((6.3, -2.2, 2.05), (-3, -.9, 1.6), 20, True, False),
+        "hall": ((-1.2, .5, 2.1), (.6, 7.5, 2.6), 16, True, False),
+        "landing": ((-1.2, 9.4, 5.45), (.7, 2.5, 3.6), 17, True, False),
+        "living": ((-2.1, .6, 2.1), (-5.2, 7.5, 1.4), 17, True, False),
+        "living2": ((-2.3, 9.3, 2.1), (-5.6, 2.2, 1.4), 17, True, False),
+        "kitchen": ((2.1, .6, 2.1), (5.2, 6.8, 1.4), 17, True, False),
+        "kitchen2": ((2.2, 6.2, 2.0), (5.6, 9.6, 1.5), 19, True, False),
+        "table": ((3.0, 1.2, 1.9), (4.5, 3., 1.25), 24, True, False),
+        "bedroom": ((-2.1, .6, 5.4), (-5.4, 7., 4.6), 17, True, False),
+        "bedroom2": ((-2.4, 7.8, 5.3), (-5.8, 4., 4.6), 18, True, False),
+        "kids": ((2.1, .6, 5.4), (5., 7., 4.5), 17, True, False),
+        "kids2": ((6.4, 7.3, 5.4), (2.4, 3.4, 4.5), 17, True, False),
+    },
 }
 bpy.ops.wm.open_mainfile(filepath=os.path.join(DIR, NAME + ".blend"))
 sc = bpy.context.scene

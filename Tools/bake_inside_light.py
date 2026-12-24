@@ -15,8 +15,8 @@ import math
 import os
 import sys
 
-import bmesh
 import bpy
+import bmesh  # after bpy, or the pip version does not find it
 import numpy as np
 from mathutils import Vector
 
