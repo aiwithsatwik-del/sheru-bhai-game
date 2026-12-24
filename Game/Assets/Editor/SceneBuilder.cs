@@ -1504,6 +1504,7 @@ namespace SheruBhai.EditorTools
             bike.power = strong ? 17 : 13;
             if (strong && File.Exists(SuperBike + "bike_super.json")) Seating(bike, SuperBike + "bike_super.json");
             bike.rideClips = new[] { "bike_ride" };
+            if (strong) bike.riding = "superbike";                    // clips made for it (G51b), once they are there
             var asset = Load(name);
             if (asset != null) Fit((GameObject)PrefabUtility.InstantiatePrefab(asset, visible), name, bike, strong ? SuperBikeMaterial : null);
             else

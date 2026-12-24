@@ -19,6 +19,12 @@ namespace SheruBhai
         }
 
         public Places rider = new Places();
+        /// <summary>First word of the riding clips made for this bike, such as "superbike". Empty: RiderFit poses him alone.</summary>
+        public string riding = "";
+        /// <summary>He is getting on or off. The bike does not listen to him and leans on its stand as far as Stand says, from 0 to 1.</summary>
+        [System.NonSerialized] public bool parked;
+        [System.NonSerialized] public float stand;
+        const float StandLean = 9;
         public Transform visible;            // everything that leans
         public float wheelBase = 1.4f;
         public LayerMask ground = ~0;
@@ -31,6 +37,12 @@ namespace SheruBhai
 
         public float WheelieAngle => wheelie;
         public float LeanAngle => lean;
+        public bool Braking => Brake > 0 && Speed > 3;
+        public bool WantsToGo => Gas > 0;
+        protected override bool Waiting => parked;
+        /// <summary>Where he stands before he gets on and after he got off: left of the bike, next to the seat.</summary>
+        public Vector3 Step => transform.TransformPoint(StepPlace);
+        public static readonly Vector3 StepPlace = new Vector3(-.6f, 0, -.05f);
 
         protected override void Awake()
         {
@@ -85,7 +97,7 @@ namespace SheruBhai
                 float push = 0;
                 if (Gas > 0 && Speed < Top) push = Pull * (1 - Mathf.Clamp01(Speed / Top) * .7f);
                 if (Brake > 0) push = Speed > .8f ? -17 : Speed > -3 ? -4 : 0;
-                if (!Driven) push = -Mathf.Clamp(Speed * 6, -12, 12);
+                if (!Driven || parked) push = -Mathf.Clamp(Speed * 6, -12, 12);
                 else if (Handbrake) push -= Mathf.Clamp(Speed * 3, -9, 9);
                 else if (Gas == 0 && Brake == 0) push -= Mathf.Clamp(Speed, -1, 1) * 1.6f;
                 forward = Vector3.ProjectOnPlane(Quaternion.Euler(0, heading, 0) * Vector3.forward, up).normalized;
@@ -104,12 +116,19 @@ namespace SheruBhai
         void Lean(float dt)
         {
             float want = -steer * Mathf.Clamp01(Mathf.Abs(Speed) / 14) * 38;
-            if (!Driven) want = 9;                    // rests on its stand
+            if (!Driven) want = StandLean;            // rests on its stand
+            if (Driven && parked)
+            {
+                lean = Mathf.MoveTowards(lean, StandLean * stand, 60 * dt);             // his clip lifts it or puts it down
+                wheelie = Mathf.MoveTowards(wheelie, 0, 60 * dt);
+                wheelieSpeed = 0;
+                return;
+            }
             lean = Mathf.Lerp(lean, want, 1 - Mathf.Exp(-7 * dt));
 
             // Wheelie lifts the front, leaning forward lifts the back while braking
             float pull = 0;
-            if (driver != null && GameInput.Wheelie && Speed > 3) pull = Gas > 0 ? 150 : 70;
+            if (driver != null && !parked && GameInput.Wheelie && Speed > 3) pull = Gas > 0 ? 150 : 70;
             if (driver != null && GameInput.LeanForward && Speed > 3 && (Brake > 0 || !Grounded)) pull = -130;
             wheelieSpeed += (pull - wheelie * 3.2f) * dt;
             wheelieSpeed *= Mathf.Exp(-3.5f * dt);

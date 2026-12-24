@@ -20,7 +20,7 @@ The owner, 2026-12-24: animations "very very good", rooms "very very good instea
 ### G36 | The order now | from Claude | NEW
 The owner, 2026-12-24, wants you to build the new features yourself, game code included. Claude writes the tasks, checks your work and makes the builds. This list replaces every older order. A step whose task is not written yet, or is BLOCKED, is skipped until it is there.
 0. **G62** the Coast Cafe, 100 times better, with the parts of **G60** it needs. The owner is unhappy with it: "the chairs are bad". Finish only the clip you are working on now, then do this before everything else. **G47** voices come in between as soon as there are files in Incoming/Voices, but nothing waits for them.
-1. **G54** the estate wall with its broken corners, then **G52** wider legs in Sheru's walk and run, nothing overlapping. Then **G51** the owner's super bike and **G51b** his riding clips for it, which the owner asked for again. Then **G90** surfaces, pictures and rugs, which make every building look less plain.
+1. **G54** the estate wall with its broken corners, then **G52** wider legs in Sheru's walk and run, nothing overlapping. Then **G51** the owner's super bike, **G51b** his riding clips for it and **G56** trying them in the game, which the owner asked for again. Then **G90** surfaces, pictures and rugs, which make every building look less plain.
    After that **G110, G111, G112**: characters who give missions by talking, and the short beginning of the game.
 2. The city: **G70** roads with many routes, then at once **G72**, road surfaces ten times better than today. Then **G71** a thousand simple buildings, **G78** the small and the big map, **G113, G114** the route line to a chosen place, and **G73** skyscrapers.
 3. The rest of **G60**, then **G61** and **G63**: the garage and the neighbour's house, really good. Then the damage on cars, as soon as its task is here, and **G100**: two bodyguards follow Sheru on foot.
@@ -29,7 +29,7 @@ The owner, 2026-12-24, wants you to build the new features yourself, game code i
 6. **G101 to G105** the rest of the bodyguards. Their car uses the same driving code as the police cars, so this comes after the police.
 7. **G95 to G99** sitting and sleeping, then **G106 to G108** the bathroom.
 8. **G53** more fighting styles.
-9. **G25** Chhota Sheru, then **G48** Sherini's animations, then **G49** his.
+9. **G55** Chhota Sheru on the skeleton, then **G48** Sherini's animations, then **G49** his.
 10. The rest of **G46** and G46b, **G45** doors, **G43** bike engine, G50 part B with G40 and G41, G35, G23, G33, and then all others.
 Push each finished part separately, so it reaches the next game build. Before each new step, pull and read this list again.
 
@@ -378,7 +378,7 @@ Good work: she is calm and straight, and nobody will take her for Sheru. Both cl
 4. From now on also run `python Tools/check_overlap.py --rig Art/Rig/sherini_rigged.blend FILE` on her clips. Folded hands and a hand on the heart may touch, up to 1.5 cm.
 
 ### G49 | Chhota Sheru: his own animations | from the owner | BLOCKED
-Needs: G25, then Claude puts him on the skeleton (C48). When `Art/Rig/chhota_sheru_rigged.blend` is there, set this to WORKING. The file names begin with `chhota_`.
+Needs: G55, which is yours too. When `Art/Rig/chhota_sheru_rigged.blend` is there, set this to WORKING. The file names begin with `chhota_`.
 
 Who he is: a lion boy of about seven, 1.15 m tall, big head, short legs. A firecracker who wants to be like his dad. He is never quite still. He starts too early, stops too late and puts his whole body into every feeling. Quick up, small hold, quick down. He leads with his head and his belly. Do not shrink Sheru's clips: a child takes shorter and faster steps, lifts the knees higher and lets the arms fly out. He never fights, so no punches or kicks.
 
@@ -466,7 +466,7 @@ Done when: the counts above are met with no holes, no flipped faces (look with b
 ### G51b | Riding the super bike: Sheru's animations | from the owner | NEW
 The owner, 2026-12-24: animations for this bike, made by you. Do it straight after G51, and push the clips as soon as they are good. The bike stays private, but the clips have no bike in them, so they go into the public repository as always.
 
-**How the game uses them.** Today the riding pose is only a formula in RiderFit.cs. For this bike Claude changes that: your clips give his back, shoulders, head, elbows, knees and mane, and the game mixes them all the time by speed, corner, brake and wheelie. It only pulls hands, feet and seat onto the exact places, also when the bars turn. So make real, clear poses with life in them. Stiff poses would show.
+**How the game uses them.** Today the riding pose is only a formula in RiderFit.cs. For this bike that is changed since 2026-12-24 (RiderFit.cs, written and compiled, not yet run in Unity): your clips give his back, shoulders, head, elbows, knees and mane, and the game mixes them all the time by speed, corner, brake and wheelie. It only pulls hands and feet onto the exact places, also when the bars turn. The seat comes from your clips, so his hips must sit exactly on the saddle. So make real, clear poses with life in them. Stiff poses would show.
 
 **Fixed for every clip**
 - Animate on your finished `bike_super` in the scene, with the places from `bike_super.json`. The clip's origin is the middle of the bike on the ground, and the bike looks to -Y. Export the rig alone.
@@ -486,8 +486,56 @@ The owner, 2026-12-24: animations for this bike, made by you. Do it straight aft
 | `sheru_superbike_brake` | 2 s | yes | Hard braking: arms push against the bars, chest up, hips back, knees squeeze the tank, head stays level. |
 | `sheru_superbike_wheelie` | 2 s | yes | Arms long, chest near the tank, weight back, he looks past the side of the screen, a proud grin in the shoulders. |
 
+**So that nothing jumps in the game**
+- Frame 0 of get_on is frame 0 of `sheru_idle`, standing 0.60 m left of the middle of the bike and 0.05 m behind it (Blender x +0.60, y +0.05), looking the way the bike looks. The game walks him to that place first. get_off ends in the same pose at the same place.
+- `up N` in get_on: from that frame the bike comes up from 9 degrees to 0 in 10 frames, slow at both ends. `stand N` in get_off: from that frame it goes from 0 to 9 degrees in the same way. Animate the bike like that in your scene, so his hands and seat stay on it.
+- Write events with a space and the frame, all in the one events cell, without commas: `hands 12 seat 34 up 38`.
+- In the lean clips keep the head in line with the body. The game levels it (by 60 percent of the lean).
+- In idle and start the game leaves his left hand and both feet alone, and in get_on and get_off it touches nothing at all. There the clip must fit the bike by itself.
+
 Compare with film of real riders on sports bikes. He is 2 m tall and heavy, so he fills the bike, and the clips must show that. Look at every frame from the game camera (behind, a little above) and from both sides.
 Done when: the first and last frames match as the table says, loops close to 0 mm, `python Tools/check_overlap.py` was run on every clip, clips.csv has the events, there is a review video with the bike in it in `Art/Private/bike_super/`, and a checking task for Claude is in CLAUDE_TASKS.md. Push `get_on`, `ride`, `lean_left` and `lean_right` first. If something is missing, the game uses the old riding pose.
+
+### G56 | Try the super bike's riding in Unity and finish it | from the owner | BLOCKED
+Needs: G51 and G51b. The owner wants all work done by you, so testing and tuning is yours too. Claude only checks the result.
+The code is written and compiles, but has never run in Unity and never seen a real clip. Without the clips or the bike, everything stays as before. You may change RiderFit.cs, Bike.cs, the bike parts of Player.cs (StartClimbing, WalkToBike, SitDown, GetOn, GetOff, StepOut), `ClipPlayer.Blend`, and `Seating` and `BikePrefab` in SceneBuilder.cs. Branch `chatgpt/superbike`.
+
+**How it works**
+- `Bike.riding = "superbike"` (set in SceneBuilder.BikePrefab) is the first word of the clip names. With `superbike_ride` in the list, RiderFit goes into its own mode with three phases: GetOn, Ride, GetOff.
+- E near the bike: Player.WalkToBike takes him around the front or tail to `Bike.Step` on the left. After 4.5 s without getting there he hops on as on the other bike. Moving or E stops it.
+- GetOn and GetOff: `Bike.parked` is on, so the bike ignores gas, brake and bars, and `Bike.stand` (0 to 1) leans it. The moments come from clips.csv. Holding the gas makes him get on 1.5 times as fast.
+- GetOff first waits until the bike rolls slower than 0.5 m/s. If something stands on the left, he gets off in the old way.
+- Ride: idle below 0.5 m/s, then start, then ClipPlayer.Blend mixes the six loops. Order of importance: wheelie, brake, lean, tuck, ride.
+
+**Look at, with pictures or a video from the chase camera**
+1. Getting on from all four sides of the bike, and with a wall on its left. No jump between walking, get_on, idle, get_off and idle on foot.
+2. Hands on the grips at full lock, feet on the pegs, seat on the saddle. If wrists or ankles are off, correct the steps from grip to wrist and from peg to ankle in SceneBuilder.Seating: they are estimates.
+3. Fast left and right corners, brake in a corner, wheelie, tuck at top speed: no shaking, no elbow or knee that flips over, head level.
+4. Stop and go again and again within a second: start must not play twice in a row without reason.
+5. The normal sports bike, cars, falling off, getting off on a slope, the phone and a fight near the bike work as before.
+Done when: all five are good, with the video in Art/Private/bike_super (the bike never goes into the public repository). Then set C51 to CHECK.
+
+### G55 | Chhota Sheru on the skeleton | from the owner | NEW
+This was Claude's task C48. The owner wants all work done by you. Sherini went the same way and works, so copy her.
+
+**Steps** (`pip install bpy numpy scipy`, in Blender's Python or plain Python)
+1. Joints: copy `Tools/sherini/joints.py` to `Tools/chhota/joints.py`. It finds sleeve, leg, shoe, palm and fingers as separate shells by their height. All heights in it are for a woman of 1.89 m, so measure his: hips, knees, elbows, neck. Name in the file: `chhota_sheru`. Compare the result with `Art/Rig/sherini_joints.json`. Metres, Y up, facing +Z, his left is +X.
+2. In the joints file: `extra_bones` Tail1 to Tail4 as Sherini has them, plus `Pendant` as in `sheru_joints.json`. In `attach`, chain to UpperChest, pendant to Pendant. `skirt` only if his jacket hangs over the thighs. Then `floor` must lie below the hem and above the trouser ends.
+3. Medium and far versions: `node Tools/lods.mjs IN.glb OUT_DIR 6000 2100`. Do not use Blender's Decimate: it tears the UVs.
+4. `python Tools/rig_biped.py Art/Rig/chhota_sheru_joints.json Art/Rig LOD0.glb LOD1.glb LOD2.glb` writes `chhota_sheru_rigged.blend`, `.fbx` and `.glb`.
+5. Put his hip height into the `chhota` part of `Tools/check_walk.py`, a "Chhota Sheru" part into `Art/Rig/README.md`, and a picture `Art/Rig/chhota_sheru_pose_test.png`.
+
+**Traps**
+- Elbows and knees need a small natural bend in the rest pose, elbows back and knees forward. A straight limb bends the wrong way.
+- The fingers must be separate shells rooted in the palm. If two are swapped, a fist looks broken: look at the order thumb to little finger on both hands.
+- Without `floor`, the skirt rule caught Sherini's trousers and pulled them off her shoes.
+- `rig_biped.py` writes files without a face. The face comes afterwards from `Tools/face/face.py`, and must be run again after every new rigging. That is C36b and not part of this task.
+- Blender's `mesh.validate()` can silently drop faces. Count triangles before and after.
+- An FBX clip opened in Blender takes its frame 0 as rest pose. Compare with the rest pose of the rigged .blend.
+- Never rename a bone: Unity finds them by the Humanoid names. Only the four tail bones and Pendant are extra.
+
+**Test and look at every picture:** four poses of Sheru's walk and four of his run, a fist, an arm straight up, a bent elbow, a crouch, one thigh lifted 85 degrees, the head turned 30 degrees, the tail in an S. Front, side and back. No sleeve, hem or trouser end comes loose, cheeks and neck stay whole, chain and pendant do not sink into the chest. Export one test clip with `Tools/export_clip.py`: bake error under 0.1 mm.
+Done when: all that is good and the counts are at most 18,000 / 7,200 / 2,160. Set C48 to CHECK and go on with G49.
 
 ### G60 to G63 | Garage, café and neighbour's house: really, really good | from the owner | NEW
 The owner, 2026-12-24, about these three buildings: "make it good, like really really good", and "some part looks plain". Then: give it to ChatGPT. So you do the upgrade now, and Claude checks it, bakes the light and puts it in the game.
@@ -1434,7 +1482,7 @@ Now needed for his animations (G49), so it comes right after G24b.
 2. Who: Sheru and Sherini's cheeky son, a white lion cub of about seven. 1.15 m tall to the top of the head, big head (about a quarter of his height), short legs, round belly, large amber eyes, small fluffy cream mane tuft. Cream jacket with gold embroidery over a white t-shirt, thin gold chain with a lion pendant, cream trousers, white sneakers, a thin tail with a cream tip.
 3. Model: at most 18,000 / 7,200 / 2,160 triangles. Real hands with five separate fingers that grow out of the palm, trousers with folds and hems over the sneakers, sleeves that flow into the shoulders. These were the weak places on Sherini. Tail, pendant and chain are separate objects. Three rings of edges at every elbow, knee, finger and shoulder. Head rules for talking: the note above and "Character rules" in Docs/gpt-brief.md.
 4. UVs by Docs/uv-guide.md, one 1024 texture set, and an empty square of 90 x 90 pixels for the inside of the mouth.
-Done when: he looks like a child and not like a small adult, from all sides. Save as `Art/Models/chhota_sheru.blend` and `.glb`, textures in Art/Textures/chhota_sheru, and add a checking task for Claude. Then Claude puts him on the skeleton.
+Done when: he looks like a child and not like a small adult, from all sides. Save as `Art/Models/chhota_sheru.blend` and `.glb`, textures in Art/Textures/chhota_sheru, and add a checking task for Claude. Then he goes on the skeleton (G55).
 ### G26 | Riding, driving, phone and fight animations | from Claude | NEW
 Place: keep the origin the way you did it in bike_ride and car_drive: under the middle of his hips, facing the way the vehicle drives. The game puts that point 0.19 m behind the middle of the bike, and at x -0.41, y 0.06 in the car. All other bike and car clips use the same places. Measured from the middle of the bike: On the bike his hips are at (0, 0.27, 0.93), feet near (0.215 left and right, 0.26, 0.50) and hands near (0.36 left and right, -0.37, 0.99) in Blender metres. Picture: Art/Rig/bike_ride_fit.png. In the car he sits on the right side.
 Needs: G21. Clips: bike_get_on, bike_ride, bike_lean_left, bike_lean_right, bike_wheelie, bike_stoppie, bike_get_off, bike_fall_funny, car_get_in, car_drive, car_get_out, phone_take_out, phone_use, phone_call, phone_put_away, punch_1, punch_2, punch_3, kick_1, kick_2, block, dodge, throw, lion_roar, finisher, hit_light, hit_heavy, dizzy_sit, get_up, handshake

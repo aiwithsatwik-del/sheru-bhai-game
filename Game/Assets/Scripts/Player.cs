@@ -33,6 +33,7 @@ namespace SheruBhai
         SwingDoor usedDoor, otherDoor, pushedDoor;
         float doorUntil, pushedUntil;
         Car boarding, closing;                          // the car he walks to, and the one whose door he is shutting from outside
+        Bike climbing;                                  // the bike he walks to
         readonly System.Collections.Generic.List<Vector3> path = new System.Collections.Generic.List<Vector3>();
         float boardClock, leaveClock = -1;
 
@@ -103,7 +104,7 @@ namespace SheruBhai
         HandHold.Item InHand()
         {
             if (Resting) return PhoneOut ? HandHold.Item.Phone : HandHold.Item.None;
-            if (Swim.InWater || vehicle != null || boarding != null || closing != null || Time.time < doorUntil || Time.time < pushedUntil || Fight.Target != null || Fight.Busy || Fight.Blocking || Time.time < actionUntil) return HandHold.Item.None;
+            if (Swim.InWater || vehicle != null || boarding != null || climbing != null || closing != null || Time.time < doorUntil || Time.time < pushedUntil || Fight.Target != null || Fight.Busy || Fight.Blocking || Time.time < actionUntil) return HandHold.Item.None;
             if (PhoneOut) return HandHold.Item.Phone;          // the game stands still now, and then he never counts as on the ground
             return !body.isGrounded ? HandHold.Item.None : Nearby != null && pace < 3 ? HandHold.Item.Keys : HandHold.Item.None;
         }
@@ -116,6 +117,7 @@ namespace SheruBhai
             {
                 SitDown();
                 CarDoor();
+                if (rider != null && rider.IsOff) StepOut();
                 if (vehicle == null) return;
                 if (GameInput.TakeUse()) GetOff();
                 GameInput.TakeJump();
@@ -130,11 +132,12 @@ namespace SheruBhai
                 }
                 return;
             }
-            if (boarding != null)
+            if (boarding != null || climbing != null)
             {
                 Nearby = null;
                 NearDoor = null;
-                Board();
+                if (boarding != null) Board();
+                else WalkToBike();
                 return;
             }
             if (Swim.Tick(velocity.y, body.enabled && body.isGrounded))
@@ -163,6 +166,11 @@ namespace SheruBhai
                 if (Nearby is Car c && c.door != null && !c.hidesDriver && Size < 1.25f && body.isGrounded)
                 {
                     StartBoarding(c);
+                    return;
+                }
+                if (Nearby is Bike b && rider != null && rider.ClimbsOn(b) && Size < 1.25f && body.isGrounded)
+                {
+                    StartClimbing(b);
                     return;
                 }
                 if (Nearby != null)
@@ -339,18 +347,85 @@ namespace SheruBhai
         {
             if (boarding != null) boarding.MoveDoor(0);
             boarding = null;
+            climbing = null;
         }
 
-        void Board()
+        /// <summary>He goes to the left side of the bike and stands next to the seat, where the clip of getting on begins.</summary>
+        void StartClimbing(Bike b)
+        {
+            climbing = b;
+            closing = null;
+            boardClock = 0;
+            path.Clear();
+            var here = b.transform.InverseTransformPoint(transform.position);
+            if (here.x < -.4f) return;
+            float end = here.z >= 0 ? 1.55f : -1.55f;
+            if (Mathf.Abs(here.z) < 1.3f) path.Add(new Vector3(Mathf.Max(here.x, .8f), 0, end));
+            path.Add(new Vector3(-.75f, 0, end));
+        }
+
+        void WalkToBike()
+        {
+            var b = climbing;
+            IgnoreActions();
+            if (b.Driven || GameInput.TakeUse() || GameInput.Move.magnitude > .5f && boardClock > .3f || Fight.Target != null)
+            {
+                climbing = null;
+                return;
+            }
+            boardClock += Time.deltaTime;
+            var way = (path.Count > 0 ? b.transform.TransformPoint(path[0]) : b.Step) - transform.position;
+            way.y = 0;
+            if (path.Count > 0 && way.magnitude < .35f)
+            {
+                path.RemoveAt(0);
+                return;
+            }
+            if (boardClock > 4.5f)                              // something stands in the way
+            {
+                climbing = null;
+                GetOn(b);
+                return;
+            }
+            if (path.Count > 0 || way.magnitude > .15f)
+            {
+                StepTowards(way, path.Count > 0);
+                return;
+            }
+            speed = pace = 0;
+            var face = Quaternion.Euler(0, b.transform.eulerAngles.y, 0);
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, face, 420 * Time.deltaTime);
+            clips.Play(.12f, "idle", "breathing");
+            if (Quaternion.Angle(transform.rotation, face) > 3) return;
+            climbing = null;
+            GetOn(b, true);
+        }
+
+        void StepTowards(Vector3 way, bool far)
         {
             float dt = Time.deltaTime;
-            var c = boarding;
+            speed = Mathf.MoveTowards(speed, far ? 3.4f : Mathf.Clamp(way.magnitude * 4, .9f, 3), 11 * dt);
+            transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(way), 1 - Mathf.Exp(-12 * dt));
+            body.Move(Vector3.ClampMagnitude(way.normalized * speed * dt, way.magnitude) + Vector3.down * 4 * dt);
+            pace = speed;
+            clips.Move(pace / Size, .14f);
+        }
+
+        static void IgnoreActions()
+        {
             GameInput.TakeJump();
             GameInput.TakePunch();
             GameInput.TakeKick();
             GameInput.TakeDodge();
             GameInput.TakeDance();
             GameInput.TakeRoar();
+        }
+
+        void Board()
+        {
+            float dt = Time.deltaTime;
+            var c = boarding;
+            IgnoreActions();
             if (GameInput.TakeUse() || GameInput.Move.magnitude > .5f && boardClock > .3f && c.DoorOpen <= 0 || Fight.Target != null)
             {
                 StopBoarding();
@@ -374,11 +449,7 @@ namespace SheruBhai
                     GetOn(c);
                     return;
                 }
-                speed = Mathf.MoveTowards(speed, path.Count > 0 ? 3.4f : Mathf.Clamp(way.magnitude * 4, .9f, 3), 11 * dt);
-                transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(way), 1 - Mathf.Exp(-12 * dt));
-                body.Move(Vector3.ClampMagnitude(way.normalized * speed * dt, way.magnitude) + Vector3.down * 4 * dt);
-                pace = speed;
-                clips.Move(pace / Size, .14f);
+                StepTowards(way, path.Count > 0);
                 return;
             }
             // At the door: his right hand takes the handle and the door comes with it
@@ -478,15 +549,23 @@ namespace SheruBhai
         /// <summary>A short hop from where he stood to the seat.</summary>
         void SitDown()
         {
-            if (seated >= 1) return;
+            bool own = rider != null && rider.OwnClips;                             // then the clip knows his place on the bike
+            if (seated >= 1 && !own) return;
             seated = Mathf.Min(1, seated + Time.deltaTime / .35f);
             float t = Mathf.SmoothStep(0, 1, seated);
-            float hop = vehicle is Car c && c.DoorOpen > 0 ? .04f : .3f;             // through an open door he slides in
-            transform.localPosition = Vector3.Lerp(seatedFrom, Vector3.zero, t) + Vector3.up * Mathf.Sin(t * Mathf.PI) * hop;
-            transform.localRotation = Quaternion.Slerp(turnedFrom, Quaternion.identity, t);
+            float hop = own && rider.GettingOn ? 0 : vehicle is Car c && c.DoorOpen > 0 ? .04f : .3f;             // through an open door he slides in
+            var place = Vector3.zero;
+            var turned = Quaternion.identity;
+            if (own)
+            {
+                place = transform.parent.InverseTransformPoint(rider.Root.position);
+                turned = Quaternion.Inverse(transform.parent.rotation) * rider.Root.rotation;
+            }
+            transform.localPosition = Vector3.Lerp(seatedFrom, place, t) + Vector3.up * Mathf.Sin(t * Mathf.PI) * hop;
+            transform.localRotation = Quaternion.Slerp(turnedFrom, turned, t);
         }
 
-        void GetOn(Vehicle v)
+        void GetOn(Vehicle v, bool climb = false)
         {
             vehicle = v;
             Nearby = null;
@@ -496,6 +575,8 @@ namespace SheruBhai
             body.enabled = false;
             speed = pace = leanSide = leanForward = 0;
             model.localRotation = Quaternion.identity;
+            // The clip of getting on has him beside the bike already, so his middle moves over by the same step
+            if (climb) transform.position += v.transform.position - ((Bike)v).Step;
             transform.SetParent(v.seat, true);
             seatedFrom = transform.localPosition;
             turnedFrom = transform.localRotation;
@@ -509,7 +590,7 @@ namespace SheruBhai
             }
             clips.SetSpeed(1);
             if (hands != null) hands.Drop();
-            if (rider != null && v is Bike bike) rider.Mount(bike);
+            if (rider != null && v is Bike bike) rider.Mount(bike, climb);
             if (driver != null && v is Car car && !v.hidesDriver) driver.Mount(car);
             v.StartDriving(this);
             follow.Follow(v.transform, this);
@@ -526,13 +607,15 @@ namespace SheruBhai
                 v.StopDriving();                            // the car brakes by itself
                 return;
             }
+            bool roomLeft = !Physics.CheckSphere(v.transform.position - v.transform.right * v.exitDistance + Vector3.up, .4f, ~0, QueryTriggerInteraction.Ignore);
+            if (v is Bike && rider != null && roomLeft && rider.Leave()) return;             // StepOut follows when the clip is over
             StepOut();
         }
 
         void StepOut()
         {
             var v = vehicle;
-            bool byDoor = leaveClock >= 0;
+            bool byDoor = leaveClock >= 0, byClip = rider != null && rider.IsOff;
             leaveClock = -1;
             vehicle = null;
             if (rider != null) rider.Dismount();
@@ -547,6 +630,12 @@ namespace SheruBhai
             var place = v.transform.position + side + Vector3.up * .3f;
             if (byDoor) place = new Vector3(((Car)v).DoorStep.x, place.y, ((Car)v).DoorStep.z);
             Teleport(place, Quaternion.Euler(0, v.transform.eulerAngles.y - (byDoor ? 40 : 0), 0));
+            if (byClip)
+            {
+                // He already stands there, so nothing may move now
+                Teleport(((Bike)v).Step + Vector3.up * .02f, Quaternion.Euler(0, v.transform.eulerAngles.y, 0));
+                clips.Play(.01f, "idle", "breathing");
+            }
             closing = byDoor ? (Car)v : null;
             follow.Follow(transform, this);
             GameInput.Clear();
