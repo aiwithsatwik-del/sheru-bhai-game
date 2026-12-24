@@ -272,7 +272,8 @@ Opponents fight in styles too: bodyguards box, Kaal Bhai's men use the street st
 **Order:** (A) boxer clips and the new C, and push. (B) reactions, and push. (C) kickboxer, street hero and lion, one push for each.
 Done when: the project compiles in Unity without errors in your own copy, you played a fight with each style, `python Tools/check_overlap.py` was run on every new clip (a hand at the chin may touch), clips.csv is right, the clips are in both animation folders, and C54 in CLAUDE_TASKS.md is set to NEW. If you cannot open Unity, say so in C54.
 
-### G54 | The estate wall: real corners, nothing overlapping | from the owner | NEW
+### G54 | The estate wall: real corners, nothing overlapping | from the owner | CHECK
+Reviewed 19 matched pairs in Docs/Art/estate_wall, including the requested front-right camera and four night views. Used the existing stone course, gate lantern and lion artwork. First pass split the four runs, centred the panel and sealed the open ends. Second pass restored the clipped gold face, simplified the medium lantern and kept the narrow mane gaps. Maximum panel plus pier 847 / 394 / 36. All 170 joints measure 3.00 to 3.10 cm. Unity editor test confirmed 4 groups, 12 meshes and 5 blockers. Gate files unchanged.
 The owner, 2026-12-24, with a picture of the front corner: fix the overlapping. He is right, it is broken at all four corners.
 
 **Why.** One piece (post and 4 m of wall) repeats every 5 m, but the sides are 106 and 109 m long, so it never comes out even. Today the front wall runs from x -56 to 55, although the corners are at x -53 and 53, so 2 to 3 m stick out past each corner. The end of a piece is hollow and open, which is the torn edge with the loose shard. The left wall starts with a wall and no post, and the back wall is moved by 1 m.
