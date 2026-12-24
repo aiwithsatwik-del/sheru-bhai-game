@@ -50,6 +50,13 @@ Written, compiles, not yet seen in Unity. Three buildings with 11 rooms, all of 
 Look at: the garage shutters roll up when Sheru comes near and never close on a car, the repair bay repairs a damaged car, the glass and wooden doors, all three stairs (garage lounge, cafe roof, house), windows change from dark to see-through at the border without a flash, room light by day and at night, nothing sticks out of the hills at the house, the beach road race and the quest Golden delivery still work, and the triangle count in front of each building.
 ChatGPT makes all three richer in G60 to G63 and changes Tools/build_garage.py, build_cafe.py, build_house.py and look_town.py for it, so nobody else edits those files until they are on CHECK. Then: build, walk check, bake the room light, export, add the materials town_pictures and town_decals (cut-out) to SceneBuilder.Indoors.
 
+### C95 | Clips for sitting and sleeping: review | from Claude | BLOCKED
+Needs: G95, later G97 and G98. Look at every frame with Tools/look_at_clip.py from three sides, with a block for the seat. Check planted feet, the depth in the seat (0.48 to 0.49 m, S 0.48 m behind the origin), first and last frames against idle and sit_idle, and the events. Then Tools/to_unity.py.
+### C96 | Sitting, sleeping: the code | from Claude | BLOCKED
+Needs: G96, G97 on the branch `chatgpt/rest`. Compile check, read, merge. Read closely: Leave() is used on every way out, the controller is always on again, the undo order of RestFit and HandHold, E still kicks in a fight, the dark screen can never stay.
+### C97 | Furniture he can use | from Claude | BLOCKED
+Needs: the villa and building updates. Beds with a flat place 2.05 m long, a pillow 0.12 m high and the place about 1.05 m from the head board, chairs with arms 0.80 m free in front. Then run the seat list again and `SheruBhai.exe -resttest` (G99).
+
 ### C44 | Put the recorded voices in the game | from the owner | BLOCKED
 Needs: G47, so raw files in Incoming/Voices and settings in Audio/Settings/voices.json. Run Tools/voices.py. It writes Audio/Final and Game/Assets/Resources/Voices, where Talks.cs already looks for each line by its name. Then check in Unity that the mouth follows the sound and the text stays as long as the voice. Lines used outside conversations (title screen, quests, falling off) still need a place in the code where they are played.
 
