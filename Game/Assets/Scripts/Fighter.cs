@@ -141,7 +141,7 @@ namespace SheruBhai
                     Set(State.Watch, 0);
                     break;
                 case State.Down:
-                    Fx.Dizzy(transform.position + Vector3.up * (clips.Has("dizzy_sit") ? 1.15f : .5f));
+                    if (Time.time < downAt + 4.8f || !clips.Play(.15f, "get_up")) Fx.Dizzy(transform.position + Vector3.up * (clips.Has("dizzy_sit") ? 1.15f : .5f));
                     if (Time.time > downAt + 6) Destroy(gameObject);
                     break;
             }

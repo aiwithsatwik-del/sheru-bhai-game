@@ -68,7 +68,7 @@ namespace SheruBhai.EditorTools
 
         static bool Loops(string clip)
         {
-            foreach (var word in new[] { "_start", "_stop", "_to_", "jump_land", "turn_", "roar", "punch", "kick", "get_on", "get_off", "wave", "look_around", "dizzy", "hit_", "finisher", "throw", "dodge" })
+            foreach (var word in new[] { "_start", "_stop", "_to_", "jump_land", "turn_", "roar", "punch", "kick", "get_", "door_", "case_", "keys_", "phone_take", "phone_put", "wave", "look_around", "dizzy", "hit_", "finisher", "throw", "dodge" })
                 if (clip.Contains(word)) return false;
             return true;
         }
@@ -92,7 +92,7 @@ namespace SheruBhai.EditorTools
             if (!assetPath.StartsWith(Art)) return;
             bool normal = assetPath.EndsWith("_normal.png");
             bool data = assetPath.EndsWith("_mask.png") || assetPath.EndsWith("_orm.png") || assetPath.EndsWith("_bake.png");
-            if (assetPath.Contains("_inside/light_"))
+            if (assetPath.Contains("/light_"))
             {
                 data = true;
                 t.wrapMode = TextureWrapMode.Clamp;

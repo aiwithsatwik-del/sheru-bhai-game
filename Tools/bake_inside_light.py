@@ -16,7 +16,7 @@ import os
 import sys
 
 import bpy
-import bmesh  # after bpy, or the pip version does not find it
+import bmesh  # noqa: E402  only there once bpy is loaded
 import numpy as np
 from mathutils import Vector
 

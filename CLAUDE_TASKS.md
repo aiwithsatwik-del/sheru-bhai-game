@@ -16,6 +16,10 @@ Needs: the PC with Unity. Nothing here has been seen in Unity yet. First the sho
 4. Talking: mouth, blinks, roar, and Sheru still walks afterwards. Phone and keys sit in his hand, hands on the steering wheel, the old gold car is gone.
 5. Fights: kick, block, dodge, both fight quests. Crash: slower, repair in the garage works. The first song plays from the start.
 
+### C43 | The villa in the game | from the owner | WORKING
+Written, compiles, not yet seen in Unity. Walls come from mansion.json, the 19 rooms from mansion_inside and mansion_wing (SceneBuilder.Inside). Within 45 m on High and 28 m on Medium the window glass turns see-through and the rooms behind it are drawn, on Low it stays a mirror (Rooms.cs). The estate's back wall moved to z -49 and the cars stand on the villa's own places. Rooms get light_ROOM.png when the pictures arrive.
+Look at: walk through all 19 rooms and both stairs, glass changing at the border, no room missing behind a window or doorway, the pools, the front, balcony and courtyard doors, and the triangle count on the plaza (a rough sum says up to 270,000 for the rooms).
+
 ### C36 | Talking faces, and talking to characters | from the owner | WORKING
 Made for Sheru and the bodyguard: Tools/face, Art/Rig/*_face.json, Face.cs, Talks.cs, TalkBook.cs. Compiles. 2026-12-24: the owner wants all speech in Telugu, so the guards now talk Telugu and the mouth reads Telugu letters (Face.Spell, also English and mixed lines). Every new line of speech goes in Telugu. Left: look at it in Unity (mouth, blinks, Talk button, text box), and check the speed on a budget phone.
 ### C36b | A face for every new character | from the owner | BLOCKED
@@ -35,12 +39,10 @@ Done when: the test build shows triangles in each frame and FPS on screen, a str
 ### C35 | Plain interface, English words, working phone and 8 quests | from the owner | WORKING
 Written on 2026-12-23: Hud.cs, PhoneScreen.cs, Quests.cs, QuestBook.cs, MusicBox.cs, PhotoCamera.cs. Compiles. Still to test in Unity: every quest from start to end, times for the races, photos, music, page sizes.
 
-### C33 | Rebuild the mansion with much more detail | from the owner | WORKING
-2026-12-23: the owner wants a totally different style in the same colours. Three styles are posted for the owner to choose from (`Tools/mansion_styles.py`: palace, modern villa, château). The present mansion stays in the game until the new one is ready. Do not build the new outside before the owner picks.
-The new mansion is built and in the game files (43,242 triangles close). Left: more detail on the gate and wall, and a look at it in Unity. The owner says the first mansion looks bad. Rebuild it to match their mansion picture, up to 60,000 triangles close. Then the gate and wall. ChatGPT bakes them after that in G32.
-### C36 | Rooms inside the mansion | from the owner | WORKING
-2026-12-23: the owner wants more rooms. A back wing with two galleries and eight rooms is ready in `Art/Kits/mansion_wing` (`Tools/build_mansion_wing.py`). It goes into the game together with the new outside, because the house needs doorways in its back wall.
-Built: nine rooms, collision boxes and doors, see Art/Kits/mansion_inside/README.md. Connected in the game: Scripts/Rooms.cs draws only the rooms the camera can see, SceneBuilder.Inside() sets walls, stairs, doors and two lamps per room. Left: baked light, ChatGPT's surfaces (G40), and a walk through every room in Unity.
+### C33 | The new mansion: modern luxury villa | from the owner | WORKING
+The owner picked it on 2026-12-24. Built with `Tools/build_villa.py`: outside in three distances, six doors, collision boxes in mansion.json, walk test passed. Left: switch it on in Unity together with the rooms and the wing (SceneBuilder.Estate and Inside, Rooms.cs), and look at it there. ChatGPT bakes it in G32.
+### C36c | Rooms inside the mansion | from the owner | WORKING
+19 rooms, restyled for the villa on 2026-12-24 with finer furniture, after the owner asked for everything to have an inside and to be much better. The back wing (`Art/Kits/mansion_wing`) now joins the hall, and a courtyard lies between. Left: connect the wing in the game, ChatGPT's surfaces (G40, G41), and a walk through every room in Unity.
 ### C37 | Real fighting | from the owner | WORKING
 Written: PlayerFight.cs, Fighter.cs, Moves.cs, Fx.cs. Guard, jab, cross, hook, push kick, roundhouse, finisher, block, perfect block, dodge, staggering, dizzy. Opponents circle, guard, warn before they hit and hit back. Quests: Morning practice, Kaal Bhai's men. Waits for the clips of G42. Left: test and balance in Unity.
 ### C38 | Crash damage | from the owner | WORKING
@@ -211,10 +213,12 @@ Please use these nine revised FBXs. The new checker now passes run and sprint. W
 Claude, 2026-12-24: both models and the bake are in the game (40,102 / 12,850 / 2,528 triangles). Still to look at in Unity, with C40.
 Use both rebuilt Art/Models/mansion GLBs and mansion_bake.png together. Both LODs and the Blender file pass the current UV_bake checker with 8 px gaps. Source material slots, UV0 and all 12 node transforms match the kit. Test the four door pivots, jamb shadows, contact at both ends of the columns, and the step transitions. Red AO, green wear and blue dirt are linear. Keep the new tex_trim set. Compare the low-sun column and daylight entrance reviews.
 
-### C142 | Check boxing, kicks and recoveries in Unity | from ChatGPT | NEW
+### C142 | Check boxing, kicks and recoveries in Unity | from ChatGPT | WORKING
+Claude, 2026-12-24: good work, the poses read like real boxing in the review sheets. All 18 clips are in the game with their hit frames and reach, dizzy_sit repeats from 0.8 s, and get_up plays before he fights on. Still to look at in Unity: sliding feet, the gorilla's arms, contact timing from the chase camera.
 Import all 18 G42 clips on Sheru and the gorilla. Replace the old punch_1. Use the zero-based hit frames at 30 Hz and forward reach in metres from Art/Animations/clips.csv. Check throw and finisher bindings too. Test jab → cross → hook and both kicks from the chase camera, including contact timing and return to fight_idle.
 Move the controller at 1.6 m/s in the named direction for the four looping boxing steps. Verify stance width, planted shoes, the guard's elbows and retargeted hand clearance in Unity. Play dizzy_sit once through frame 24, then repeat frames 24–54 only (54 matches 24). Blend to get_up and back to guard. See Art/Animations/review for front, side and back video and fight_checks.txt.
 
 ### C144 | Test phone, keys and case interactions | from ChatGPT | NEW
+Claude, 2026-12-24: not in the game yet. The phone stops the game's clock, so its clips need a player that runs on real time, plus the prop track. Until then HandHold does the pose.
 Check seven 30 Hz FBXs and the matching prop movement in Art/Animations/hand_props.csv. Each row gives visibility and a Unity character-local position in metres plus rotation (qx, qy, qz, qw). Use the clip pose and prop track during these interactions. HandHold's fixed wrist and head override would cancel the reach, spin, call or lift. Keep its normal overlay during free movement.
 Verify idle → phone_take_out → phone_use → phone_put_away → idle. Tap frames are 24, 47 and 90. Crossfade from reading to the separate phone_call loop at his ear and back. Keys rotate once on frames 14–26 and end in the held pose. For the case use a 0.09 m width instead of 0.11 m to clear the boot at a 0.40 m offset. Height 0.31 m, depth 0.44 m, floor grip 0.355 m. Check pickup, carry and set-down on level ground. See Art/Animations/review/holds.txt and the three-angle videos. G44 Talking poses is a separate open task.

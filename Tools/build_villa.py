@@ -158,7 +158,12 @@ def rail(p, q):
 # ================================================================== ground: terrace, steps, pools, planting
 b.at = front()
 D0, D1, DY = -28.6, 26.6, -7.
-b.box(D0, DY, 0, D1, 16.4, G, "trim", .03, "bk"), b.box(-26.4, 16.4, 0, 24.4, 36.4, G, "trim", .03, "b")
+b.box(D0, DY, 0, D1, 16.4, G, "trim", 0, "btk"), b.box(-26.4, 16.4, 0, 24.4, 36.4, G, "trim", 0, "btf")
+b.on_floor(G)                                              # its top leaves the house out, because the rooms have their own floors
+for q in ((D0, DY, D1, -2.1), (D0, -2.1, -W, -.75), (W, -2.1, D1, -.75), (D0, -.75, -EDGE, 0), (EDGE, -.75, D1, 0), (D0, 0, -26, 16.4), (24, 0, D1, 16.4),
+          (-26, 16, -9.65, 22), (-6.55, 16, 6.55, 22), (9.65, 16, 24, 22), (-26.4, 16.4, -26, 36.4), (24, 16.4, 24.4, 36.4), (-26, 36, 24, 36.4)):
+    b.quad(*q, 0, "trim")
+b.at = front()
 if LOD < 2:
     b.box(D0 - .012, DY - .012, G - .13, D1 + .012, 0, G - .09, "gold", 0, "kbt")
 solid(D0, DY, 0, D1, 0, G)
@@ -207,16 +212,17 @@ for x in ((-22.05, -13.3) if LOD < 2 else ()):             # marble fins between
 for x in ((13.6, 20.4) if LOD < 2 else ()):
     b.box(x - .13, -.6, G, x + .13, 0, S0, "marble", .015, "tbk"), b.box(x - .14, -.61, G, x + .14, -.6, S0, "gold", 0, "tbk") if LOD == 0 else None
 # floor slabs, roofs
-slab(D0, DY, -W, 0, S0, S1, "fl", wood=(D0 + .5, DY + .5, -W - .2, -.1)), slab(W, -4.8, D1, 0, S0, S1, "fr", wood=(W + .2, -4.3, D1 - .5, -.1))
+slab(D0, DY, -W, -.75, S0, S1, "fl", wood=(D0 + .5, DY + .5, -W - .2, -.75)), slab(W, -4.8, D1, -.75, S0, S1, "fr", wood=(W + .2, -4.3, D1 - .5, -.75))
+slab(D0, -.75, -EDGE, 0, S0, S1, "l", wood=(D0 + .5, -.75, -EDGE, -.1)), slab(EDGE, -.75, D1, 0, S0, S1, "r", wood=(EDGE, -.75, D1 - .5, -.1))
 slab(D0, -6.6, -7.7, 16.8, R0, R1, "flk", wood=(D0 + .5, -6.1, -8.9, -.1)), slab(7.7, -4.8, D1, 16.8, R0, R1, "frk", wood=(8.9, -4.3, D1 - .5, -.1))
 b.box(-7.7, 9, R0, 7.7, 16.8, R1, "trim", 0, "lrb")
 solid(D0, DY, S0, -W, 0, S1), solid(W, -4.8, S0, D1, 0, S1)
 # frames that push the upper floor forward
-for x0, x1, y in ((-26.9, -26.35, -4.6), (-8.95, -8.4, -4.6), (8.4, 8.95, -2.6), (24.05, 24.6, -2.6)):
-    b.box(x0, y, S1, x1, .2, R0, "trim", .03, "tbk")
+for x0, x1, y, end in ((-26.9, -26.35, -4.6, .2), (-8.95, -8.4, -4.6, -.7), (8.4, 8.95, -2.6, -.7), (24.05, 24.6, -2.6, .2)):
+    b.box(x0, y, S1, x1, end, R0, "trim", .03, "tbk")
     if LOD < 2:
         b.box(x0 + .22, y - .012, S1, x1 - .22, y, R0, "gold", 0, "ktb")
-    solid(x0, y, S1, x1, .2, R0)
+    solid(x0, y, S1, x1, end, R0)
 rail((-26.35, -4.5, S1), (-8.95, -4.5, S1)), rail((8.95, -2.5, S1), (24.05, -2.5, S1))
 b.at = front()
 for x0, n, y in ((-14.6, 14, -4.62), (17.8, 15, -2.62)):   # golden upright slats
@@ -246,7 +252,7 @@ b.quad(-EDGE, R1, EDGE, 13.2, 0, "stone")
 slab(-10.3, -1.5, 10.3, 9.6, 13.2, 13.75, "flrk", False)
 # the tower
 b.at = front()
-b.box(-W, TY, T0, W, 6, T1, "marble", 0, "b")
+b.box(-W, TY, R1, W, 6, T1, "marble", 0, "bf"), b.box(-W, TY, T0, W, -.75, R1, "marble", 0, "btkf"), b.quad(-W, T0, W, T1, TY, "marble")      # below the roof it stops at the glass, because the hall is behind it
 b.box(-W - .06, TY - .06, T1, W + .06, 6.06, T1 + .16, "gold", .02, "b")
 b.poly([(-W, -2.1, T0), (W, -2.1, T0), (W, TY, T0), (-W, TY, T0)], "wood")
 b.box(-W - .02, TY - .03, T0 - .02, W + .02, TY + .1, T0 + .16, "gold", .015, "k")
@@ -304,7 +310,7 @@ for z0, z1 in ((G, S0), (S1, R0)):
     stone(left(-26), -36, -22, z0, z1, look("left", -25.65)), stone(right(24), 22, 36, z0, z1, look("right", 23.65))
     stone(back(36), -24, 26, z0, z1, look("back", 35.65))
 b.at = front()
-for q, k in (((-26.35, 0, -26, 16.35), "r"), ((24, 0, 24.35, 16.35), "l"), ((-26, 16, -9.65, 16.35), "f"), ((-6.55, 16, 6.55, 16.35), "f"), ((9.65, 16, 24, 16.35), "f"),
+for q, k in (((-26.35, 0, -26, 16.35), "r"), ((24, 0, 24.35, 16.35), "l"), ((-26, 16, -9.65, 16.35), "f"), ((-6.55, 16, -2.65, 16.35), "f"), ((2.65, 16, 6.55, 16.35), "f"), ((9.65, 16, 24, 16.35), "f"),
              ((-26.35, 21.65, -26, 36.35), "r"), ((24, 21.65, 24.35, 36.35), "l"), ((-26, 36, 24, 36.35), "f"), ((-26, 21.65, -9.65, 22), "k"), ((-6.55, 21.65, 6.55, 22), "k"), ((9.65, 21.65, 24, 22), "k"),
              ((-10, 16.35, -9.65, 21.65), "r"), ((-6.55, 16.35, -6.2, 21.65), "l"), ((6.2, 16.35, 6.55, 21.65), "r"), ((9.65, 16.35, 10, 21.65), "l")):
     b.box(q[0], q[1], S0, q[2], q[3], S1, "trim", .02, k)  # floor band all around
@@ -377,7 +383,7 @@ if LOD == 0:
         b.puff(-.34, 0, 0, .34, .95, .12, "trim", .05, .01, False)
         mr.block(f, -.36, -.95, 0, .36, .95, .7)
         mr.spot("terrace_lounger", "sit", x, -2.7, U + .45, 0)
-    b.palm(-25.8, -4., U, 1.1, 1.6), b.palm(-9.6, -.8, U, 1.1, 1.6), b.palm(-15.4, -.7, U, 1., 1.4)
+    b.palm(-25.8, -4., U, 1.1, 1.6), b.palm(-10.4, -1.3, U, 1.1, 1.6), b.palm(-15.4, -.7, U, 1., 1.4)
 
 # ================================================================== doors that open
 

@@ -18,10 +18,15 @@ from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "Game", "Assets", "Art")
 STATIC = {  # name: folder, and parts that must stay separate because they move
-    "mansion": ("Art/Kits/mansion", ("door_front_left", "door_front_right", "door_balcony_left", "door_balcony_right")),
+    "mansion": ("Art/Kits/mansion", ("door_front_left", "door_front_right", "door_balcony_left", "door_balcony_right", "door_court_left", "door_court_right")),
     "mansion_inside": ("Art/Kits/mansion_inside", ("room_", "golden_crown")),
     "garage": ("Art/Kits/garage", ("door_", "shutter_", "shade_")),
     "garage_inside": ("Art/Kits/garage", ("room_",)),
+    "cafe": ("Art/Kits/cafe", ("door_", "shade_")),
+    "cafe_inside": ("Art/Kits/cafe", ("room_",)),
+    "house": ("Art/Kits/house", ("door_", "shade_")),
+    "house_inside": ("Art/Kits/house", ("room_",)),
+    "mansion_wing": ("Art/Kits/mansion_wing", ("room_",)),
     "gate_lion": ("Art/Kits/gate_lion", ("gate_leaf",)),
     "wall_piece": ("Art/Kits/wall_piece", ()),
     "fountain": ("Art/Models", ()),
@@ -81,7 +86,7 @@ def join(objects, name):
     return o
 
 
-ONE_VERSION = {"mansion_inside", "garage_inside"}       # the game switches whole rooms off instead
+ONE_VERSION = {"mansion_inside", "mansion_wing", "garage_inside", "cafe_inside", "house_inside"}       # the game switches whole rooms off instead
 SHARES = {"palm": (.55, .28)}      # leaves with holes in them break if they lose too many triangles
 
 
@@ -204,16 +209,13 @@ def static(name, folder, moving):
         if i.size[0] and i.packed_file and len(files) == 1:
             i.filepath_raw, i.file_format = os.path.join(OUT, name, i.name.lower() + "_basecolor.png"), "PNG"
             i.save()
-    if name.endswith("_inside") and name != "mansion_inside":    # baked light, one picture for each room
-        for f in sorted(os.listdir(os.path.join(ROOT, folder))):
+    if name in ONE_VERSION:
+        for f in sorted(os.listdir(os.path.join(ROOT, folder))):       # baked light, one picture for each room
             if f.startswith("light_") and f.endswith(".png"):
                 shutil.copy2(os.path.join(ROOT, folder, f), os.path.join(OUT, name, f))
     if name == "mansion_inside":                                 # ChatGPT's picture sheet, or the first one until it is there
         sheet = os.path.join(ROOT, "Art/Textures/mansion_inside/pictures_basecolor.png")
         first = os.path.join(ROOT, folder, "pictures_starter.png")
-        for f in sorted(os.listdir(os.path.join(ROOT, folder))):       # baked light, one picture for each room
-            if f.startswith("light_") and f.endswith(".png"):
-                shutil.copy2(os.path.join(ROOT, folder, f), os.path.join(OUT, name, f))
         shutil.copy2(sheet if os.path.exists(sheet) else first, os.path.join(OUT, name, "pictures_" + ("basecolor" if os.path.exists(sheet) else "starter") + ".png"))
     print(name, counts, sorted(m.name for m in bpy.data.materials if m.users))
 

@@ -101,7 +101,8 @@ class Room(Part):
                 space = {-1: .12, 1: .12}
                 if kind in ("window", "glassdoor"):
                     a, b = at(u0, 0, 0), at(u1, 0, 0)
-                    windows.append({"room": self.name, "from": [round(q, 3) for q in a[:2]], "to": [round(q, 3) for q in b[:2]], "low": lo, "high": hi, "kind": kind})
+                    windows.append({"room": self.name, "from": [round(q, 3) for q in a[:2]], "to": [round(q, 3) for q in b[:2]], "low": lo, "high": hi, "kind": kind,
+                                    "min": unity(max(a[0], b[0]), max(a[1], b[1]), lo), "max": unity(min(a[0], b[0]), min(a[1], b[1]), hi)})
                     if curtains:
                         base = self.z0 if split is None or lo < split[0] else split[1]
                         for s, edge in ((-1, u0), (1, u1)):    # a curtain only where the wall beside the window has room for it

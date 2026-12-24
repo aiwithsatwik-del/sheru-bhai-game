@@ -17,7 +17,7 @@ namespace SheruBhai.EditorTools
     {
         public const string ScenePath = "Assets/Scenes/Estate.unity";
         const string Made = "Assets/Settings/Generated/";
-        const float GateZ = 60, RoadZ = 80, ShoreZ = 104, HalfWidth = 52, BackZ = -34;
+        const float GateZ = 60, RoadZ = 80, ShoreZ = 104, HalfWidth = 52, BackZ = -49;
 
         static readonly Dictionary<string, Material> materials = new Dictionary<string, Material>();
         static Transform map;
@@ -46,9 +46,9 @@ namespace SheruBhai.EditorTools
             bool special = Load(MainCar) != null;
             var car = special ? CarPrefab(MainCar) : whiteCar;
             Place(bike, new Vector3(9, .02f, 22), 0);
-            Place(car, new Vector3(22.6f, .02f, 5), 0);         // under the car porch
-            Place(car, new Vector3(16, .02f, 20), 20);
-            if (special) Place(whiteCar, new Vector3(12.4f, .02f, 21.5f), 20);
+            Place(car, new Vector3(13, .02f, 16.5f), 60);       // the two car places in mansion.json
+            Place(special ? whiteCar : car, new Vector3(-13, .02f, 16.5f), -60);
+            if (special) Place(car, new Vector3(21, .02f, 21), 60);
 
             var player = Sheru(new Vector3(0, .1f, 26));
             var camera = CameraRig();
@@ -229,24 +229,11 @@ namespace SheruBhai.EditorTools
             if (mansion != null)
             {
                 // Simple boxes are much cheaper to walk against than the real mesh
-                bool rooms = Load("mansion_inside") != null && File.Exists(InsideData);
-                if (!rooms)
-                {
-                    Block(mansion, new Vector3(1, 4.95f, -8), new Vector3(50, 9.9f, 16));
-                    Block(mansion, new Vector3(0, 7.45f, .55f), new Vector3(12.2f, 14.9f, 3.1f));                // marble tower
-                    Block(mansion, new Vector3(0, 5.65f, -.1f), new Vector3(19.4f, 11.3f, 1.7f));                // beside the tower
-                    Block(mansion, new Vector3(-21, 4.95f, .45f), new Vector3(6, 9.9f, 1.1f));                   // round window
-                }
-                Block(mansion, new Vector3(0, .225f, 4.25f), new Vector3(13.5f, .45f, 4.4f));                // steps
-                foreach (var x in new[] { -5.55f, -2.95f, 2.95f, 5.55f }) Block(mansion, new Vector3(x, 2.4f, 5.6f), new Vector3(.95f, 4.8f, .95f));
-                Block(mansion, new Vector3(0, 4.95f, 4.15f), new Vector3(12.9f, .8f, 4.1f));                 // balcony
-                foreach (var p in new[] { new Vector2(30.2f, 9.7f), new Vector2(25.2f, 9.7f), new Vector2(20, 9.7f), new Vector2(16.7f, 6.4f), new Vector2(30.2f, 4.6f), new Vector2(30.2f, 1.1f) })
-                    Block(mansion, new Vector3(p.x, 2.2f, p.y), new Vector3(1.05f, 4.4f, 1.05f));            // car porch
-                Block(mansion, new Vector3(23.3f, 4.9f, 5.25f), new Vector3(15.4f, 1.1f, 10.5f));
-                Block(mansion, new Vector3(-11, 1.4f, 2.6f), new Vector3(1.4f, 2.8f, 1.2f));                 // lion on its stand
-                Block(mansion, new Vector3(-21, .35f, 1.7f), new Vector3(5.4f, .7f, .9f));                   // hedge
-                var doors = Doors(mansion);
-                if (rooms) Inside("mansion_inside", InsideData, Vector3.zero, 0, doors);
+                bool rooms = Load("mansion_inside") != null && File.Exists(Kit("mansion_inside"));
+                if (!rooms) Block(mansion, new Vector3(0, 5, -17.5f), new Vector3(57, 10, 38.6f));
+                Boxes(mansion, JsonUtility.FromJson<HouseData>(File.ReadAllText(Kit("mansion"))));
+                Doors(mansion);
+                if (rooms) Inside(mansion, "mansion_inside", "mansion_wing");
             }
             var gate = Model("gate_lion", new Vector3(0, 0, GateZ), 0);
             if (gate != null)
@@ -270,7 +257,7 @@ namespace SheruBhai.EditorTools
             foreach (var (c, s) in new[]
             {
                 (new Vector3(29.5f, 1.5f, GateZ), new Vector3(47, 3, 1.2f)), (new Vector3(-29.5f, 1.5f, GateZ), new Vector3(47, 3, 1.2f)),
-                (new Vector3(HalfWidth + 1, 1.5f, 13), new Vector3(1.2f, 3, 95)), (new Vector3(-HalfWidth - 1, 1.5f, 13), new Vector3(1.2f, 3, 95)),
+                (new Vector3(HalfWidth + 1, 1.5f, (GateZ + BackZ) / 2), new Vector3(1.2f, 3, GateZ - BackZ + 1)), (new Vector3(-HalfWidth - 1, 1.5f, (GateZ + BackZ) / 2), new Vector3(1.2f, 3, GateZ - BackZ + 1)),
                 (new Vector3(0, 1.5f, BackZ), new Vector3(107, 3, 1.2f))
             }) Block(map.gameObject, c, s);
 
@@ -288,13 +275,19 @@ namespace SheruBhai.EditorTools
             }
         }
 
-        const string InsideData = "../Art/Kits/mansion_inside/mansion_inside.json";
+        /// <summary>The data file of a kit. A town building and its rooms (NAME and NAME_inside) share one.</summary>
+        static string Kit(string name)
+        {
+            string file = $"../Art/Kits/{name}/{name}.json", house = name.Replace("_inside", "");
+            return File.Exists(file) ? file : $"../Art/Kits/{house}/{house}.json";
+        }
 
 #pragma warning disable 0649
         [System.Serializable]
         class HouseData
         {
             public Area[] rooms, doorways;
+            public Opening[] windows;
             public Box[] boxes;
             public Ramp[] ramps;
             public Lamp[] lamps;
@@ -316,6 +309,24 @@ namespace SheruBhai.EditorTools
             public string[] rooms;
             public string doors;                 // the shutter that closes this doorway
             public float[] min, max;
+            public Bounds Bounds
+            {
+                get
+                {
+                    var b = new Bounds();
+                    b.SetMinMax(V(min), V(max));
+                    return b;
+                }
+            }
+        }
+
+        /// <summary>A window. From and to are Blender places along the wall, and outside is on the left of that way.</summary>
+        [System.Serializable]
+        class Opening
+        {
+            public string room;
+            public float[] min, max, from, to;
+            public Vector3 Outward => new Vector3(to[1] - from[1], 0, from[0] - to[0]).normalized;
         }
 
         [System.Serializable]
@@ -342,64 +353,110 @@ namespace SheruBhai.EditorTools
 
         static Vector3 V(float[] a) => new Vector3(a[0], a[1], a[2]);
 
-        /// <summary>
-        /// The rooms, with the wall boxes, stairs and doorways from the building's own data file. at and turn say where
-        /// the building stands; turn is 0, 90, 180 or 270. Its doors come from Doors(), its shutters from Shutters().
-        /// </summary>
-        static Rooms Inside(string model, string file, Vector3 at, float turn, Transform[] doors, RollDoor[] shutters = null)
+        /// <summary>The rooms, with the wall boxes, stairs and doorways from the mansion's own data file.</summary>
+        static void Boxes(GameObject house, HouseData data, float turn = 0)
         {
-            var data = JsonUtility.FromJson<HouseData>(File.ReadAllText(file));
             var stand = Quaternion.Euler(0, turn, 0);
-            Vector3 P(float[] a) => at + stand * V(a);
-            Bounds B(Area a)
-            {
-                var b = new Bounds(P(a.min), Vector3.zero);
-                b.Encapsulate(P(a.max));
-                return b;
-            }
-            var walls = new GameObject(model + " walls");
-            walls.transform.SetParent(map, false);
-            foreach (var b in data.boxes) Block(walls, P(b.centre), V(b.size)).transform.rotation = Quaternion.Euler(0, turn + b.yaw, 0);
-            foreach (var s in data.ramps)
+            foreach (var b in data.boxes) Block(house, stand * V(b.centre), V(b.size)).transform.rotation = Quaternion.Euler(0, turn + b.yaw, 0);
+            foreach (var s in data.ramps ?? new Ramp[0])
             {
                 // A sloped box whose top runs from the first step to the last one
-                Vector3 from = P(s.from), to = P(s.to), way = to - from;
+                Vector3 from = stand * V(s.from), to = stand * V(s.to), way = to - from;
                 var slope = Quaternion.LookRotation(way);
-                Block(walls, (from + to) / 2 - slope * Vector3.up * .1f, new Vector3(s.width, .2f, way.magnitude)).transform.rotation = slope;
+                Block(house, (from + to) / 2 - slope * Vector3.up * .1f, new Vector3(s.width, .2f, way.magnitude)).transform.rotation = slope;
             }
+        }
 
-            var inside = Model(model, at, turn);
-            var all = inside.GetComponentsInChildren<Renderer>(true);
-            var rooms = inside.AddComponent<Rooms>();
-            foreach (var l in data.lamps) l.at = new[] { P(l.at).x, P(l.at).y, P(l.at).z };
-            rooms.rooms = data.rooms.Select(area =>
+        /// <summary>
+        /// The rooms of a house, from one or more kits. A kit is Art/Kits/NAME/NAME.json plus the model Assets/Art/NAME, with its
+        /// baked light in light_ROOM.png. A doorway may name a room of another kit of the same house, or "outside".
+        /// The house may stand anywhere. Call Doors(house) first. A house with windows from the "windows" list must not be turned.
+        /// </summary>
+        static Rooms Inside(GameObject house, params string[] kits) => Inside(house, 0, null, kits);
+
+        /// <summary>The same for a building that is turned by 0, 90, 180 or -90 degrees and may have doors that roll up.</summary>
+        static Rooms Inside(GameObject house, float turn, RollDoor[] shutters, params string[] kits)
+        {
+            var at = house.transform.position;
+            var stand = Quaternion.Euler(0, turn, 0);
+            var ready = kits.Where(k => Load(k) != null && File.Exists(Kit(k))).ToArray();
+            var datas = ready.Select(k => JsonUtility.FromJson<HouseData>(File.ReadAllText(Kit(k)))).ToArray();
+            var names = datas.SelectMany(d => d.rooms).Select(a => a.name).ToList();
+            var owner = new GameObject("Rooms of " + house.name);
+            owner.transform.SetParent(map, false);
+            var rooms = owner.AddComponent<Rooms>();
+            var all = new List<Rooms.Room>();
+            Bounds Turned(Bounds b)
             {
-                var bounds = B(area);
-                return new Rooms.Room
+                var size = stand * b.size;
+                return new Bounds(stand * b.center, new Vector3(Mathf.Abs(size.x), Mathf.Abs(size.y), Mathf.Abs(size.z)));
+            }
+            Bounds There(Bounds b) => new Bounds(Turned(b).center + at, Turned(b).size);
+
+            for (int k = 0; k < ready.Length; k++)
+            {
+                var data = datas[k];
+                Boxes(house, data, turn);
+                var inside = Model(ready[k], at, turn);
+                var parts = inside.GetComponentsInChildren<Renderer>(true);
+                foreach (var r in parts) r.shadowCastingMode = ShadowCastingMode.Off;        // the sun does not come in here
+                foreach (var area in data.rooms)
                 {
-                    name = area.name,
-                    bounds = bounds,
-                    renderers = all.Where(r => r.name.StartsWith("room_" + area.name) || !r.name.StartsWith("room_") && bounds.Contains(r.bounds.center)).ToArray(),
-                    lamps = Lamps(inside.transform, bounds, data.lamps)
+                    var bounds = There(area.Bounds);
+                    var room = new Rooms.Room
+                    {
+                        name = area.name,
+                        bounds = bounds,
+                        renderers = parts.Where(r => Key(r.name) == "room_" + area.name || !r.name.StartsWith("room_") && bounds.Contains(r.bounds.center)).ToArray(),
+                        lamps = Lamps(owner.transform, area.Bounds, data.lamps, at, stand)
+                    };
+                    all.Add(room);
+                    var light = AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Art/{ready[k]}/light_{area.name}.png");
+                    if (light == null) continue;
+                    foreach (var r in room.renderers.Where(r => r.name.StartsWith("room_"))) r.sharedMaterials = r.sharedMaterials.Select(m => Lit(m, area.name, light)).ToArray();
+                    foreach (var l in room.lamps) l.intensity *= .3f;       // now only for Sheru and for shine on gold and marble
+                }
+            }
+            rooms.rooms = all.ToArray();
+
+            // A door belongs to the doorway its hinge stands in
+            var doors = moving.Where(t => t != null && t.name.StartsWith("door_")).ToArray();
+            Material glass = Mat("glass"), clear = Indoors("clear");
+            rooms.doorways = datas.SelectMany(d => d.doorways).Where(d => d.rooms.All(r => r == "outside" || names.Contains(r))).Select(d =>
+            {
+                var near = There(d.Bounds);
+                near.Expand(.5f);
+                bool outside = d.rooms.Contains("outside");
+                var mine = outside ? doors.Where(t => near.Contains(t.position)).ToArray() : new Transform[0];
+                var rolling = (shutters ?? new RollDoor[0]).Where(t => t.name == d.doors).ToArray();
+                bool window = shutters != null && outside && mine.Length == 0 && rolling.Length == 0;
+                return new Rooms.Doorway
+                {
+                    a = names.IndexOf(d.rooms[0]),
+                    b = names.IndexOf(d.rooms[1]),
+                    bounds = There(d.Bounds),
+                    doors = mine,
+                    shutters = rolling,
+                    window = window,
+                    glass = window || mine.Length > 0 && mine.All(t => t.GetComponentsInChildren<Renderer>(true).Any(r => r.sharedMaterials.Contains(glass) || r.sharedMaterials.Contains(clear)))
                 };
             }).ToArray();
-            foreach (var r in all) r.shadowCastingMode = ShadowCastingMode.Off;        // the sun does not come in here
-            foreach (var room in rooms.rooms)
+            rooms.windows = datas.SelectMany(d => d.windows ?? new Opening[0]).Where(w => names.Contains(w.room)).Select(w =>
             {
-                var light = AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Art/{model}/light_{room.name}.png");
-                if (light == null) continue;
-                foreach (var r in room.renderers.Where(r => r.name.StartsWith("room_"))) r.sharedMaterials = r.sharedMaterials.Select(m => Lit(m, room.name, light)).ToArray();
-                foreach (var l in room.lamps) l.intensity *= .3f;           // now only for Sheru and for shine on gold and marble
-            }
-            var names = data.rooms.Select(a => a.name).ToList();
-            rooms.doorways = data.doorways.Select(d => new Rooms.Doorway
-            {
-                a = names.IndexOf(d.rooms[0]),
-                b = names.IndexOf(d.rooms[1]),
-                bounds = B(d),
-                shutters = (shutters ?? new RollDoor[0]).Where(t => !string.IsNullOrEmpty(d.doors) && t.name == d.doors).ToArray(),
-                doors = model == "mansion_inside" && d.rooms.Contains("outside") ? doors.Where(t => t.name.Contains(d.min[1] > 3 ? "balcony" : "front")).ToArray() : new Transform[0]
+                var b = new Bounds();
+                b.SetMinMax(V(w.min), V(w.max));
+                var beside = There(b).center + w.Outward * .6f;
+                return new Rooms.Window { room = names.IndexOf(w.room), bounds = There(b), outward = w.Outward, courtyard = all.Any(r => r.bounds.Contains(beside)) };
             }).ToArray();
+
+            // The window glass is a mirror from far away and see-through from close by
+            var shell = house.GetComponentsInChildren<Renderer>(true).Concat(rooms.doorways.SelectMany(d => d.doors).SelectMany(t => t.GetComponentsInChildren<Renderer>(true)));
+            rooms.panes = shell.SelectMany(r => r.sharedMaterials.Select((m, slot) => (m, slot)).Where(x => x.m == glass).Select(x => new Rooms.Pane { renderer = r, slot = x.slot })).ToArray();
+            rooms.mirrorGlass = glass;
+            rooms.clearGlass = SeeThrough("clear glass", new Color(.1f, .14f, .17f, .2f), .95f);
+            var around = rooms.rooms[0].bounds;
+            foreach (var r in rooms.rooms) around.Encapsulate(r.bounds);
+            rooms.house = around;
             return rooms;
         }
 
@@ -412,6 +469,8 @@ namespace SheruBhai.EditorTools
         static readonly (string name, Vector3 at, float turn, Rect land)[] Town =
         {
             ("garage", new Vector3(100, 0, 66), 0, Rect.MinMaxRect(87, 50, 114, 79)),
+            ("cafe", new Vector3(-120, 0, 66), 0, Rect.MinMaxRect(-133, 52, -108, 79)),
+            ("house", new Vector3(-235, 0, -20), -90, Rect.MinMaxRect(-243, -31, -222, -9)),
         };
 
         static bool Taken(float x, float z, float gap = 0) => Town.Any(t => x > t.land.xMin - gap && x < t.land.xMax + gap && z > t.land.yMin - gap && z < t.land.yMax + gap);
@@ -420,7 +479,7 @@ namespace SheruBhai.EditorTools
         {
             foreach (var (name, at, turn, _) in Town)
             {
-                string file = $"../Art/Kits/{name}/{name}.json";
+                string file = Kit(name);
                 if (!File.Exists(file) || Load(name) == null || Load(name + "_inside") == null)
                 {
                     Debug.LogWarning("SHERU: " + name + " is not ready");
@@ -436,8 +495,8 @@ namespace SheruBhai.EditorTools
                 var stand = Quaternion.Euler(0, turn, 0);
                 var data = JsonUtility.FromJson<HouseData>(File.ReadAllText(file));
                 var shutters = Shutters(house, at, stand);
-                var rooms = Inside(name + "_inside", file, at, turn, Doors(house, turn), shutters);
-                rooms.near = 32;
+                Doors(house, turn);
+                var rooms = Inside(house, turn, shutters, name + "_inside");
                 rooms.shades = parts.Where(r => r.name.StartsWith("shade_")).ToArray();
                 foreach (var spot in data.places ?? new Spot[0])
                 {
@@ -499,7 +558,7 @@ namespace SheruBhai.EditorTools
         /// Two warm lights without shadows for each room, one for each half, until the baked room light is ready.
         /// They are off while nobody sees the room.
         /// </summary>
-        static Light[] Lamps(Transform parent, Bounds room, Lamp[] lamps)
+        static Light[] Lamps(Transform parent, Bounds room, Lamp[] lamps, Vector3 at, Quaternion stand)
         {
             float power = Mathf.Clamp(lamps.Where(l => room.Contains(V(l.at))).Sum(l => l.power) / 40, 1, 2.2f);
             bool wide = room.size.x > room.size.z;
@@ -507,7 +566,7 @@ namespace SheruBhai.EditorTools
             {
                 var l = new GameObject("Room light").AddComponent<Light>();
                 l.transform.SetParent(parent, false);
-                l.transform.position = room.center + new Vector3(wide ? room.size.x * side : 0, room.size.y * .22f, wide ? 0 : room.size.z * side);
+                l.transform.position = at + stand * (room.center + new Vector3(wide ? room.size.x * side : 0, room.size.y * .22f, wide ? 0 : room.size.z * side));
                 l.transform.rotation = Quaternion.identity;
                 l.type = LightType.Point;
                 l.color = new Color(1, .82f, .6f);
@@ -522,12 +581,10 @@ namespace SheruBhai.EditorTools
         /// Every part whose name starts with "door_" swings on a hinge at its own origin. All its distances hang on
         /// one moving object with one collision box.
         /// </summary>
-        static Transform[] Doors(GameObject house, float turn = 0)
+        static void Doors(GameObject house, float turn = 0)
         {
-            string Key(string n) => n.Split(new[] { "_LOD" }, System.StringSplitOptions.None)[0];
             var parts = house.GetComponentsInChildren<MeshFilter>(true).Where(f => f.name.StartsWith("door_")).ToArray();
-            var made = new List<Transform>();
-            if (parts.Length == 0) return made.ToArray();
+            if (parts.Length == 0) return;
             if (PrefabUtility.IsPartOfPrefabInstance(house)) PrefabUtility.UnpackPrefabInstance(house, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
             foreach (var door in parts.GroupBy(f => Key(f.name)))
             {
@@ -537,7 +594,6 @@ namespace SheruBhai.EditorTools
                 o.transform.SetPositionAndRotation(near.transform.position, Quaternion.Euler(0, turn, 0));
                 foreach (var f in door) f.transform.SetParent(o.transform, true);
                 moving.Add(o.transform);
-                made.Add(o.transform);
                 var box = near.GetComponent<Renderer>().bounds;
                 var c = o.AddComponent<BoxCollider>();
                 bool across = Mathf.Abs(Mathf.Sin(turn * Mathf.Deg2Rad)) > .5f;
@@ -558,8 +614,10 @@ namespace SheruBhai.EditorTools
                 hinge.useSpring = true;
                 o.AddComponent<SwingDoor>().width = wide;
             }
-            return made.ToArray();
         }
+
+        /// <summary>"door_left_LOD1" becomes "door_left".</summary>
+        static string Key(string n) => n.Split(new[] { "_LOD" }, System.StringSplitOptions.None)[0];
 
         static void OpenLeaf(Transform leaf, Transform gate)
         {
@@ -599,7 +657,7 @@ namespace SheruBhai.EditorTools
         static void Dress(GameObject o, string name, System.Func<string, Material> own = null)
         {
             foreach (var r in o.GetComponentsInChildren<Renderer>(true))
-                r.sharedMaterials = r.sharedMaterials.Select(m => own != null ? own(m == null ? "m0" : Clean(m.name)) : name == "sheru" || name == "gorilla_bodyguard" ? Skin(name) : name.EndsWith("_inside") || Town.Any(t => t.name == name) ? Indoors(m == null ? "plaster" : Clean(m.name)) : Building(name, m == null ? "stone" : Clean(m.name))).ToArray();
+                r.sharedMaterials = r.sharedMaterials.Select(m => own != null ? own(m == null ? "m0" : Clean(m.name)) : name == "sheru" || name == "gorilla_bodyguard" ? Skin(name) : name.EndsWith("_inside") || name == "mansion_wing" || Town.Any(t => t.name == name) ? Indoors(m == null ? "plaster" : Clean(m.name)) : Building(name, m == null ? "stone" : Clean(m.name))).ToArray();
             var levels = new List<Renderer>[3];
             foreach (var r in o.GetComponentsInChildren<Renderer>(true))
             {
@@ -651,6 +709,7 @@ namespace SheruBhai.EditorTools
         static Material Indoors(string name)
         {
             const string sheet = "Assets/Art/mansion_inside/pictures_";
+            if (name == "water") return Mat("pool");
             string own = "inside " + name;
             if (materials.TryGetValue(own, out var found)) return found;
             Texture2D Get(string kind) => AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Art/Textures/tex_{name}_{kind}.png");
@@ -703,6 +762,7 @@ namespace SheruBhai.EditorTools
         /// <summary>A building's own material with its baked shadows, worn edges and dirt. Without a bake it gets the shared one.</summary>
         static Material Building(string model, string name)
         {
+            if (name == "water") return Mat("pool");                    // "water" is the sea
             var bake = AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Art/{model}/{model}_bake.png");
             Texture2D Get(string kind) => AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Art/Textures/tex_{(name == "black" ? "black_metal" : name)}_{kind}.png");
             if (bake == null || name == "glass" || name == "light" || name == "leaf" || Get("basecolor") == null || Get("normal") == null || Get("mask") == null) return Mat(name, model);
@@ -994,11 +1054,21 @@ namespace SheruBhai.EditorTools
         static void Reflections()
         {
             Texture first = null;
-            var town = Town.Where(t => Load(t.name + "_inside") != null).Select(t => (t.name, t.at + new Vector3(0, 2.2f, 0) + Quaternion.Euler(0, t.turn, 0) * new Vector3(3, 0, -7), t.at + new Vector3(0, 3.5f, 0) + Quaternion.Euler(0, t.turn, 0) * new Vector3(0, 0, -6.8f), t.turn % 180 == 0 ? new Vector3(20, 7.4f, 13.7f) : new Vector3(13.7f, 7.4f, 20)));
+            var town = Town.Where(t => Load(t.name + "_inside") != null).Select(t =>
+            {
+                // Taken in the first room, at the height of his eyes, and used in the whole building
+                var areas = JsonUtility.FromJson<HouseData>(File.ReadAllText(Kit(t.name))).rooms;
+                var all = areas[0].Bounds;
+                foreach (var a in areas) all.Encapsulate(a.Bounds);
+                var eye = areas[0].Bounds.center;
+                eye.y = areas[0].min[1] + 1.8f;
+                var stand = Quaternion.Euler(0, t.turn, 0);
+                return ("town " + t.name, t.at + stand * eye, t.at + stand * all.center, (t.turn % 180 == 0 ? all.size : new Vector3(all.size.z, all.size.y, all.size.x)) + Vector3.one * .4f);
+            });
             foreach (var (name, at, centre, size) in new[]
             {
                 ("plaza", new Vector3(0, 2.6f, 22), new Vector3(0, 9, 22), new Vector3(110, 26, 52)),
-                ("house", new Vector3(0, 3, -4.5f), new Vector3(1, 5, -7.1f), new Vector3(50, 9.6f, 17.2f)),
+                ("house", new Vector3(0, 3, -4.5f), new Vector3(0, 5, -17.5f), new Vector3(57, 9.8f, 38.6f)),
                 ("coast", new Vector3(0, 2.6f, RoadZ), new Vector3(0, 12, RoadZ), new Vector3(620, 32, 44))
             }.Concat(town))
             {
@@ -1304,7 +1374,6 @@ namespace SheruBhai.EditorTools
         /// <summary>Gives a moving part one turning point that also carries its medium and far versions.</summary>
         static Transform Pivot(GameObject model, MeshFilter part, Vector3 at, Transform home)
         {
-            string Key(string n) => n.Split(new[] { "_LOD" }, System.StringSplitOptions.None)[0];
             var pivot = new GameObject(Key(part.name) + "_pivot").transform;
             pivot.SetParent(home, false);
             pivot.position = at;

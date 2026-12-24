@@ -1,14 +1,19 @@
 # Back wing of the mansion
 
-Two galleries and eight rooms behind a courtyard, about 163,000 triangles together, one mesh for each room. **Not in the game yet:** it goes in with the new outside of the mansion, whichever style the owner picks.
+Two galleries and eight rooms behind a courtyard, 162,580 triangles together, one mesh for each room.
 
-| Ground floor | Triangles | Upper floor | Triangles |
-|---|---|---|---|
-| room_gallery_low | 20,909 | room_gallery_high | 21,315 |
-| room_pool | 9,292 | room_library | 26,220 |
-| room_gym (training ring) | 8,274 | room_sherini_room | 10,949 |
-| room_cinema | 14,503 | room_music_studio | 13,333 |
-| room_showroom | 11,584 | room_trophy_hall | 26,318 |
+| Room | Triangles |
+|---|---|
+| room_gallery_low | 19,946 |
+| room_gallery_high | 21,590 |
+| room_pool | 10,156 |
+| room_gym | 8,055 |
+| room_cinema | 12,444 |
+| room_showroom | 13,876 |
+| room_library | 26,383 |
+| room_sherini_room | 11,957 |
+| room_music_studio | 13,308 |
+| room_trophy_hall | 24,865 |
 
 - It stands at y 16 to 36 (Blender), x -26 to 24, 9.9 m high, floors at 0.45 and 5.3 m. The courtyard between house and wing is open to the sky.
 - It joins the hall through four doorways. `build_mansion_inside.py --wing` opens them.

@@ -4,9 +4,9 @@ using UnityEngine;
 namespace SheruBhai
 {
     /// <summary>
-    /// The rooms inside the mansion. Only the room around the camera and the rooms it can see through open doorways
-    /// are drawn, so nine full rooms cost about as much as one or two.
-    /// Town buildings also have "near": from further away nothing inside is drawn, and dark glass stands behind the windows.
+    /// The rooms inside one house. Only the room around the camera and the rooms it can see through open doorways
+    /// are drawn, so many full rooms cost about as much as one or two. Close to the house its window glass turns
+    /// see-through and the rooms behind it are drawn too. On Low the glass stays a mirror.
     /// </summary>
     public class Rooms : MonoBehaviour
     {
@@ -17,7 +17,8 @@ namespace SheruBhai
             public Bounds bounds;
             public Renderer[] renderers;
             public Light[] lamps;
-            [NonSerialized] public bool seen, shown = true;
+            [NonSerialized] public bool seen, shown = true, near, lit = true;
+            [NonSerialized] public Rect view;
         }
 
         [Serializable]
@@ -27,23 +28,49 @@ namespace SheruBhai
             public Bounds bounds;
             public Transform[] doors;            // it only opens the view while one of these stands open
             public RollDoor[] shutters;          // the same for doors that roll up
+            public bool glass;                   // glass doors also open it while the windows are see-through
+            public bool window;                  // only glass: it opens the view while the windows are see-through
+            [NonSerialized] public float[] shut; // the angles of the shut doors
+        }
+
+        [Serializable]
+        public class Window
+        {
+            public int room;
+            public Bounds bounds;
+            public Vector3 outward;
+            public bool courtyard;               // its outer side lies between the rooms, so nobody outside can look in there
+        }
+
+        /// <summary>A place in the house model that wears the glass material.</summary>
+        [Serializable]
+        public class Pane
+        {
+            public Renderer renderer;
+            public int slot;
         }
 
         public Room[] rooms;
         public Doorway[] doorways;
-        public float near;                       // 0 means always
-        public Renderer[] shades;                // dark glass for when the rooms are switched off
+        public Window[] windows = new Window[0];
+        public Pane[] panes = new Pane[0];
+        public Material mirrorGlass, clearGlass;
+        public Bounds house;
+        public Renderer[] shades = new Renderer[0];          // town buildings: dark glass behind the windows while nobody looks in
+
+        // From how far the windows are see-through: Low, Medium, High
+        static readonly float[] ClearFrom = { 0, 28, 45 };
+        const float DoorsFrom = 70;
 
         Camera cam;
-        Bounds all;
-        bool shaded = true;
-        readonly bool[] used = new bool[64];
+        bool[] used;
+        bool clear;
 
         void Start()
         {
             cam = Game.Instance.follow.GetComponent<Camera>();
-            all = rooms[0].bounds;
-            foreach (var r in rooms) all.Encapsulate(r.bounds);
+            used = new bool[doorways.Length];
+            foreach (var d in doorways) d.shut = Array.ConvertAll(d.doors ?? new Transform[0], t => t.localEulerAngles.y);
         }
 
         /// <summary>The room at this place, or -1 for the garden.</summary>
@@ -63,48 +90,103 @@ namespace SheruBhai
 
         void LateUpdate()
         {
-            foreach (var r in rooms) r.seen = false;
-            bool close = near <= 0 || all.SqrDistance(cam.transform.position) < near * near;
-            if (close) Look(At(cam.transform.position), new Rect(0, 0, 1, 1), 0);
-            if (shades != null && shaded == close)
-            {
-                shaded = !close;
-                foreach (var s in shades) s.enabled = shaded;
-            }
+            var eye = cam.transform.position;
+            float away = Mathf.Sqrt(house.SqrDistance(eye));
+            float limit = ClearFrom[Mathf.Clamp(QualitySettings.GetQualityLevel(), 0, 2)];
+            // 3 m of slack, so it does not flicker at the border. In a town building he can always look out.
+            SetClear(limit > 0 && away < limit + (clear ? 3 : 0) || shades.Length > 0 && At(eye) >= 0);
+
+            foreach (var r in rooms) r.seen = r.near = false;
+            if (away < DoorsFrom) Look(At(eye), new Rect(0, 0, 1, 1), 0, true);
+            if (clear) ThroughWindows(eye);
             foreach (var r in rooms)
             {
-                if (r.seen == r.shown) continue;
-                r.shown = r.seen;
-                foreach (var x in r.renderers) x.enabled = r.seen;
-                foreach (var l in r.lamps) l.enabled = r.seen;
+                if (r.seen != r.shown)
+                {
+                    r.shown = r.seen;
+                    foreach (var x in r.renderers) x.enabled = r.seen;
+                }
+                if (r.near == r.lit) continue;
+                r.lit = r.near;
+                foreach (var l in r.lamps) l.enabled = r.near;                // behind glass the baked light is enough
             }
         }
 
-        void Look(int room, Rect window, int deep)
+        void SetClear(bool on)
         {
-            if (room >= 0) rooms[room].seen = true;
-            if (deep > 4) return;
+            if (on == clear) return;
+            clear = on;
+            foreach (var s in shades) s.enabled = !on;
+            foreach (var p in panes)
+            {
+                var all = p.renderer.sharedMaterials;
+                all[p.slot] = on ? clearGlass : mirrorGlass;
+                p.renderer.sharedMaterials = all;
+            }
+        }
+
+        /// <summary>
+        /// Draws the rooms behind every window that faces the camera and is on the screen. All windows of a room are put together,
+        /// so each room is looked at once. On High it goes one doorway further from there.
+        /// </summary>
+        void ThroughWindows(Vector3 eye)
+        {
+            int inside = At(eye);
+            if (inside >= 0)
+            {
+                // From a room without windows nothing of the other side of the garden can be seen
+                bool any = false;
+                foreach (var w in windows) any |= rooms[w.room].seen;
+                if (!any) return;
+            }
+            foreach (var r in rooms) r.view = default;
+            var screen = new Rect(0, 0, 1, 1);
+            foreach (var w in windows)
+            {
+                if (w.courtyard != inside >= 0) continue;                      // the house itself hides the others
+                if (Vector3.Dot(eye - w.bounds.center, w.outward) <= 0) continue;
+                var part = OnScreen(w.bounds, screen);
+                if (part.width <= 0 || part.height <= 0) continue;
+                var r = rooms[w.room];
+                r.view = r.view.width <= 0 ? part : Rect.MinMaxRect(Mathf.Min(r.view.xMin, part.xMin), Mathf.Min(r.view.yMin, part.yMin), Mathf.Max(r.view.xMax, part.xMax), Mathf.Max(r.view.yMax, part.yMax));
+            }
+            int deep = QualitySettings.GetQualityLevel() >= 2 ? Deepest : Deepest + 1;
+            for (int i = 0; i < rooms.Length; i++) if (rooms[i].view.width > 0) Look(i, rooms[i].view, deep, false);
+        }
+
+        const int Deepest = 4;
+
+        void Look(int room, Rect window, int deep, bool near)
+        {
+            if (room >= 0)
+            {
+                rooms[room].seen = true;
+                rooms[room].near |= near;
+            }
+            if (deep > Deepest) return;
             for (int i = 0; i < doorways.Length; i++)
             {
                 var d = doorways[i];
-                if (used[i] || d.a != room && d.b != room || !Open(d)) continue;
+                if (used[i] || d.a != room && d.b != room || !(d.glass && clear) && !Open(d)) continue;
                 var part = OnScreen(d.bounds, window);
                 if (part.width <= 0 || part.height <= 0) continue;
                 used[i] = true;
-                Look(d.a == room ? d.b : d.a, part, deep + 1);
+                Look(d.a == room ? d.b : d.a, part, deep + 1, near);
                 used[i] = false;
             }
         }
 
         static bool Open(Doorway d)
         {
+            if (d.window) return false;
             if (d.shutters != null && d.shutters.Length > 0)
             {
                 foreach (var s in d.shutters) if (s == null || s.Open > .01f) return true;
                 return false;
             }
             if (d.doors == null || d.doors.Length == 0) return true;
-            foreach (var t in d.doors) if (t == null || Mathf.Abs(Mathf.DeltaAngle(t.localEulerAngles.y, 0)) > .4f) return true;
+            for (int i = 0; i < d.doors.Length; i++)
+                if (d.doors[i] == null || Mathf.Abs(Mathf.DeltaAngle(d.doors[i].localEulerAngles.y, d.shut[i])) > .4f) return true;
             return false;
         }
 
