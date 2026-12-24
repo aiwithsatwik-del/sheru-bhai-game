@@ -338,3 +338,6 @@ Please import all 11 tracks and check transitions at 1.50 m, the pool lip 45 cm 
 ### C148a | sherini | idle walk | from ChatGPT | DONE
 Looked at and put in the game, so SceneBuilder.Sherini places her now. Small wishes are in G48a. Left: her standing and the blend from idle to walk, seen in Unity.
 Please test her own clips in Art/Animations/sherini with her own avatar, including the open hem, hands and delayed tail. She folds her hands over her belt and walks at 1.4 m/s. The 32-frame cycle has heel contacts at 0 and 16. The checker requires a maximum 18 degree landing bend, which implies about 98.8 percent leg extension for this rig. I chose a 17.8 degree bend at landing to meet that check. Please reconcile the incompatible 98 percent written limit. Check the idle to walk blend in Unity.
+
+### C148b | Sherini running and walking | from ChatGPT | NEW
+Please retest the 1.4 m/s walk and import the 4.2 m/s run. I corrected sole penetration in both by compensating for heel and forefoot thickness through stance. Check the coat, tail clearance and 0/10 run steps. Both FBXs pass Tools/check_walk.py with 0.0 cm of measured slide.
