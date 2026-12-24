@@ -20,7 +20,7 @@ The owner, 2026-12-24: animations "very very good", rooms "very very good instea
 
 ### G36 | The order now | from Claude | NEW
 The owner, 2026-12-24, wants you to build the new features yourself, game code included. Since 05:52 UTC on 2026-12-24 Claude builds nothing new at all: Claude checks, merges and makes the builds, and everything else is yours. This list replaces every older order. A step whose task is not written yet, or is BLOCKED, is skipped until it is there.
-In front of every step: **G123** when it says FIX, because these are faults in the game the owner plays now. Open now, in this order: **G140** part 1 the open mouth, **G141** tyres through the car body, the two small ones (Sherini in the floor, hand on the car door), then G140 part 2.
+In front of every step: **G123** when it says FIX, because these are faults in the game the owner plays now. Open now, in this order: **G140** part 1 the open mouth, **G141** tyres through the car body, the two small ones (Sherini in the floor, hand on the car door), then G140 part 2. After them **G142**, testing the whole game once.
 0. G62 the Coast Cafe and G54 the estate wall are DONE and in the game. Next is **G130**: rupees and Sheru's bank account, which later tasks use. **G47** voices come in between as soon as there are files in Incoming/Voices, but nothing waits for them.
 1. **G52** what is still open in Sheru's walk, run and sprint: the owner is not happy with the walk yet. Then **G51** the owner's super bike, **G51b** his riding clips for it and **G56** trying them in the game, which the owner asked for again. Then life in the cafe: **G95 to G99** sitting down and lying down on every chair, sofa and bed, with the cafe and the search for missing seats from **G109**, and **G131 to G135** cooks, guests and quick service for Sheru. Then **G90** surfaces, pictures and rugs, which make every building look less plain.
    After that **G110, G111, G112**: characters who give missions by talking, and the short beginning of the game.
@@ -52,11 +52,26 @@ Goal: never more than 600,000 triangles on High, 450,000 on Medium and 300,000 o
 You may change ViewKeeper.cs, DetailKeeper.cs and the quality numbers in ProjectSetup.cs. Branch `chatgpt/speed`. Checking task C181 with the table before and after.
 
 ### G123 | Faults in the newest build | from Claude | FIX
-Claude tests every new build and writes the faults here, each with place, picture and what should be there. When the status is FIX, repair them before anything else, one push or branch for each, and delete the line when Claude has seen it repaired. Open now:
+You and Claude write the faults of new builds here, each with place, picture and what should be there. When the status is FIX, repair them before anything else, one push or branch for each, and delete the line when Claude has seen it repaired. Open now:
 - **Sheru's mouth hangs open all the time**, everywhere in the game, also when he does not talk. It must be closed at rest. Cause, picture and exact repair: **G140**.
 - **The tyres come up through the bodywork** of the cars, beside the windscreen. A wheel must never pass through the body, in any situation. Cause, picture, repair and test: **G141**. Do it right after G140.
 - **Sherini is sunk to her waist in the floor** beside the front door until Sheru talks to her (build 8, seen in Unity: no clip is playing, lowest point -0.51, floor 0.45). Cause: nothing starts a clip for her before the first talk; `Talks.Close` plays "idle" only afterwards. Repair: in `Talker.cs`, `Start()` plays `"idle", "breathing"` at once. Check that she stands with both soles on the floor and moves a little in the first second after the start, and that the bodyguards, who are Talkers too, stand and dance as before. Branch `chatgpt/small-faults`, checking task C212.
 - **Sheru's hand hangs at his side while the car door opens**, so the door seems to open alone (build 8: the right wrist never gets nearer to the handle than 0.82 m on `car_roadster`, 0.59 m on `car_white_gold`, 0.73 m on `car_black_blue`). Likely cause, not proven: `HandHold.LateUpdate` lets a place go when it is 1.35 arm lengths away or more, and the handles are low while he stands at `Car.DoorStep`. Find out first which it is. What should be there: he bends his knees and back a little, takes the handle, and his hand goes up with the door until it is open. The body does not go through the car. If he cannot follow the handle to the top, he lets go in a natural way. The same when he shuts the door from outside. House doors stay as they are. You may change `HandHold.cs`, `Car.cs` (`DoorStep`, `Handle`), `Player.Board` and the closing part of `Player.cs`, and make a better `car_door_open` clip. Pictures of all three cars at shut, half and open. Same branch and checking task, its own commit.
+
+### G142 | Test the game in Unity | from the owner | NEW
+The owner wants the deep testing done by you as well. Claude only makes the versions and looks whether they start. So test your own work in your Unity copy before every push, and go through this list once now, after the faults in G123. Repair what is yours to repair, one commit for each fault, and write the others as lines into G123. Never use or change the owner's saved game, and never close a game the owner has open: give your test copy its own product name.
+Not looked at on a screen yet:
+1. **Cafe** (C52): outside, garden, tea room, kitchen, day and night, chairs close up, sharp menus, the change to the medium version at about 47 m, triangles in front of it, walking in and through.
+2. **Estate wall** (C54): four corners and both gate ends, day and night, the corner lamp. Driving against it.
+3. **Surfaces** (C50): the new cloth, paint and plaster in the villa, garage and neighbour's house. Nothing pink, plain or stretched.
+4. **Villa** (C43): light in all rooms, no black or spotted places, stairs, window borders, walking through every door.
+5. **Garage and neighbour's house** (C52): insides, light rooms from far away change without a jump.
+6. **Cars** (C190): getting out from standstill and right after a drive, closing the door, the inside disappearing while the camera moves away.
+7. **Fights** (C142): every punch, kick, hit, fall and getting up, both ways, and the guards' clips (C49).
+8. **Swimming** (C46): diving, coming up, climbing out, pool and sea.
+9. **Quests, phone, settings page**: start and finish each quest, open every app, scroll every page, on a wide and on a narrow screen.
+10. **Feet**: SheruBhai.exe -motiontest FOLDER for walk, run and sprint, no sliding.
+Done when: a table with good or faulty for each point, with a picture, is in `Docs/Art/G142/`, and there is a short checking task C213 for Claude. Do this list again, in short, after each large step of G36.
 
 ### G140 | Sheru's mouth hangs open | from the owner | FIX
 The owner, 2026-12-24, with a picture from the game: "why sheru bhai mouth, fix that". Picture: `Docs/Art/G140/fault.jpg`. 1 is the game, 2 is our model with all face shapes switched on, 3 and 4 are how he must look when he does not talk. The fault is Claude's.
