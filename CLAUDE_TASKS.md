@@ -65,13 +65,12 @@ Needs: G107 on the branch `chatgpt/bath`, `Swimming.Soak` and `Dry`. Compile, re
 ### C54 | The new estate wall | from the owner | BLOCKED
 Needs: G54. Run Tools/check_wall.py, compile, look at all four corners and both gate ends in Unity from outside and inside, drive a car against each corner, compare the triangles with today, merge.
 
-### C90 | The villa's richer rooms | from the owner | BLOCKED
-Needs: G90 first, then G91 to G94, one after the other.
-1. G90: Tools/check_surface.py for each set, Tools/to_unity.py, materials `villa_pictures` and `villa_rugs` in SceneBuilder, look at living, bedroom, kitchen, pool.
-2. New objects `detail_ROOM` come with G91 to G94. Before the first one is ready: Rooms.cs draws them only when Sheru is in that room or closer than 12 m to it, never on Low from outside; Tools/bake_inside_light.py makes their light as light_detail_ROOM.png, 512 pixels; Tools/to_unity.py takes them along.
-3. For each finished room: build both kits, walk test, UVLight and light with at least 50 samples, export, Unity. Beds: 2.1 x 0.9 m flat. Chairs: 0.80 m free in front, as listed in G91. `places` keep their names.
-4. The new bathroom: material `bath_frost`, the leaves `door_bath_main`, `door_bath_toilet` and `door_bath_shower` as SwingDoor (own objects, to_unity.py must keep them), dressing and bathroom windows in build_villa.py still fit, bodyguards stop at `bath_guard_left` and `bath_guard_right`.
-5. Triangles in the whole view stay under 600,000 on High and 300,000 on Low. Build 6 had 562,141 at most.
+### C90 | Check the villa's richer rooms | from the owner | BLOCKED
+Needs: G90 first, then G91 to G94 with G127 and G120. ChatGPT builds, bakes and exports. Claude only checks and merges.
+1. G90: Tools/check_surface.py for each set, and living, bedroom, kitchen and pool with look_villa.py.
+2. Each room: pictures before and after, faces pointing inwards, walk test, light pictures without patches, counts in the table of G90 to G94. Beds 2.1 x 0.9 m flat. Chairs with 0.80 m free in front, as listed in G91. `places` keep their names. The bathroom places are as written in G91.
+3. Code: Rooms.cs, SceneBuilder.Inside, to_unity.py and bake_inside_light.py still do the same for the garage, café and house.
+4. In Unity: light by day and night, bathroom doors, details only close by. The whole view stays under 600,000 triangles on High and 300,000 on Low. Build 6 had 562,141 at most.
 
 ### C44 | Put the recorded voices in the game | from the owner | BLOCKED
 Needs: G47, so raw files in Incoming/Voices and settings in Audio/Settings/voices.json. Run Tools/voices.py. It writes Audio/Final and Game/Assets/Resources/Voices, where Talks.cs already looks for each line by its name. Then check in Unity that the mouth follows the sound and the text stays as long as the voice. Lines used outside conversations (title screen, quests, falling off) still need a place in the code where they are played.

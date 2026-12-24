@@ -1076,14 +1076,14 @@ Needs: G102 and G103, and Claude's C161 and C162.
 Done when: all tests PASS, the triangle limit holds, and the owner can play it.
 
 ### G90 to G94 | The villa inside: very good rooms | from the owner | NEW
-The owner, 2026-12-24: give it to ChatGPT, "make my previous rooms of Sheru Bhai's home very good", with real texture on them, and earlier: "very very good instead of slop". You do this upgrade now. Claude checks it, bakes the light and puts it in the game.
+The owner, 2026-12-24: give it to ChatGPT, "make my previous rooms of Sheru Bhai's home very good", with real texture on them, and earlier: "very very good instead of slop". You do this upgrade now. Claude checks what you deliver.
 
 Rooms, sizes, colours, doors and the modern luxury style stay, except for the new bathroom in G91: cream, black marble, gold, dark walnut, one strong colour in each room. Look at every room first with look_villa.py. Two things make them look plain today:
 - **Surfaces.** Floors, parquet, wall plaster, all cloth, paint and water have no texture at all. They are one flat colour each. That is most of the problem, so G90 comes first and goes into the game by itself.
 - **Finish.** Big furniture is there, but the middle and small things are missing, and nothing shows that a family lives here.
 
 **How you work on the rooms (G91 to G94)**
-- You may change `Tools/build_mansion_inside.py`, `Tools/build_mansion_wing.py`, `Tools/look_villa.py`, and add one new file, `Tools/villa_finish.py`, for your own shared parts. Claude leaves these files alone until you set the task to CHECK. Do not change `mansion_room.py`, `building.py`, `town_kit.py` or `build_villa.py`, because other buildings use them. If a shared part is not good enough (sofa, chair, rug, palm, curtain), write a better one in villa_finish.py and use that. Read mansion_room.py first.
+- You may change `Tools/build_mansion_inside.py`, `Tools/build_mansion_wing.py`, `Tools/look_villa.py`, and add one new file, `Tools/villa_finish.py`, for your own shared parts. Claude does not change them. Do not change `mansion_room.py`, `building.py`, `town_kit.py` or `build_villa.py`, because other buildings use them. If a shared part is not good enough (sofa, chair, rug, palm, curtain), write a better one in villa_finish.py and use that. Read mansion_room.py first.
 - Build and look. DIR and WING are folders outside the repository:
 ```
 python Tools/build_mansion_inside.py --wing DIR
@@ -1091,7 +1091,7 @@ python Tools/build_mansion_wing.py WING
 python Tools/check_inside_walk.py DIR/mansion_inside.json WING/mansion_wing.json Art/Kits/mansion/mansion.json
 python Tools/look_villa.py DIR OUT_DIR bedroom living      (room names, each gives two or three views, no names = all)
 ```
-- Push the scripts, your pictures in `Art/Textures`, and before and after pictures in `Docs/Art/villa/`. Do not touch Art/Kits or Game. The room light only fits the exact model it was made from, so Claude builds, bakes and exports after your CHECK.
+- Push the scripts, your pictures in `Art/Textures`, and before and after pictures in `Docs/Art/villa/`. The room light only fits the exact model it was made from, so each changed room needs new light: G127 says how, and which files in Art/Kits and Game you may change for it.
 - **Big and small apart.** Walls, floor, ceiling and furniture belong to the room `r`. Everything smaller than about 40 cm goes into a second object: `d = r.details()`, use d like r, and add d to the list in `save(...)`. The game draws details only close to Sheru. That is how the rooms get rich without slowing cheap phones.
 - Building: `r.side(i)[0]` gives a wall, u goes along it, d is minus into the room, z is the height. Metres, front of the house to -Y. Floors at 0.45 and 5.3.
 - Everything Sheru can bump into needs a `block(...)`. Small things do not. Keep 1.2 m free on the way to every door, stair and seat, and keep windows, doorways and pools where they are. The upper opening from the hall to the throne room is a balcony to look down from, so its rail stays.
@@ -1135,7 +1135,7 @@ This goes into the game before any new model. Push each set as soon as it is rea
 2. The picture sheet of G40, `Art/Textures/mansion_inside/pictures_basecolor.png`, same places as in pictures_starter.png. Today the same road, motorbike and crown pictures hang in almost every room.
 3. `Art/Textures/villa/villa_pictures_basecolor.png`, 2048, with `villa_pictures.json` giving each picture's name, left, top, width and height in pixels. At least 16 new ones: six modern paintings in cream, black and gold, the villa at night, Araku hills, a temple tower at sunset, a fishing boat, the family at the beach (Sheru, Sherini, Chhota Sheru), a film poster for the cinema, a boxing poster, two record covers, a race car drawing, a dashboard for the smart home panel, two arcade screens.
 4. `Art/Textures/villa/villa_rugs_basecolor.png` and `_normal.png`, 2048, with `villa_rugs.json`: six rugs seen from above, each with border and pattern: living (emerald and cream, modern lines), bedroom (rose and cream), dining (navy and gold), library (deep red, classic), Sherini (soft pink, scallops), Chhota Sheru (a town with streets), and a piece of the red and the green runner that repeats.
-Use the names as materials `villa_pictures` and `villa_rugs` in villa_finish.py, registered with `materials(...)` as town_kit.py does it, and teach look_villa.py to load them. Claude adds both to the game.
+Use the names as materials `villa_pictures` and `villa_rugs` in villa_finish.py, registered with `materials(...)` as town_kit.py does it, and teach look_villa.py to load them. G127 says how both get into the game.
 Done when: every set passes, and look_villa.py shows living, bedroom, kitchen and pool with them, without a visible repeat on a 10 m floor or ceiling.
 
 ### G91 | The rooms where they live: living, bedroom, kitchen, dining, and a new bathroom | from the owner | NEW
@@ -1209,6 +1209,31 @@ Until they are there: fight_idle with open arms for block, and the officer stand
 3. Lines escort_009 and escort_017 to escort_021 from guard_lines.csv.
 4. Test 8, and a 90 second video of an escape on foot and one by car.
 Done when: test 8 is all PASS, it is funny and never brutal, and after ten chases you feel that they helped you but that you got away yourself.
+
+### G127 | Light for the villa's rooms, and the finished rooms into the game | from the owner | NEW
+The owner, 2026-12-24: all tasks go to you, Claude only checks. So you also make the baked light of the rooms and export them.
+**Now:** 17 of 19 rooms have their light picture on main and are clean. Missing are `game_room` and `chhota_room` (these two show plain lamp light until then). `trophy_hall` has one with a few specks. Do these three when you change the rooms in G92 to G94, not before. All others stay valid until their room changes.
+
+**How.** One DIR for each kit, outside the repository, with 4 processor cores about 5 to 9 minutes for a room, two rooms side by side:
+```
+python Tools/build_mansion_inside.py --wing DIR                    (wing: python Tools/build_mansion_wing.py DIR2)
+python Tools/build_villa.py 1 EXT DIR DIR2                         (the house around the rooms, for the shade of its roofs)
+python Tools/bake_inside_light.py DIR --glb                        (makes UVLight and the .glb)
+OUTSIDE=EXT/mansion_lod1.blend SAMPLES=50 THREADS=2 python Tools/bake_inside_light.py DIR game_room chhota_room
+```
+- In PowerShell set the three values first: `$env:OUTSIDE="..."; $env:SAMPLES="50"; $env:THREADS="2"`.
+- 50 samples for normal rooms, 90 for dark ones (cinema, showroom, game_room, music_studio). With 20 the walls get patches.
+- Every change to a room's shape moves its light map. A light picture only fits the `.glb` that came from the same `--glb` run. So bake a room again after its last change, not after each small step.
+- All rooms of a kit are in one file. The light map of a room that did not change comes out the same again, so its old picture still fits. Check it once with look 1 below.
+
+**Small things (`detail_ROOM`)** are new and nothing knows them yet. You may change these files for it: `Tools/bake_inside_light.py` (their light as `light_detail_ROOM.png`, 512 pixels), `Tools/to_unity.py`, `Game/Assets/Scripts/Rooms.cs` and the method `Inside` in `Game/Assets/Editor/SceneBuilder.cs` (draw them only when Sheru is in that room or closer than 12 m, never on Low from outside, and give them their light), the materials `villa_pictures`, `villa_rugs` and `bath_frost`, and the three bathroom doors as SwingDoor. The rooms of the garage, café and house must work as before.
+
+**Into the game:** copy the `.glb`, `.json` and `light_*.png` to Art/Kits/mansion_inside and Art/Kits/mansion_wing, run `python Tools/to_unity.py mansion_inside mansion_wing` together with G120, and update the triangle table in both README files. Code on the branch `chatgpt/villa-rooms`.
+
+**Done when**
+1. For each room there is a picture with only the baked light (texture colour x light, no lamps), next to the look_villa.py picture, in `Docs/Art/villa/light/`. There are no patches, no black floors, no black stripes at edges and no bright specks. A black floor means that two faces lie in the same plane. A black pattern on a chair or lamp means that its faces point inwards.
+2. check_inside_walk.py prints PASS.
+3. In your Unity copy all rooms have their light by day and by night, and the triangle counts on the plaza and in the hall are in the checking task C90.
 
 ### G95 to G99 | Sitting and sleeping: E at a chair, a sofa or a bed | from the owner | NEW
 The owner, 2026-12-24: go to a chair or a bed, press E, and Sheru sits down, lies down, sleeps, "all of that stuff". You make the clips and the code, Claude checks and puts it in the build. Do the steps in order: G95 clips for sitting, G96 the code, G97 lying and sleeping, G98 seats at tables, G99 a last look. After G96 the game already has something to show.
