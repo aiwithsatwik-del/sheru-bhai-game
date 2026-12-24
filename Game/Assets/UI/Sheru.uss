@@ -10,6 +10,8 @@
 }
 .root { position: absolute; left: 0; right: 0; top: 0; bottom: 0; color: var(--cream); font-size: 36px; }
 Label { margin: 0; padding: 0; color: var(--cream); }
+/* What characters say and write is in Telugu. Barlow has no Telugu letters. This font also has English ones. */
+.spoken { -unity-font-definition: url("Fonts/AnekTelugu-SemiBold.ttf"); }
 .look-area, .safe, .layer { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
 
 /* Round buttons */
