@@ -224,9 +224,8 @@ namespace SheruBhai
                 Hud.Words($"{Texts.Get("damaged")} {Mathf.RoundToInt(broken.Condition * 100)}%", "row-name", row);
                 var repair = new Button(() =>
                 {
-                    long paid = game.Pay(price, "Garage: repair");
+                    RepairBay.Charge(game, hud, broken.Condition);
                     broken.Repair();
-                    hud.Toast(Texts.Get("repaired") + "  " + Money.Change(-paid));
                     Garage();
                 });
                 Hud.Words($"{Texts.Get("repair")}  {Money.Short(price)}", "tab-words spoken", repair);

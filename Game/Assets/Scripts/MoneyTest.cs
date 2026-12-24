@@ -118,43 +118,54 @@ namespace SheruBhai
             for (int i = 1; i <= 32; i++) account.Move(i, true, "Test");
             var saved = new Money.Account(Prefix);
             Check(saved.Entries.Count == 30 && saved.Entries[0].amount == 32 && saved.Entries[29].amount == 3, "last 30 newest first");
-            long last = 0, delta = 0;
-            void Changed(long total, long change) { last = total; delta = change; }
-            g.MoneyChanged += Changed;
-            g.Earn(long.MaxValue, "Limit");
-            Check(g.Rupees == Money.Limit && last == Money.Limit && delta == Money.Limit - initial, "ceiling and credit event");
-            Check(g.Pay(long.MaxValue, "Overdraft") == Money.Limit && last == 0 && delta == -Money.Limit, "partial debit and event");
-            Check(g.Pay(1, "Empty") == 0 && g.Rupees == 0, "zero floor");
-            g.MoneyChanged -= Changed;
             Check(Money.Repair(0) == 30_000_000 && Money.Repair(.5f) == 15_000_000, "repair prices");
-            g.Earn(initial, "Opening balance");
+            Clear();
+            Check(OpenAccount().Balance == initial, "restored fixture");
             yield return new WaitForSecondsRealtime(2.1f);
             Capture("hud");
+            yield return new WaitForSecondsRealtime(.2f);
             var q = QuestBook.All[0];
-            g.Earn(q.rupees, "Quest: " + q.name);
-            hud.Reward(q.name, Money.Change(q.rupees));
+            g.Quests.Reward(q, true);
+            Check(g.Rupees == initial + q.rupees, "quest payout");
             yield return new WaitForSecondsRealtime(.9f);
             Capture("reward");
             yield return new WaitForSecondsRealtime(3.6f);
-            g.Pay(Money.Repair(.5f), "Garage: repair");
-            hud.Toast(Texts.Get("repaired") + "  " + Money.Change(-Money.Repair(.5f)));
+            RepairBay.Charge(g, hud, .5f);
+            Check(g.Rupees == initial + q.rupees - 15_000_000, "garage payment");
             yield return new WaitForSecondsRealtime(.9f);
             Capture("repair");
             yield return new WaitForSecondsRealtime(1.6f);
             g.Pay(60, "Coast Cafe");
             yield return new WaitForSecondsRealtime(.8f);
             Capture("payment");
+            yield return new WaitForSecondsRealtime(.2f);
             hud.OpenPhone();
             yield return new WaitForSecondsRealtime(.7f);
             Capture("phone");
+            yield return new WaitForSecondsRealtime(.2f);
             hud.Phone.Bank();
             yield return new WaitForSecondsRealtime(.7f);
             Capture("bank");
             yield return new WaitForSecondsRealtime(.8f);
             Check(new Money.Account(Prefix).Balance == g.Rupees, "saved balance");
+            long before = g.Rupees;
+            g.Quests.Reward(q, false);
+            Check(g.Rupees == before + q.rupees/4, "replay pays a quarter");
+            before = g.Rupees;
+            long last = 0, delta = 0;
+            void Changed(long total, long change) { last = total; delta = change; }
+            g.MoneyChanged += Changed;
+            g.Earn(long.MaxValue, "Limit");
+            Check(g.Rupees == Money.Limit && last == Money.Limit && delta == Money.Limit - before, "ceiling and credit event");
+            Check(g.Pay(long.MaxValue, "Overdraft") == Money.Limit && last == 0 && delta == -Money.Limit, "partial debit and event");
+            Check(g.Pay(1, "Empty") == 0 && g.Rupees == 0, "zero floor");
+            g.MoneyChanged -= Changed;
         }
 
-        void Capture(string name) => ScreenCapture.CaptureScreenshot(Path.Combine(folder, name + ".png"));
+        void Capture(string name)
+        {
+            ScreenCapture.CaptureScreenshot(Path.Combine(folder, name + ".png"));
+        }
 
 #if UNITY_EDITOR
         // Private test player, separate from both release builds and saves.
@@ -162,6 +173,11 @@ namespace SheruBhai
         {
             var setup = Type.GetType("SheruBhai.EditorTools.ProjectSetup, SheruBhai.Editor", true);
             setup.GetMethod("All").Invoke(null, null);
+            Rebuild();
+        }
+
+        public static void Rebuild()
+        {
             UnityEditor.PlayerSettings.productName = "Sheru Cafe Tests";
             var output = Path.Combine(Path.GetTempPath(), "SheruCafeTests", "SheruBhai.exe");
             Directory.CreateDirectory(Path.GetDirectoryName(output));

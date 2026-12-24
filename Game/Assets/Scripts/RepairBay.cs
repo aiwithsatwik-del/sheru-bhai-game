@@ -24,9 +24,14 @@ namespace SheruBhai
             stood += Time.deltaTime;
             if (stood < 1.2f) return;
             stood = 0;
-            long paid = game.Pay(Money.Repair(v.Condition), "Garage: repair");
+            Charge(game, hud, v.Condition);
             v.Repair();
             game.Ding();
+        }
+
+        internal static void Charge(Game game, Hud hud, float condition)
+        {
+            long paid = game.Pay(Money.Repair(condition), "Garage: repair");
             hud.Toast(Texts.Get("repaired") + "  " + Money.Change(-paid));
         }
 

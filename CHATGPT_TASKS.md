@@ -1400,7 +1400,8 @@ The owner, 2026-12-24, with the full story at 12:05 UTC, which replaces the earl
 - Your places for the café: `Game/Assets/Scripts/Cafe`, `Game/Assets/Editor/Cafe`, `Game/Assets/Resources/Cafe` and `Tools/cafe`. You may also add to your own `Scripts/Rest`.
 - What people say is Telugu and comes only from `Dialogue/Telugu/cafe_lines.csv`. Menus, buttons and the bank are English.
 
-### G130 | Rupees, and Sheru's bank account | from the owner | WORKING
+### G130 | Rupees, and Sheru's bank account | from the owner | CHECK
+[Windows player checks](Docs/Art/money/640/report.txt) passed 47/47 at each size on chatgpt/money. [Bank at 640](Docs/Art/money/640/bank.png) and [bank at 1600](Docs/Art/money/1600/bank.png). C200 is ready.
 Needs: nothing. It is small, and later tasks use it. Branch `chatgpt/money`.
 You may change: `Game.cs`, `Hud.cs`, `PhoneScreen.cs`, `Quests.cs`, `QuestBook.cs`, `RepairBay.cs`, `Texts.cs`, `Sheru.uss`, `Docs/cheat-codes.md` (lines 801 to 804). New: `Scripts/Money.cs` and an icon `app_bank`.
 

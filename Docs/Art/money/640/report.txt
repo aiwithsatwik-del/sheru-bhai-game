@@ -1,0 +1,47 @@
+PASS de-DE ₹0 / ₹0
+PASS de-DE ₹60 / ₹60
+PASS de-DE −₹60 / −₹60
+PASS de-DE ₹99,999 / ₹99,999
+PASS de-DE ₹1,00,000 / ₹1 lakh
+PASS de-DE ₹1,25,000 / ₹1.25 lakh
+PASS de-DE ₹1,49,99,999 / ₹1.49 crore
+PASS de-DE ₹1,00,00,000 / ₹1 crore
+PASS de-DE ₹1,00,00,00,00,00,000 / ₹10,00,000 crore
+PASS de-DE ₹1,00,00,00,00,00,00,00,000 / ₹10,00,00,00,000 crore
+PASS hi-IN ₹0 / ₹0
+PASS hi-IN ₹60 / ₹60
+PASS hi-IN −₹60 / −₹60
+PASS hi-IN ₹99,999 / ₹99,999
+PASS hi-IN ₹1,00,000 / ₹1 lakh
+PASS hi-IN ₹1,25,000 / ₹1.25 lakh
+PASS hi-IN ₹1,49,99,999 / ₹1.49 crore
+PASS hi-IN ₹1,00,00,000 / ₹1 crore
+PASS hi-IN ₹1,00,00,00,00,00,000 / ₹10,00,000 crore
+PASS hi-IN ₹1,00,00,00,00,00,00,00,000 / ₹10,00,00,00,000 crore
+PASS ar-SA ₹0 / ₹0
+PASS ar-SA ₹60 / ₹60
+PASS ar-SA −₹60 / −₹60
+PASS ar-SA ₹99,999 / ₹99,999
+PASS ar-SA ₹1,00,000 / ₹1 lakh
+PASS ar-SA ₹1,25,000 / ₹1.25 lakh
+PASS ar-SA ₹1,49,99,999 / ₹1.49 crore
+PASS ar-SA ₹1,00,00,000 / ₹1 crore
+PASS ar-SA ₹1,00,00,00,00,00,000 / ₹10,00,000 crore
+PASS ar-SA ₹1,00,00,00,00,00,00,00,000 / ₹10,00,00,00,000 crore
+PASS new account
+PASS legacy 500
+PASS load twice
+PASS legacy 12345
+PASS load twice
+PASS bad balance and history
+PASS last 30 newest first
+PASS repair prices
+PASS restored fixture
+PASS quest payout
+PASS garage payment
+PASS saved balance
+PASS replay pays a quarter
+PASS ceiling and credit event
+PASS partial debit and event
+PASS zero floor
+PASS original save unchanged

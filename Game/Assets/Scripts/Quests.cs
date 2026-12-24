@@ -340,11 +340,17 @@ namespace SheruBhai
             var q = Now;
             bool first = done.Add(q.id);
             Save(DoneKey, done);
-            long reward = first ? q.rupees : q.rupees / 4;            // playing again still pays a little
             End(true);
+            Reward(q, first);
+        }
+
+        internal void Reward(Quest q, bool first)
+        {
+            long reward = first ? q.rupees : q.rupees / 4;
+            long before = game.Rupees;
             game.Earn(reward, "Quest: " + q.name);
             if (q.fireworks) game.world.Fireworks(12);
-            Finished?.Invoke(q.name, Money.Change(reward));
+            Finished?.Invoke(q.name, Money.Change(game.Rupees - before));
         }
 
         // ------------------------------------------------------------ shapes. The glow fades from the middle of the picture (0.5) to its edge (1).

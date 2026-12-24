@@ -86,7 +86,7 @@ namespace SheruBhai
             stats?.Dispose();
         }
 
-        internal void Reward(string name, string reward) => Banner(name, Texts.Get("complete") + "  " + reward);
+        void Reward(string name, string reward) => Banner(name, Texts.Get("complete") + "  " + reward);
 
         void MoneyChanged(long total, long change)
         {
@@ -101,6 +101,15 @@ namespace SheruBhai
         {
             delta.text = recentChange == 0 ? "" : Money.Change(recentChange);
             delta.EnableInClassList("money-in", recentChange > 0);
+            FitBalance();
+        }
+
+        // Keep the phone button clear even at the account limit. Leave
+        // speed and balance on the baseline when the change needs more room.
+        void FitBalance()
+        {
+            balance.EnableInClassList("small-balance", wasDriving && balance.text.Length > 17);
+            delta.EnableInClassList("change-above", wasDriving || balance.text.Length + delta.text.Length > 23);
         }
 
         void UpdateBalance()
@@ -109,7 +118,11 @@ namespace SheruBhai
             {
                 double t = (Time.unscaledTime - countStart) / .6;
                 long next = t >= 1 ? game.Rupees : fromBalance + (long)((game.Rupees - fromBalance) * t);
-                if (shownBalance != next) balance.text = Money.Short(shownBalance = next);
+                if (shownBalance != next)
+                {
+                    balance.text = Money.Short(shownBalance = next);
+                    FitBalance();
+                }
             }
             if (recentChange != 0 && Time.unscaledTime - lastChange >= 2)
             {
@@ -384,6 +397,7 @@ namespace SheruBhai
                 drive.EnableInClassList("in-car", driving && player.Vehicle is Car);
                 speedRow.style.display = boostBar.parent.style.display = driving ? DisplayStyle.Flex : DisplayStyle.None;
                 wasDriving = driving;
+                FitBalance();
                 first = false;
             }
             bool swimming = player.Swim.InWater, edge = player.Swim.EdgeNear;
