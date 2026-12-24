@@ -16,6 +16,7 @@ The owner, 2026-12-24: animations "very very good", rooms "very very good instea
 4. **Roads** fill half of the screen, so they get the same care as a hero car: fine stones near the wheels, worn tracks, repaired places, clean kerbs, crisp markings with worn paint. No repeat that a driver can see, and no blur right in front of the car.
 5. **Compare before CHECK.** Take the same pictures from the player's eye height before and after, by day and by night, and put them side by side in `Docs/Art/<task>/`. Then write down the three weakest things you see and fix them. Do this at least twice. If somebody who sees only the picture would say "plain" or "made by a computer", go on.
 6. **Fast stays fast.** The triangle limits of each task and the 600,000 and 300,000 for the whole view stay. Quality comes from shape, light and texture, not from more triangles where nobody looks.
+7. **Every seat works.** The owner, 2026-12-24: Sheru must be able to sit on "every chair or bed or anything". Whatever looks like a seat or a bed, indoors, outdoors and in the city, gets its place and passes `Tools/check_seats.py`. See G109.
 
 ### G36 | The order now | from Claude | NEW
 The owner, 2026-12-24, wants you to build the new features yourself, game code included. Since 05:52 UTC on 2026-12-24 Claude builds nothing new at all: Claude checks, merges and makes the builds, and everything else is yours. This list replaces every older order. A step whose task is not written yet, or is BLOCKED, is skipped until it is there.
@@ -1440,6 +1441,8 @@ The owner, 2026-12-24: go to a chair or a bed, press E, and Sheru sits down, lie
 
 **Where the seats are.** The rooms already hold 157 places in the kit files (`"places"` in Art/Kits/mansion, mansion_inside, mansion_wing, garage, cafe and house, kinds `sit`, `sleep` and `throne`). `at` is a point S on top of the seat, `yaw` is the way he looks. Unity metres, y up. Do not type places by hand, because the rooms still change.
 
+**No exceptions.** The owner, 2026-12-24, 10:44 UTC: "make every chair or bed or anything ... can sit". Every chair, sofa, stool, bench, bed, lounger, swing, cushion and mat in the game must work, in the villa, cafe, garage, house and garden, and later in the city. A seat without a button is a fault. G96 and G98 say how he gets in, G109 repairs the furniture, G99 proves it for every seat.
+
 **One rule for all seats.** The clips are made for a seat 0.50 m high with S 0.48 m behind his origin. He stands at S + 0.48 m forward with his back to the seat, and that point is his origin in all sitting clips. Real seats are 0.28 to 0.78 m high, and the code moves his hips up or down for that (see G96). Do not make a clip for each height.
 
 **What you may change:** new files in `Game/Assets/Scripts/Rest/`, `Game/Assets/Editor/Rest/` and `Tools/rest/`, clips in `Art/Animations`, and two icons, `Art/Icons/solid/hud_sit.png` and `hud_sleep.png` (G35 style; Claude copies them into the game, and until then the button shows words). Nothing else in Game. Furniture is not yours in this task. Read "Rules for game code" first. Code on the branch `chatgpt/rest`.
@@ -1470,7 +1473,7 @@ Needs: G95. The connections are on main. They compile, but have not run in Unity
 - `FollowCamera.Own` (a `Shot?` with at on the ground, height, distance; it glides there and back by itself in half a second), `Hud.HideWalk` (hides all walk buttons, also USE and TALK), `Game.SetTimeOfDay(mood)`, and in the editor `SceneBuilder.Places()` with building, name, kind, at and yaw of every place in the world.
 
 **Files**
-1. `Editor/Rest/RestPart.cs`, a `MapPart` that builds nothing. In `Connect(game)` it adds `Resting` to the player and `RestFit` to `player.model`, and gives `Resting` the list of seats. Leave out: `music_drums`, kinds other than sit, sleep and throne, and a seat closer than 0.35 m to one that is already in the list. Save for each seat: S, yaw, kind, floor height (a ray down from S + 0.48 m forward and 0.3 m up, which only counts if the floor is 0.2 to 0.9 m below S), and type: `throne`, `lounger` (name contains lounger or cafe_sun), `bed`, `stool` (more than 0.68 m high) or `seat`.
+1. `Editor/Rest/RestPart.cs`, a `MapPart` that builds nothing. In `Connect(game)` it adds `Resting` to the player and `RestFit` to `player.model`, and gives `Resting` the list of seats. Take the kinds sit, sleep, throne and floor (`music_drums` too: he sits behind the drums). Leave out only a seat closer than 0.35 m to one that is already in the list. Save for each seat: S, yaw, kind, floor height (a ray down from S + 0.48 m forward and 0.3 m up, which only counts if the floor is 0.2 to 0.9 m below S), and type: `throne`, `lounger` (name contains lounger or cafe_sun), `bed`, `stool` (more than 0.68 m high), `floor` (kind floor, or less than 0.28 m high) or `seat`. Two public methods, `Resting.Add(Seat)` and `Resting.Remove(Seat)`, for seats that come and go with the city's pieces. Search only near ones, for example with a grid of 8 m, because there will be thousands.
 2. `Scripts/Rest/Seat.cs`: the plain data, `[System.Serializable]`.
 3. `Scripts/Rest/Resting.cs`: the steps below. It sets `player.Rest = Tick` in Start.
 4. `Scripts/Rest/RestFit.cs`, made from `BodyFit`: fits his body to the height of the seat. (`SeatFit` is the name for the car passenger in G101.)
@@ -1478,7 +1481,9 @@ Needs: G95. The connections are on main. They compile, but have not run in Unity
 
 **For the café (G134).** Resting also has `public static Resting Now`, `Seat At` (null when he does not sit) and `bool Do(string clip, float seconds)`. Do plays a seated clip in place of sit_idle and goes back to it. It returns false when he does not sit in sit_idle or sit_relaxed, or lies down. Every way out goes through the one method that lets him get up, and that also ends a running Do. While an order is on, sit_nod does not come.
 
-**Finding a seat.** Five times a second, from the seats within 1.5 m of him and at most 0.6 m above or below his feet + 0.5 m, take the one most in front of him. Only when: Size is 0.9 to 1.1, he is on the ground, `Nearby` and `NearDoor` are null, `Fight.Target` is null and he is not dizzy. The seat is free when a capsule (radius 0.24, from 0.35 to 1.5 m above the floor) at S + 0.75 m forward touches no collider except his own, and a line at 1.0 m height from him to that point is clear, so he never sits down through a wall. Seats that fail simply show no button. Today 93 seats pass the front test, and G98 brings most of the others.
+**Finding a seat.** Five times a second, from the seats within 1.5 m of him and at most 0.6 m above or below his feet + 0.5 m, take the one most in front of him. Only when: Size is 0.9 to 1.1, he is on the ground, `Nearby` and `NearDoor` are null, `Fight.Target` is null and he is not dizzy. The seat is free when a capsule (radius 0.24, from 0.35 to 1.5 m above the floor) at S + 0.75 m forward touches no collider except his own, and a line at 1.0 m height from him to that point is clear, so he never sits down through a wall. When this fails, the ways of G97 and G98 follow, and then the last resort. No seat may stay without a button because of furniture.
+
+**The last resort, for every seat.** Look for the nearest free capsule place around S, 0.5 to 1.6 m away in steps of 0.1 m and all around in steps of 15 degrees, with a clear line at 1.0 m height from him to it and from it to S, so never through a wall. He walks there, the controller goes off, and in 0.5 s he steps over to S + 0.48 m, or to S + 0.30 m when a table is in the way, and turns, while `sit_down` begins. Getting up is the same way back to the same place. It looks less good than the real ways, so G109 makes it rare. If even that finds nothing, the editor writes the seat's name as an error.
 
 **The button.** Keyboard and gamepad: E is kick, so while a seat is offered and nobody fights, Tick takes `GameInput.TakeKick()` itself, and E sits down instead of kicking. Without a seat it leaves kick alone. Touch: a round button in `Hud.Now.Extra` at `At(-160, 348, 130).Key("E")` with hud_sit or hud_sleep. The door button uses the same spot and never shows at the same time, because of the rule above. Listen to `Hud.Now.Built`, because the screen can be made again.
 
@@ -1515,6 +1520,8 @@ Blocks for Blender: bed top 0.50 m high (the game lifts him to the real 0.70 to 
 | `lounger_idle` | 6.0 s | yes | Hands behind the head, one knee up, the other leg long, slow breath. |
 | `lounger_get_up` | 1.4 s | no | The way back to sit_idle. |
 
+**Cushions and mats on the floor** (0 to 0.28 m high: `cafe_deck_mat_`, `house_carrom_`), on a block 0.10 m high: `floor_sit_down` (1.8 s, from idle: one knee, one hand down, then he settles cross-legged over S, heavy), `floor_idle` (5.0 s, loop: straight back, hands on the knees, slow breath), `floor_get_up` (1.6 s, ends in idle). RestFit only lifts the whole body to the mat's height.
+
 The back of the mane is thick: let it rest on the pillow and not sink through it. No hand or foot goes into the bed more than 2 cm.
 
 **Code.**
@@ -1532,7 +1539,7 @@ Done when: he sleeps in the big bed from both sides, in Sherini's bed and on a p
 ### G98 | Seats at tables | from the owner | NEW
 Needs: G96. At cafe tables, booths, bars and dining tables the table is only 0.36 to 0.46 m in front of S, so nobody can stand there. He gets in from the side: he sits down sideways with `sit_down`, looking away from the table's middle line, and then turns 90 degrees on the seat with his legs under the table.
 - Clip `seat_turn` (0.8 s, once, from and to frame 0 of sit_idle): he leans back a little, lifts both feet 12 cm and the knees with them, and puts them down again. The knees stay below 0.66 m, or they hit the table top at 0.71. The game turns him around S between the events `turn 4` and `down 20`.
-- Only for seats without arms: `cafe_booth_`, `cafe_chair_`, `cafe_stool_`, `cafe_terrace_`, `cafe_umbrella_`, `garage_stool_`, `kitchen_stool_`, `house_dining_`, `house_desk`. All other seats need the free front.
+- Only for seats without arms: `cafe_booth_`, `cafe_chair_`, `cafe_stool_`, `cafe_terrace_`, `cafe_umbrella_`, `garage_stool_`, `kitchen_stool_`, `house_dining_`, `house_desk`. All other seats need the free front, or the last resort of G96.
 - When the front test fails, test left and right: a capsule at 0.60 m to the side of S. If that is not free, try 0.5 and 0.7 m. In a booth go on in steps of 0.1 m up to 1.6 m: there the open end is about 1.4 m away. Move the sit point along the seat until it is 0.30 m inside the open end, and he stays there. The line from him to the point he stands on must be clear, as in G96, so a free point behind a wall or another chair does not count.
 - Benches (`cafe_bench_`) are one long seat along the wall with a table before each S. There he comes in through the gap between two tables: the front test at the nearest free point beside S (0.7 m today), and he sits down there facing forward. Then he slides to 0.45 m from S with a second clip, `seat_slide` (0.6 s, 0.25 m to his left, also played mirrored): hands on the seat, a small lift, over, down.
 - Getting up is the same way back.
@@ -1544,11 +1551,28 @@ Needs: G96. At cafe tables, booths, bars and dining tables the table is only 0.3
 Done when: check_seats.py shows no `none` for those six groups, he sits in a cafe booth, on a cafe chair, on a bench, on the veranda and on a bar stool, and no leg goes through a table top from the camera's normal view.
 
 ### G99 | Check everything about sitting and sleeping | from the owner | NEW
-1. `Scripts/Rest/RestTest.cs`, only active with `SheruBhai.exe -resttest FOLDER`: it goes to every seat in the list, sits, waits 1 s, takes a picture from the side, gets up, and writes `rest.csv` with name, result, the lowest point of his hips against the seat in cm, the distance of each foot from the floor in cm, and how far he stands from where he should. Look at MotionTest.cs for the method.
+1. `Scripts/Rest/RestTest.cs`, only active with `SheruBhai.exe -resttest FOLDER`: it goes to every seat in the list, beds, loungers and mats too, sits or lies down, waits 1 s, takes a picture from the side, gets up, and writes `rest.csv` with building, name, result (`front`, `side`, `gap`, `bed`, `lounge`, `floor`, `step` for the last resort, `FAIL` with the reason), the lowest point of his hips against the seat in cm, the distance of each foot from the floor in cm, and how far he stands from where he should. Look at MotionTest.cs for the method.
 2. Limits: hips within 3 cm of the seat, feet within 2 cm of the floor (stools: the ring), and he never ends inside a collider or below the floor.
 3. Look at every picture. Fix what looks wrong, even if the numbers pass.
 4. Try to break it: phone while sitting down, a cheat number while he sleeps, giant and tiny size, a bodyguard in the way, leaving through a teleport, the sprint button held all the time, E pressed ten times a second.
-Done when: rest.csv, 12 good pictures in `Docs/Art/rest/` and the list of seats that still fail are pushed, and C95 to C97 are filled in.
+5. The last line of rest.csv counts: all seats, working, step, FAIL. It also compares its list with the places in all kit files, so that a seat which never came into the list is a FAIL too.
+Done when: rest.csv shows **every seat of the game and 0 FAIL**, 12 good pictures in `Docs/Art/rest/` are pushed, and C95 to C97 are filled in.
+
+### G109 | Every chair and bed in the whole game | from the owner | NEW
+The owner, 2026-12-24: "make every chair or bed or anything ... can sit". You can start this without G95. Furniture is yours here.
+Run `python3 Tools/check_seats.py Art/Kits/<kit>/<kit>.json` for cafe, garage, house, mansion, mansion_inside and mansion_wing. On 2026-12-24 it counts 175 places: 130 have a good way in, 45 show `step`, which means only the last resort works because a table or a wall is too close. The goal is **no `step` and no `none`**.
+1. **Repair the 45,** object, block and spot together, in the build scripts. Chairs with arms: 0.80 m free in front, or turned up to 40 degrees away from the table. Chairs without arms: one side free for 0.60 m, then add the name to `SIDE` in check_seats.py and to the list in G98. Beds: one long side free for 0.60 m.
+   - cafe: `cafe_sun_3_b`, `cafe_sun_7_b`, and both `cafe_swing_`: one big block surrounds the whole swing. Give the seat, the back and each post its own block.
+   - garage: `reception_chair_3`, `reception_seat_6`, `lounge_seat_12`, `garage_stool_0`, `garage_stool_1`, `lounge_chair_16`, `garage_boss`. Do it with G61.
+   - house: `house_dining_1_a` and `_b`. Do it with G63.
+   - mansion_inside: `living_chair_13`, `_14`, all 12 `dining_chair_`, `kitchen_stool_1` and `_2`, `kitchen_chair_33` to `_36`, `bedroom_chair_41`, `chhota_room_chair_43`. Do it with G91 to G94.
+   - mansion_wing: `library_boss_chair`, `library_chair_26` and `_27`, `sherini_bed` (free on neither long side). Do it with G91 to G94.
+   - These may stay `step`: `music_drums`, and the mats `cafe_deck_mat_` and `house_carrom_`, because there he sits down from beside them.
+2. **Find seats without a place.** The test only knows seats that have a `spot`. Go through every room, balcony, garden and yard with the pictures of look_villa.py and look_town.py, and write each thing somebody could sit or lie on into `Docs/seats.md`: building, room, what it is, how many people fit, the names of its places. A sofa gets one place per person, 0.60 to 0.70 m apart, a bed one per sleeper. Everything without a place gets one. Look also for desk chairs, poufs, window seats, piano and gym benches, garden walls with cushions, string beds and steps with cushions.
+3. **The city.** Every bench, bus stop bench, tea stall stool, plastic chair, beach lounger and string bed in the kits of G70 to G77 gets its places in the kit's JSON, the same way as the rooms (`name`, kind, at, yaw), and the city's code hands them to `Resting.Add` when a piece appears and to `Resting.Remove` when it goes. One free front of 0.80 m each.
+4. New furniture in any later task: place and test at once.
+The baked room light fits only the exact furniture, so write in your CHECK line which rooms moved. Claude bakes them again.
+Done when: check_seats.py shows no `none` in any kit and `step` only for the drums and mats, Docs/seats.md has every seat with its place, and C100 is filled in.
 
 ### G106 to G108 | The bathroom | from the owner | NEW
 The owner, 2026-12-24: "do all animations like all of that bathroom animations", and the bodyguards follow Sheru everywhere except into the bathroom. You make clips and code, Claude checks. They come after G96, because they use its walking, buttons, camera and `Leave()`. Same files and branch rules as G95 to G99, branch `chatgpt/bath`. Sounds that you make yourself may go into `Game/Assets/Resources/Rest/`.

@@ -5,7 +5,11 @@ python3 Tools/check_seats.py Art/Kits/cafe/cafe.json [part of a name]
 front  he stands at S + 0.75 m forward and sits down
 side   he stands 0.5 to 0.7 m beside S (chairs and stools at tables), in booths up to 1.6 m
 gap    benches: the nearest free front beside the table
-none   the seat shows no button
+bed    he stands beside a long side of the bed
+lounge he stands beside the lounger
+step   nothing of this is free, only some place within 1.6 m: the last resort of G96, repair the furniture
+none   no place at all: repair the furniture
+The owner wants every seat to work, so the end state is no "none" and no "step".
 It does not test the way to the seat, only the place where he stands.
 """
 import json
@@ -46,6 +50,16 @@ def room(place, side, forward, floor):
                 if span(b)[1] > floor + LOW and span(b)[0] < floor + HIGH), default=9)
 
 
+def around(place, floor):
+    """The nearest free place in any direction, for the last resort."""
+    for step in range(5, 17):
+        for turn in range(0, 360, 15):
+            a = math.radians(turn)
+            if room(place, step / 10 * math.sin(a), step / 10 * math.cos(a), floor) >= RADIUS:
+                return step / 10
+    return None
+
+
 def nearest(place, first, last, forward, floor):
     for step in range(first, last + 1):
         for side in (-step / 10, step / 10):
@@ -57,12 +71,18 @@ def nearest(place, first, last, forward, floor):
 count = {}
 for place in data["places"]:
     name = place["name"]
-    if place["kind"] != "sit" or wanted not in name:
+    if place["kind"] not in ("sit", "sleep", "throne", "floor") or wanted not in name:
         continue
     a, (x, y, z) = math.radians(place["yaw"]), place["at"]
     floor = ground(x + .48 * math.sin(a), y, z + .48 * math.cos(a))
     front, result, side = room(place, 0, FORWARD, floor), "none", None
-    if front >= RADIUS:
+    if place["kind"] == "sleep":
+        side = nearest(place, 5, 16, 0, floor)
+        result = "none" if side is None else "bed"
+    elif "lounger" in name or "cafe_sun_" in name:
+        side = nearest(place, 5, 9, 0, floor)
+        result = "none" if side is None else "lounge"
+    elif front >= RADIUS:
         result = "front"
     elif name.startswith(BENCH):
         side = nearest(place, 1, 12, FORWARD, floor)
@@ -70,6 +90,9 @@ for place in data["places"]:
     elif name.startswith(SIDE):
         side = nearest(place, 5, 16 if "booth" in name else 7, 0, floor)
         result = "none" if side is None else "side"
+    if result == "none":
+        side = around(place, floor)
+        result = "none" if side is None else "step"
     count[result] = count.get(result, 0) + 1
-    print(f"{result:5}  {name:24} front {front:.2f} m" + ("" if side is None else f", stands {side:+.1f} m to the side"))
+    print(f"{result:6} {name:24} front {front:.2f} m" + ("" if side is None else f", stands {side:+.1f} m " + ("away" if result == "step" else "to the side")))
 print(count)
