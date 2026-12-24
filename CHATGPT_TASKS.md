@@ -36,7 +36,7 @@ Push each finished part separately, so it reaches the next game build. Before ea
 
 ### G120 | Light rooms for the villa | from the owner | NEW
 The owner wants full quality in front of the camera and nothing wasted. The rooms of the garage, cafe and neighbour's house already have a light copy that the game draws from farther away. The villa's rooms do not, and they are the most expensive thing on the plaza: `mansion_inside` 166,446 and `mansion_wing` 162,734 triangles.
-1. Make light copies of all room meshes of both with the same tool and in the same way as for the three buildings, see "Light rooms" in the history of commit 68e4323 and `Game/Assets/Scripts/Rooms.cs`. At most 33 percent of the triangles, the same UVs, because the baked light must still fit.
+1. Make light copies of all room meshes of both with `Tools/far_rooms.py`, which `Tools/to_unity.py` uses for the three buildings already. The game side is in `Game/Assets/Scripts/Rooms.cs`. You may add the two villa names there and in to_unity.py, and export both models to `Game/Assets/Art`. At most 33 percent of the triangles, the same UVs, because the baked light must still fit.
 2. Look at every room from the plaza and the balcony at the distance of the change. No chair, lamp, letter or leg may go missing, no wall may shift.
 3. Do it after G91 to G94 for each room, so it is not done twice. Until then nothing has to change.
 Branch `chatgpt/villa-light-rooms`. Checking task C180 with the counts for each room.
