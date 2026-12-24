@@ -402,6 +402,21 @@ namespace SheruBhai
         /// <summary>A place to go. It shows as a gold mark on the small map until he gets there.</summary>
         public void SetGoal(Vector3? place) => goal = place;
         public Vector3? Goal => goal;
+        /// <summary>Where the gold mark on the map is: his own place first, then the quest's.</summary>
+        public Vector3? Heading => goal ?? game.Quests.Target;
+
+        /// <summary>The button with this picture that can be seen now, for example to point at it. Null if there is none.</summary>
+        public RoundButton Button(string icon)
+        {
+            RoundButton found = null;
+            GetComponent<UIDocument>().rootVisualElement.Query<RoundButton>(icon).ForEach(b =>
+            {
+                if (found != null || b.ClassListContains("hidden")) return;
+                for (VisualElement e = b; e != null; e = e.parent) if (e.resolvedStyle.display == DisplayStyle.None) return;
+                found = b;
+            });
+            return found;
+        }
 
         /// <summary>The map turns with the camera, so up on the map is always straight ahead.</summary>
         void MoveMap(Player player)
@@ -458,7 +473,7 @@ namespace SheruBhai
                 goal = null;
                 Toast(Texts.Get("arrived"));
             }
-            var target = goal ?? game.Quests.Target;             // a place he tapped himself comes first
+            var target = Heading;
             goalMark.style.display = target.HasValue ? DisplayStyle.Flex : DisplayStyle.None;
             if (target.HasValue) Put(goalMark, target.Value, 14);
         }

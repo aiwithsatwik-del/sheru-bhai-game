@@ -97,6 +97,12 @@ Needs: G85, then G86, one model at a time. Joints file, Tools/rig_biped.py, medi
 ### C87 | Check the clips of G87 | from the owner | BLOCKED
 Needs: G87. Every frame from three sides, on all bodies, foot sliding, cloth against legs.
 
+### C170 to C175 | Check missions from people, the beginning, tips and the route line | from the owner | NEW
+Needs: G110 to G115, each when it is on CHECK. The thread "Add waypoints and beginner intro" does this. Work comes on the branches chatgpt/guide and chatgpt/guide-way. Read the diff against Docs/guide.md: only allowed files changed, no Telugu written by hand, static hooks set back in OnDestroy, no memory for each frame, the camera always comes back after the title flight, a missing model is skipped. Compile, look at the pictures, videos and report.txt. Answer DONE or FIX with the reason in the G task, merge, and tell the planning thread that the step can go into a build.
+The hooks for it (Quests, Talks, TalkBook, Talker, Hud, Controls, PhoneScreen) compile, but have not been run in Unity. Look at in the next build: talking with guards and Sherini, starting, stopping and finishing a quest, and that Settings in the phone scrolls.
+### C174a | Icons and a switch for the route line | from Claude | BLOCKED
+Needs: G114. Copy hud_way_*, hud_flag and hud_mission to Game/Assets/Resources/Hud, and add "Route line" on and off to the phone's Settings (PlayerPrefs `way_line`).
+
 ### C160 | Check ChatGPT's two bodyguards, step by step | from the owner | NEW
 Needs: G100 to G105, each when it is on CHECK. The thread "Add two following bodyguards" does this. Work comes on the branch chatgpt/guards. Read the diff against Docs/guards.md: only allowed files changed, no memory for each frame, one component for each file, nothing in Awake that needs the player, collisions with Sheru ignored again after he gets off a vehicle, no shot or aim anywhere. Compile, look at the pictures, video and report.txt. Answer DONE or FIX with the reason in the G task, merge, and tell the planning thread that the step can go into a build.
 ### C161 | The gun in the game folder | from the owner | BLOCKED

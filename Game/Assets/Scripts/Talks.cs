@@ -65,12 +65,20 @@ namespace SheruBhai
             }
             With.Turn(player.transform, dt);
             if (!pressed && Time.time < until) return;
-            if (++line < talk.lines.Length) Speak();
-            else Close();
+            if (++line < talk.lines.Length)
+            {
+                Speak();
+                return;
+            }
+            var heard = talk.heard;
+            Close();
+            heard?.Invoke();
         }
 
-        void Open(Talker t)
+        /// <summary>Begins a conversation.</summary>
+        public void Open(Talker t)
         {
+            if (With != null) Close();
             talk = TalkBook.Pick(t, game);
             if (talk == null) return;
             With = t;
