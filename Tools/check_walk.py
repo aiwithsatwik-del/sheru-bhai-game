@@ -26,14 +26,16 @@ GOOD = {
     "ankle lift": ("cm", (12, 24), (28, 55), (38, 70)),
     "toe above heel when the foot lands": ("deg", (12, 30), (-8, 20), (-20, 12)),
     "heel above toe just before lift-off": ("deg", (28, 60), (35, 75), (40, 80)),
-    "foot from the middle line, on the ground": ("cm", (13, 16), (10, 13), (10, 13)),
-    "hips up and down": ("cm", (3, 6), (6, 12), (6, 12)),
+    "foot from the middle line, on the ground": ("cm", (11, 13.5), (10, 13), (10, 13)),
+    "hips up and down": ("cm", (2.5, 4.5), (6, 12), (6, 12)),
     "hips twist": ("deg", (3, 7), (3, 9), (3, 10)),
     "hips drop to the side": ("deg", (1.5, 4), (1.5, 4), (1.5, 4)),
-    "hips travel side to side": ("cm", (2, 4), (1, 2.5), (1, 2.5)),
+    "hips travel side to side": ("cm", (3, 5), (1, 2.5), (1, 2.5)),
     "toes point outwards": ("deg", (6, 14), (2, 10), (0, 10)),
-    "hand from the middle line, in front": ("cm", (24, 36), (18, 30), (17, 30)),
-    "wrist from the middle line, passing the hip": ("cm", (40, 48), (39, 48), (39, 48)),
+    "hand from the middle line, in front": ("cm", (24, 33), (18, 30), (17, 30)),
+    "wrist from the middle line, passing the hip": ("cm", (35, 39), (35, 41), (35, 43)),
+    "elbow bend while the hand passes the hip": ("deg", (8, 22), None, None),
+    "head up and down": ("cm", (2, 4), None, None),
     "planted foot slides at the game's speed": ("cm", (0, 1.5), (0, 1.5), (0, 1.5)),
     "chest turns against the hips": ("deg", (8, 20), (15, 32), (18, 38)),
     "elbow bend changes by": ("deg", (12, 60), (15, 70), (20, 80)),
@@ -44,6 +46,9 @@ GOOD = {
 OTHERS = {
     "sherini": ({"walk": 1.4, "run": 4.2}, {
         "wrist from the middle line, passing the hip": (None, None),       # Tools/check_overlap.py tells it
+        "elbow bend while the hand passes the hip": (None, None),
+        "head up and down": (None, None),
+        "hips up and down": ((3, 6), (6, 12)),
         "speed the feet are made for": ((1.3, 1.5), (3.8, 4.6)),
         "lowest height of the hips": ((.86, .92), (.81, .91)),
         "foot from the middle line, on the ground": ((7, 9), (4, 7)),
@@ -56,6 +61,8 @@ OTHERS = {
     }),
     "chhota": ({"walk": 1.1, "run": 3.6}, {
         "wrist from the middle line, passing the hip": (None, None),       # Tools/check_overlap.py tells it
+        "elbow bend while the hand passes the hip": (None, None),
+        "head up and down": (None, None),
         "speed the feet are made for": ((1.0, 1.2), (3.2, 4.0)),
         "knee sideways of the line hip to ankle": ((0, 3), (0, 3.5)),
         "knee bend at the most": ((55, 85), (85, 130)),
@@ -141,9 +148,11 @@ def main(kind, path, who="sheru"):
         out["planted foot slides at the game's speed"].append(sum(abs(toe[(i + 1) % n, 1] - toe[i, 1] - pace[kind] / FPS) for i in flat_now) * 100)
         elbow = bend(along(s + "UpperArm"), along(s + "LowerArm"))
         out["elbow bend changes by"].append(np.ptp(elbow))
+        out["elbow bend while the hand passes the hip"].append(np.mean([elbow[i] for i in range(n) if abs(hand[i, 1] - middle[i, 1]) < .12] or [0]))
     out["time with both feet in the air"] = [air.mean() * 100]
     out["hips travel side to side"] = [np.ptp(at("Hips")[:, 0]) * 100]
     out["hips up and down"] = [np.ptp(at("Hips")[:, 2]) * 100]
+    out["head up and down"] = [np.ptp(at("Head")[:, 2]) * 100]
     out["lowest height of the hips"] = [at("Hips")[:, 2].min()]
     hips, chest = yaw("LeftUpperLeg", "RightUpperLeg"), yaw("LeftUpperArm", "RightUpperArm")
     out["hips twist"] = [np.ptp(hips)]
