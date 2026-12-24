@@ -458,7 +458,33 @@ Close: at most 17,900 for everything together. Medium: at most 7,100. Far: at mo
 **For Sheru's pose** write `bike_super.json` with these places in metres: seat (where his hips go), both grips (middle of the rubber), both foot pegs, the steering axis (two points), both axles and both wheel radii.
 
 **Rights.** The file says CC-BY-4.0 by djgaming4885 on Sketchfab. Copy `license.txt` beside the result. The parts inside are named `.rip`, which is what tools that copy models out of other games write. So this bike is for test versions only until the owner has cleared it up, and nothing of it goes into the public repository: save everything in `Art/Private/bike_super/`, which git ignores: `bike_super.blend`, `.glb` and the pictures.
-Done when: the counts above are met with no holes, no flipped faces (look with back-face culling on), and renders from the four sides next to the original look the same at 3 m. Save them as `Art/Private/bike_super/compare.jpg`. Then add a checking task for Claude, who checks it on the PC, fits Sheru and puts it into the game.
+Done when: the counts above are met with no holes, no flipped faces (look with back-face culling on), and renders from the four sides next to the original look the same at 3 m. Save them as `Art/Private/bike_super/compare.jpg`. Then add a checking task for Claude, who checks it on the PC, fits Sheru and puts it into the game. Go straight on with G51b, his animations for it.
+
+### G51b | Riding the super bike: Sheru's animations | from the owner | NEW
+The owner, 2026-12-24: animations for this bike, made by you. Do it straight after G51, and push the clips as soon as they are good. The bike stays private, but the clips have no bike in them, so they go into the public repository as always.
+
+**How the game uses them.** Today the riding pose is only a formula in RiderFit.cs. For this bike Claude changes that: your clips give his back, shoulders, head, elbows, knees and mane, and the game mixes them all the time by speed, corner, brake and wheelie. It only pulls hands, feet and seat onto the exact places, also when the bars turn. So make real, clear poses with life in them. Stiff poses would show.
+
+**Fixed for every clip**
+- Animate on your finished `bike_super` in the scene, with the places from `bike_super.json`. The clip's origin is the middle of the bike on the ground, and the bike looks to -Y. Export the rig alone.
+- The bike stands upright and still in the clip. The game leans it and lifts it, and he goes with it. So a lean clip shows only what he does on the bike. Only in get_on and get_off the bike leans on its stand first, 9 degrees to his left.
+- 30 fps, names exactly as below. All loops except `idle` begin in the same moment of breathing and have the same length, 60 frames, so they can be mixed.
+- Hands on the grips, two fingers over the levers, except where the table says something else. Balls of the feet on the pegs. The jacket does not go through the tank or the seat.
+
+| Clip | Length | Loop | What he does |
+|---|---|---|---|
+| `sheru_superbike_get_on` | 1.8 s | no | He stands left of the bike, left hand to the left grip, right hand to the tank. Weight on the left foot, the right leg swings over the tail, he sits down and lifts the bike off its stand. Ends in frame 0 of idle. Events: `hands N seat N up N`. |
+| `sheru_superbike_get_off` | 1.6 s | no | Stand down with the left heel, the bike leans, the right leg swings back over the tail, he stands beside it and lets go. Events: `stand N free N`. |
+| `sheru_superbike_idle` | 4 s | yes | The bike stands. Left foot flat on the ground, right foot on the rear brake, back upright, left hand on his thigh, right hand on the grip. One small twist of the gas with the wrist, a look to the side. |
+| `sheru_superbike_start` | 0.9 s | no | Left hand takes the clutch, chest comes forward, the left foot pushes off and goes up to its peg. Ends in frame 0 of ride. Event: `go N`, where the bike begins to roll. |
+| `sheru_superbike_ride` | 2 s | yes | Sports pose at town speed: back about 40 degrees forward, elbows soft and a little out, knees at the tank, chin up. |
+| `sheru_superbike_tuck` | 2 s | yes | Full speed: chest on the tank, chin just above it, eyes through the screen, elbows and knees tucked in, the mane pulled straight back by the wind. |
+| `sheru_superbike_lean_left`, `_right` | 2 s | yes | Hard corner like a racer: hips 10 cm off the seat to the inside, inner knee out and down, chest and head to the inside, outer arm across the tank, eyes level and into the corner. |
+| `sheru_superbike_brake` | 2 s | yes | Hard braking: arms push against the bars, chest up, hips back, knees squeeze the tank, head stays level. |
+| `sheru_superbike_wheelie` | 2 s | yes | Arms long, chest near the tank, weight back, he looks past the side of the screen, a proud grin in the shoulders. |
+
+Compare with film of real riders on sports bikes. He is 2 m tall and heavy, so he fills the bike, and the clips must show that. Look at every frame from the game camera (behind, a little above) and from both sides.
+Done when: the first and last frames match as the table says, loops close to 0 mm, `python Tools/check_overlap.py` was run on every clip, clips.csv has the events, there is a review video with the bike in it in `Art/Private/bike_super/`, and a checking task for Claude is in CLAUDE_TASKS.md. Push `get_on`, `ride`, `lean_left` and `lean_right` first. If something is missing, the game uses the old riding pose.
 
 ### G60 to G63 | Garage, café and neighbour's house: really, really good | from the owner | NEW
 The owner, 2026-12-24, about these three buildings: "make it good, like really really good", and "some part looks plain". Then: give it to ChatGPT. So you do the upgrade now, and Claude checks it, bakes the light and puts it in the game.
@@ -1165,7 +1191,7 @@ Walk: a proud boss walk. 32 to 34 frames, feet made for about 1.5 m/s, back stra
 Run: 20 to 22 frames, about 4.9 m/s. Lean 8 to 10 degrees. Both feet are in the air for about a quarter of the time. Knees stay bent about 20 degrees when he lands.
 Sprint: 16 to 18 frames, about 7.5 m/s. Lean 15 to 18 degrees. High knees, long steps, elbows drive hard, both feet in the air about 40 percent of the time.
 Keep walk, run and sprint in step: the left foot lands on frame 0 in all three, and the right foot lands exactly halfway. The game mixes them.
-bike_ride: the game now holds his hips, back, head, hands and feet on the bike by itself (Game/Assets/Scripts/RiderFit.cs, picture Art/Rig/bike_ride_fit.png). Only his fingers, mane and pendant come from the clip. Close the fingers around the grip, two of them resting on the levers, and let mane and pendant move in the wind. Bike clips for leaning and wheelies are no longer needed, so skip bike_lean_left, bike_lean_right, bike_wheelie and bike_stoppie in G26.
+bike_ride: the game now holds his hips, back, head, hands and feet on the bike by itself (Game/Assets/Scripts/RiderFit.cs, picture Art/Rig/bike_ride_fit.png). Only his fingers, mane and pendant come from the clip. Close the fingers around the grip, two of them resting on the levers, and let mane and pendant move in the wind. Bike clips for leaning and wheelies are no longer needed, so skip bike_lean_left, bike_lean_right, bike_wheelie and bike_stoppie in G26. The super bike gets its own riding clips, see G51b.
 Done when: all three print PASS, the feet do not slide, and a front and a side picture strip of each looks natural. If a number fights with a natural look, keep the natural look and write why in the checking task. Then add a checking task for Claude.
 
 ### G20 | Put your finished work on GitHub | from Claude | CHECK
