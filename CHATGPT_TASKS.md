@@ -1563,7 +1563,7 @@ Put these blocks into Blender while you work (Sheru faces -Y there): a sofa 0.50
 Look at every frame from the front, the side and behind with the blocks in the picture. A passed number is not enough: the first walk passed, and the owner still disliked it.
 Done when: loops close to 0 mm, first and last frames match as written, a frame sheet with the sofa from three sides is in Art/Animations/review for each clip, and C95 has a line that the clips are ready.
 
-### G96 | Press E and sit: the code | from the owner | NEW
+### G96 | Press E and sit: the code | from the owner | CHECK
 Needs: G95. The connections are on main. They compile, but have not run in Unity, so write in C96 if one does not do what it says here.
 - `Player.Rest` (a `Func<bool>`): Player calls it in every Update when he is on foot, dry and not getting into a car. While it returns true, Player does nothing itself and throws away all other key presses after your method, so take the ones you need inside it: kick (E), jump, roar. `Player.Resting` and the event `Player.Moved` (he was teleported).
 - `FollowCamera.Own` (a `Shot?` with at on the ground, height, distance; it glides there and back by itself in half a second), `Hud.HideWalk` (hides all walk buttons, also USE and TALK), `Game.SetTimeOfDay(mood)`, and in the editor `SceneBuilder.Places()` with building, name, kind, at and yaw of every place in the world.
