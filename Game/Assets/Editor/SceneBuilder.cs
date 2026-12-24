@@ -138,6 +138,7 @@ namespace SheruBhai.EditorTools
             if (z > 92) return Mathf.Lerp(-.06f, -2.6f, Mathf.InverseLerp(94, 116, z));      // the beach goes down into the sea
             float outside = Mathf.Max(Mathf.Abs(x) - 268, -208 - z);
             float hills = outside <= 0 ? 0 : Mathf.SmoothStep(0, 34, outside / 70) * (.7f + .3f * Mathf.PerlinNoise(x * .021f + 50, z * .021f + 50));
+            hills *= Mathf.SmoothStep(0, 1, Mathf.InverseLerp(90, 30, z));                  // they run down to the beach, or the sea side shows a cut
             float inside = Mathf.Clamp01(Mathf.Min(Mathf.Min(232 - Mathf.Abs(x), z + 172), 62 - z) / 26);
             bool estate = Mathf.Abs(x) < 76 && z > -62;
             float bumps = estate ? 0 : inside * Mathf.Clamp01((Mathf.Max(Mathf.Abs(x) - 76, -62 - z)) / 25) * 6 * Mathf.PerlinNoise(x * .018f + 9, z * .018f + 3);
@@ -300,7 +301,10 @@ namespace SheruBhai.EditorTools
 
             if (Model("fountain", new Vector3(0, 0, 34), 0) is GameObject real)
             {
-                Block(real, new Vector3(0, .5f, 0), new Vector3(4, 1, 4));
+                foreach (float turn in new[] { 0, 45 })                                    // eight sides
+                    Block(real, new Vector3(0, .37f, 0), new Vector3(4.1f, .74f, 4.1f)).transform.rotation = Quaternion.Euler(0, turn, 0);
+                Block(real, new Vector3(0, 1.1f, 0), new Vector3(2.4f, .7f, 2.4f));         // the bowls, so the camera stays out of them too
+                Block(real, new Vector3(0, 2.4f, 0), new Vector3(1.5f, 1.9f, 1.5f));
                 Show("Fountain water", new Shapes().Tube(Vector3.up * .3f, Vector3.up * .42f, 1.9f, 1.9f, 20).Make("fountain_water"), "pool").transform.position = real.transform.position;
             }
             else
