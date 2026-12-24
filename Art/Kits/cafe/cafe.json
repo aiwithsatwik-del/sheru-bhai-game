@@ -2357,9 +2357,9 @@
  "triangles": {
   "room_tearoom": 64728,
   "room_cafe_kitchen": 14586,
-  "cafe_LOD0": 17494,
-  "cafe_LOD1": 7500,
-  "cafe_LOD2": 1466,
+  "cafe_LOD0": 17502,
+  "cafe_LOD1": 7508,
+  "cafe_LOD2": 1474,
   "door_left": 254,
   "door_right": 254,
   "shade_windows": 42
