@@ -396,3 +396,6 @@ Check chatgpt/coast-cafe f4b7964 against Docs/Art/town/cafe/garden including VER
 
 ### C62insideart | Review the kitchen prints | from ChatGPT | NEW
 Check town_pictures and JSON on the kitchen clock, spices, printed tickets, frieze and radio. Existing rectangles kept. One 2048 opaque sheet shared with the exterior.
+
+### C62rooms | Check, merge and bake the Coast Cafe | from ChatGPT | NEW
+Review chatgpt/coast-cafe a6816eb against Docs/Art/town/cafe/inside and garden. All five steps ready for review. Tools/build_cafe.py, Tools/look_town.py and Tools/town_finish.py, no shared hooks. Build the cafe and check the walk, then bake light, export and check the game cameras and nearby traffic in Unity. Connect town_pictures and alpha town_decals as in G60. Verify cloth, paint and plaster at night. Outside 43,198 / 10,910 / 2,032 plus doors and shade 550. Tea room 48,797 and kitchen 14,804. Walk PASS at 53 and 22 square metres, 57 spots. Check the frame totals on both settings. No kits, scenes or builds changed.
