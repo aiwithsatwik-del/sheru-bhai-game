@@ -145,7 +145,7 @@ namespace SheruBhai
             speech = Box("speech", safe);
             var speechBox = Box("speech-box", speech).Wear(Skin.Panel);
             speechName = Words("", "speech-name", speechBox);
-            speechText = Words("", "speech-text", speechBox);
+            speechText = Words("", "speech-text spoken", speechBox);
 
             toast = Box("toast", safe);
             toastText = Words("", "toast-text", Box("toast-box", toast).Wear(Skin.Panel));

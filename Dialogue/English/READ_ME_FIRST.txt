@@ -1,6 +1,6 @@
 SHERU BHAI: ENGLISH DIALOGUE, SET 1
 
-The owner chose English for the whole game on 2026-12-23. The Telugu set stays in Dialogue/Telugu and is not used now.
+NOT USED NOW. On 2026-12-24 the owner chose Telugu for everything characters say. Record the lines in Dialogue/Telugu. This folder only shows what they mean.
 
 1. Each small file holds one line, ready to paste into ElevenLabs. The words in [brackets] are acting directions for Eleven v3 or v4.
 2. Use the same voice for one character every time. An Indian English accent fits best.

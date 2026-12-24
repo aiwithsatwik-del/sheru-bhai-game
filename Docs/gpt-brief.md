@@ -129,7 +129,7 @@ Do them in this order. Match the look section and the owner's three pictures.
 
 - **Owner:** raw ElevenLabs voices, phone testing, and more Tripo models only if they choose to buy credits.
 - **You:** all textures, all remaining characters, the bike, car, fountain and palm, all animations, all UI, icons, minimap, logo, lighting look and voice pitch choices.
-- **Claude:** the shared skeleton and rigging, the UV guide, final optimisation and checking, all game code, quests, fights, cheat codes, English dialogue, multiplayer, the language filter and the Unity build.
+- **Claude:** the shared skeleton and rigging, the UV guide, final optimisation and checking, all game code, quests, fights, cheat codes, Telugu dialogue, multiplayer, the language filter and the Unity build.
 
 ## Working together without the owner
 
@@ -157,7 +157,7 @@ Done when: painted pictures match the kit outlines
 - Free-roam 3D game for India, in the style of Indian bike driving games. The player is Sheru Bhai, a proud white lion who walks like a person and wears a white and gold suit.
 - The player walks, rides bikes, drives gold cars and does family quests in a made-up coastal town with an Andhra Pradesh feel.
 - The main family is Sheru, his queen Sherini and their little son Chhota Sheru.
-- English is the language for everything: text, dialogue and voices. The owner changed this from Telugu on 2026-12-23. The place still feels like Andhra Pradesh.
+- What characters say is in Telugu only: conversations, phone messages from characters, and voices. Everything else on the screen is in English: menus, buttons, phone apps, quest names and goals. The owner decided this on 2026-12-24. The place feels like Andhra Pradesh.
 - Single player first. Multiplayer with text and voice chat comes later.
 - For players aged 13 and over. Cartoon fist fights are allowed, following the fight rules below. No guns, blades, blood, killing, gambling, alcohol or smoking, in the game or in any art.
 - Must run on budget Android phones with 3 GB of memory at a steady 30 frames per second.
@@ -238,13 +238,13 @@ UI is one of the two most important things in this game, together with speed on 
 - Sheru's phone: a full phone screen inside the game, with a plain dark home screen, bright coloured app tiles with white icons and app icons for Dialer, Map, Garage, Camera, Music, Messages, Quests and Settings.
 - Dialer app: this is how cheats are typed. It needs a number display, big round 0 to 9 keys with small ABC letters under them, delete, and a green call button. Show calling, cheat on, cheat off and wrong number. Add a tab that lists the cheats the player has found. It must feel like a real phone, but use our own design.
 - There are 200 cheats. Every number is 74378, which spells SHERU on the keys, plus three digits. The full list is in Docs/cheat-codes.md.
-- English only. The font is Barlow Condensed (SIL Open Font License). Never bake text into images.
+- Labels in English, in Barlow Condensed. What characters say in Telugu, in Anek Telugu SemiBold. Both are under the SIL Open Font License and in Game/Assets/UI/Fonts. Never bake text into images.
 - Look: the owner rejected the glass and gold interface on 2026-12-23. Buttons are plain see-through dark circles with solid white icons, no borders, no gold frames, no glow. The map is a rectangle at the top left. The middle of the screen stays open. See Docs/reference/gui_now_play.jpg and gui_now_phone.jpg.
 - Test every screen by shrinking it to 640 x 360. If you can't read it, fix it.
 
 ## Voice rules
 
-- Raw English voices arrive in Incoming/Voices. Never change the raw files.
+- Raw Telugu voices arrive in Incoming/Voices. Never change the raw files.
 - For each character, listen to at least five lines. Write pitch in semitones, speed, and any equaliser or reverb settings in Audio/Settings/voices.json, using one setting for all of that character's lines.
 - Starting points to test: Sheru 2 to 3 semitones lower, Sherini unchanged, Chhota Sheru 4 to 5 semitones higher.
 - Words must stay clear on a small phone speaker. If a line is unclear or badly spoken, tell the owner its file name so they can redo it.
