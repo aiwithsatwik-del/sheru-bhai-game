@@ -1371,7 +1371,7 @@ Needs: G131's waiter on the skeleton, and G95. "Rules for every clip in G48 and 
 | cook_bell | 1 s | no | Puts the plate on the hatch, hits the bell with the flat hand, event `ding N` |
 | chai_pour | 3 s | yes | Pours chai from high up, 0.8 m between jug and glass, and does not look at it |
 | wash_up | 4 s | yes | Washes a plate, holds it against the light, puts it in the rack |
-**Sheru**, `Art/Animations/sheru_<clip>.fbx`, all from and to frame 0 of sit_idle, seat rules of G95, table edge 0.40 m in front of S:
+**Sheru**, `Art/Animations/sheru_<clip>.fbx`, all from and to frame 0 of sit_idle, seat rules of G95, table edge 0.40 m in front of S. The left hand stays free in sit_eat and sit_drink, because on some seats the game puts the plate into it:
 | Clip | Length | What |
 |---|---|---|
 | sit_menu | 4 s, loop | Holds the card in his left hand, a finger of the right one goes down the list |

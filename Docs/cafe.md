@@ -44,7 +44,11 @@ The hatch joins kitchen and shop. Food goes through it, people do not. Around it
 
 **Seats with service:** names that begin with `cafe_booth_`, `cafe_chair_`, `cafe_bench_`, `cafe_stool_`, `cafe_reading_`, `cafe_veranda_`. On all others (terrace, garden, swing, umbrellas, floor cushions) he sits without service, and `Toast("Order inside or on the veranda")` comes once per visit.
 
-**The place to serve from:** for each seat the free grid point nearest to it, not behind his back, from which a line at 1.0 m height to the seat is clear. At most 1.2 m away, at booths 1.8 m: there the waiter stands at the open end. The food stands on the nearest table top: a ray down, 0.36 to 0.50 m in front of S. Without a table top there, take the nearest one within 0.9 m.
+**Aim at where he really sits, not at the seat point.** After G98 the two differ: at benches he sits up to 0.45 m to the side of it, in booths 0.30 m inside the open end, and the veranda chairs look half towards the road with the table beside his knee. So when somebody has sat down (Sheru or a guest), take P = the place of his hips on the floor, and the way he looks now. `Tools/check_seats.py` shows how he gets into each seat. P counts for everything below, for the waiter's turn and for where the menu card and the plates go.
+
+**The place to serve from:** the free grid point nearest to P, not behind his back, from which a line at 1.0 m height to P is clear. At most 1.2 m away, at booths 1.8 m: there the waiter stands at the open end. Look for it again for each order.
+
+**Where the food stands:** on the table top nearest to P, found with rays down, up to 1.3 m away and never behind him, with 5 cm to the edge and to things that stand there already. If it is within 0.55 m in front of him, he eats from there. Otherwise (reading corner, veranda) the plate or glass he eats from goes into his left hand at chest height, and back onto the table when it is empty. The clips stay the same, and code moves the left hand like `HandHold` does.
 
 ## Walking
 
