@@ -420,3 +420,10 @@ Merged 2026-12-24: joints checked, pictures looked at, compiles, the five new pi
 
 ### C212 | Check the two small game faults | from ChatGPT | NEW
 Branch chatgpt/small-faults. Talker starts idle and breathing immediately. Grip reach uses 1.65 arm lengths. Unity batch compile passed; runtime pose and door handle reach were not tested on this PC. Check Sherini floor contact and outside and inside hand travel on all three cars in game.
+
+### C211 | Check G141 wheel clearance and driving feel | from ChatGPT | NEW
+Branch `chatgpt/wheels`. [Play mode report, measurements and comparison pictures](Docs/Art/G141/README.md). All 51 cases passed. Check on the estate road and a hill with normal camera interpolation. Watch the windscreen corners, kerb impacts, steering feel at 24 degrees on white and gold, and arch edges when detail levels change. The isolated test used free drops and the estate wall collision box. Measured travel is 20 mm on both axles of all three cars because the fit includes the inner panels.
+- `SceneBuilder.cs` measures steered tyre clearance against triangles, opens the three legacy kits' generated arches where needed and rejects inadequate room.
+- `Car.cs` uses the axle radii and ray contacts, starts the stop above the modelled wheel centre and limits overtravel without a launch.
+- `Vehicle.cs` adds one check to keep dents clear of the arches.
+- `WheelTest.cs` runs the repeatable Unity Play mode tests and records all four wheels.

@@ -1544,7 +1544,7 @@ namespace SheruBhai.EditorTools
             return Prefab(o);
         }
 
-        static GameObject CarPrefab(string name)
+        internal static GameObject CarPrefab(string name)
         {
             var o = new GameObject(name) { layer = 2 };
             var car = o.AddComponent<Car>();
@@ -1668,7 +1668,256 @@ namespace SheruBhai.EditorTools
                 car.doorHandle = car.door.InverseTransformPoint(new Vector3(size.max.x, Mathf.Lerp(size.min.y, size.max.y, .55f), size.min.z + .16f));
             }
             if (car.frontWheels.Length == 2 && car.rearWheels.Length == 2)
-                car.wheelCorner = new Vector3(Mathf.Abs(car.frontWheels[0].localPosition.x), car.wheelRadius + .12f, (car.frontWheels[0].localPosition.z - car.rearWheels[0].localPosition.z) / 2);
+            {
+                float frontRadius = car.frontWheels.Max(w => WheelRadius(w));
+                float rearRadius = car.rearWheels.Max(w => WheelRadius(w));
+                car.frontRadius = frontRadius;
+                car.rearRadius = rearRadius;
+                car.wheelRadius = Mathf.Min(frontRadius, rearRadius);
+                if (name == "car_white_gold") car.steeringLimit = 24;
+                // Only these legacy kits have closed or bridged liners. A new
+                // kit with inadequate clearance must fail the measurement.
+                if (name == "car_white_gold" || name == "car_roadster" || name == "car_black_blue")
+                {
+                    if (WheelRoom(car, car.frontWheels, frontRadius, car.steeringLimit) < .01f)
+                        OpenArches(car, name, car.frontWheels, frontRadius, car.steeringLimit);
+                    if (WheelRoom(car, car.rearWheels, rearRadius, 0f) < .01f)
+                        OpenArches(car, name, car.rearWheels, rearRadius, 0f);
+                }
+                car.roomFront = WheelRoom(car, car.frontWheels, frontRadius, car.steeringLimit);
+                car.roomRear = WheelRoom(car, car.rearWheels, rearRadius, 0f);
+                Debug.Log($"G141 {name} radii {frontRadius:F3}/{rearRadius:F3}, room {car.roomFront:F3}/{car.roomRear:F3}");
+                if (car.roomFront < .01f || car.roomRear < .01f)
+                    throw new System.InvalidOperationException($"{name}: insufficient measured tyre clearance (front {car.roomFront:F3}m, rear {car.roomRear:F3}m)");
+            }
+        }
+
+        static float WheelRadius(Transform pivot)
+        {
+            var renderer = pivot.GetComponentInChildren<Renderer>();
+            if (renderer == null) throw new System.InvalidOperationException($"Wheel {pivot.name} has no renderer");
+            return Mathf.Max(renderer.bounds.extents.x, renderer.bounds.extents.y, renderer.bounds.extents.z);
+        }
+
+        // Clip in steered wheel space. The two side planes restrict the test
+        // to the tread width. Only the part above the axle limits compression.
+        internal static int Clip(Vector3[] input, int count, Vector3[] output, int axis, float sign, float limit)
+        {
+            int n = 0;
+            for (int k = 0; k < count; k++)
+            {
+                Vector3 a = input[(k + count - 1) % count], b = input[k];
+                float da = sign * a[axis] - limit, db = sign * b[axis] - limit;
+                if ((da <= 0) != (db <= 0)) output[n++] = Vector3.Lerp(a, b, da / (da - db));
+                if (db <= 0) output[n++] = b;
+            }
+            return n;
+        }
+
+        // The raised disc sweeps a vertical capsule. Clip each triangle to
+        // the tyre slab first, then test projected edges against its top arc.
+        internal static float Distance(Vector3[] poly, int n, float rise, out Vector3 closest)
+        {
+            float best = float.PositiveInfinity;
+            closest = default;
+            bool positive = false, negative = false;
+            for (int k = 0; k < n; k++)
+            {
+                var a = poly[k];
+                var b = poly[(k + 1) % n];
+                a.y -= rise;
+                b.y -= rise;
+                float cross = a.y*b.z - a.z*b.y;
+                positive |= cross > 0;
+                negative |= cross < 0;
+                var d = b - a;
+                float t = Mathf.Clamp01(-(a.y*d.y + a.z*d.z) / Mathf.Max(1e-12f, d.y*d.y + d.z*d.z));
+                var p = a + d*t;
+                float sq = p.y*p.y + p.z*p.z;
+                if (sq < best) { best = sq; closest = p; }
+            }
+            if (n >= 3 && positive != negative) return 0; // centre inside the projected polygon
+            return Mathf.Sqrt(best);
+        }
+
+        // Cut only the intersecting portion of the lining from generated
+        // meshes. Long triangles in the distant LODs can bridge the arch even
+        // when every corner is outside it. Preserve positions and interpolate
+        // attributes at the new cut edges instead of pulling entire panels.
+        static void OpenArches(Car car, string name, Transform[] wheels, float radius, float steer)
+        {
+            foreach (var wheel in wheels)
+            {
+                var centre = wheel.localPosition;
+                float width = wheel.GetComponentsInChildren<Renderer>(true).Max(r => r.bounds.extents.x);
+                var planes = new List<Plane>();
+                // Leave the bottom of the well open for spring droop. Allow
+                // 22 mm for compression and 15 mm around the tyre for air,
+                // 1-degree steering samples and the 5 mm measurement grid.
+                // Outer tangent planes of the swept upright cylinder. Use
+                // support in the plane normal for every permitted yaw.
+                void Tangent(Vector3 n)
+                {
+                    float limit = 0;
+                    for (float yaw = -steer; yaw <= steer; yaw++)
+                    {
+                        float x = Mathf.Abs(Vector3.Dot(n, Quaternion.Euler(0, yaw, 0)*Vector3.right));
+                        limit = Mathf.Max(limit, (width+.015f)*x + (radius+.015f)*Mathf.Sqrt(Mathf.Max(0, 1-x*x)));
+                    }
+                    planes.Add(new Plane(n, -limit - .022f*n.y));
+                }
+                for (int i = 0; i <= 18; i++)
+                {
+                    float angle = i * Mathf.PI / 18;
+                    Tangent(new Vector3(0, Mathf.Sin(angle), Mathf.Cos(angle)));
+                    if (i % 2 == 0)
+                    {
+                        Tangent(new Vector3(Mathf.Cos(angle), Mathf.Sin(angle), 0));
+                        if (i != 0 && i != 18)
+                            foreach (int side in new[] { -1, 1 })
+                                Tangent(new Vector3(Mathf.Cos(angle), 0, side*Mathf.Sin(angle)));
+                    }
+                }
+                foreach (var filter in Panels(car))
+                {
+                    var mesh = filter.sharedMesh;
+                    var matrix = car.transform.worldToLocalMatrix * filter.transform.localToWorldMatrix;
+                    var vertices = mesh.vertices.ToList();
+                    var offsets = vertices.Select(v => matrix.MultiplyPoint3x4(v) - centre).ToList();
+                    var colours = mesh.colors.ToList();
+                    var normals = mesh.normals.ToList();
+                    var uv = mesh.uv.ToList();
+                    var tangents = mesh.tangents.ToList();
+                    var indices = new List<int>[mesh.subMeshCount];
+                    bool changed = false;
+                    int Split(int i, int j, float t)
+                    {
+                        int id = vertices.Count;
+                        vertices.Add(Vector3.Lerp(vertices[i], vertices[j], t));
+                        offsets.Add(Vector3.Lerp(offsets[i], offsets[j], t));
+                        if (normals.Count > 0) normals.Add(Vector3.Lerp(normals[i], normals[j], t).normalized);
+                        if (colours.Count > 0) colours.Add(Color.Lerp(colours[i], colours[j], t));
+                        if (uv.Count > 0) uv.Add(Vector2.Lerp(uv[i], uv[j], t));
+                        if (tangents.Count > 0) tangents.Add(Vector4.Lerp(tangents[i], tangents[j], t));
+                        return id;
+                    }
+                    var inside = new List<int>();
+                    var keep = new List<int>();
+                    var next = new List<int>();
+                    for (int sub = 0; sub < indices.Length; sub++)
+                    {
+                        var src = mesh.GetTriangles(sub);
+                        var dst = indices[sub] = new List<int>();
+                        for (int j = 0; j < src.Length; j += 3)
+                        {
+                            int u = src[j], v = src[j+1], w = src[j+2];
+                            bool outside = false;
+                            foreach (var plane in planes)
+                                if (plane.GetSide(offsets[u]) && plane.GetSide(offsets[v]) && plane.GetSide(offsets[w]))
+                                { outside = true; break; }
+                            if (outside) { dst.Add(u); dst.Add(v); dst.Add(w); continue; }
+                            inside.Clear();
+                            inside.Add(u); inside.Add(v); inside.Add(w);
+                            changed = true;
+                            foreach (var plane in planes)
+                            {
+                                if (inside.Count < 3) break;
+                                next.Clear();
+                                keep.Clear();
+                                int prev = inside[inside.Count-1];
+                                float a = plane.GetDistanceToPoint(offsets[prev]);
+                                foreach (int k in inside)
+                                {
+                                    float b = plane.GetDistanceToPoint(offsets[k]);
+                                    if ((a > 0) != (b > 0))
+                                    {
+                                        int edge = Split(prev, k, a/(a-b));
+                                        next.Add(edge);
+                                        keep.Add(edge);
+                                    }
+                                    (b > 0 ? keep : next).Add(k);
+                                    prev = k;
+                                    a = b;
+                                }
+                                for (int k = 2; k < keep.Count; k++)
+                                {
+                                    dst.Add(keep[0]); dst.Add(keep[k-1]); dst.Add(keep[k]);
+                                }
+                                (inside, next) = (next, inside);
+                            }
+                        }
+                    }
+                    if (!changed) continue;
+                    var adjusted = new Mesh { name = name + "_arch_" + filter.name };
+                    if (vertices.Count > 65535) adjusted.indexFormat = IndexFormat.UInt32;
+                    adjusted.SetVertices(vertices);
+                    if (normals.Count > 0) adjusted.SetNormals(normals);
+                    if (colours.Count > 0) adjusted.SetColors(colours);
+                    if (uv.Count > 0) adjusted.SetUVs(0, uv);
+                    if (tangents.Count > 0) adjusted.SetTangents(tangents);
+                    adjusted.subMeshCount = indices.Length;
+                    for (int j = 0; j < indices.Length; j++) adjusted.SetTriangles(indices[j], j);
+                    filter.sharedMesh = Save(adjusted);
+                }
+            }
+        }
+
+        internal static IEnumerable<MeshFilter> Panels(Car car) =>
+            car.GetComponentsInChildren<MeshFilter>(true).Where(f => f.sharedMesh != null &&
+                !f.name.ToLowerInvariant().Contains("wheel") && !f.name.ToLowerInvariant().Contains("steer"));
+
+        static float WheelRoom(Car car, Transform[] wheels, float radius, float steerDegrees)
+        {
+            // Work in car metres even when the FBX has a rotated or scaled root.
+            var a = new Vector3[8];
+            var b = new Vector3[8];
+            int clearSteps = 70;
+            bool found = false;
+            foreach (var wheel in wheels)
+            {
+                var centre = wheel.localPosition;
+                // 10 mm air plus 4 mm between sampled steering angles.
+                float half = wheel.GetComponentsInChildren<Renderer>(true).Max(r => r.bounds.extents.x);
+                foreach (var filter in Panels(car))
+                {
+                    var mesh = filter.sharedMesh;
+                    var matrix = car.transform.worldToLocalMatrix * filter.transform.localToWorldMatrix;
+                    var points = mesh.vertices.Select(v => matrix.MultiplyPoint3x4(v) - centre).ToArray();
+                    var indices = mesh.triangles;
+                    float span = radius + half + .03f;
+                    for (int j = 0; j < indices.Length; j += 3)
+                    {
+                        var p = points[indices[j]];
+                        var q = points[indices[j+1]];
+                        var r = points[indices[j+2]];
+                        var lo = Vector3.Min(p, Vector3.Min(q, r));
+                        var hi = Vector3.Max(p, Vector3.Max(q, r));
+                        if (hi.y < 0 || lo.y > radius + .36f || lo.x > span || hi.x < -span ||
+                            lo.z > span || hi.z < -span) continue;
+                        for (float angle = -steerDegrees; angle <= steerDegrees; angle += 1)
+                        {
+                            var turn = Quaternion.Euler(0, -angle, 0);
+                            a[0] = turn*p; a[1] = turn*q; a[2] = turn*r;
+                            int n = Clip(a, 3, b, 0, 1, half + .014f);
+                            n = Clip(b, n, a, 0, -1, half + .014f);
+                            n = Clip(a, n, b, 1, -1, 0);
+                            if (n == 0) continue;
+                            found = true;
+                            // Check every 5 mm up to the first hit, including
+                            // contacts in the interior of long triangle edges.
+                            for (int step = 0; step <= clearSteps; step++)
+                            {
+                                if (Distance(b, n, step*.005f, out _) > radius + .014f) continue;
+                                if (step == 0) return 0;
+                                clearSteps = step-1;
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+            if (!found) throw new System.InvalidOperationException("No body mesh found above tyre");
+            return clearSteps * .005f;
         }
 
         /// <summary>Gives a moving part one turning point that also carries its medium and far versions.</summary>

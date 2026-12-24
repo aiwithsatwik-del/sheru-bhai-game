@@ -177,6 +177,7 @@ namespace SheruBhai
                     var from = v[i] - at;
                     float d = from.magnitude / r;
                     if (d >= 1) continue;
+                    if (this is Car car && car.ProtectArch(part.transform.TransformPoint(shape[i]))) continue;
                     float fall = (1 - d * d) * (1 - d * d), crease = .75f + .5f * Mathf.PerlinNoise(v[i].x * scale * 9 + 5, v[i].z * scale * 9 + v[i].y * scale * 7);
                     v[i] = shape[i] + Vector3.ClampMagnitude(v[i] + push * deep * fall * crease - shape[i], most);
                     if (n.Length == v.Length) n[i] = (n[i] - from.normalized * d * (1 - d) * 1.6f * Mathf.Clamp01(deep * scale * 6)).normalized;
