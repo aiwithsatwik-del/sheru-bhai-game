@@ -2,7 +2,8 @@
 Usage: python Tools/check_walk.py walk Art/Animations/sheru_walk.fbx     (or run, or sprint)
 For others: python Tools/check_walk.py walk Art/Animations/sherini/sherini_walk.fbx sherini     (or chhota)
 Needs: pip install bpy numpy. The clip stays on the spot, faces -Y in Blender and has two steps.
-It measures. It cannot see style, so always look at a front and a side view too."""
+It measures. It cannot see style, so always look at a front, a side and a back view too.
+Tools/check_overlap.py finds hands and legs that go through the body. A clip must pass both."""
 import sys
 import bpy
 import numpy as np
@@ -25,13 +26,14 @@ GOOD = {
     "ankle lift": ("cm", (12, 24), (28, 55), (38, 70)),
     "toe above heel when the foot lands": ("deg", (12, 30), (-8, 20), (-20, 12)),
     "heel above toe just before lift-off": ("deg", (28, 60), (35, 75), (40, 80)),
-    "foot from the middle line, on the ground": ("cm", (9, 13), (5, 10), (5, 10)),
+    "foot from the middle line, on the ground": ("cm", (13, 16), (10, 13), (10, 13)),
     "hips up and down": ("cm", (3, 6), (6, 12), (6, 12)),
     "hips twist": ("deg", (3, 7), (3, 9), (3, 10)),
     "hips drop to the side": ("deg", (1.5, 4), (1.5, 4), (1.5, 4)),
-    "hips travel side to side": ("cm", (0, 5), (0, 3), (0, 3)),
+    "hips travel side to side": ("cm", (2, 4), (1, 2.5), (1, 2.5)),
     "toes point outwards": ("deg", (6, 14), (2, 10), (0, 10)),
     "hand from the middle line, in front": ("cm", (24, 36), (18, 30), (17, 30)),
+    "wrist from the middle line, passing the hip": ("cm", (40, 48), (39, 48), (39, 48)),
     "planted foot slides at the game's speed": ("cm", (0, 1.5), (0, 1.5), (0, 1.5)),
     "chest turns against the hips": ("deg", (8, 20), (15, 32), (18, 38)),
     "elbow bend changes by": ("deg", (12, 60), (15, 70), (20, 80)),
@@ -41,6 +43,7 @@ GOOD = {
 # What is different for the others, as (walk, run). They have no sprint. Without a line here Sheru's number counts.
 OTHERS = {
     "sherini": ({"walk": 1.4, "run": 4.2}, {
+        "wrist from the middle line, passing the hip": (None, None),       # Tools/check_overlap.py tells it
         "speed the feet are made for": ((1.3, 1.5), (3.8, 4.6)),
         "lowest height of the hips": ((.86, .92), (.81, .91)),
         "foot from the middle line, on the ground": ((7, 9), (4, 7)),
@@ -52,6 +55,7 @@ OTHERS = {
         "chest turns against the hips": ((8, 14), (15, 26)),
     }),
     "chhota": ({"walk": 1.1, "run": 3.6}, {
+        "wrist from the middle line, passing the hip": (None, None),       # Tools/check_overlap.py tells it
         "speed the feet are made for": ((1.0, 1.2), (3.2, 4.0)),
         "knee sideways of the line hip to ankle": ((0, 3), (0, 3.5)),
         "knee bend at the most": ((55, 85), (85, 130)),
@@ -130,6 +134,9 @@ def main(kind, path, who="sheru"):
         out["toes point outwards"].append(np.degrees(np.arctan2(way[:, 0] * (1 if s == "Left" else -1), -way[:, 1])).mean())
         hand = at(s + "Hand")
         out["hand from the middle line, in front"].append(abs(hand[hand[:, 1].argmin(), 0] - at("Hips")[:, 0].mean()) * 100)
+        middle = at("Hips")
+        beside = [abs(hand[i, 0] - middle[i, 0]) * 100 for i in range(n) if abs(hand[i, 1] - middle[i, 1]) < .12]
+        out["wrist from the middle line, passing the hip"].append(min(beside, default=99))
         flat_now = [i for i in ground if toe[i, 2] < toe[:, 2].min() + .01 and toe[(i + 1) % n, 2] < toe[:, 2].min() + .01]
         out["planted foot slides at the game's speed"].append(sum(abs(toe[(i + 1) % n, 1] - toe[i, 1] - pace[kind] / FPS) for i in flat_now) * 100)
         elbow = bend(along(s + "UpperArm"), along(s + "LowerArm"))
