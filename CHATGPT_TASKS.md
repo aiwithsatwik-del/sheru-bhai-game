@@ -1548,7 +1548,7 @@ The owner, 2026-12-24: go to a chair or a bed, press E, and Sheru sits down, lie
 
 **What you may change:** new files in `Game/Assets/Scripts/Rest/`, `Game/Assets/Editor/Rest/` and `Tools/rest/`, clips in `Art/Animations`, and two icons, `Art/Icons/solid/hud_sit.png` and `hud_sleep.png` (G35 style; Claude copies them into the game, and until then the button shows words). Nothing else in Game. Furniture is not yours in this task. Read "Rules for game code" first. Code on the branch `chatgpt/rest`.
 
-### G95 | Clips for sitting | from the owner | NEW
+### G95 | Clips for sitting | from the owner | CHECK
 Same rig and 30 fps, `Art/Animations/sheru_<clip>.fbx`, exported with Tools/export_clip.py, a line for each in clips.csv.
 Put these blocks into Blender while you work (Sheru faces -Y there): a sofa 0.50 m high whose front edge is 0.06 m behind his origin, with a back rest from 0.50 to 0.90 m high that begins 0.64 m behind his origin at the bottom and 0.74 m at the top, and arms 0.62 m high, 0.36 m to each side. A chair is the same, but its front edge is 0.18 m behind the origin and its back rest begins 0.73 m behind it.
 
@@ -1568,7 +1568,7 @@ Put these blocks into Blender while you work (Sheru faces -Y there): a sofa 0.50
 Look at every frame from the front, the side and behind with the blocks in the picture. A passed number is not enough: the first walk passed, and the owner still disliked it.
 Done when: loops close to 0 mm, first and last frames match as written, a frame sheet with the sofa from three sides is in Art/Animations/review for each clip, and C95 has a line that the clips are ready.
 
-### G96 | Press E and sit: the code | from the owner | NEW
+### G96 | Press E and sit: the code | from the owner | CHECK
 Needs: G95. The connections are on main. They compile, but have not run in Unity, so write in C96 if one does not do what it says here.
 - `Player.Rest` (a `Func<bool>`): Player calls it in every Update when he is on foot, dry and not getting into a car. While it returns true, Player does nothing itself and throws away all other key presses after your method, so take the ones you need inside it: kick (E), jump, roar. `Player.Resting` and the event `Player.Moved` (he was teleported).
 - `FollowCamera.Own` (a `Shot?` with at on the ground, height, distance; it glides there and back by itself in half a second), `Hud.HideWalk` (hides all walk buttons, also USE and TALK), `Game.SetTimeOfDay(mood)`, and in the editor `SceneBuilder.Places()` with building, name, kind, at and yaw of every place in the world.
@@ -1637,7 +1637,7 @@ The back of the mane is thick: let it rest on the pillow and not sink through it
 - Camera: bed at = place, height 1.3, distance 3.4, start at the side of the bed he came from. Lounger height 1.0, distance 3.4.
 Done when: he sleeps in the big bed from both sides, in Sherini's bed and on a pool lounger. Today the beds have too many pillows and only about 1.6 m of flat mattress. The villa and building tasks clear them (G63 and G90 to G94). Until then test on a plain block 2.1 m long.
 
-### G98 | Seats at tables | from the owner | NEW
+### G98 | Seats at tables | from the owner | CHECK
 Needs: G96. At cafe tables, booths, bars and dining tables the table is only 0.36 to 0.46 m in front of S, so nobody can stand there. He gets in from the side: he sits down sideways with `sit_down`, looking away from the table's middle line, and then turns 90 degrees on the seat with his legs under the table.
 - Clip `seat_turn` (0.8 s, once, from and to frame 0 of sit_idle): he leans back a little, lifts both feet 12 cm and the knees with them, and puts them down again. The knees stay below 0.66 m, or they hit the table top at 0.71. The game turns him around S between the events `turn 4` and `down 20`.
 - Only for seats without arms: `cafe_booth_`, `cafe_chair_`, `cafe_stool_`, `cafe_terrace_`, `cafe_umbrella_`, `garage_stool_`, `kitchen_stool_`, `house_dining_`, `house_desk`. All other seats need the free front, or the last resort of G96.
