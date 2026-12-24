@@ -9,6 +9,8 @@ namespace SheruBhai
     /// Put it next to the Animator before the game starts, because Awake reads his standing pose.
     /// Each bike has its own places, see Bike.Places. The first ones were measured on bike_sport and tried out in Blender
     /// with Tools/rider_fit.py.
+    /// A bike with riding clips of its own (Bike.riding) gets its pose from them: they are mixed by speed, corner, brake and
+    /// wheelie, and only his hands and feet are pulled onto their places. He also gets on and off with a clip.
     /// </summary>
     [DefaultExecutionOrder(-50)]
     public class RiderFit : BodyFit
@@ -16,36 +18,238 @@ namespace SheruBhai
         public float lean = 30;                                         // of his back, in degrees
         public float tuckedLean = 50;
 
-        Bike bike;
-        float tuck, stop, turn, roll;
+        enum Phase { GetOn, Ride, GetOff }
+        const int Straight = 0, Tuck = 1, LeanLeft = 2, LeanRight = 3, Brake = 4, Wheelie = 5;
+        static readonly string[] Loops = { "_ride", "_tuck", "_lean_left", "_lean_right", "_brake", "_wheelie" };
 
-        public void Mount(Bike on)
+        Bike bike;
+        ClipPlayer clips;
+        Phase phase;
+        readonly string[] names = new string[Loops.Length];
+        readonly float[] shares = new float[Loops.Length];
+        float tuck, stop, turn, roll, brake, hold, lifted, laid;
+        bool own, resting;
+
+        protected override void Awake()
+        {
+            base.Awake();
+            clips = GetComponent<ClipPlayer>();
+        }
+
+        /// <summary>His place comes from the clips, and Root is where he has to be for them.</summary>
+        public bool OwnClips => own && bike != null;
+        public Transform Root => Riding ? bike.visible : bike.transform;
+        /// <summary>He sits on it, also while it still rolls to a stop before he gets off.</summary>
+        bool Riding => phase == Phase.Ride || phase == Phase.GetOff && !resting;
+        public bool GettingOn => OwnClips && phase == Phase.GetOn;
+        /// <summary>He stands beside the bike again.</summary>
+        public bool IsOff => OwnClips && phase == Phase.GetOff && resting && clips.Finished;
+
+        /// <summary>He can climb on with a clip, so he should walk to the left side first.</summary>
+        public bool ClimbsOn(Bike b) => HasOwn(b) && clips.Has(b.riding + "_get_on");
+        bool HasOwn(Bike b) => Ready && clips != null && b.riding != "" && clips.Has(b.riding + "_ride");
+
+        public void Mount(Bike on, bool climb)
         {
             bike = on;
             Begin();
-            tuck = turn = roll = 0;
+            tuck = turn = roll = brake = 0;
             stop = 1;
+            own = HasOwn(on);
+            if (!own) return;
+            for (int i = 0; i < Loops.Length; i++) names[i] = on.riding + Loops[i];
+            phase = Phase.Ride;
+            resting = true;
+            if (climb && clips.Restart(.02f, on.riding + "_get_on"))
+            {
+                phase = Phase.GetOn;
+                on.parked = true;
+                on.stand = 1;
+                lifted = Event(on.riding + "_get_on", "up", 38);
+            }
+            else Sit(.3f);
         }
 
         public void Dismount()
         {
             PutBack();
+            if (bike != null) bike.parked = false;
             bike = null;
+            own = false;
         }
 
-        void LateUpdate()
+        /// <summary>Starts getting off. False if this bike has no clip for it.</summary>
+        public bool Leave()
         {
-            if (!Ready || bike == null || bike.visible == null) return;
-            float dt = Time.deltaTime, speed = Mathf.Abs(bike.Speed), wheelie = bike.WheelieAngle;
+            if (!OwnClips || !clips.Has(bike.riding + "_get_off")) return false;
+            if (phase != Phase.Ride) return true;
+            phase = Phase.GetOff;
+            resting = false;                                            // first the bike has to stand still
+            bike.parked = true;
+            bike.stand = 0;
+            laid = Event(bike.riding + "_get_off", "stand", 6);
+            return true;
+        }
+
+        /// <summary>The moment in seconds that clips.csv gives for a word such as "up", from its frame at 30 a second.</summary>
+        static float Event(string clip, string word, float frame)
+        {
+            var table = Game.Instance.clipTable;
+            foreach (var line in table != null ? table.text.Split('\n') : new string[0])
+            {
+                var cells = line.Split(',');
+                if (cells[0].Trim().Replace("sheru_", "") != clip) continue;
+                foreach (var cell in cells)
+                {
+                    var words = cell.Trim().Split(' ');
+                    int i = System.Array.IndexOf(words, word);
+                    if (i >= 0 && i + 1 < words.Length && float.TryParse(words[i + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var f)) return f / 30;
+                }
+            }
+            return frame / 30;
+        }
+
+        /// <summary>The bike comes up or goes down in 10 frames.</summary>
+        static float Rise(float since) => Mathf.SmoothStep(0, 1, since * 3);
+
+        void Sit(float fade)
+        {
+            if (!clips.Play(fade, bike.riding + "_idle")) clips.Blend(names, shares, fade);
+        }
+
+        protected override void Update()
+        {
+            base.Update();
+            if (!OwnClips) return;
+            switch (phase)
+            {
+                case Phase.GetOn:
+                    clips.SetSpeed(GameInput.Gas > 0 ? 1.5f : 1);               // someone in a hurry holds the gas already
+                    bike.stand = 1 - Rise(clips.Clock - lifted);
+                    if (!clips.Finished) break;
+                    phase = Phase.Ride;
+                    bike.parked = false;
+                    bike.stand = 0;
+                    Begin();
+                    Sit(.12f);
+                    break;
+                case Phase.Ride:
+                    Choose(Time.deltaTime);
+                    break;
+                case Phase.GetOff:
+                    if (!resting)
+                    {
+                        Sit(.3f);
+                        if (Mathf.Abs(bike.Speed) > .5f) break;
+                        resting = clips.Restart(.2f, bike.riding + "_get_off");
+                        break;
+                    }
+                    bike.stand = Rise(clips.Clock - laid);
+                    break;
+            }
+        }
+
+        void Choose(float dt)
+        {
+            Feel(dt);
+            float speed = Mathf.Abs(bike.Speed);
+            string start = bike.riding + "_start";
+            if (resting && (speed > 1.2f || bike.WantsToGo))
+            {
+                resting = false;
+                clips.Restart(.12f, start);
+            }
+            else if (!resting && speed < .5f && !bike.WantsToGo) resting = true;
+            if (resting)
+            {
+                shares[Straight] = 1;
+                for (int i = Tuck; i < shares.Length; i++) shares[i] = 0;
+                Sit(.3f);
+                return;
+            }
+            if (clips.Playing == start && !clips.Finished && speed < 9) return;
+            float left = 1;
+            float Take(float part)
+            {
+                part = Mathf.Clamp01(part) * left;
+                left -= part;
+                return part;
+            }
+            shares[Wheelie] = Take(Mathf.Abs(bike.WheelieAngle) / 25);
+            shares[Brake] = Take(brake);
+            float side = Take(Mathf.Abs(roll) / 34);
+            shares[LeanLeft] = roll > 0 ? side : 0;
+            shares[LeanRight] = roll > 0 ? 0 : side;
+            shares[Tuck] = Take(tuck);
+            shares[Straight] = left;
+            clips.Blend(names, shares, .14f);
+        }
+
+        /// <summary>What the bike does, a little softer, because a body follows late.</summary>
+        void Feel(float dt)
+        {
+            float speed = Mathf.Abs(bike.Speed), wheelie = bike.WheelieAngle;
             bool fast = bike.Boosting && speed > 8;
             tuck = Mathf.Lerp(tuck, Mathf.Max(fast ? 1 : 0, Mathf.InverseLerp(22, 42, speed)) * Mathf.Clamp01(1 - Mathf.Abs(wheelie) / 20), 1 - Mathf.Exp(-4 * dt));
             stop = Mathf.MoveTowards(stop, speed < 1 && Mathf.Abs(wheelie) < 5 ? 1 : 0, dt / .28f);
             turn = Mathf.Lerp(turn, bike.SteerAmount, 1 - Mathf.Exp(-9 * dt));
             roll = Mathf.Lerp(roll, bike.LeanAngle, 1 - Mathf.Exp(-9 * dt));
+            brake = Mathf.Lerp(brake, bike.Braking ? 1 : 0, 1 - Mathf.Exp(-8 * dt));
+        }
 
+        void LateUpdate()
+        {
+            if (!Ready || bike == null || bike.visible == null) return;
+            float dt = Time.deltaTime;
+            if (own)
+            {
+                if (!Riding) return;                                    // getting on and off is all in the clip
+                Remember();
+                KeepOnBike(bike.visible, Mathf.SmoothStep(0, 1, stop));
+                EaseIn(dt);
+                return;
+            }
+            Feel(dt);
             Remember();
-            Pose(bike.visible, Mathf.SmoothStep(0, 1, stop), wheelie);
+            Pose(bike.visible, Mathf.SmoothStep(0, 1, stop), bike.WheelieAngle);
             EaseIn(dt);
+        }
+
+        /// <summary>The clip has posed him. Hands and feet go exactly onto grips and pegs, and he keeps his head level in corners.</summary>
+        void KeepOnBike(Transform b, float down)
+        {
+            var space = b.rotation;
+            var ahead = b.forward;
+            if (bones[Neck] != null) bones[Neck].rotation = Quaternion.AngleAxis(-roll * .2f, ahead) * bones[Neck].rotation;
+            bones[Head].rotation = Quaternion.AngleAxis(-roll * .4f, ahead) * bones[Head].rotation;
+
+            var bars = bike.fork != null ? b.InverseTransformPoint(bike.fork.position) : Vector3.zero;
+            var barTurn = bike.fork != null ? Quaternion.AngleAxis(bike.SteerAmount * 20, bike.forkAxis) : Quaternion.identity;
+            string now = clips.Playing;
+            // While he stands and sets off, the clip has his left hand and his feet somewhere else
+            bool free = now == bike.riding + "_idle" || now == bike.riding + "_start";
+            hold = Mathf.MoveTowards(hold, free ? 0 : 1, Time.deltaTime / .2f);
+            bool noIdle = !clips.Has(bike.riding + "_idle");
+            for (int s = Left; s <= Right; s += Right - Left)
+            {
+                float x = s == Left ? -1 : 1, on = Mathf.SmoothStep(0, 1, hold);
+                var turned = space * barTurn * Quaternion.Inverse(space) * bones[s + Hand].rotation;
+                var grip = b.TransformPoint(bars + barTurn * (Mirror(bike.rider.wrist, x) - bars));
+                Pull(s + UpperArm, s + LowerArm, s + Hand, grip, s == Left ? on : 1, space * new Vector3(x * .75f, -.55f, -.35f), turned);
+
+                var place = Vector3.Lerp(bike.rider.ankle, bike.rider.ankleDown, s == Left && noIdle ? down : 0);
+                Pull(s + UpperLeg, s + LowerLeg, s + Foot, b.TransformPoint(Mirror(place, x)), on, space * new Vector3(x * .22f, .45f, .9f), bones[s + Foot].rotation);
+            }
+        }
+
+        /// <summary>Moves a hand or a foot to its place. The elbow or knee stays on the side where the clip has it.</summary>
+        void Pull(int top, int middle, int end, Vector3 place, float share, Vector3 hint, Quaternion turned)
+        {
+            if (share <= 0) return;
+            var was = bones[end].rotation;
+            var bent = bones[middle].position - (bones[top].position + bones[end].position) * .5f;
+            Bend(top, middle, end, Vector3.Lerp(bones[end].position, place, share), bent + hint * .02f);
+            bones[end].rotation = Quaternion.Slerp(was, turned, share);
         }
 
         void Pose(Transform b, float down, float wheelie)

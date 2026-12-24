@@ -101,10 +101,12 @@ namespace SheruBhai
         }
 
         public bool Driven => driver != null || pilot != null;
-        protected float Gas => driver != null ? GameInput.Gas : pilot != null ? pilot.gas : 0;
-        protected float Brake => driver != null ? GameInput.Brake : pilot != null ? pilot.brake : 0;
-        protected bool Handbrake => driver != null ? GameInput.Handbrake : pilot == null || pilot.handbrake;
-        protected float SteerInput => Driven ? Mathf.Clamp((driver != null ? GameInput.Steer : pilot.steer) + pullSide * Mathf.Clamp01(.5f - Condition) * Mathf.Clamp01(Mathf.Abs(Speed) / 8), -1, 1) : 0;
+        /// <summary>The driver is not ready yet, for example because he still climbs on.</summary>
+        protected virtual bool Waiting => false;
+        protected float Gas => driver != null ? Waiting ? 0 : GameInput.Gas : pilot != null ? pilot.gas : 0;
+        protected float Brake => driver != null ? Waiting ? 0 : GameInput.Brake : pilot != null ? pilot.brake : 0;
+        protected bool Handbrake => driver != null ? !Waiting && GameInput.Handbrake : pilot == null || pilot.handbrake;
+        protected float SteerInput => Driven ? Mathf.Clamp((driver != null ? Waiting ? 0 : GameInput.Steer : pilot.steer) + pullSide * Mathf.Clamp01(.5f - Condition) * Mathf.Clamp01(Mathf.Abs(Speed) / 8), -1, 1) : 0;
         protected float Top => topSpeed * Mathf.Lerp(.35f, 1, Mathf.Sqrt(Condition)) * SpeedCheat * (Boosting ? 1.35f : 1);
         protected float Pull => (Time.time < stalledUntil ? 0 : power) * Mathf.Lerp(.5f, 1, Condition) * SpeedCheat * (Boosting ? 1.9f : 1);
 
