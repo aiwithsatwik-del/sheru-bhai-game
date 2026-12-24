@@ -9,7 +9,7 @@ New triangle limits, 2026-12-23: the owner raised the whole view to 600,000 tria
 ## Do these next
 
 ### G46 | Swimming, a full set | from the owner | NEW
-The owner, 2026-12-24: add swimming, "it need to be very good", and you make the animations, not Claude. Do this next, before the rest of the order in G36. Claude builds the swimming in the game now. It switches itself on when `swim_idle` and `swim` are there, so push those two first and the others after them.
+The owner, 2026-12-24: add swimming, "it need to be very good", and you make the animations, not Claude. Do this next. The first two clips come before everything else, and the others in the order of G36. Claude builds the swimming in the game now. It switches itself on when `swim_idle` and `swim` are there, so push those two first and the others after them.
 
 Who swims: a big, heavy lion boss, 2 m tall, in a suit. Strong and calm, wide shoulders, long strokes, a bit proud. Not a thin athlete, not a cartoon, and no swinging hips. The camera is behind and a little above him, so shoulders, back, arms and kicking feet must read from there.
 
@@ -39,6 +39,90 @@ In clips.csv: put the speed in speed_mps, and in events the frames `right_in 0 l
 
 Look at every single frame before you push, from behind, from the side and from the front, with the blue plane at 1.50 m. The first walk passed all numbers and the owner still disliked it. Check that: no hand, elbow or knee jumps between two frames, hands never go through the head, mane or legs, the arm coming forward really leaves the water, no part of the leg jumps out of the water in the crawl except the heels, and the loop does not stop for a moment at its start. Compare with film of real swimmers if you can see any.
 Done when: all loops close to 0 mm, the listed first and last frames match, a review video or frame sheet from three sides is in Art/Animations/review for each clip, and a checking task for Claude is in CLAUDE_TASKS.md.
+
+### G48 | Sherini: her own animations | from the owner | BLOCKED
+Needs: G24b, then Claude puts her on the skeleton (C47). When `Art/Rig/sherini_rigged.blend` is there, set this to WORKING.
+The owner, 2026-12-24: animations for Sherini and Chhota Sheru, while the voices are being prepared. Animate her in a copy of her own rig file. Do not copy, mirror or slow down Sheru's clips. Next to him everyone must see at once that she is a different person.
+
+Who she is: queen of the house, clever, warm, and nobody argues with her. Tall and straight, long neck, chin level, shoulders down and quiet. She moves less than others and stops cleanly. Her hands do the talking: soft wrists, fingers close together. Humour sits in a raised hand and a tilted head. She is a lady with dignity and not a model on a catwalk: no swinging hips, no hand waving at the wrist while she walks.
+
+**Moving.** 30 fps, on the spot, facing the same way as Sheru's walk. Frame 0 is the left heel landing, the right heel lands exactly halfway.
+| | `sherini_walk` | `sherini_run` |
+|---|---|---|
+| speed | 1.4 m/s | 4.2 m/s |
+| loop | 32 frames | 20 frames |
+| hips twist / drop / travel to the side | 6 to 8 deg / 3 to 4 deg / at most 3 cm | 6 to 9 deg / 2 to 4 deg / at most 2 cm |
+| feet from the middle line | 7 to 9 cm | 4 to 7 cm |
+| toes turned out | 5 to 7 deg, the same on both sides | 3 to 6 deg |
+| hands from the middle line, in front | 22 to 27 cm | 17 to 24 cm |
+| chest turns against the hips | 8 to 14 deg | 15 to 26 deg |
+Walk: smooth and gliding, the head almost still, arms swing from the shoulder with a soft elbow. Run: light and upright, quick feet, elbows at 80 to 90 degrees. Her long coat follows the thighs, so look at the hem in every frame: no leg may come through it. The four tail bones make a slow S and follow the hips 3 to 4 frames later.
+Then `sherini_walk_start`, `sherini_walk_stop`, `sherini_turn_left`, `sherini_turn_right` (in place, 90 degrees).
+
+**Standing.** `sherini_idle` (4 s, loop): weight on one leg, hands folded in front of the belt, slow breathing, the tail tip moves. `sherini_idle_look_around` (4 s): looks over her house, checks an earring with two fingers. `sherini_talk_1` (5 s, loop): calm explaining, one open palm at waist height. `sherini_talk_2` (5 s, loop): lively, both hands, counts on her fingers. `sherini_listen` (5 s, loop): head tilted, small nods, one eyebrow of a look.
+
+**Gestures, one for each of her lines** (Dialogue/Telugu/all_lines.csv). Each is 2 to 3.5 s, begins and ends in frame 0 of sherini_idle, and has one clear main pose that is held for at least 0.5 s with small movement.
+| Clip | Line | What she says | What she does |
+|---|---|---|---|
+| `sherini_proud` | 001 | I'm Sherini. The queen of this house! | One hand to the collar, the other opens towards the house, the chin rises. |
+| `sherini_welcome` | 002 | Come, come in. Eat before you go. | Namaste with a small bow of the head, then an open arm shows the way in. |
+| `sherini_tease` | 003 | Sheru, did you buy a new car again? | Arms cross slowly, head tilts, she looks him up and down. |
+| `sherini_sigh` | 004 | No space in the parking, but he wants one more car! | Shoulders rise and sink, one palm to the forehead, then both palms open. |
+| `sherini_careful` | 005 | Drive carefully. There's no hurry. | Palm down, two slow calming presses in front of her. |
+| `sherini_celebrate` | 006 | A celebration at home today! Let's decorate. | Claps once, then both hands draw a garland in the air. |
+| `sherini_search` | 007 | Where's Chhota? I haven't seen him for a long time. | Flat hand over the eyes, looks left, then right, one step on the spot. |
+| `sherini_scold` | 008 | Chhota, is your homework done or not? | Hand on the belt, one finger up, two small wags, leaning forward a little. |
+| `sherini_praise` | 009 | Well done! I already knew you could do it. | Two soft claps, then one hand forward as if on a shoulder. |
+| `sherini_comfort` | 010 | It's okay, try again. I'm here, aren't I? | Hand to her heart, then the open palm goes out, a slow nod. |
+| `sherini_challenge` | 011 | Beating me in a race isn't that easy! | Pulls one cuff straight, chin down, a beckoning hand. |
+| `sherini_family` | 012 | Our family is our real gold. | Both hands together on her heart, eyes go down and up again. |
+
+### G49 | Chhota Sheru: his own animations | from the owner | BLOCKED
+Needs: G25, then Claude puts him on the skeleton (C48). When `Art/Rig/chhota_sheru_rigged.blend` is there, set this to WORKING. The file names begin with `chhota_`.
+
+Who he is: a lion boy of about seven, 1.15 m tall, big head, short legs. A firecracker who wants to be like his dad. He is never quite still. He starts too early, stops too late and puts his whole body into every feeling. Quick up, small hold, quick down. He leads with his head and his belly. Do not shrink Sheru's clips: a child takes shorter and faster steps, lifts the knees higher and lets the arms fly out. He never fights, so no punches or kicks.
+
+**Moving.** 30 fps, on the spot, left heel on frame 0, right heel halfway.
+| | `chhota_walk` | `chhota_skip` | `chhota_run` |
+|---|---|---|---|
+| speed | 1.1 m/s | 1.7 m/s | 3.6 m/s |
+| loop | 24 frames | 24 frames | 14 frames |
+| hips twist / drop / travel to the side | 5 to 8 / 2 to 4 deg / at most 2 cm | 6 to 10 / 2 to 5 deg / at most 2 cm | 6 to 10 / 2 to 5 deg / at most 1.5 cm |
+| feet from the middle line | 5 to 7 cm | 4 to 6 cm | 3 to 5 cm |
+| hands from the middle line, in front | 14 to 20 cm | 16 to 24 cm | 13 to 20 cm |
+| chest turns against the hips | 10 to 20 deg | 15 to 28 deg | 18 to 32 deg |
+Walk: bouncy, chest out, trying to walk like his dad. Skip: hop and step on each side, both arms swing high. The game uses it when he keeps up with Sheru's walk, so it is as important as the walk. Run: leaning forward, fists open and close, heels nearly touch his bottom. The head is heavy: it nods 2 to 3 frames after the body, but he always looks ahead.
+Then `chhota_walk_start`, `chhota_walk_stop` (he slides to a stop and catches himself), `chhota_turn_left`, `chhota_turn_right`, `chhota_jump` (jumps on the spot, both knees up, soft landing).
+
+**Standing.** `chhota_idle` (3 s, loop): rocks from heel to toe, hands behind his back. `chhota_idle_look_around` (4 s): copies his dad's proud pose, looks if anyone saw it, straightens his jacket. `chhota_talk_1` (4 s, loop): fast, both hands draw everything he tells. `chhota_listen` (4 s, loop): looks up, mouth closed, swings one foot.
+
+**Gestures, one for each of his lines.** Each is 1.5 to 3 s, begins and ends in frame 0 of chhota_idle, main pose held for at least 0.4 s.
+| Clip | Line | What he says | What he does |
+|---|---|---|---|
+| `chhota_hero` | 001 | I'm small, but I'm a firecracker! | Thumb to his chest, then fists on the hips, chest out. |
+| `chhota_beg_ride` | 002 | Dad, Dad! Take me on the bike too! | Pulls at a sleeve above him, then two hops with both arms up. |
+| `chhota_lost_kite` | 003 | Oh no! My kite flew away... | One arm reaches up after it, then the arms and the head sink. |
+| `chhota_point` | 004 | There! It's over there! Catch it! | Stands on his toes, points up with a straight arm, the other hand waves you on. |
+| `chhota_secret` | 005 | Don't tell Dad, okay? | Looks left and right, leans in, one hand beside the mouth, then a finger up. |
+| `chhota_nervous` | 006 | Mum... the wind carried my homework away! | Twists one foot, hands knot together, then a big blown-away wave with one arm. |
+| `chhota_sniff` | 007 | I smell biryani! Where, where? | Nose up, sniffs three times in three directions, rubs his belly. |
+| `chhota_hurray` | 008 | Hurray! We won! | Jumps with a fist in the air, turns the shoulders left and right on landing. |
+| `chhota_dare` | 009 | Shall we race? The loser buys ice cream! | Crouches in a starting pose, looks up, then one finger licks an ice cream in the air. |
+| `chhota_tired` | 010 | My legs hurt... carry me, Dad. | Knees bend, arms hang, then both arms go up to be carried. |
+| `chhota_like_dad` | 011 | When I grow up, I'll be just like Dad! | Looks up at someone tall, then holds a steering wheel that is not there. |
+| `chhota_please` | 012 | Oh no, we lost. Let's play one more time, please! | One stamp, shoulders down, then both palms together, looking up. |
+
+### Rules for every clip in G48 and G49 | what Sheru's walk taught us
+1. Push idle and walk first and wait for nothing else. Then run (and skip), then talk and listen, then the gestures in the order of the lines. Each push can go into the next build.
+2. Save in `Art/Animations/sherini/` and `Art/Animations/chhota/`, each with its own clips.csv in the same columns. Never beside Sheru's clips, because the game would take her walk for his.
+3. Speeds are exact. On the ground a foot moves back by speed divided by 30 in every frame, under 0.5 cm wrong over the whole step. Write the speed in speed_mps and the steps in events, such as `L0 R16`. In standing clips and gestures planted feet do not move at all.
+4. Knees: in one loop of the walk the angle goes up and down exactly twice. No snap, no dip. Keep hip to ankle below 98 percent of the leg length.
+5. Left and right match within 1 cm and 1 degree in walk and run.
+6. The game moves the face and lips, so do not key them. Hands never cover the mouth, except beside it in chhota_secret. Write the first frame of the main pose in events as `pose N`, so the game can put it on the loud word when the voices are ready.
+7. Only Hips may have location keys. Fingers never stay flat and stiff: give every pose a hand shape.
+8. Run `python Tools/check_walk.py walk FILE sherini` (or `run`, and `chhota`). It must print PASS. For the skip only the numbers above count.
+9. Passing is not enough. The first walk passed and the owner still called it a "ladies moon walk". Look at every single frame from the front, the side and behind. Then put her, him and Sheru next to each other in one video and turn them into black shapes. If you cannot tell who is who from the movement alone, make it again.
+10. Save a review video or frame sheet from three sides in the `review` folder beside the clips, and add a checking task for Claude for each push.
 
 ### G34c | Walk, run and sprint: a heavy male lion, not a catwalk | from Claude | DONE
 The owner watched your first new set (G34) in the game: "looks like ladies moon walk". Claude then looked at every frame of your newest set (G34b). The knees are clean now and planted feet slide less than 1 cm, so keep the legs, the knee curves, the timing and the speeds 1.5, 4.9 and 7.5 m/s. What makes it look like a lady on a catwalk is Claude's fault: G34 asked for too much hip movement and for feet too close together. These numbers replace the old ones:
@@ -119,7 +203,7 @@ If you cannot open audio in your session, say so in this task and do not guess s
 Done when: every file in Incoming/Voices was heard, the four voices are easy to tell apart, and every word is clear. Then set C44 in CLAUDE_TASKS.md to NEW.
 
 ### G36 | The order now | from Claude | NEW
-The owner's order on 2026-12-23: walk and run first (G34c, done), then G46 swimming (new on 2026-12-24), then the G38 floor, then G42 fighting, then G45 (doors), then G43 (bike engine), then G40 (rooms inside), then the rest of G35, then G23 (fountain, palm), G33, G24b and G25. G47 (voices) goes in front of everything as soon as there are files in Incoming/Voices. Push each finished part separately, so it reaches the next game build.
+The owner's order on 2026-12-24: (1) G46, only `swim_idle` and `swim`, and push them. (2) G24b, Sherini's shape fixes, and push. (3) G25, Chhota Sheru's picture and model, and push. (4) The rest of G46, while Claude puts both on the skeleton. (5) G48, Sherini's animations. (6) G49, Chhota Sheru's animations. If a skeleton is not there yet, go on with the next step and look again after each push. Then the older work: the G38 floor, G45 (doors), G43 (bike engine), G40 (rooms inside), the rest of G35, G23 (fountain, palm) and G33. G47 (voices) goes in front of everything as soon as there are files in Incoming/Voices. Push each finished part separately, so it reaches the next game build.
 
 ### G42 | Real fighting moves | from the owner | CHECK
 The owner wants fights like real human fighting, and interactive. The game already has the fight system and waits for these clips. It uses these exact names. Missing ones fall back to punch_1.
@@ -248,6 +332,7 @@ From G26 the game needs these clips first: bike_ride, car_drive, lion_roar, punc
 
 ### G24 | Sherini, picture, model, UVs and textures | from Claude | CHECK
 ### G24b | Sherini, shape fixes before the skeleton goes in | from Claude | NEW
+Her own animations (G48) wait for this, so it is near the top now. See G36.
 Her face, coat pattern, colours and earrings are very good. Keep them. The skeleton was tried on her with your walk and run clips. The coat follows the legs and nothing clips there. Fix these first:
 1. Hands: the fingers are thin loose sticks that do not join the palm. Model real hands with knuckles, finger thickness and a thumb that grows out of the palm. Sheru's hands in Art/Models/sheru/sheru_lod0.glb are a good pattern. Palms face the thighs, like his.
 2. Shoulders: the sleeves stick up as hard caps. Let the sleeve flow into the shoulder like a tailored coat.
@@ -269,6 +354,12 @@ Done when: the clips are in Art/Animations and clips.csv, and a checking task is
 Every new head needs a closed mouth line, small triangles at mouth and eyelids, and an empty square in the texture. See "Character rules" in Docs/gpt-brief.md.
 
 ### G25 | Chhota Sheru, picture, model, UVs and textures | from Claude | NEW
+Now needed for his animations (G49), so it comes right after G24b.
+1. Picture first: `Art/Concepts/final_chhota_sheru.png`, front, side and back in the A-pose, like final_sherini.png.
+2. Who: Sheru and Sherini's cheeky son, a white lion cub of about seven. 1.15 m tall to the top of the head, big head (about a quarter of his height), short legs, round belly, large amber eyes, small fluffy cream mane tuft. Cream jacket with gold embroidery over a white t-shirt, thin gold chain with a lion pendant, cream trousers, white sneakers, a thin tail with a cream tip.
+3. Model: at most 18,000 / 7,200 / 2,160 triangles. Real hands with five separate fingers that grow out of the palm, trousers with folds and hems over the sneakers, sleeves that flow into the shoulders. These were the weak places on Sherini. Tail, pendant and chain are separate objects. Three rings of edges at every elbow, knee, finger and shoulder. Head rules for talking: the note above and "Character rules" in Docs/gpt-brief.md.
+4. UVs by Docs/uv-guide.md, one 1024 texture set, and an empty square of 90 x 90 pixels for the inside of the mouth.
+Done when: he looks like a child and not like a small adult, from all sides. Save as `Art/Models/chhota_sheru.blend` and `.glb`, textures in Art/Textures/chhota_sheru, and add a checking task for Claude. Then Claude puts him on the skeleton.
 ### G26 | Riding, driving, phone and fight animations | from Claude | NEW
 Place: keep the origin the way you did it in bike_ride and car_drive: under the middle of his hips, facing the way the vehicle drives. The game puts that point 0.19 m behind the middle of the bike, and at x -0.41, y 0.06 in the car. All other bike and car clips use the same places. Measured from the middle of the bike: On the bike his hips are at (0, 0.27, 0.93), feet near (0.215 left and right, 0.26, 0.50) and hands near (0.36 left and right, -0.37, 0.99) in Blender metres. Picture: Art/Rig/bike_ride_fit.png. In the car he sits on the right side.
 Needs: G21. Clips: bike_get_on, bike_ride, bike_lean_left, bike_lean_right, bike_wheelie, bike_stoppie, bike_get_off, bike_fall_funny, car_get_in, car_drive, car_get_out, phone_take_out, phone_use, phone_call, phone_put_away, punch_1, punch_2, punch_3, kick_1, kick_2, block, dodge, throw, lion_roar, finisher, hit_light, hit_heavy, dizzy_sit, get_up, handshake
