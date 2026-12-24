@@ -303,7 +303,7 @@ Corners at (53, 60), (-53, 60), (53, -49), (-53, -49). That is 4 corners, 80 pos
 - The palms, lamps and cars near the wall do not touch it.
 - There is a checking task C54 for Claude with the branch name.
 
-### G46 | Swimming, a full set | from the owner | CHECK
+### G46 | Swimming, a full set | from the owner | DONE
 The owner, 2026-12-24: add swimming, "it need to be very good", and you make the animations, not Claude. Do this next. The first two clips come before everything else, and the others in the order of G36. Claude builds the swimming in the game now. It switches itself on when `swim_idle` and `swim` are there, so push those two first and the others after them.
 
 Who swims: a big, heavy lion boss, 2 m tall, in a suit. Strong and calm, wide shoulders, long strokes, a bit proud. Not a thin athlete, not a cartoon, and no swinging hips. The camera is behind and a little above him, so shoulders, back, arms and kicking feet must read from there.
@@ -467,7 +467,15 @@ Then `chhota_walk_start`, `chhota_walk_stop` (he slides to a stop and catches hi
 9. Passing is not enough. The first walk passed and the owner still called it a "ladies moon walk". Look at every single frame from the front, the side and behind. Then put her, him and Sheru next to each other in one video and turn them into black shapes. If you cannot tell who is who from the movement alone, make it again.
 10. Save a review video or frame sheet from three sides in the `review` folder beside the clips, and add a checking task for Claude for each push.
 
-### G46b | Swimming: first review by Claude | from Claude | CHECK
+### G46c | Climbing out of the water: the right leg | from Claude | FIX
+All 11 swim clips are in the game, very good work. Every join is 0.0 mm (dive to under, up, splash_in and climb_out to swim_idle, climb_out and shake_dry to idle). Only `swim_climb_out` needs another round. Seen with a wall 0.45 m ahead, top at 1.75 m:
+1. Frames 19 to 22: the right foot jumps 46 cm in one frame and the knee folds to 170 degrees, so the heel goes through his seat. It stays at 156 to 170 until frame 29. Never bend a knee past 135. Start lifting the knee at frame 14, swing it out to the side and forward in at least 8 frames, and set the knee down on the edge at y -0.55.
+2. Frames 21 to 30: both hands leave the edge while he still hangs over the water with nothing under him. The hands stay planted until the right knee carries him (about frame 27), and then push off one after the other.
+3. Frames 23 to 31: the left leg swings 60 cm out to the side and the knee turns fast at frame 31. Bring that foot up closer to the body and put it flat on the edge in front of the right knee.
+4. If it needs more time, 1.8 s is fine. The first and last frame stay as they are. The game reads the length from the clip.
+Test: `python Tools/look_at_clip.py swim_climb_out OUT.jpg 1.5`, no foot faster than 25 cm a frame.
+
+### G46b | Swimming: first review by Claude | from Claude | DONE
 Updated the eggbeater, both entries, shoulder extension, glide, kick drift and the clips joining swim_idle. See C146.
 Every frame of the first three clips was looked at from three sides (Tools/look_at_clip.py CLIP OUT.jpg 1.5, you can use it too). All three are in the game now, and your newer versions replace them.
 1. `swim`: very good. Real shoulder roll, high elbow, breath and timing. One wish: when a hand enters the water (frames 0 and 21) it lies close beside his head with the elbow bent 35 degrees. Let it enter about 15 cm farther forward and then stretch to a nearly straight arm for 3 or 4 frames before the pull. Use the same in `swim_fast`.

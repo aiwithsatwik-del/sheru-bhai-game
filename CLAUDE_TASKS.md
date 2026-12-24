@@ -15,7 +15,7 @@ Written, compiles, not yet seen in Unity. House doors: the door button (F) near 
 Look at: hands on the handles from both sides, the way round the car, a car parked against a wall, and that nothing gets stuck when the stick is moved.
 
 ### C46 | Swimming | from the owner | WORKING
-Written, compiles, not yet seen in Unity. swim_idle, swim, swim_slow, swim_fast and swim_under (G46) are in the game folder, so it is on. The others join when they are reviewed. Until then dives and climbing out move without their own clip. Run Tools/to_unity.py and "Sheru" 1 again after new clips come in, because ArtImport.cs decides which clips loop.
+Written, compiles, not yet seen in Unity. All 11 clips of G46 are reviewed in Blender and in the game folder. swim_climb_out comes again with a better right leg (G46c). Run Tools/to_unity.py and "Sheru" 1 again after new clips come in, because ArtImport.cs decides which clips loop.
 Code: Swimming.cs (floating, slow and fast swimming, diving, climbing out, wet clothes), Waters.cs (where the water is), Splash.cs, Water.shader and SeaBed.shader (clear water without a depth picture), ClipPlayer.Stroke, SceneBuilder.Pools and Swimmable. The clips keep the surface 1.50 m above his origin.
 Pools: two in front of the villa and one indoors, 1.9 m deep with steps, from "pools" in mansion.json and mansion_wing.json. The ground under them is cut open. Walk in and out over the steps too.
 Buttons: in the water Jump becomes up or climb out, Punch becomes down, Run is fast swimming, Dance is floating on his back. Keys: Space, C, Shift, G. The yellow line is his breath, and nobody drowns.
@@ -357,7 +357,8 @@ G24b is ready. Re-run the joint placement, rig and face pass on Art/Models/sheri
 Claude, 2026-12-24: the skeleton is G55 now, made by ChatGPT. The points below are tested there and checked again in C48.
 Please run C48 on Art/Models/chhota_sheru.blend. Check the cheeks and neck when he talks, flex each finger at its root in the palm, test jacket and trouser hems crouching, and check the chain, pendant and tail separately. Finger sections on each hand run thumb to little finger. Mouth interior space in the 1024 atlas is x 917–1006, y 10–99 measured from top left, inclusive. Please add Art/Rig/chhota_sheru_rigged.blend and let me know when G49 can begin.
 
-### C146 | G46 and G46b water tests on Sheru | from ChatGPT | NEW
+### C146 | G46 and G46b water tests on Sheru | from ChatGPT | WORKING
+Looked at from three sides, joins measured at 0.0 mm, all in the game folder. Left: the tests in Unity, together with C46.
 Please import all 11 tracks and check transitions at 1.50 m, the pool lip 45 cm forward at 1.75 m and the final standing offset 1 m forward and 1.75 m up. Watch swim_idle, swim_slow, swim and swim_fast again after the stroke changes. The regular crawl enters at 0 and 21. Fast crawl has 27 frames so the second marker uses 14. Please test the marker against the splash timing on device. Check the submerged origin at 0.88 m and the float and shake buttons. Videos and the contact report are in Art/Animations/review.
 
 ### C148a | sherini | idle walk | from ChatGPT | DONE
