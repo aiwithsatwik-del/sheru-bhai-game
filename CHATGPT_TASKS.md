@@ -460,11 +460,7 @@ Close: at most 17,900 for everything together. Medium: at most 7,100. Far: at mo
 seat is where his hip joints go, about 10 cm over the seat. grip is the middle of the right rubber, peg the outer middle of the right foot peg, steer_low and steer_high two points of the steering axis.
 **Animations for it** are G51b.
 
-<<<<<<< HEAD
 **Rights.** The file says CC-BY-4.0 by djgaming4885 on Sketchfab. Copy `license.txt` beside the result. The parts inside are named `.rip`, which is what tools that copy models out of other games write. So this bike is for test versions only until the owner has cleared it up, and nothing of it goes into the public repository: save everything in `Art/Private/bike_super/`, which git ignores: `bike_super.blend`, `bike_super_lod0.glb`, `bike_super_lod1.glb`, `bike_super_lod2.glb`, `bike_super_basecolor.png`, `bike_super_normal.png`, `bike_super_orm.png`, `bike_super.json`, `license.txt` and `preview.png` (the bike from the front side on a dark ground, for the phone). The game is ready for these names and takes the bike by itself.
-Done when: the counts above are met with no holes, no flipped faces (look with back-face culling on), and renders from the four sides next to the original look the same at 3 m. Save them as `Art/Private/bike_super/compare.jpg`. Then add a checking task for Claude, who checks it on the PC, fits Sheru and puts it into the game.
-=======
-**Rights.** The file says CC-BY-4.0 by djgaming4885 on Sketchfab. Copy `license.txt` beside the result. The parts inside are named `.rip`, which is what tools that copy models out of other games write. So this bike is for test versions only until the owner has cleared it up, and nothing of it goes into the public repository: save everything in `Art/Private/bike_super/`, which git ignores: `bike_super.blend`, `.glb` and the pictures.
 Done when: the counts above are met with no holes, no flipped faces (look with back-face culling on), and renders from the four sides next to the original look the same at 3 m. Save them as `Art/Private/bike_super/compare.jpg`. Then add a checking task for Claude, who checks it on the PC, fits Sheru and puts it into the game. Go straight on with G51b, his animations for it.
 
 ### G51b | Riding the super bike: Sheru's animations | from the owner | NEW
@@ -492,7 +488,6 @@ The owner, 2026-12-24: animations for this bike, made by you. Do it straight aft
 
 Compare with film of real riders on sports bikes. He is 2 m tall and heavy, so he fills the bike, and the clips must show that. Look at every frame from the game camera (behind, a little above) and from both sides.
 Done when: the first and last frames match as the table says, loops close to 0 mm, `python Tools/check_overlap.py` was run on every clip, clips.csv has the events, there is a review video with the bike in it in `Art/Private/bike_super/`, and a checking task for Claude is in CLAUDE_TASKS.md. Push `get_on`, `ride`, `lean_left` and `lean_right` first. If something is missing, the game uses the old riding pose.
->>>>>>> origin/pr35
 
 ### G60 to G63 | Garage, café and neighbour's house: really, really good | from the owner | NEW
 The owner, 2026-12-24, about these three buildings: "make it good, like really really good", and "some part looks plain". Then: give it to ChatGPT. So you do the upgrade now, and Claude checks it, bakes the light and puts it in the game.
