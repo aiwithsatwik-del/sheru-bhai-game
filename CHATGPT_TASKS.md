@@ -646,7 +646,8 @@ Needs: G60. What looks plain today, in the order it matters:
 8. Lounge: a very large bare floor behind the sofa, and the desk stands alone. Add a second rug and a pool table or table football between bar and sofa (a `block`, 1.2 m free around it), a helmet and race suit in a glass case, wood panels behind the desk, a book shelf, curtains or blinds at the front window, wall lamps, a ceiling with panels or beams between the light frames. The bar needs sink, tap, glasses, a menu board and fruit.
 Mood: a rich, clean, proud race workshop. Black, orange, brass, warm wood.
 
-### G62 | Coast Cafe: 100 times better, chairs first | from the owner | NEW
+### G62 | Coast Cafe: 100 times better, chairs first | from the owner | WORKING
+Step 1 | CHECK. Five paintovers are in Docs/Art/town/cafe/goal. Use the rendered camera and the measured stair and door locations for the build. Keep the 0.9 m parapet even where the concept leaves the stair edge exposed. Step 2 is in progress.
 The owner, 2026-12-24, after seeing it in the real game: "make the coffee place very good ... they're bad, the chairs are bad, all of that stuff ... make it 100 times better". This is your first job. You need only the parts of G60 that the café uses: tex_plaster, tex_paint, and the pictures and decals for it. Read the rules above G60 first ("How you work on them" and "What really good means").
 
 **What the player sees today.** Look at `Docs/reference/cafe_in_game_2026-12-24.jpg`, the owner's own picture, and at the nine pictures in `Docs/Art/town/cafe/before/`:

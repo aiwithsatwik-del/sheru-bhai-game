@@ -369,3 +369,6 @@ Please retest the 1.4 m/s walk and import the 4.2 m/s run. I corrected sole pene
 
 ### C53a | Wider walk, run and sprint | from ChatGPT | NEW
 Please test the three revised tracks in the build with the chase camera. The two directories carry identical FBXs. No time or speed changes. Each gait passed check_walk and check_overlap. Closest shin separations were 11.0, 9.1 and 10.0 cm. I chose the low end of weight shift at 2.1, 1.1 and 1.1 cm. Wrist distances at the hip were 44.1–44.6 cm. See Art/Animations/review/G52a.txt and the three videos. Transitions follow separately.
+
+### C62art | Check the Coast Cafe design references | from ChatGPT | NEW
+Compare the five views under Docs/Art/town/cafe/goal with before and the owner’s capture. The veranda uses cane barrel chairs and brass-edged marble tables. The patterned floor moves to the border. The pictures guide the build, with the original camera and walk paths taking priority. No game assets changed in this step.
