@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -27,39 +28,89 @@ namespace SheruBhai
             public bool moves, casts, off;
         }
 
-        readonly List<Thing> things = new List<Thing>();
+        class Group
+        {
+            public readonly List<Thing> things = new List<Thing>();
+            public Thing whole;                      // everything together, only for a group in which nothing moves
+            public SolidBlock[] blocks;
+            public bool off;
+        }
+
+        static ViewKeeper now;
+        readonly Group world = new Group();
+        readonly List<Group> groups = new List<Group>();                                           // switched on now
+        readonly Dictionary<Transform, Group> known = new Dictionary<Transform, Group>();          // measured once, also while off
         readonly List<(float size, Bounds box)> walls = new List<(float, Bounds)>();
         readonly Vector3[] points = new Vector3[16];
         readonly Plane[] planes = new Plane[6];
         Rooms[] houses;
-        SolidBlock[] blocks;
         Camera cam;
+
+        void Awake()
+        {
+            now = this;
+            groups.Add(world);
+        }
+
+        /// <summary>
+        /// Call this in the frame in which a group of still models is switched on, after SetActive and before LateUpdate of order 200.
+        /// It is measured the first time only.
+        /// </summary>
+        public static void Add(Transform group)
+        {
+            if (now == null || group == null) return;
+            if (!now.known.TryGetValue(group, out var g))
+            {
+                g = new Group { blocks = group.GetComponentsInChildren<SolidBlock>() };
+                now.Collect(group.GetComponentsInChildren<LODGroup>(), group.GetComponentsInChildren<Renderer>(), new HashSet<Renderer>(), g, true);
+                foreach (var t in g.things)
+                {
+                    if (g.whole == null) g.whole = new Thing { bounds = t.bounds };
+                    else g.whole.bounds.Encapsulate(t.bounds);
+                    g.whole.casts |= t.casts;
+                }
+                now.known[group] = g;
+            }
+            if (!now.groups.Contains(g)) now.groups.Add(g);
+        }
+
+        /// <summary>Call this when the group is switched off. Its measures are kept for the next time.</summary>
+        public static void Remove(Transform group)
+        {
+            if (now != null && group != null && now.known.TryGetValue(group, out var g)) now.groups.Remove(g);
+        }
 
         void Start()
         {
             cam = Game.Instance.follow.GetComponent<Camera>();
             houses = FindObjectsByType<Rooms>();
-            blocks = FindObjectsByType<SolidBlock>();
+            world.blocks = Array.FindAll(FindObjectsByType<SolidBlock>(), b => b.GetComponentInParent<StreamedPart>() == null);
             var taken = new HashSet<Renderer>(Game.Instance.player.GetComponentsInChildren<Renderer>(true));
             foreach (var h in houses) foreach (var r in h.rooms) taken.UnionWith(r.renderers);       // Rooms does these
-            foreach (var g in FindObjectsByType<LODGroup>())
+            Collect(Array.FindAll(FindObjectsByType<LODGroup>(), g => g.GetComponentInParent<StreamedPart>() == null),
+                Array.FindAll(FindObjectsByType<Renderer>(), r => r.GetComponentInParent<StreamedPart>() == null), taken, world, false);
+        }
+
+        void Collect(LODGroup[] models, Renderer[] others, HashSet<Renderer> taken, Group to, bool still)
+        {
+            foreach (var g in models)
             {
                 var parts = new List<Renderer>();
                 foreach (var l in g.GetLODs())
                     foreach (var r in l.renderers) if (r != null && taken.Add(r)) parts.Add(r);
-                if (parts.Count > 0) Add(parts.ToArray());
+                if (parts.Count > 0) Add(parts.ToArray(), to, still);
             }
-            foreach (var r in FindObjectsByType<Renderer>())
-                if ((r is MeshRenderer || r is SkinnedMeshRenderer) && taken.Add(r)) Add(new[] { r });
+            foreach (var r in others)
+                if ((r is MeshRenderer || r is SkinnedMeshRenderer) && taken.Add(r)) Add(new[] { r }, to, still);
         }
 
-        void Add(Renderer[] parts)
+        void Add(Renderer[] parts, Group to, bool still)
         {
             var t = new Thing { renderers = parts };
-            bool still = parts[0].GetComponentInParent<StandsStill>() != null;
+            still |= parts[0].GetComponentInParent<StandsStill>() != null;
             foreach (var r in parts) t.moves |= !still && !r.isPartOfStaticBatch;
             foreach (var r in parts) t.casts |= r.shadowCastingMode != UnityEngine.Rendering.ShadowCastingMode.Off;
-            if (Measure(t)) things.Add(t);
+            if (Measure(t)) to.things.Add(t);
         }
 
         static bool Measure(Thing t)
@@ -84,6 +135,18 @@ namespace SheruBhai
             FindWalls(eye);
             var sun = Game.Instance.world.sun;
             var light = sun != null ? sun.transform.forward : Vector3.down;
+            foreach (var g in groups)
+            {
+                bool none = On && g.whole != null && !Seen(g.whole, eye, light);
+                if (none) Hidden += g.things.Count;
+                if (none && g.off) continue;                      // nothing to do for a whole part of the city
+                g.off = none;
+                Look(g.things, none, eye, light);
+            }
+        }
+
+        void Look(List<Thing> things, bool none, Vector3 eye, Vector3 light)
+        {
             for (int i = things.Count - 1; i >= 0; i--)
             {
                 var t = things[i];
@@ -92,8 +155,8 @@ namespace SheruBhai
                     things.RemoveAt(i);
                     continue;
                 }
-                bool off = On && !Seen(t, eye, light);
-                if (off) Hidden++;
+                bool off = none || On && !Seen(t, eye, light);
+                if (off && !none) Hidden++;
                 if (off == t.off) continue;
                 t.off = off;
                 foreach (var r in t.renderers) if (r != null) r.forceRenderingOff = off;
@@ -166,7 +229,7 @@ namespace SheruBhai
             walls.Clear();
             foreach (var h in houses)
                 if (h != null && h.solid.Length > 0 && h.Closed) foreach (var b in h.solid) Wall(b, eye);
-            foreach (var b in blocks) if (b != null) Wall(b.Box, eye);
+            foreach (var g in groups) foreach (var b in g.blocks) if (b != null) Wall(b.Box, eye);
         }
 
         void Wall(Bounds box, Vector3 eye)
@@ -183,10 +246,14 @@ namespace SheruBhai
 
         void OnDisable()
         {
-            foreach (var t in things)
+            foreach (var g in groups)
             {
-                t.off = false;
-                foreach (var r in t.renderers) if (r != null) r.forceRenderingOff = false;
+                g.off = false;
+                foreach (var t in g.things)
+                {
+                    t.off = false;
+                    foreach (var r in t.renderers) if (r != null) r.forceRenderingOff = false;
+                }
             }
         }
     }
