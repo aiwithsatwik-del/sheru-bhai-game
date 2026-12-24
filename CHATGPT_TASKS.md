@@ -40,6 +40,65 @@ You may write C# now. Several people work in the game at once, so this keeps any
 8. The game is for ages 13 and up. A person who is hit jumps aside or tumbles in a funny way, gets up and complains. Nobody dies or bleeds. Police have no guns: they chase, whistle and stop Sheru, and he pays a fine or gets away. Never real police names or badges.
 9. What people say is Telugu. Menus and signs of the game are English. No real brands on buildings.
 
+### G52 | Walk, run and sprint: wider legs, nothing overlapping, natural from behind | from the owner | NEW
+The owner played the game on 2026-12-24: make his legs a little wider when he walks and runs, fix every overlap, and it must look natural from behind, because the player sees him from there all the time. Its place in the order is in G36: right after the swim clip you are on now.
+
+What Claude measured on the real model (Tools/check_overlap.py, new):
+- His hands go through his jacket in every step: 9 cm deep in the walk, 13 in the run, 11 in the sprint. The bones pass the hip only 25 to 30 cm from the middle, but jacket and hand need about 40.
+- His lower legs touch in the run (0.0 cm) and in the sprint (0.5 cm). In the walk 4.6 cm are left.
+- His hips do not move sideways at all, so from behind he slides along on a rail. The model and its skin are fine: in the rest pose nothing touches.
+Keep what is good: the knees, the timing, the speeds 1.5, 4.9 and 7.5 m/s, and the heavy look. New numbers, they replace those in G34c:
+
+| | walk | run | sprint |
+|---|---|---|---|
+| foot from the middle line, on the ground | 13 to 16 cm | 10 to 13 cm | 10 to 13 cm |
+| space between the lower legs, always | 9 cm or more | 7 cm or more | 7 cm or more |
+| wrist from the middle line while it passes the hip | 40 cm or more | 39 cm or more | 39 cm or more |
+| hips travel side to side | 2 to 4 cm | 1 to 2.5 cm | 1 to 2.5 cm |
+
+- Move the whole leg out from the hip, so the knee stays over the foot. No bow legs and no waddle.
+- Hold the elbows a little away from the ribs, as a man with a broad back does. The hand swings around the hip and not through it. In front it may come back in to where it is now.
+- The hips move over the foot that carries him, and are farthest out when the other foot passes it. That is weight and not a catwalk: hips twist and hips drop stay inside the numbers of G34c. If the owner asked you himself for no hip movement at all, use the lowest number.
+- From behind the player must see: shoulders that turn against the hips, the back of the jacket following a moment later, heels that lift and show the sole, and the mane swinging 2 to 3 frames after the head. Now the mane hardly moves.
+Judge it from the game camera: 4.4 m behind him, aimed at a point 1.55 m high, looking down 11 degrees. Look at every frame from there, then from the front and the side. Art/Animations/review/wider_legs_test.jpg shows Claude's quick test: left is now, right is wider. It is only a measuring test, so make yours better.
+
+Then give the same legs and arms to the clips that begin or end in them, or he will jump between two ways of standing: walk_start, walk_stop, run_start, run_stop, walk_to_run, run_to_walk, turn_left, turn_right. All eight fail now, some from frame 0 on.
+Overlaps in other clips, after that: keys_spin (left hand 11 cm in the body), case_pick_up and case_put_down (8 cm), get_up (legs, 5 cm), kick_2 (right forearm, 5 cm), jump_land (2.5 cm).
+
+Done when: `python Tools/check_walk.py walk|run|sprint FILE` and `python Tools/check_overlap.py FILE ...` both print PASS, you looked at every frame from the game camera, the clips are in Art/Animations and Game/Assets/Art/Animations, clips.csv is right, and C53 in CLAUDE_TASKS.md is set to NEW. Push walk, run and sprint first and alone, so they reach the next game build.
+
+### G53 | Fighting like a real person: combos on C, styles and reactions | from the owner | NEW
+Its place in the order is in G36. The clips go to main as always, the code on the branch `chatgpt/fighting`. Read "Rules for game code" first. The owner, 2026-12-24: more fighting styles, like a real human. Press C once: a hit with the right hand. C again: the left hand. And so on. You make the clips and also write the game code.
+
+**What is there.** Clips of G42, and Moves.cs, PlayerFight.cs, Fighter.cs. C already makes a chain, but it is always the same three hits, left jab, right cross, left hook, and then it begins again. Each clip goes all the way back to the guard, so it feels like three single hits.
+
+**Your files:** Moves.cs, PlayerFight.cs, Fighter.cs and a new FightStyles.cs in Game/Assets/Scripts. Start from the newest main. In other scripts add only this: in GameInput.cs the key B with a TakeStyle() made like TakeKick(), and a way to read that C is held; in Hud.cs one small round button beside PUNCH that shows only in a fight. SceneBuilder.cs needs nothing, because every new `sheru_` clip loads by itself. The lines with ICanBeHit in PlayerFight.Land must stay, they let him bump people on the street. ClipPlayer.cs plays any clip by its name, so do not change it. Keep these public names, because other scripts use them: PlayerFight Begin, Tick, Stop, TakeHit, Roar, Target, Blocking, Dizzy, Busy, Dash, Jolt, Lost, and Fighter All, Best, TakeHit, Warn, Parried, Health, Beaten, Weak, title, skill, Tint.
+
+**How C works**
+- First press right hand, second press left hand, and always the other one after that. Five hits make a chain, and the fifth is the big one. If he waits longer than 0.45 s the chain begins again.
+- A press during a hit is remembered. The next hit starts at the `chain` frame of the clip that is playing, never before the contact.
+- The kick button inside a chain gives a kick that ends it, and which kick depends on how many hits came before. Holding C for 0.35 s gives one slow, heavy hit.
+- Every hit steps to the opponent if he is near, turns to him, and can miss. No endless chain: after the fifth hit there is 0.4 s of rest, so the other one can answer.
+
+**Clips flow into each other.** This makes it look human. Hit 1 turns hips and shoulders to the left, and that is the start of hit 2. So the pose of clip N at its `chain` frame is the first pose of clip N+1. After the `chain` frame each clip goes back to the guard of its style, for when no press comes. In events write for example `hit 5 chain 9 reach 0.88 side R high`. Side is L or R. The height is high, mid or low. Read `chain`, side and height in Moves.Read.
+
+**Styles.** The player changes them with B, or with the small button that is only there in a fight. The name shows for a moment. Names of the clips: `sheru_box_1` to `sheru_box_5` and so on, 0.4 to 0.6 s each, the fifth up to 0.9 s, contact after 0.13 to 0.2 s, and one `_idle` loop for each style except boxing, which uses fight_idle.
+| Style | Prefix | 1 right | 2 left | 3 right | 4 left | 5 right, big |
+|---|---|---|---|---|---|---|
+| Boxer | `box` | straight | hook | uppercut | hit to the body | overhand |
+| Kickboxer | `kb` | cross | elbow | low kick with the right leg | knee | spinning back fist |
+| Street hero, like in a Telugu mass film | `hero` | wide open slap | backhand slap | shove with the shoulder | hammer fist | wind-up punch with a pose held for 0.3 s |
+| Lion | `lion` | paw swipe | paw swipe | double paw | low sweep with the arm | leap and both paws |
+Kicks that end a chain: use kick_1 and kick_2, and add `sheru_kick_3` (spinning kick) and `sheru_kick_4` (jumping knee).
+Boxer is fast and light, kickboxer has reach, hero is slow and strong, lion pushes far. The strength of a whole chain is about the same in all four.
+
+**The one who is hit** answers the hit he got: `hit_head_left`, `hit_head_right` (named after the side his head goes to), `hit_up`, `hit_body`, `hit_leg` (0.35 to 0.5 s), `stagger_back` (0.9 s, three real steps), `fall_back` (1.0 s, lands on his bottom and goes into dizzy_sit). Choose them from side and height. Hits in a chain do not restart him from the guard, he goes on from where he is. Write how far the body moves in the clip on the spot, and the game does the moving.
+Opponents fight in styles too: bodyguards box, Kaal Bhai's men use the street style. They make chains of two hits, and of three when their skill is above 0.6. Warn before the first hit as now.
+
+**Rules.** Weight comes from the ground: foot, hip, shoulder, hand. The free hand stays at the chin. Planted feet do not slide. All of it reads from behind him. The clips also play on the gorilla bodyguard. Game for 13 and older: no blood, no wounds, no killing, no weapons, nobody is hit while he sits dizzy, and Chhota Sheru and Sherini never fight.
+**Order:** (A) boxer clips and the new C, and push. (B) reactions, and push. (C) kickboxer, street hero and lion, one push for each.
+Done when: the project compiles in Unity without errors in your own copy, you played a fight with each style, `python Tools/check_overlap.py` was run on every new clip (a hand at the chin may touch), clips.csv is right, the clips are in both animation folders, and C54 in CLAUDE_TASKS.md is set to NEW. If you cannot open Unity, say so in C54.
+
 ### G46 | Swimming, a full set | from the owner | CHECK
 The owner, 2026-12-24: add swimming, "it need to be very good", and you make the animations, not Claude. Do this next. The first two clips come before everything else, and the others in the order of G36. Claude builds the swimming in the game now. It switches itself on when `swim_idle` and `swim` are there, so push those two first and the others after them.
 
