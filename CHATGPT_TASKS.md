@@ -302,6 +302,13 @@ Then `sherini_walk_start`, `sherini_walk_stop`, `sherini_turn_left`, `sherini_tu
 | `sherini_challenge` | 011 | Beating me in a race isn't that easy! | Pulls one cuff straight, chin down, a beckoning hand. |
 | `sherini_family` | 012 | Our family is our real gold. | Both hands together on her heart, eyes go down and up again. |
 
+### G48a | Sherini: review of idle and walk | from Claude | FIX
+Good work: she is calm and straight, and nobody will take her for Sheru. Both clips are in the game now, and your better versions replace them. Every frame of the walk and every eighth of the idle was looked at from behind, the side and the front. Do this together with your next G48 clips, it is not urgent.
+1. `sherini_walk`: the hands go 3 cm into the coat as they pass the hip (left frames 6 to 11 and 25 to 29, right 9 to 13 and 22 to 27). Let them swing 4 cm farther out there. In front they stay where they are.
+2. `sherini_idle`: both knees stay bent, 17 and 23 degrees, so she looks as if she is about to sit. The leg that carries her is nearly straight, 5 to 8 degrees, the other one is soft at 15 to 20. Shift the hips 4 to 5 cm over the carrying foot, now it is 2.7. The folded hands are fine, they may touch.
+3. You were right about the leg length. For the frame where the heel lands the knee number counts (at most 18 degrees), so there the leg may reach 99 percent.
+4. From now on also run `python Tools/check_overlap.py --rig Art/Rig/sherini_rigged.blend FILE` on her clips. Folded hands and a hand on the heart may touch, up to 1.5 cm.
+
 ### G49 | Chhota Sheru: his own animations | from the owner | BLOCKED
 Needs: G25, then Claude puts him on the skeleton (C48). When `Art/Rig/chhota_sheru_rigged.blend` is there, set this to WORKING. The file names begin with `chhota_`.
 
@@ -341,7 +348,7 @@ Then `chhota_walk_start`, `chhota_walk_stop` (he slides to a stop and catches hi
 1. Push idle and walk first and wait for nothing else. Then run (and skip), then talk and listen, then the gestures in the order of the lines. Each push can go into the next build.
 2. Save in `Art/Animations/sherini/` and `Art/Animations/chhota/`, each with its own clips.csv in the same columns. Never beside Sheru's clips, because the game would take her walk for his.
 3. Speeds are exact. On the ground a foot moves back by speed divided by 30 in every frame, under 0.5 cm wrong over the whole step. Write the speed in speed_mps and the steps in events, such as `L0 R16`. In standing clips and gestures planted feet do not move at all.
-4. Knees: in one loop of the walk the angle goes up and down exactly twice. No snap, no dip. Keep hip to ankle below 98 percent of the leg length.
+4. Knees: in one loop of the walk the angle goes up and down exactly twice. No snap, no dip. Keep hip to ankle below 98 percent of the leg length, and at most 99 percent in the frame where the heel lands.
 5. Left and right match within 1 cm and 1 degree in walk and run.
 6. The game moves the face and lips, so do not key them. Hands never cover the mouth, except beside it in chhota_secret. Write the first frame of the main pose in events as `pose N`, so the game can put it on the loud word when the voices are ready.
 7. Only Hips may have location keys. Fingers never stay flat and stiff: give every pose a hand shape.
