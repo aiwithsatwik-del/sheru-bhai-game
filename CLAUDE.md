@@ -8,4 +8,4 @@ Since 2026-12-24 (05:52 UTC) the owner wants ChatGPT to do all building work, ga
 
 Since 2026-12-24 (10:50 UTC) save the owner's Claude usage: no regular checks. Check, merge and build only when the owner says that ChatGPT has finished something or asks for a new version, then everything waiting in one go. ChatGPT does the deep testing (G142).
 
-Since 2026-12-24 (11:49 UTC) the owner wants ChatGPT to check, merge and build as well. Do nothing here, no checks, merges or builds, until the owner asks for it.
+Since 2026-12-24 (11:50 UTC): ChatGPT makes all edits. Claude checks, merges and makes the version when the owner asks for one, and nothing else.
