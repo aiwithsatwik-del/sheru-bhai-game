@@ -361,7 +361,7 @@ def main(folder, only=()):
         # x to his right, z ahead and degrees to his right, the way Unity counts
         print(f"PATH {name}: hips lowered up to {fitter.stretch * 100:.1f} cm")
         print("  new Vector3[] {", ", ".join(
-            f"new({-(p - path[0]).x:.3f}f, {-math.degrees(y):.1f}f, {-(p - path[0]).y:.3f}f)" for p, y in list(zip(path, yaws))[::2]), "}")
+            f"new({-(p - path[0]).x:.3f}f, {-math.degrees(y):.1f}f, {-(p - path[0]).y:.3f}f)" for p, y in zip(path, yaws)), "}")
         both(name, poses, False)
 
     if not only or "idle" in only:
