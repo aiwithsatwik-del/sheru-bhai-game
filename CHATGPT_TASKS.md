@@ -37,7 +37,7 @@ Tools/check_walk.py now measures all this, so pull first. Your present clips fai
 Then make walk_start, walk_stop, run_start, run_stop, walk_to_run and run_to_walk again from the new clips, because they contain the same leg motion.
 Done when: walk, run and sprint print PASS, and you have looked at all frames one after another at full size from the side. Add a checking task for Claude.
 
-### G44 | Holding things: phone, keys and a case | from Claude | NEW
+### G44 | Holding things: phone, keys and a case | from Claude | CHECK
 The owner asked for "holding" animations. The game already poses his right arm and fingers around the thing he holds, over any clip: Game/Assets/Scripts/HandHold.cs, picture Art/Rig/hand_hold.png, and Tools/hand_hold.py to see and tune it. So the clips bring the life: body, head, left arm and the moment of taking things out. Do these after G42.
 1. phone_take_out (0.8 s): the right hand goes into the jacket, comes out with the phone, and the head follows it down. The last frame matches phone_use.
 2. phone_use (loop, 4 s): he looks at the phone in his right hand, shifts his weight once and taps with the left index finger two or three times.
