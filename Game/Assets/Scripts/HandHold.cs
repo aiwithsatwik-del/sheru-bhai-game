@@ -192,7 +192,7 @@ namespace SheruBhai
             for (int h = 0; h < 2; h++)
             {
                 // A place he cannot get to with a straight arm is let go
-                bool can = reachAsked[h] && Reach(h == 0 ? Left : Right, reachAt[h]) < 1.35f;
+                bool can = reachAsked[h] && Reach(h == 0 ? Left : Right, reachAt[h]) < (reachGrip[h] ? 1.65f : 1.35f);
                 reach[h] = Mathf.MoveTowards(reach[h], can ? 1 : 0, dt / .2f);
                 reachAsked[h] = false;
             }

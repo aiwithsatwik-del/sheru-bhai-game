@@ -53,7 +53,8 @@ Goal: never more than 600,000 triangles on High, 450,000 on Medium and 300,000 o
 5. Measured in build 8: on High, ViewKeeper saves little, at most 8,500 triangles in one view and often none, and nothing goes missing. On Low the numbers with it on and off differ both ways, once 125,243 with it on against 35,447 without, at the garage. Find out why. Let the picture settle before you count.
 You may change ViewKeeper.cs, DetailKeeper.cs and the quality numbers in ProjectSetup.cs. Branch `chatgpt/speed`. Checking task C181 with the table before and after.
 
-### G123 | Faults in the newest build | from Claude | FIX
+### G123 | Faults in the newest build | from Claude | CHECK
+The two small faults are patched on chatgpt/small-faults. Unity batch compile passed. In-game runtime pose and door reach were not exercised on this PC.
 You and Claude write the faults of new builds here, each with place, picture and what should be there. When the status is FIX, repair them before anything else, one push or branch for each, and delete the line when Claude has seen it repaired. Open now:
 - **Sheru's mouth hangs open all the time**, everywhere in the game, also when he does not talk. It must be closed at rest. Cause, picture and exact repair: **G140**. Part 1 is merged with the Unity export; Claude looks at it in the next build. Left for you: point 4 of part 1, and part 2.
 - **The tyres come up through the bodywork** of the cars, beside the windscreen. A wheel must never pass through the body, in any situation. Cause, picture, repair and test: **G141**. Do it right after G140.

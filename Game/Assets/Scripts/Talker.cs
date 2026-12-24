@@ -18,6 +18,10 @@ namespace SheruBhai
         Quaternion home;
 
         void Awake() => home = transform.rotation;
+        void Start()
+        {
+            if (clips != null) clips.Play(0, "idle", "breathing");
+        }
         void OnEnable() => All.Add(this);
         void OnDisable() => All.Remove(this);
 
