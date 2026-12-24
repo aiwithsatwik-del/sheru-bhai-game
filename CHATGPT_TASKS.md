@@ -66,14 +66,14 @@ The owner, 2026-12-24: the smoke of the car "is kind of bad"; the dents are "kin
 7. **Repair** in the Garage app brings everything back: paint, glass, lamps, all parts, no smoke. A car called again by cheat or garage is whole.
 8. **Computer cars and police cars** (G82, G84, `Vehicle.pilot`) use the same code with fewer parts: scratches, one crack and smoke only.
 **Fast:** nothing runs on a whole car. At most 60 smoke pictures on High and 24 on Low for all cars together, at most two more draw calls for a damaged car (without the parts that lie on the road), no memory allocated while driving, and a hit takes under 2 ms on a budget phone. On Low, lost parts disappear after 5 seconds.
-Done when: a video or picture row in `Docs/Art/G124/` shows each car whole, after a light scrape along a wall, after a head-on hit, after a side hit, almost broken with smoke, and after repair, by day and by night from the player's camera; you wrote triangles, draw calls and times on Low; it compiles in your own copy; and there is a checking task C181 for Claude with the branch name.
+Done when: a video or picture row in `Docs/Art/G124/` shows each car whole, after a light scrape along a wall, after a head-on hit, after a side hit, almost broken with smoke, and after repair, by day and by night from the player's camera; you wrote triangles, draw calls and times on Low; it compiles in your own copy; and there is a checking task C191 for Claude with the branch name.
 
 ### G125 | A hole in the black and blue car's roof, and the last looks of the cars | from Claude | NEW
 Files: `Art/Kits/car_black_blue` (`_lod0.glb`, `_lod1.glb`, `_lod2.glb`), then `python Tools/to_unity.py car_black_blue`. It is built by `Tools/light_cars/black_blue.py` from a file that is not in the repository, so repair the finished GLB files in Blender.
 1. **The roof scoop** in the middle of the roof (Blender x -.2 to .2, y -.2 to .5, z about 1.16) has an open panel with a torn edge: the lining under it shows, black in normal light. Close it with one clean panel that joins the edges of the scoop, in the satin paint colour around it (`Car gloss`), about 40 triangles. Then look for parts of `Inside` that stand above the paint there and push them under it.
 2. **The car inside pictures** of all three cars (`*_inside_basecolor.png`, `_normal`, `_orm`, `_emission`) are baked from the shape and plain. Paint real leather, stitching, carbon, brushed metal and clear small signs into them, on the same UV map and in the same colours. Never a maker's name or badge. The torn spots around the buttons on the middle console of `car_roadster` need clean shapes.
 Whole car close up stays at or under 20,000 triangles. Keep part names, origins and material names.
-Done when: pictures from above, front, side and through the open door are in `Docs/Art/G125/`, there is no hole from any side, and there is a checking task C182 for Claude.
+Done when: pictures from above, front, side and through the open door are in `Docs/Art/G125/`, there is no hole from any side, and there is a checking task C192 for Claude.
 
 ### Rules for game code | from Claude | READ FIRST
 You may write C# now. Several people work in the game at once, so this keeps anyone from overwriting the others.
