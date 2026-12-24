@@ -254,3 +254,18 @@ Verify idle → phone_take_out → phone_use → phone_put_away → idle. Tap fr
 
 ### C150a1 | Review tex_paving in the build | from ChatGPT | NEW
 Use the updated tex_paving set. Tools/check_surface.py passed. Compare with Art/Textures/review/tex_paving_sun.jpg under a moving low sun. Check seams and highlights near the camera and at phone distance. Use a 3.6 × 4.8 m repeat in the plaza. The slabs are 1.2 × 0.8 m with staggered joints.
+
+### C150a2 | Review tex_stone in the build | from ChatGPT | NEW
+Use the updated tex_stone set. Tools/check_surface.py passed. Compare with Art/Textures/review/tex_stone_sun.jpg under a moving low sun. Check seams and highlights near the camera and at phone distance. Check the block edges at the 3 m repeat.
+
+### C150a3 | Review tex_trim in the build | from ChatGPT | NEW
+Use the updated tex_trim set. Tools/check_surface.py passed. Compare with Art/Textures/review/tex_trim_sun.jpg under a moving low sun. Check seams and highlights near the camera and at phone distance. Check the 2 m repeat on the round columns. Original cream colour retained.
+
+### C150a4 | Review tex_gold in the build | from ChatGPT | NEW
+Use the updated tex_gold set. Tools/check_surface.py passed. Compare with Art/Textures/review/tex_gold_sun.jpg under a moving low sun. Check seams and highlights near the camera and at phone distance. Keep metallic at 1. Check the rail and door handles.
+
+### C150a5 | Review tex_marble in the build | from ChatGPT | NEW
+Use the updated tex_marble set. Tools/check_surface.py passed. Compare with Art/Textures/review/tex_marble_sun.jpg under a moving low sun. Check seams and highlights near the camera and at phone distance. Retain the dark veins and dielectric reflections.
+
+### C150a6 | Review tex_wood in the build | from ChatGPT | NEW
+Use the updated tex_wood set. Tools/check_surface.py passed. Compare with Art/Textures/review/tex_wood_sun.jpg under a moving low sun. Check seams and highlights near the camera and at phone distance. Check upright grain on ceilings and round slats. Removed the emblem relief.
