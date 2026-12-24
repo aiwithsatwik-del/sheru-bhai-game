@@ -104,6 +104,57 @@ namespace SheruBhai.EditorTools
             return this;
         }
 
+        /// <summary>Cuts holes into flat ground, seen from above, for example where a pool goes down.</summary>
+        public Shapes Cut(IEnumerable<Rect> holes)
+        {
+            foreach (var hole in holes)
+            {
+                var old = faces.ToArray();
+                faces.Clear();
+                for (int i = 0; i < old.Length; i += 3)
+                {
+                    var rest = new List<int> { old[i], old[i + 1], old[i + 2] };
+                    if (rest.TrueForAll(p => points[p].x <= hole.xMin) || rest.TrueForAll(p => points[p].x >= hole.xMax) || rest.TrueForAll(p => points[p].z <= hole.yMin) || rest.TrueForAll(p => points[p].z >= hole.yMax))
+                    {
+                        faces.AddRange(rest);
+                        continue;
+                    }
+                    // Keep what lies outside of each side of the hole. What is left at the end lies in the hole.
+                    foreach (Func<Vector3, float> outside in new Func<Vector3, float>[] { p => hole.xMin - p.x, p => p.x - hole.xMax, p => hole.yMin - p.z, p => p.z - hole.yMax })
+                    {
+                        Fan(Side(rest, outside, 1));
+                        rest = Side(rest, outside, -1);
+                    }
+                }
+            }
+            return this;
+        }
+
+        void Fan(List<int> shape)
+        {
+            for (int i = 2; i < shape.Count; i++) faces.AddRange(new[] { shape[0], shape[i - 1], shape[i] });
+        }
+
+        /// <summary>The part of a flat shape where the distance has this sign.</summary>
+        List<int> Side(List<int> shape, Func<Vector3, float> distance, int sign)
+        {
+            var part = new List<int>();
+            for (int i = 0; i < shape.Count; i++)
+            {
+                int a = shape[i], b = shape[(i + 1) % shape.Count];
+                float da = distance(points[a]) * sign, db = distance(points[b]) * sign;
+                if (da >= 0) part.Add(a);
+                if (da > 0 && db < 0 || da < 0 && db > 0)
+                {
+                    float t = da / (da - db);
+                    part.Add(points.Count);
+                    points.Add(Vector3.Lerp(points[a], points[b], t));
+                    uvs.Add(Vector2.Lerp(uvs[a], uvs[b], t));
+                }
+            }
+            return part.Count < 3 ? new List<int>() : part;
+        }
+
         /// <summary>Stand-in palm until ChatGPT's model is ready.</summary>
         public static Mesh Palm(out Mesh leaves)
         {

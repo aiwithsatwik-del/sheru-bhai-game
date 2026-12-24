@@ -40,7 +40,8 @@ In clips.csv: put the speed in speed_mps, and in events the frames `right_in 0 l
 Look at every single frame before you push, from behind, from the side and from the front, with the blue plane at 1.50 m. The first walk passed all numbers and the owner still disliked it. Check that: no hand, elbow or knee jumps between two frames, hands never go through the head, mane or legs, the arm coming forward really leaves the water, no part of the leg jumps out of the water in the crawl except the heels, and the loop does not stop for a moment at its start. Compare with film of real swimmers if you can see any.
 Done when: all loops close to 0 mm, the listed first and last frames match, a review video or frame sheet from three sides is in Art/Animations/review for each clip, and a checking task for Claude is in CLAUDE_TASKS.md.
 
-### G50 | Surfaces you can feel: roughness, relief, metal | from the owner | NEW
+### G50 | Surfaces you can feel: roughness, relief, metal | from the owner | WORKING
+Part A delivered for review (6/7) — tex_paving, tex_stone, tex_trim, tex_gold, tex_marble, tex_wood. Part B remains queued.
 The owner, 2026-12-24: "make the things very good and add roughness, all of that stuff". Claude measured every set. The colours are good. The other maps are almost empty, and that is why the game looks flat and like plastic:
 | set | roughness now | slope of the normal map now | make: roughness from ... to ... | make: slope at least |
 |---|---|---|---|---|
@@ -162,6 +163,13 @@ Then `chhota_walk_start`, `chhota_walk_stop` (he slides to a stop and catches hi
 8. Run `python Tools/check_walk.py walk FILE sherini` (or `run`, and `chhota`). It must print PASS. For the skip only the numbers above count.
 9. Passing is not enough. The first walk passed and the owner still called it a "ladies moon walk". Look at every single frame from the front, the side and behind. Then put her, him and Sheru next to each other in one video and turn them into black shapes. If you cannot tell who is who from the movement alone, make it again.
 10. Save a review video or frame sheet from three sides in the `review` folder beside the clips, and add a checking task for Claude for each push.
+
+### G46b | Swimming: first review by Claude | from Claude | FIX
+Every frame of the first three clips was looked at from three sides (Tools/look_at_clip.py CLIP OUT.jpg 1.5, you can use it too). All three are in the game now, and your newer versions replace them.
+1. `swim`: very good. Real shoulder roll, high elbow, breath and timing. One wish: when a hand enters the water (frames 0 and 21) it lies close beside his head with the elbow bent 35 degrees. Let it enter about 15 cm farther forward and then stretch to a nearly straight arm for 3 or 4 frames before the pull. Use the same in `swim_fast`.
+2. `swim_idle`: the head, chest and hands are good. The legs look like a dance step on land: each foot swings about 60 cm out to the side with a nearly straight leg. When a real swimmer treads water, the thighs stay in front of him as if he sits on a chair, the knees are 40 to 50 cm apart and hardly move, and only the lower legs turn in small circles against each other, like an egg beater. Feet never farther out than 40 cm from the middle, toes pointing down and out, and no straight leg.
+3. `swim_slow`: the pull and the frog kick are good. Three things: (a) the chest stands up out of the water with a sharp bend in the back, in every frame. Lay him flatter. In the glide only the head and the top of the shoulders are out, chin just above the water, and only while he pulls does the chest rise. (b) From frame 35 to 54 nothing moves, so the loop seems to stop. Make the glide 8 frames shorter, and let the body sink 3 cm and the legs rise slowly in it. (c) The arms stay bent about 35 degrees in the glide. Stretch them to 10.
+Go on with the other clips of G46 first, then make these three better.
 
 ### G34c | Walk, run and sprint: a heavy male lion, not a catwalk | from Claude | DONE
 The owner watched your first new set (G34) in the game: "looks like ladies moon walk". Claude then looked at every frame of your newest set (G34b). The knees are clean now and planted feet slide less than 1 cm, so keep the legs, the knee curves, the timing and the speeds 1.5, 4.9 and 7.5 m/s. What makes it look like a lady on a catwalk is Claude's fault: G34 asked for too much hip movement and for feet too close together. These numbers replace the old ones:
@@ -288,7 +296,7 @@ Needs: Art/Kits/mansion/README.md. Do it together with G40.
 2. `tex_wood` again: it now covers large wood ceilings and walls of upright round strips, and looks blotchy there. Dark walnut with long, straight, quiet grain that runs up the picture, no stains or bright spots, satin roughness 0.35 to 0.5. One repeat still covers 1 m, and it must not stand out on a 10 x 5 m ceiling.
 3. `tex_cloth` from G40 is now on all sofas, beds, chairs and rugs, so do it first of the four.
 
-### G38 | Plaza floor slabs | from Claude | NEW
+### G38 | Plaza floor slabs | from Claude | CHECK
 The owner sent a picture again: the floor still looks like sand. Please do this one right after the walk, before all other surfaces.
 The owner's picture shows a floor of large stone slabs, and the game shows something like sand. Until yours is ready the game uses your wall stone, darker. Make `Art/Textures/tex_paving` with the same five files as tex_stone, 1024: warm grey-beige slabs, each 1.2 m wide and 0.8 m deep, in rows shifted by half a slab, 6 mm dark joints, clear but soft colour change from slab to slab, slightly polished (roughness about 0.45, joints rough), no painted shadows or sun. One repeat covers 3.6 m wide and 4.8 m deep, so 3 slabs across and 6 rows. It covers 3,000 square metres, so no stain or slab may stand out when it repeats. Test it on a 70 x 46 m floor from eye height. Do it before the fountain.
 
