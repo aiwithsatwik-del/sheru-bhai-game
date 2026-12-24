@@ -226,23 +226,41 @@ class Part:
         return o
 
 
-def emblem(part, size, u, d, z, thick=.09, points=None):
+def emblem(part, size, u, d, z, thick=.09, points=None, stride=None):
     """The flat gold lion head from the owner's picture, standing a little off the wall."""
     loops = json.load(open(os.path.join(HERE, "data", "lion_emblem.json")))
-    step = (1 if size > 2 else 2) * (1, 3, 5)[LOD]
+    step = stride or (1 if size > 2 else 2) * (1, 3, 5)[LOD]
     curve = bpy.data.curves.new("lion", "CURVE")
     curve.dimensions, curve.fill_mode = "2D", "BOTH" if LOD == 0 else "FRONT"
     curve.extrude = thick / 2 if LOD < 2 else 0
     curve.bevel_depth = 0                                  # rounded edges cross each other at the thin hair tips
+    if stride:
+        # The low relief is a filled outline. Never simplify the face on the close version.
+        curve.fill_mode, curve.extrude = "FRONT", 0
     for loop in loops:
-        if LOD and len(loop) < 24:
+        if not stride and LOD and len(loop) < 24:
             continue
         pts = loop[::step] if len(loop) > 24 else loop
+        if stride and LOD:
+            # Preserve narrow gaps between the mane and the muzzle.
+            pts = simplify_outline(pts)
         s = curve.splines.new("POLY")
         s.points.add(len(pts) - 1)
         for p, (x, y) in zip(s.points, pts):
             p.co = (x * size, y * size, 0, 1)
         s.use_cyclic_u = True
+    if stride:
+        o = bpy.data.objects.new("relief", curve)
+        bpy.context.scene.collection.objects.link(o)
+        bpy.context.view_layer.update()
+        me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+        me.calc_loop_triangles()
+        for face in me.loop_triangles:
+            coords = [me.vertices[i].co for i in face.vertices]
+            part.poly([(u + v.x, d - .011, z + v.y) for v in coords[::1 if face.normal.z > 0 else -1]], "gold")
+        bpy.data.objects.remove(o, do_unlink=True)
+        bpy.data.meshes.remove(me)
+        return
     add_curve(part, curve, u, d - thick / 2, z, inside=[[(x * size, y * size) for x, y in l] for l in loops])
 
 
@@ -436,40 +454,112 @@ leaf(left_leaf)
 right_leaf.at = front()
 leaf(right_leaf)
 
-# ------------------------------------------------------------------ wall: post and 4 m of wall, repeats every 5 m
-w = Part("wall_piece")
-w.at = front()
-if LOD == 2:
-    w.box(-.5, -.5, 0, .5, .5, 3., "stone", 0, "b")
-    w.box(.5, -.24, 0, 4.5, .24, 2.6, "stone", 0, "lrb")
-else:
-    w.box(-.58, -.58, 0, .58, .58, .3, "trim", .03, "bt")
-    w.mould([(.08, .3), (.08, .36), (0, .44)] if LOD == 0 else [(.08, .3), (0, .44)], square(.5), "trim", True)
-    w.box(-.5, -.5, .44, .5, .5, 2.62, "stone", .025, "tb")
-    w.mould([(0, 2.62), (.03, 2.64), (.03, 2.7), (.12, 2.8), (.15, 2.82), (.15, 2.94), (.1, 2.97), (-.5, 3.12)] if LOD == 0 else [(0, 2.62), (.15, 2.82), (.15, 2.94), (-.5, 3.12)], square(.5), "trim", True)
-    if LOD == 0:                                       # gold ball on a small foot
-        w.lathe([(.14, 3.08), (.14, 3.13), (.07, 3.17), (.07, 3.2), (.13, 3.24), (.17, 3.32), (.17, 3.4), (.13, 3.48), (.06, 3.52), (0, 3.53)], 12, "gold")
+def simplify_outline(pts):
+    # Keep sharp turns even on the furthest tips. Work from the close contour.
+    points = [np.array(p) for p in pts]
+    while len(points) > 7:
+        errors = []
+        for i, b in enumerate(points):
+            a, c = points[i-1], points[(i+1) % len(points)]
+            line = c-a
+            t = (b-a) @ line / max(1e-12, line @ line)
+            errors.append(np.linalg.norm(b - a - line * max(0, min(1, t))))
+        if min(errors) > .0055:
+            break
+        del points[errors.index(min(errors))]
+    return points
+
+
+# ----------------------------------------------------------- independent wall modules
+# Each end is buried in the pier by 30 mm. The visible opening is always length.
+def pier(corner):
+    p = Part("wall_corner" if corner else "wall_post")
+    p.at = front()
+    r, top = (.60, 3.35) if corner else (.50, 3.12)
+    if LOD == 2:
+        p.box(-r, -r, 0, r, r, top, "stone", 0, "b")
+        if corner:
+            p.lathe([(.18, top), (.23, top + .52), (0, top + .74)], 4, "light", turn=math.pi / 4)
+        else:
+            p.lathe([(0, top), (.176, 3.36), (0, 3.53)], 4, "gold")
+        return p
+    a = r + .08
+    p.box(-a, -a, 0, a, a, .3, "trim", .023, "bt")
+    p.mould([(.08, .3), (.08, .36), (0, .44)] if not LOD else [(.08, .3), (0, .44)], square(r), "trim", True)
+    p.box(-r, -r, .44, r, r, top - .5, "stone", .025, "tb")
+    lip = [(0, -.5), (.03, -.48), (.03, -.42), (.12, -.32), (.15, -.30), (.15, -.18), (.1, -.15)]
+    if LOD:
+        lip = [lip[0], lip[5]] if corner else [lip[0], lip[4], lip[5]]
+    neck = .154 if corner else .089
+    p.mould([(q, top + h) for q, h in lip] + [(neck - r, top)], square(r), "trim", True)
+    p.poly([(x, y, top) for x, y in square(neck)], "trim")
+    if corner:
+        # Four glass facets under the gold roof, echoing the two large gate lights.
+        turn = math.pi / 4
+        p.lathe([(.215, top),(.16, top+.16)] if LOD else [(.215, top), (.215, top+.052), (.126, top+.112), (.16, top+.16)], 4, "gold", turn=turn)
+        p.lathe([(.16, top+.16), (.232, top+.536)], 4, "light", turn=turn)
+        p.lathe([(.31, top+.536),(.128, top+.718),(0, top+.811)] if LOD else [(.232, top+.536), (.31, top+.536), (.31, top+.57),
+                 (.128, top+.718), (.054, top+.746), (0, top+.811)], 4, "gold", turn=turn)
+        if not LOD:
+            for i in range(4):
+                s, c = math.sin(turn + i*math.pi/2), -math.cos(turn + i*math.pi/2)
+                p.poly([(s*q+c*b, c*q-s*b, top+h) for q,b,h in
+                        ((.163,.016,.16),(.163,-.016,.16),(.236,-.016,.536),(.236,.016,.536))], "gold")
     else:
-        w.lathe([(.1, 3.08), (.17, 3.36), (0, 3.53)], 12, "gold")
-    foot = [(.1, 0), (.1, .34), (.06, .4), (0, .46)] if LOD == 0 else [(.1, 0), (.1, .34), (0, .46)]
-    cap = [(0, 2.34), (.03, 2.36), (.03, 2.42), (.12, 2.5), (.12, 2.6), (.08, 2.63), (-.24, 2.7)] if LOD == 0 else [(0, 2.34), (.12, 2.5), (.12, 2.6), (-.24, 2.7)]
-    for profile in (foot, cap):
-        w.mould(profile, [(.5, -.24), (4.5, -.24)], "trim")
-        w.mould(profile, [(4.5, .24), (.5, .24)], "trim")
-    for s in (-1, 1):
-        w.at = front(0, 0) if s < 0 else (lambda u, d, z: (5 - u, -d, z))
-        w.quad(.5, .46, 4.5, 2.34, -.24, "stone")
-        # framed panel with a gold line and the lion in the middle
-        w.frame(.95, .72, 4.05, 2.1, .1, -.3, -.24, "trim", .02)
-        if s < 0:
-            w.quad(1.05, .82, 3.95, 2., -.25, "marble")
-            if LOD == 0:
-                w.frame(1.12, .89, 3.88, 1.93, .025, -.27, -.25, "gold", 0)
-            emblem(w, .78, 2.5, -.25, 1.42, .05)
+        foot = [(.094, 3.12), (.07, 3.18), (.075, 3.20), (.145, 3.26), (.17, 3.36),
+                (.139, 3.456), (.069, 3.516), (0, 3.53)]
+        p.lathe(foot if not LOD else [foot[0], foot[4], foot[-1]], 11, "gold")
+    return p
+
+
+def panel(name, length):
+    p = Part("wall_" + name)
+    a, b = -.03, length + .03
+    p.at = front()
+    if LOD == 2:
+        p.box(a, -.24, 0, b, .24, 2.70, "stone", 0)
+        p.quad(.55, .82, length - .55, 2, -.25, "marble")
+        return p
+    foot = [(.1, 0), (.1, .34), (.06, .4), (0, .46)] if not LOD else [(.1, 0), (.1, .34), (0, .46)]
+    cap = [(0, 2.34), (.03, 2.36), (.03, 2.42), (.12, 2.5), (.12, 2.6), (.08, 2.63), (-.24, 2.7)]
+    if LOD:
+        cap = [cap[i] for i in (0, 3, 4, 6)]
+    # Shared profile for both elevations and both end returns. Triangulated end
+    # strips stay valid even where the ledge changes direction.
+    shape = foot + [(0, 2.34)] + cap[1:]
+    for (lo, z), (hi, h) in zip(shape, shape[1:]):
+        q, t = lo + .24, hi + .24
+        for x, sign in ((a, -1), (b, 1)):
+            pts = [(x,-q,z), (x,q,z), (x,t,h)]
+            if t > 0:
+                pts.append((x,-t,h))
+            p.poly(pts[::sign], "stone")
+    p.poly([(a,.34,0),(b,.34,0),(b,-.34,0),(a,-.34,0)], "trim")
+    for outside in (True, False):
+        p.at = front() if outside else lambda u, d, z: (length - u, -d, z)
+        for profile in (foot, cap):
+            p.mould(profile, [(a, -.24), (b, -.24)], "trim")
+        p.quad(a, .46, b, 2.34, -.24, "stone")
+        if LOD:
+            for x in (.45, length-.55):
+                p.quad(x, .72, x+.1, 2.1, -.263, "trim")
+            for z in (.72, 2.):
+                p.quad(.55, z, length-.55, z+.1, -.263, "trim")
+        else:
+            p.frame(.45, .72, length-.45, 2.1, .10, -.30, -.24, "trim", .015)
+        if outside:
+            p.quad(.55, .82, length-.55, 2., -.25, "marble")
+            if not LOD:
+                p.frame(.62, .89, length-.62, 1.93, .025, -.27, -.25, "gold", 0)
+            emblem(p, .78, length/2, -.25, 1.42, .05, stride=2)
+    return p
+
+
+walls = [pier(False), pier(True), panel("front", 3.775), panel("side", 3.9455), panel("back", 4.0381)]
 
 # ------------------------------------------------------------------ finish
 gate = finish_all((posts, left_leaf, right_leaf))
-wall = finish_all((w,))
+wall = finish_all(walls)
 for o in gate:
     if o.name == "gate_leaf":
         o.location.x = -4.22
@@ -479,5 +569,6 @@ for o in gate:
         o.name = "gate_leaf.001"
 bpy.context.view_layer.update()
 export("gate_lion", gate)
-export("wall_piece", wall)
+for obj in wall:
+    export(obj.name, [obj])
 bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(f"{OUT}/gate_lod{LOD}.blend"))

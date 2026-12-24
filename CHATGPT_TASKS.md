@@ -49,8 +49,38 @@ Goal: never more than 600,000 triangles on High, 450,000 on Medium and 300,000 o
 4. Nothing may pop. Test: turn 180 degrees in one frame and compare that picture with the same view after standing still.
 You may change ViewKeeper.cs, DetailKeeper.cs and the quality numbers in ProjectSetup.cs. Branch `chatgpt/speed`. Checking task C181 with the table before and after.
 
-### G123 | Faults in the newest build | from Claude | DONE
-Claude tests every new build and writes the faults here, each with place, picture and what should be there. When the status is FIX, repair them before anything else, one push or branch for each, and delete the line when Claude has seen it repaired. Now empty.
+### G123 | Faults in the newest build | from Claude | FIX
+Claude tests every new build and writes the faults here, each with place, picture and what should be there. When the status is FIX, repair them before anything else, one push or branch for each, and delete the line when Claude has seen it repaired. Open now:
+- **Sheru's mouth hangs open all the time**, everywhere in the game, also when he does not talk. It must be closed at rest. Cause, picture and exact repair: **G140**.
+
+### G140 | Sheru's mouth hangs open | from the owner | FIX
+The owner, 2026-12-24, with a picture from the game: "why sheru bhai mouth, fix that". Picture: `Docs/Art/G140/fault.jpg`. 1 is the game, 2 is our model with all face shapes switched on, 3 and 4 are how he must look when he does not talk. The fault is Claude's.
+
+**Cause.** The mouth in the model is closed. But all ten face shapes are stored in the files at full strength (100) instead of 0:
+- Blender 5 gives a new shape key the value 1. `Tools/face/face.py` (the loop with `shape_key_add(name=name, ...)`) never sets it to 0, so `DeformPercent` is 100 for all 20 shapes in the FBX of `sheru`, `gorilla_bodyguard` and `sherini`. Unity takes that number as the starting weight.
+- `Game/Assets/Scripts/Face.cs`, `Show()`: a shape is written only when it differs from `shown`, and `shown` starts at 0. A shape that should be 0 from the start is therefore never written, and stays at 100 until its first use. So jaw, smile, sad and the rest all stand open together.
+Read in the files and the code, and the picture fits it. Not yet watched inside Unity, so confirm it there first: before Play, the weights on `Sheru_Body_LOD0` in the Inspector should show 100.
+
+**Part 1, the open mouth. Small, do it now and push it alone.**
+1. `Face.cs`, `Awake()`: set every face shape that was found to weight 0 on every part, once.
+2. `face.py`: set `k.value = 0` for each new shape.
+3. Set the values to 0 in `Art/Rig/sheru_rigged`, `gorilla_bodyguard_rigged` and `sherini_rigged` (`.blend`, `.fbx`, `.glb`), with the same export settings as the end of face.py. Do not run face.py on them again: it stops at a file that has a face. Then `python Tools/to_unity.py` for the three. Points, bones, weights, UVs and pictures stay as they are.
+4. In `to_unity.py`, stop with a clear message if a face shape of a character is not 0, so it cannot come back with Chhota Sheru and the others.
+
+**Part 2, a clean mouth while he talks and roars.** Pictures 5 to 8: the pink places are faces turned the wrong way. The game does not draw those, so one can see through the corners of the mouth, worst in the medium version (`Sheru_Body_LOD1`). The gorilla has the same at both corners; Sherini a little.
+1. Close the corners: lip edge and mouth bag must meet without a gap in every shape, in the close and medium versions, and every face one can see from outside must point outwards. Do not hide it by making the material two-sided.
+2. Teeth and tongue stay behind the lips. No tooth goes through a lip, the tongue does not lie on the lower lip, and the lower teeth move with the jaw.
+3. Look, colour and the closed face stay exactly as now. Sheru at most 30,000 / 12,000 / 3,606 triangles, the others 18,000 / 7,200 and their far version as it is. Same ten shape names, same bones. If you change it in `face.py`, build all three again from files without a face.
+
+**How to check.** Head only, in Unity, from the front, 45 degrees left and right, and the side, close and medium version, by day:
+- just after the start, before anything was pressed: lips closed, no teeth, no gap, eyes open. The same for a gorilla guard, and for Sherini when she is in the map;
+- 10 seconds of walking, running, driving and riding: the mouth stays closed. Only blinks move;
+- talking to a guard: the mouth moves with the words and is closed within half a second after each line;
+- roar (R): opens fully, closed again about 2 seconds after pressing;
+- each shape alone at 100, and jaw .6 with wide, round and smile: no sky or background through the mouth.
+Put the pictures next to the old ones in `Docs/Art/G140/`.
+Files you may change: `Face.cs`, `Tools/face/face.py`, `Tools/to_unity.py`, the three rigged characters in `Art/Rig` and their folders in `Game/Assets/Art`. Branches `chatgpt/mouth` for part 1 and `chatgpt/mouth-inside` for part 2.
+Done when: every point above is seen in Unity, the pictures are in, and the branch names are in Claude's checking task C210.
 
 ### G124 | Cars that really break: scratches, glass, lamps, loose parts, smoke | from the owner | NEW
 The owner, 2026-12-24: the smoke of the car "is kind of bad"; the dents are "kind of good, but I need scratches, all of them, I mean like damaged parts". You make models, pictures and code. Do G125 first.
@@ -272,7 +302,9 @@ Opponents fight in styles too: bodyguards box, Kaal Bhai's men use the street st
 **Order:** (A) boxer clips and the new C, and push. (B) reactions, and push. (C) kickboxer, street hero and lion, one push for each.
 Done when: the project compiles in Unity without errors in your own copy, you played a fight with each style, `python Tools/check_overlap.py` was run on every new clip (a hand at the chin may touch), clips.csv is right, the clips are in both animation folders, and C54 in CLAUDE_TASKS.md is set to NEW. If you cannot open Unity, say so in C54.
 
-### G54 | The estate wall: real corners, nothing overlapping | from the owner | CHECK
+### G54 | The estate wall: real corners, nothing overlapping | from the owner | DONE
+Checked and merged by Claude, 2026-12-24. Very good work: all 170 joints are 3 cm deep, all four corners and both gate ends are clean, every lion is whole. Nothing to fix.
+
 Reviewed 19 matched pairs in Docs/Art/estate_wall, including the requested front-right camera and four night views. Used the existing stone course, gate lantern and lion artwork. First pass split the four runs, centred the panel and sealed the open ends. Second pass restored the clipped gold face, simplified the medium lantern and kept the narrow mane gaps. Maximum panel plus pier 847 / 394 / 36. All 170 joints measure 3.00 to 3.10 cm. Unity editor test confirmed 4 groups, 12 meshes and 5 blockers. Gate files unchanged.
 The owner, 2026-12-24, with a picture of the front corner: fix the overlapping. He is right, it is broken at all four corners.
 
@@ -303,7 +335,7 @@ Corners at (53, 60), (-53, 60), (53, -49), (-53, -49). That is 4 corners, 80 pos
 - The palms, lamps and cars near the wall do not touch it.
 - There is a checking task C54 for Claude with the branch name.
 
-### G46 | Swimming, a full set | from the owner | CHECK
+### G46 | Swimming, a full set | from the owner | DONE
 The owner, 2026-12-24: add swimming, "it need to be very good", and you make the animations, not Claude. Do this next. The first two clips come before everything else, and the others in the order of G36. Claude builds the swimming in the game now. It switches itself on when `swim_idle` and `swim` are there, so push those two first and the others after them.
 
 Who swims: a big, heavy lion boss, 2 m tall, in a suit. Strong and calm, wide shoulders, long strokes, a bit proud. Not a thin athlete, not a cartoon, and no swinging hips. The camera is behind and a little above him, so shoulders, back, arms and kicking feet must read from there.
@@ -467,7 +499,15 @@ Then `chhota_walk_start`, `chhota_walk_stop` (he slides to a stop and catches hi
 9. Passing is not enough. The first walk passed and the owner still called it a "ladies moon walk". Look at every single frame from the front, the side and behind. Then put her, him and Sheru next to each other in one video and turn them into black shapes. If you cannot tell who is who from the movement alone, make it again.
 10. Save a review video or frame sheet from three sides in the `review` folder beside the clips, and add a checking task for Claude for each push.
 
-### G46b | Swimming: first review by Claude | from Claude | CHECK
+### G46c | Climbing out of the water: the right leg | from Claude | FIX
+All 11 swim clips are in the game, very good work. Every join is 0.0 mm (dive to under, up, splash_in and climb_out to swim_idle, climb_out and shake_dry to idle). Only `swim_climb_out` needs another round. Seen with a wall 0.45 m ahead, top at 1.75 m:
+1. Frames 19 to 22: the right foot jumps 46 cm in one frame and the knee folds to 170 degrees, so the heel goes through his seat. It stays at 156 to 170 until frame 29. Never bend a knee past 135. Start lifting the knee at frame 14, swing it out to the side and forward in at least 8 frames, and set the knee down on the edge at y -0.55.
+2. Frames 21 to 30: both hands leave the edge while he still hangs over the water with nothing under him. The hands stay planted until the right knee carries him (about frame 27), and then push off one after the other.
+3. Frames 23 to 31: the left leg swings 60 cm out to the side and the knee turns fast at frame 31. Bring that foot up closer to the body and put it flat on the edge in front of the right knee.
+4. If it needs more time, 1.8 s is fine. The first and last frame stay as they are. The game reads the length from the clip.
+Test: `python Tools/look_at_clip.py swim_climb_out OUT.jpg 1.5`, no foot faster than 25 cm a frame.
+
+### G46b | Swimming: first review by Claude | from Claude | DONE
 Updated the eggbeater, both entries, shoulder extension, glide, kick drift and the clips joining swim_idle. See C146.
 Every frame of the first three clips was looked at from three sides (Tools/look_at_clip.py CLIP OUT.jpg 1.5, you can use it too). All three are in the game now, and your newer versions replace them.
 1. `swim`: very good. Real shoulder roll, high elbow, breath and timing. One wish: when a hand enters the water (frames 0 and 21) it lies close beside his head with the elbow bent 35 degrees. Let it enter about 15 cm farther forward and then stretch to a nearly straight arm for 3 or 4 frames before the pull. Use the same in `swim_fast`.
@@ -959,7 +999,7 @@ Done when: test 8 is all PASS for 10 minutes at the five busiest junctions, and 
 Needs: G81. Can come before G82.
 1. `Wanted.cs` and the stars, blinking, whistle and "You got away!" as in "Heat and stars" and "The screen". Without police yet nobody sees him, so the stars go out by themselves.
 2. Ramming: `TrafficCar` and `PoliceCar` have their own `OnCollisionEnter`. If the other body is `Game.Instance.player.Vehicle`, they tell `Wanted`, with strength `clamp01((speed along the contact normal - 4) / 26)`, the same as in Vehicle.cs.
-3. Coins only through `Game.AddCoins`.
+3. Money only through `Game.Pay` (G130), with the line "Police fine". The fine is ₹50 lakh for each star.
 4. Make `whistle.ogg` and `siren.ogg` (a loop of about 2 s) with your own script, not from a sound library and not a copy of a real siren. Keep them soft: the owner plays on phone speakers.
 Done when: test 3 is all PASS, and pictures at 1920 x 1080, 2400 x 1080 and 640 x 360 show the stars with a quest line, a fight and without both.
 
@@ -1246,6 +1286,124 @@ OUTSIDE=EXT/mansion_lod1.blend SAMPLES=50 THREADS=2 python Tools/bake_inside_lig
 2. check_inside_walk.py prints PASS.
 3. In your Unity copy all rooms have their light by day and by night, and the triangle counts on the plaza and in the hall are in the checking task C90.
 
+### Rules for G130 to G135 | money in rupees, and life in the café | from the owner | NEW
+The owner, 2026-12-24: people work in the kitchen of the café, Sheru sits down, a man comes and talks very nicely to him because he is rich, he chooses from about 10 things, they hurry because it is Sheru Bhai and bring it within 30 seconds, and they serve the other guests too. Then they ask for a tip and Sheru gives 1 crore. He has a bank account with 10 trillion rupees, written the Indian way, in crores.
+- "Rules for game code" and the quality bar count here too. G130 is on the branch `chatgpt/money`, G133 to G135 on `chatgpt/cafe-service`. Models, clips and pictures (G131, G132) go to main as before.
+- Your places for the café: `Game/Assets/Scripts/Cafe`, `Game/Assets/Editor/Cafe`, `Game/Assets/Resources/Cafe` and `Tools/cafe`. You may also add to your own `Scripts/Rest`.
+- What people say is Telugu and comes only from `Dialogue/Telugu/cafe_lines.csv`. Menus, buttons and the bank are English.
+
+### G130 | Rupees, and Sheru's bank account | from the owner | NEW
+Needs: nothing. It is small, and later tasks use it. Branch `chatgpt/money`.
+You may change: `Game.cs`, `Hud.cs`, `PhoneScreen.cs`, `Quests.cs`, `QuestBook.cs`, `RepairBay.cs`, `Texts.cs`, `Sheru.uss`, `Docs/cheat-codes.md` (lines 801 to 804). New: `Scripts/Money.cs` and an icon `app_bank`.
+
+1. **One account, no purse.** `Game.Rupees` is a `long`. Everything he earns or spends goes in and out of the bank. Coins are gone from every word on the screen.
+2. **The start:** 10 trillion rupees = `10_000_000_000_000` = ₹10,00,000 crore.
+3. **Old coins:** 1 coin = ₹1,00,000 (1 lakh). So quests pay ₹3 crore to ₹25 crore. In `QuestBook` rename `coins` to `rupees` (long) and write the new amounts there. Playing a quest again still pays a quarter.
+4. **Saving:** PlayerPrefs has no long, so save the balance as text in `"rupees"` with the invariant culture. If that key is missing or cannot be read: start amount plus the old `"coins"` (500 if missing) x 1 lakh, once. Never write or delete `"coins"`, because older versions on the owner's PC use the same saved game. The balance stays between 0 and 10^17, and nothing may overflow.
+5. **Two methods in Game** replace `AddCoins`, and no `AddCoins` is left:
+   - `void Earn(long rupees, string what)`
+   - `long Pay(long rupees, string what)` takes at most what he has and returns what was really paid.
+   `what` is a short English line for the bank, such as "Quest: Crown hunt" or "Garage: repair". The event is `MoneyChanged(long balance, long change)`. Negative amounts are an error in the log and do nothing.
+6. **Writing money**, only in `Money.cs`, never with the phone's own language settings:
+   | Method | Example |
+   |---|---|
+   | `Money.Full(long)`, Indian commas: the last three digits, then pairs | 10000000000000 is `₹1,00,00,00,00,00,000`, 125000 is `₹1,25,000` |
+   | `Money.Short(long)`: from 1 crore in crore, from 1 lakh in lakh, below that in full, at most 2 decimals, cut and not rounded up, no zeros at the end | `₹10,00,000 crore`, `₹3 crore`, `₹1.5 crore`, `₹50 lakh`, `₹60` |
+   Below zero gets `−` in front of ₹. **The menu font Barlow Condensed has no ₹**, and Anek Telugu has one. So give the money labels a font fallback to Anek Telugu, or draw ₹ in a label of its own. Look at it in a built game: no empty box, and the same height as the digits.
+7. **On the screen:** where the coins were stands `Money.Short`. A payment of ₹60 cannot be seen in ₹10,00,000 crore, so every change also shows beside it for 2 seconds: `+₹3 crore` in green, `−₹60` in white. Several in one second are added up. `Hud.shownCoins` is a float and cannot hold this number: count in `double` or `long`, over 0.6 s, and end on the exact balance. No text is built in frames in which nothing changes. The line keeps its place and must fit at 640 x 360 with the speed beside it.
+8. **Repair** in the phone and in the repair bay: ₹10 lakh for each point the old formula gave as 10 coins, so at most ₹3 crore. The quest list, the messages and the banner at the end of a quest use `Money.Short`.
+9. **The Bank app**, a new tile on the phone, in the look of the other apps. Name: `Sheru Bank`, our own sign, no real bank and no real payment brand.
+   - At the top: "Sheru Bhai", an account number `•••• 7437`, the balance large in short form, and the full number small below it, without a line break in the middle.
+   - Below: the last 30 movements, newest first: what, the amount in green with + or in white with −, and "Today", "Yesterday" or the date. Saved in PlayerPrefs `"bank"`, and a broken or missing entry gives an empty list, never an error.
+   - When the list is empty: "No payments yet".
+   - No PIN, no sending to other people, no loans, no buying with real money.
+10. **Cheats:** 801 "Add ₹100 crore". In the document also 802 "Add ₹1,000 crore", 803 "Add ₹10,000 crore" and 804 "Unlimited money", which stay "later".
+11. **Test:** `Scripts/MoneyTest.cs`, only with `SheruBhai.exe -moneytest FOLDER`, like MotionTest.cs. It puts back the player's own saved values at the end, also after a fault. It checks: both ways of writing with 0, 60, 99,999, 1 lakh, 1,49,99,999, 1 crore, 10 trillion and 10^17; a new game; an old save with 500 and with 12,345 coins; loading twice adds nothing twice; `"coins"` is unchanged; earning and paying up to the limits; more to pay than he has; and a phone set to German, Hindi and Arabic.
+
+Done when: the test is all PASS, a search for "coin" in the scripts finds only the reading of the old save, pictures of the screen, the bank, a quest reward and a repair at 1600 x 720 and 640 x 360 are in `Docs/Art/money/`, and C200 is filled in.
+
+### G131 | Café people and food: pictures, models, textures | from the owner | NEW
+Needs: G62 on CHECK. Same way as G25 and G85: picture first, then model, UVs, textures. All original, grown-ups, animal people like the rest of the cast.
+1. **Three people of the café**, each at most 7,000 / 2,500 / 600 triangles, one 1024 texture set and one material each:
+   | Name | Who |
+   |---|---|
+   | `cafe_waiter` | Mongoose man, about 35, slim and quick, very polite. White shirt, teal waistcoat, coral bow tie, long cream apron, cloth over the left forearm. 1.74 m |
+   | `cafe_cook` | Red panda man, about 50, round and strong, proud of his food. White cook's jacket with rolled sleeves, low cream cap that leaves the ears free, checked trousers, a stained apron. 1.70 m |
+   | `cafe_barista` | Civet woman, about 30, calm and fast, makes chai and coffee. Teal kurti, cream apron, cloth headband, flat shoes. 1.65 m |
+   A `NAME_dye.png` as in G85 for waistcoat, apron and kurti, so the second waiter is the same model in coral with a different height.
+2. **Two guests first from G85:** make `town_uncle` and `town_girl` now, exactly as G85 says. They sit here as guests, and G85 then has two fewer to do. If the owner's own people are in `Incoming/Models/people`, use those.
+3. **Skeleton:** put all five on the shared skeleton yourself, the way G55 describes, with its traps and its test pictures. Lungi, apron and kurti must allow sitting on a 0.50 m seat and a 60 cm step.
+4. **Food**, `Art/Models/cafe_food/`, one model each, origin in the middle of the bottom, at most 450 triangles each, together one 1024 set and one material. It must make people hungry: golden edges, steam holes, wet shine on chutney, no plain discs. These are 10 of the 12 things on the board in the café, with the prices of the board:
+   | Id | On the menu | Price | Looks like |
+   |---|---|---|---|
+   | `chai` | Masala chai | ₹20 | Small ribbed glass, foam, cinnamon stick |
+   | `coffee` | Filter coffee | ₹30 | Steel tumbler in its deep saucer, thick foam |
+   | `cold_coffee` | Cold coffee | ₹60 | Tall glass, ice, cream |
+   | `samosa` | Samosa | ₹15 | Two on a plate with green and brown chutney |
+   | `dosa` | Masala dosa | ₹50 | Long golden roll on a banana leaf, three chutneys, sambar |
+   | `vada` | Vada | ₹20 | Two, with a bowl of sambar |
+   | `pakora` | Pakora | ₹40 | A heap in a paper cone holder |
+   | `laddu` | Laddu | ₹15 | Three on a small brass plate |
+   | `jalebi` | Jalebi | ₹20 | Orange spirals, shiny with syrup |
+   | `kaju_katli` | Kaju katli | ₹40 | Six diamonds with silver leaf |
+   Each also as eaten: `NAME_empty`, the plate or glass with a few crumbs. And a picture of each for the menu, 256 x 256 with a see-through background, `Art/UI/cafe/food_<id>.png`, made from the finished model in one light.
+5. **Things for hands:** `tray` (round, brass edge, 0.42 m), `menu_card`, `order_pad`, `pan`, `ladle`, `knife_kitchen` (only for the board, never in a hand that points at anybody), `cloth`, `milk_jug`, `chai_glass`. At most 250 triangles each, in the same set.
+Done when: all are in the project through `Tools/to_unity.py`, the review pictures show each person from four sides and all food together at 1.2 m, and C201 is filled in. Push `cafe_waiter` first.
+
+### G132 | Clips for the café | from the owner | NEW
+Needs: G131's waiter on the skeleton, and G95. "Rules for every clip in G48 and G49" count here. Look at every frame.
+**Café people**, `Art/Animations/cafe/cafe_<clip>.fbx` with its own clips.csv, made on `cafe_waiter`, checked on all three. Blocks in Blender: worktop 0.90 m high, its edge 0.25 m in front of his origin. Table 0.75 m high.
+| Clip | Length | Loop | What |
+|---|---|---|---|
+| idle | 4 s | yes | Straight, hands folded in front of the apron, eyes on the guests |
+| walk | 32 frames | yes | 1.4 m/s, light and quick steps |
+| walk_tray, hurry_tray | 32, 20 frames | yes | 1.4 and 3.4 m/s, tray level on the right hand at shoulder height, left hand free. In the hurry the legs fly and the tray stays calm: at most 2 cm up and down, 3 degrees tilt |
+| hurry | 20 frames | yes | 3.4 m/s, apron flying, one hand holds the bow tie |
+| namaste | 1.6 s | no | Hands together, deep bow from the hips, warm look |
+| talk_polite | 4 s | yes | Bent forward 10 degrees, one hand on the chest, the other opens towards the guest |
+| listen_write | 3 s | yes | Writes on the pad, looks up, nods |
+| menu_give | 1.2 s | no | Offers the card with both hands, event `give N` |
+| serve | 2.2 s | no | Takes from the tray and sets down in front of the guest, never over his head, events `put N` for up to three things |
+| ask_tip | 2.5 s | no | Looks left and right, rubs his hands shyly, small smile |
+| tip_shock | 3 s | no | Freezes, eyes on his phone, knees give way, both hands on the head, then a jump of joy |
+| wipe_table | 4 s | yes | Circles with the cloth, the body goes along |
+| cook_stir, cook_pan, cook_dosa, cook_chop | 3 to 4 s | yes | Stirs the pot; shakes the pan and throws the food up 20 cm; spreads the batter in circles and turns the dosa; cuts vegetables with the finger tips drawn back |
+| cook_bell | 1 s | no | Puts the plate on the hatch, hits the bell with the flat hand, event `ding N` |
+| chai_pour | 3 s | yes | Pours chai from high up, 0.8 m between jug and glass, and does not look at it |
+| wash_up | 4 s | yes | Washes a plate, holds it against the light, puts it in the rack |
+**Sheru**, `Art/Animations/sheru_<clip>.fbx`, all from and to frame 0 of sit_idle, seat rules of G95, table edge 0.40 m in front of S. The left hand stays free in sit_eat and sit_drink, because on some seats the game puts the plate into it:
+| Clip | Length | What |
+|---|---|---|
+| sit_menu | 4 s, loop | Holds the card in his left hand, a finger of the right one goes down the list |
+| sit_order | 2 s | Points at the card and gives it back like a king |
+| sit_wait | 4 s, loop | Drums his fingers on the table, looks at the kitchen |
+| sit_eat | 3 s, loop | Takes a bite with the right hand, chews, enjoys it. The hand stops 3 cm in front of the mouth |
+| sit_drink | 2.5 s | Lifts the glass, drinks, wipes the foam from his beard |
+| sit_pay | 2.5 s | Phone out, one proud tap, puts it away, waves the waiter off, event `pay N` |
+**Guests** (on town_uncle, checked on town_girl), `Art/Animations/people`: sit_idle, sit_eat, sit_drink, sit_talk, and sit_look (turns to Sheru, mouth hand, nudges the other one), 3 to 4 s each, loops.
+Things in hands never go through fingers, table or body. A pose at 98 percent is not finished here, because the camera is 3 m away.
+Done when: frame sheets from three sides are in the review folders, and C202 is filled in. Push idle, walk, hurry_tray, serve, cook_pan and chai_pour first.
+
+### G133 | The café works: cooks, waiters and guests | from the owner | NEW
+Needs: G130 merged, G62 merged and exported. Read `Docs/cafe.md` first, all of it: files, places, numbers. Until the models and clips of G131 and G132 are there, use the gorilla with `_Tint` and the nearest clip that exists.
+1. `CafePart.cs`, the walking grid, `Cafe.cs`, `Worker.cs`: cook, barista and two waiters do real work the whole day, as in "The day in the café".
+2. `Guest.cs`: guests sit, order, get their food, eat, pay. No guest ever takes the last free seat Sheru could use in the tea room.
+3. Everybody greets Sheru once when he comes in, and works a little faster while he is there.
+4. `CafeTest.cs` with tests 1 to 3.
+Done when: tests 1 to 3 are all PASS, and a 60 second video, half from a table and half in the kitchen, looks like a busy café. Watch it without sound: can you say at each moment what each person is doing? If not, go on.
+
+### G134 | Sheru orders, and they run | from the owner | NEW
+Needs: G133, and G96 and G98 merged.
+1. He sits down with E, as in G96 and G98. The waiter comes and talks very politely, brings the menu, takes 1 to 3 of the 10 things, runs, and it stands on Sheru's table **at most 30 seconds after ORDER**. Every step with its times is in "Sheru's order" in Docs/cafe.md.
+2. `CafeMenu.cs`: the menu on the screen.
+3. Eating and drinking, then the bill, the tip of ₹1 crore and what the waiter does then. Money only through `Game.Pay`.
+4. Tests 4 to 7.
+Done when: tests 4 to 7 are all PASS, and a video of the whole visit at a booth, at a chair and on the veranda, with the touch buttons at 1600 x 720, makes somebody smile who sees it for the first time.
+
+### G135 | The café, everything together | from the owner | NEW
+Needs: G131 to G134. All stand-ins out. Run all tests on Low, Medium and High. Then play 15 minutes: order ten times on ten seats, walk away in the middle, open the phone, stand in the way, bring the bodyguards if G100 is in, hit the waiter, drive a bike to the door, come at night and in rain. Write down everything that looked wrong or took too long, and repair it. Give triangles, draw calls, memory and time.
+Done when: every line of the list in Docs/cafe.md is true, one video of a full visit is in `Docs/Art/cafe_life/`, and C205 is filled in.
+
 ### G95 to G99 | Sitting and sleeping: E at a chair, a sofa or a bed | from the owner | NEW
 The owner, 2026-12-24: go to a chair or a bed, press E, and Sheru sits down, lies down, sleeps, "all of that stuff". You make the clips and the code, Claude checks and puts it in the build. Do the steps in order: G95 clips for sitting, G96 the code, G97 lying and sleeping, G98 seats at tables, G99 a last look. After G96 the game already has something to show.
 
@@ -1288,6 +1446,8 @@ Needs: G95. The connections are on main. They compile, but have not run in Unity
 3. `Scripts/Rest/Resting.cs`: the steps below. It sets `player.Rest = Tick` in Start.
 4. `Scripts/Rest/RestFit.cs`, made from `BodyFit`: fits his body to the height of the seat. (`SeatFit` is the name for the car passenger in G101.)
 5. `Scripts/Rest/RestScreen.cs`: buttons and the dark screen.
+
+**For the café (G134).** Resting also has `public static Resting Now`, `Seat At` (null when he does not sit) and `bool Do(string clip, float seconds)`. Do plays a seated clip in place of sit_idle and goes back to it. It returns false when he does not sit in sit_idle or sit_relaxed, or lies down. Every way out goes through the one method that lets him get up, and that also ends a running Do. While an order is on, sit_nod does not come.
 
 **Finding a seat.** Five times a second, from the seats within 1.5 m of him and at most 0.6 m above or below his feet + 0.5 m, take the one most in front of him. Only when: Size is 0.9 to 1.1, he is on the ground, `Nearby` and `NearDoor` are null, `Fight.Target` is null and he is not dizzy. The seat is free when a capsule (radius 0.24, from 0.35 to 1.5 m above the floor) at S + 0.75 m forward touches no collider except his own, and a line at 1.0 m height from him to that point is clear, so he never sits down through a wall. Seats that fail simply show no button. Today 93 seats pass the front test, and G98 brings most of the others.
 
@@ -1343,10 +1503,16 @@ Done when: he sleeps in the big bed from both sides, in Sherini's bed and on a p
 ### G98 | Seats at tables | from the owner | NEW
 Needs: G96. At cafe tables, booths, bars and dining tables the table is only 0.36 to 0.46 m in front of S, so nobody can stand there. He gets in from the side: he sits down sideways with `sit_down`, looking away from the table's middle line, and then turns 90 degrees on the seat with his legs under the table.
 - Clip `seat_turn` (0.8 s, once, from and to frame 0 of sit_idle): he leans back a little, lifts both feet 12 cm and the knees with them, and puts them down again. The knees stay below 0.66 m, or they hit the table top at 0.71. The game turns him around S between the events `turn 4` and `down 20`.
-- Only for seats without arms: `cafe_booth_`, `cafe_chair_`, `cafe_bench_`, `cafe_stool_`, `garage_stool_`, `kitchen_stool_`, `house_dining_`, `house_desk`. All other seats need the free front.
-- When the front test fails, test left and right: a capsule at 0.60 m to the side of S. In booths and benches the side can be up to 1.2 m away, so move the sit point along the seat until it is 0.30 m inside the open end, and he stays there.
+- Only for seats without arms: `cafe_booth_`, `cafe_chair_`, `cafe_stool_`, `cafe_terrace_`, `cafe_umbrella_`, `garage_stool_`, `kitchen_stool_`, `house_dining_`, `house_desk`. All other seats need the free front.
+- When the front test fails, test left and right: a capsule at 0.60 m to the side of S. If that is not free, try 0.5 and 0.7 m. In a booth go on in steps of 0.1 m up to 1.6 m: there the open end is about 1.4 m away. Move the sit point along the seat until it is 0.30 m inside the open end, and he stays there. The line from him to the point he stands on must be clear, as in G96, so a free point behind a wall or another chair does not count.
+- Benches (`cafe_bench_`) are one long seat along the wall with a table before each S. There he comes in through the gap between two tables: the front test at the nearest free point beside S (0.7 m today), and he sits down there facing forward. Then he slides to 0.45 m from S with a second clip, `seat_slide` (0.6 s, 0.25 m to his left, also played mirrored): hands on the seat, a small lift, over, down.
 - Getting up is the same way back.
-Done when: he sits in a cafe booth, on a cafe chair and on a bar stool, and no leg goes through a table top from the camera's normal view.
+- **Make room first (coast-cafe, measured on a6816eb).** `python3 Tools/check_seats.py Art/Kits/cafe/cafe.json` shows for every seat how he gets in. Seats with arms and a table in front cannot be entered from the side, so move the furniture in Tools/build_cafe.py and Tools/town_finish.py, block and spot together:
+  - `cafe_reading_0` and `_1`: the low table is 0.62 m in front of S. Make its top 0.40 m wide instead of 0.76 m and put its middle 1.25 m in front of the sofa seats, still between the two. Then both have a free front (0.34 m). The armchair passes already.
+  - All 8 `cafe_veranda_` chairs: turn each about S toward the road, the `_a` chairs by +40 degrees of yaw and the `_b` chairs by -35 degrees. Then all 8 have a free front (at least 0.31 m), the table stands beside the knee within reach, and he looks at the street.
+  - `cafe_stool_0` is squeezed between the counter, the post and the booth, and `cafe_chair_2_0` between the armchair and the next chair. Give each 0.10 to 0.25 m more room on one side.
+  - Goal: no `none` among booth, chair, bench, stool, reading and veranda. The walk test must still pass.
+Done when: check_seats.py shows no `none` for those six groups, he sits in a cafe booth, on a cafe chair, on a bench, on the veranda and on a bar stool, and no leg goes through a table top from the camera's normal view.
 
 ### G99 | Check everything about sitting and sleeping | from the owner | NEW
 1. `Scripts/Rest/RestTest.cs`, only active with `SheruBhai.exe -resttest FOLDER`: it goes to every seat in the list, sits, waits 1 s, takes a picture from the side, gets up, and writes `rest.csv` with name, result, the lowest point of his hips against the seat in cm, the distance of each foot from the floor in cm, and how far he stands from where he should. Look at MotionTest.cs for the method.

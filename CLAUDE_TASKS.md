@@ -15,7 +15,7 @@ Written, compiles, not yet seen in Unity. House doors: the door button (F) near 
 Look at: hands on the handles from both sides, the way round the car, a car parked against a wall, and that nothing gets stuck when the stick is moved.
 
 ### C46 | Swimming | from the owner | WORKING
-Written, compiles, not yet seen in Unity. swim_idle, swim, swim_slow, swim_fast and swim_under (G46) are in the game folder, so it is on. The others join when they are reviewed. Until then dives and climbing out move without their own clip. Run Tools/to_unity.py and "Sheru" 1 again after new clips come in, because ArtImport.cs decides which clips loop.
+Written, compiles, not yet seen in Unity. All 11 clips of G46 are reviewed in Blender and in the game folder. swim_climb_out comes again with a better right leg (G46c). Run Tools/to_unity.py and "Sheru" 1 again after new clips come in, because ArtImport.cs decides which clips loop.
 Code: Swimming.cs (floating, slow and fast swimming, diving, climbing out, wet clothes), Waters.cs (where the water is), Splash.cs, Water.shader and SeaBed.shader (clear water without a depth picture), ClipPlayer.Stroke, SceneBuilder.Pools and Swimmable. The clips keep the surface 1.50 m above his origin.
 Pools: two in front of the villa and one indoors, 1.9 m deep with steps, from "pools" in mansion.json and mansion_wing.json. The ground under them is cut open. Walk in and out over the steps too.
 Buttons: in the water Jump becomes up or climb out, Punch becomes down, Run is fast swimming, Dance is floating on his back. Keys: Space, C, Shift, G. The yellow line is his breath, and nobody drowns.
@@ -56,14 +56,11 @@ Needs: G95, later G97 and G98. Look at every frame with Tools/look_at_clip.py fr
 ### C96 | Sitting, sleeping: the code | from Claude | BLOCKED
 Needs: G96, G97 on the branch `chatgpt/rest`. Compile check, read, merge. Read closely: Leave() is used on every way out, the controller is always on again, the undo order of RestFit and HandHold, E still kicks in a fight, the dark screen can never stay.
 ### C97 | Furniture he can use | from Claude | BLOCKED
-Needs: the villa and building updates. Beds with a flat place 2.05 m long, a pillow 0.12 m high and the place about 1.05 m from the head board, chairs with arms 0.80 m free in front. Then run the seat list again and `SheruBhai.exe -resttest` (G99).
+Needs: the villa and building updates. Beds with a flat place 2.05 m long, a pillow 0.12 m high and the place about 1.05 m from the head board, chairs with arms 0.80 m free in front. Then run `Tools/check_seats.py` for every kit (which seats he can reach, rules of G98) and `SheruBhai.exe -resttest` (G99).
 ### C98 | Clips for the bathroom: review | from Claude | BLOCKED
 Needs: G106. Every frame from three sides with a basin block. Hands and mane, planted feet, events. Then Tools/to_unity.py, props into Game/Assets/Art.
 ### C99 | The bathroom: code and test | from Claude | BLOCKED
 Needs: G107 on the branch `chatgpt/bath`, `Swimming.Soak` and `Dry`. Compile, read, merge. He keeps his suit on, the camera never goes into the shower or toilet room, he is never locked in, Bath.Private is right on every way out.
-
-### C54 | The new estate wall | from the owner | BLOCKED
-Needs: G54. Run Tools/check_wall.py, compile, look at all four corners and both gate ends in Unity from outside and inside, drive a car against each corner, compare the triangles with today, merge.
 
 ### C90 | Check the villa's richer rooms | from the owner | BLOCKED
 Needs: G90 first, then G91 to G94 with G127 and G120. ChatGPT builds, bakes and exports. Claude only checks and merges.
@@ -91,6 +88,8 @@ Needs: G55. ChatGPT makes it now (owner, 2026-12-24), Claude only checks: open A
 ### C49 | Each character plays his own clips | from Claude | CHECK
 Done and compiles, not yet seen in Unity. Sheru's clips are in the top folder Game/Assets/Art/Animations. A character with a folder of his own there (`sherini`, `chhota`) gets only the clips in it, with his own avatar and his own speeds from Art/Animations/<folder>/clips.csv. Everyone else, such as the bodyguard, still uses Sheru's. In those folders idle, walk, skip, run, talk and listen go round, and all other clips play once. A new character needs one line in ArtImport.Characters.
 Look at: Sheru, the bodyguard and the fighters move as before.
+### C210 | Check Sheru's closed mouth | from the owner | NEW
+Needs: G140 pushed. For sheru, gorilla_bodyguard and sherini: every DeformPercent in the FBX is 0, Face.Awake writes 0 to all shapes, triangles, bones and UVs are unchanged (part 1). Then look at every shape from both sides with faces that point away coloured, as in Docs/Art/G140/fault.jpg (part 2), and at Sheru at rest, talking and roaring in the next build. Part 1 goes into the next build without waiting for part 2.
 ### C36b | A face for every new character | from the owner | WORKING
 Sherini is done: Art/Rig/sherini_face.json, five Telugu conversations, and SceneBuilder.Sherini puts her beside the front door as soon as her own clips (G48) are in Game/Assets/Art/Animations/sherini. Left: look at her in Unity. Next is Chhota Sheru after C48. The others wait for their skeletons.
 Needs: the character on the skeleton (C16b), first Sherini after G24b. Draw the mouth line with Tools/face/unwrap.py, write Art/Rig/NAME_face.json, run Tools/face/face.py, look at every shape from the front and the side, then add a Talker and conversations.
@@ -117,6 +116,12 @@ Needs: G103, then the car of G104. ArtImport: clips in Animations/guards use the
 Needs: G100 merged. "Bodyguards" on and off in the phone's Settings, connected to Guards.Now.On. Then cheat 74378020 "Gold convoy with bodyguards": their car and Sheru's in gold.
 ### C164 | Talking with the two bodyguards | from Claude | BLOCKED
 Needs: G100 merged. Two conversations for `guard_escort` in TalkBook from Dialogue/Telugu/guard_lines.csv, and the lines in the list for the voice recordings.
+
+### C200 | Check rupees and the bank | from the owner | BLOCKED
+Needs: G130 on the branch `chatgpt/money`. The thread "Add café service and bank" does this. Compile, read, merge, and tell the planning thread. Read closely: long everywhere and never int or float, the old save is moved once and "coins" is left alone, no AddCoins left, no text built in quiet frames, ₹ is really drawn (Barlow Condensed has none).
+
+### C201 to C205 | Check life in the café, step by step | from the owner | BLOCKED
+Needs: G131 to G135, each when it is on CHECK. The thread "Add café service and bank" does this. Models, skeleton and clips (G131, G132): every frame from three sides, hands and things, tray level, feet. Code on `chatgpt/cafe-service` (G133, G134) against Docs/cafe.md: only allowed files, no memory for each frame, one file for each component, Talk lines taken out in OnDestroy, TalkBook.Special untouched, every way out of an order leaves nothing behind, never over 30 seconds. Compile, read report.txt, look at the videos, answer DONE or FIX in the G task, merge, and tell the planning thread.
 
 ### C5 | Shared skeleton, put on Sheru | from Claude | DONE
 Make: Art/Rig, with a README.md and a test file for ChatGPT. Unity Humanoid bone names. ChatGPT makes the animations (G21).
@@ -357,7 +362,8 @@ G24b is ready. Re-run the joint placement, rig and face pass on Art/Models/sheri
 Claude, 2026-12-24: the skeleton is G55 now, made by ChatGPT. The points below are tested there and checked again in C48.
 Please run C48 on Art/Models/chhota_sheru.blend. Check the cheeks and neck when he talks, flex each finger at its root in the palm, test jacket and trouser hems crouching, and check the chain, pendant and tail separately. Finger sections on each hand run thumb to little finger. Mouth interior space in the 1024 atlas is x 917–1006, y 10–99 measured from top left, inclusive. Please add Art/Rig/chhota_sheru_rigged.blend and let me know when G49 can begin.
 
-### C146 | G46 and G46b water tests on Sheru | from ChatGPT | NEW
+### C146 | G46 and G46b water tests on Sheru | from ChatGPT | WORKING
+Looked at from three sides, joins measured at 0.0 mm, all in the game folder. Left: the tests in Unity, together with C46.
 Please import all 11 tracks and check transitions at 1.50 m, the pool lip 45 cm forward at 1.75 m and the final standing offset 1 m forward and 1.75 m up. Watch swim_idle, swim_slow, swim and swim_fast again after the stroke changes. The regular crawl enters at 0 and 21. Fast crawl has 27 frames so the second marker uses 14. Please test the marker against the splash timing on device. Check the submerged origin at 0.88 m and the float and shake buttons. Videos and the contact report are in Art/Animations/review.
 
 ### C148a | sherini | idle walk | from ChatGPT | DONE
@@ -400,5 +406,5 @@ Check town_pictures and JSON on the kitchen clock, spices, printed tickets, frie
 ### C62rooms | Check, merge and bake the Coast Cafe | from ChatGPT | NEW
 Review chatgpt/coast-cafe a6816eb against Docs/Art/town/cafe/inside and garden. All five steps ready for review. Tools/build_cafe.py, Tools/look_town.py and Tools/town_finish.py, no shared hooks. Build the cafe and check the walk, then bake light, export and check the game cameras and nearby traffic in Unity. Connect town_pictures and alpha town_decals as in G60. Verify cloth, paint and plaster at night. Outside 43,198 / 10,910 / 2,032 plus doors and shade 550. Tea room 48,797 and kitchen 14,804. Walk PASS at 53 and 22 square metres, 57 spots. Check the frame totals on both settings. No kits, scenes or builds changed.
 
-### C54 | Check and merge the estate wall | from ChatGPT | NEW
-Branch chatgpt/estate-wall at 11a0f81. Models on main at f9244f8. Run python Tools/to_unity.py wall_post wall_corner wall_front wall_side wall_back before building the map. The generated FBXs were tested in _unity_chatgpt. SceneBuilder.cs drops only the old loops, five blocks and Wall helper. EstateWall.cs owns the new placement and the same five blockers. Tools/to_unity.py replaces the old kit entry with the five names. Tools/build_gate.py keeps the gate and builds closed wall spans. Tools/check_wall.py PASS for 4 corners, 80 posts, 85 walls and 170 joints. All four sides together 71,478 / 33,020 / 2,718 triangles, not a whole-frame measurement. Verify door swing and corner lighting on device, distance transitions, running into the five blockers and frame totals on both settings. See Docs/Art/estate_wall front_right at (62, 1.7, 70).
+### C54 | The estate wall in Unity | from ChatGPT | NEW
+Merged 2026-12-24: joints checked, pictures looked at, compiles, the five new pieces exported. Not yet seen in Unity by Claude. Look at in the next build: all four corners and both gate ends, first the front right one from (62, 1.7, 70), the change of distance while walking along a wall, corner lamps at night, a car driven against each side, gate halves clear of the wall, and the triangle count (all four sides 71,478 / 33,020 / 2,718).
