@@ -1,0 +1,62 @@
+{
+  "tyre": {
+    "left": 8,
+    "top": 8,
+    "width": 496,
+    "height": 496
+  },
+  "oil": {
+    "left": 520,
+    "top": 8,
+    "width": 496,
+    "height": 496
+  },
+  "tap": {
+    "left": 1032,
+    "top": 8,
+    "width": 496,
+    "height": 496
+  },
+  "streak": {
+    "left": 1544,
+    "top": 8,
+    "width": 496,
+    "height": 496
+  },
+  "foot": {
+    "left": 8,
+    "top": 520,
+    "width": 496,
+    "height": 496
+  },
+  "scuff": {
+    "left": 520,
+    "top": 520,
+    "width": 496,
+    "height": 496
+  },
+  "path": {
+    "left": 1032,
+    "top": 520,
+    "width": 496,
+    "height": 496
+  },
+  "chips": {
+    "left": 1544,
+    "top": 520,
+    "width": 496,
+    "height": 496
+  },
+  "leaf": {
+    "left": 8,
+    "top": 1032,
+    "width": 496,
+    "height": 496
+  },
+  "petal": {
+    "left": 520,
+    "top": 1032,
+    "width": 496,
+    "height": 496
+  }
+}
