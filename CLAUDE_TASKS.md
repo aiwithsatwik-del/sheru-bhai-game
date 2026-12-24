@@ -39,6 +39,10 @@ Waiting for: better maps from ChatGPT (G50). Check them with Tools/check_surface
 Written, compiles, not yet seen in Unity. Walls come from mansion.json, the 19 rooms from mansion_inside and mansion_wing (SceneBuilder.Inside). Within 45 m on High and 28 m on Medium the window glass turns see-through and the rooms behind it are drawn, on Low it stays a mirror (Rooms.cs). The estate's back wall moved to z -49 and the cars stand on the villa's own places. Rooms get light_ROOM.png when the pictures arrive.
 Look at: walk through all 19 rooms and both stairs, glass changing at the border, no room missing behind a window or doorway, the pools, the front, balcony and courtyard doors, and the triangle count on the plaza (a rough sum says up to 270,000 for the rooms).
 
+### C46 | The garage, the cafe and the neighbour's house in the game | from the owner | WORKING
+Written, compiles, not yet seen in Unity. Three buildings with 11 rooms, all of them to walk into: Art/Kits/garage at (100, 0, 66), Art/Kits/cafe at (-120, 0, 66) and Art/Kits/house at (-235, 0, -20), turned to the road. SceneBuilder.Buildings() places them, Town lists them with their flat land.
+Look at: the garage shutters roll up when Sheru comes near and never close on a car, the repair bay repairs a damaged car, the glass and wooden doors, all three stairs (garage lounge, cafe roof, house), windows change from dark to see-through at the border without a flash, room light by day and at night, nothing sticks out of the hills at the house, the beach road race and the quest Golden delivery still work, and the triangle count in front of each building.
+
 ### C44 | Put the recorded voices in the game | from the owner | BLOCKED
 Needs: G47, so raw files in Incoming/Voices and settings in Audio/Settings/voices.json. Run Tools/voices.py. It writes Audio/Final and Game/Assets/Resources/Voices, where Talks.cs already looks for each line by its name. Then check in Unity that the mouth follows the sound and the text stays as long as the voice. Lines used outside conversations (title screen, quests, falling off) still need a place in the code where they are played.
 

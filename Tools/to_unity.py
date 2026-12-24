@@ -20,6 +20,12 @@ OUT = os.path.join(ROOT, "Game", "Assets", "Art")
 STATIC = {  # name: folder, and parts that must stay separate because they move
     "mansion": ("Art/Kits/mansion", ("door_front_left", "door_front_right", "door_balcony_left", "door_balcony_right", "door_court_left", "door_court_right")),
     "mansion_inside": ("Art/Kits/mansion_inside", ("room_", "golden_crown")),
+    "garage": ("Art/Kits/garage", ("door_", "shutter_", "shade_")),
+    "garage_inside": ("Art/Kits/garage", ("room_",)),
+    "cafe": ("Art/Kits/cafe", ("door_", "shade_")),
+    "cafe_inside": ("Art/Kits/cafe", ("room_",)),
+    "house": ("Art/Kits/house", ("door_", "shade_")),
+    "house_inside": ("Art/Kits/house", ("room_",)),
     "mansion_wing": ("Art/Kits/mansion_wing", ("room_",)),
     "gate_lion": ("Art/Kits/gate_lion", ("gate_leaf",)),
     "wall_piece": ("Art/Kits/wall_piece", ()),
@@ -39,7 +45,7 @@ CHARACTERS = {
 }
 
 SURFACES = ["tex_stone", "tex_marble", "tex_gold", "tex_glass", "tex_wood", "tex_black_metal", "tex_hedge",
-            "tex_trim", "tex_leaf", "tex_paving", "tex_floor", "tex_parquet", "tex_cloth", "tex_plaster", "cream_stone/tex_cream_stone", "road/tex_road", "grass/tex_grass", "sand/tex_sand"]
+            "tex_trim", "tex_leaf", "tex_paving", "tex_floor", "tex_parquet", "tex_cloth", "tex_plaster", "tex_paint", "tex_steel", "tex_rubber", "cream_stone/tex_cream_stone", "road/tex_road", "grass/tex_grass", "sand/tex_sand"]
 
 
 def mask(path, metallic, ao, roughness):
@@ -78,7 +84,7 @@ def join(objects, name):
     return o
 
 
-ONE_VERSION = {"mansion_inside", "mansion_wing"}       # the game switches whole rooms off instead
+ONE_VERSION = {"mansion_inside", "mansion_wing", "garage_inside", "cafe_inside", "house_inside"}       # the game switches whole rooms off instead
 SHARES = {"palm": (.55, .28)}      # leaves with holes in them break if they lose too many triangles
 
 

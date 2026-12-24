@@ -143,7 +143,7 @@ namespace SheruBhai.EditorTools
             {
                 name = "Android",
                 overridden = true,
-                maxTextureSize = assetPath.Contains("/sheru/") || assetPath.EndsWith("_bake.png") || assetPath.EndsWith("/light_hall.png") ? 2048 : 1024,
+                maxTextureSize = assetPath.Contains("/sheru/") || assetPath.EndsWith("_bake.png") || assetPath.EndsWith("/light_hall.png") || assetPath.EndsWith("/light_workshop.png") ? 2048 : 1024,
                 format = normal ? TextureImporterFormat.ASTC_5x5 : TextureImporterFormat.ASTC_6x6
             });
         }
