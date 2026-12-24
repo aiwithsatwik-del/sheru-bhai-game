@@ -143,9 +143,17 @@ namespace SheruBhai
                 speaks.Feel(l.mood);
                 seconds = speaks.Say(l.text, Resources.Load<AudioClip>("Voices/" + l.id));
             }
-            until = Time.time + Mathf.Max(seconds, 1 + l.text.Length * .045f) + .45f;       // always long enough to read
+            until = Time.time + Mathf.Max(seconds, 1 + Letters(l.text) * .07f) + .45f;       // always long enough to read
             if (his) game.player.Act(seconds, "talk_1", "talk_2");
             else if (With.clips != null) With.clips.Play(.25f, "talk_1", "idle", "breathing");
+        }
+
+        /// <summary>Letters without the Telugu signs attached to them, which add no width to read.</summary>
+        static int Letters(string text)
+        {
+            int count = 0;
+            foreach (char c in text) if (char.IsLetterOrDigit(c)) count++;
+            return count;
         }
 
         void Close()
