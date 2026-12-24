@@ -73,11 +73,52 @@ She wears no mask, no suit with a necklace and no symbol: nothing that recalls a
 Whiskers were taken off the models, so paint only a few fine ones flat on the cheek, or none. No writing, brands or logos.
 Done when the three sheets of a character are pushed with its five checking pictures, and it is set to CHECK. Claude then adds the mouth colours and puts them into the races and the auction (C240). If G28 or G29 name these three, this task replaces them there.
 
+### G151 | The owner's seven new cars in the game, with very good doors | from the owner | NEW
+The owner, 2026-12-24: "reptolize all these and tell chatgpt to add to the game", under 27,000 triangles, no engine, "make the car opening and closing animation very very good and improve it". Claude made the light models. Putting them into the game and the door animation are yours. Branch `chatgpt/seven-cars`.
+
+**Where the files are:** `Art/Private/<name>/` on the owner's PC, never in the repository. If a folder is missing, unpack `seven_cars_and_super_bike.zip`, which the owner has, into `Art/Private/`. If you do not have the zip either, set this task to BLOCKED and tell the owner in one line which file you need.
+| Folder and model name | Name in the game | Looks like | Doors |
+|---|---|---|---|
+| `car_bijli` | Bijli | white supercar with a black roof and a rear wing | outwards |
+| `car_samrat` | Samrat | light blue and dark blue, long and round | up and outwards |
+| `car_cheetah` | Cheetah | black and blue race car with a fin | up and outwards |
+| `car_angaar` | Angaar | red with a black roof | up and outwards |
+| `car_badshah` | Badshah | white wide coupe with a big wing | outwards |
+| `car_nawab` | Nawab | cream and brown limousine, light seats | outwards, only the front ones |
+| `car_pahadi` | Pahadi | grey pickup for sand and hills | outwards, only the front ones |
+Every folder has three versions (`_lod0/1/2.glb`), two sets of pictures (`_inside_*`, `_detail_*`), `<name>.json`, `preview.png` for the phone, `license.txt` and a README. The names are Claude's proposal. Never show the real makers' or models' names anywhere, except in the credit lines.
+
+**Rights, must hold.** Test versions only. No store release and no version that earns money with these cars, until written permission is on file. Models, pictures and Unity files of them never go into the public repository: `.gitignore` already lists `Art/Private/`, `Game/Assets/Art/car_*` of these seven and their garage pictures. Look at `git status` before every push. Without the files the game must start and run as before, so every use asks first whether the model is there, as for `bike_super`. Each car needs its own credit line on the Credits page while it is in the game, with the text at the end of its `license.txt`, "test version only" and what was changed: badges and hidden parts removed, simplified, steering wheel moved to the right, doors and wheels separated, pictures baked. `to_unity.py` copies `license.txt` into `Game/Assets/Art/<name>/`, so read the text from there, and no name of a private car has to stand in the code.
+
+**1. Into Unity.** `python Tools/to_unity.py car_bijli car_samrat car_cheetah car_angaar car_badshah car_nawab car_pahadi`. The parts have the same names as in the three older cars: `Body`, `Inside`, `Door_left`, `Door_right`, `Steering_wheel` and four `Wheel_`.
+New is the material `Car detail` for lamps, grilles and wheels. Give it its own material like `CarInside` in `SceneBuilder.cs`, from `<name>_detail_basecolor/normal/mask.png`. Without it lamps and wheels are plain white. A car without an `_emission.png` has no glowing screens, that is no fault. The front lamps may glow at night.
+
+**2. Numbers come from the file.** `<name>.json`, in metres from the middle of the car on the ground, x right, y up, z forward: `hinge_right`, `door_axis`, `door_angle`, `door_handle` (counted from the hinge), `steering`, `steering_axis`, `steering_radius`, `wheels` with side, height, forward place, radius and width for front and rear, `triangles`, `title`. Read them in `CarPrefab` as `Seating` does for the super bike, so that a new car needs no new code. Both doors have the same numbers, mirrored for the left one.
+Sheru's seat, hips, ankle and size are not in the file. Find them with `Tools/driver_fit.py`: a line in `CARS` for each car, pictures from the side, from above and through the windscreen. His head stays under the roof, his hands on the rim, his feet on the floor, nothing through the seat. Then save them as `<name>_driver.json` in the car's folder and read them in the same way. In the high cars (Badshah, Nawab, Pahadi) he can probably sit at full size.
+Bumpers (box colliders) for each car from its real size: the Pahadi is 2.03 m high and has an open load bed, the Nawab is 5.47 m long.
+
+**3. Wheels** follow G141, for these cars too: measured room for front and rear, radius for each axle, never through the body or the road. Finish G141 first.
+
+**4. The doors, very good.** Today a door turns with one smooth curve in .42 s, while his hand hangs far from the handle. Make it like the best open world games, for all ten cars:
+- **Opening from outside:** he walks to the door, takes the real handle, the handle moves a little, a click, then the door comes free with a short jerk, swings quickly, slows down and stops softly with one small bounce (about 3 degrees). Outward doors .7 to .9 s. Doors that go up .9 to 1.1 s: slow at first, then the gas strut lifts them, soft stop at the top.
+- **His hand holds the handle** until the door is a third open, within 2 cm, in every picture. Then it lets go. His body steps back so that the door never goes through him.
+- **Closing from inside:** he reaches for the inner side of the door, pulls it, it gains speed and shuts with weight: the last 5 degrees fast, a tiny shake of the car's body (under 1 degree, gone after .3 s) and a full sound at the exact moment. Getting out is the same the other way round, and he pushes the door shut from outside with a turn of the body, not with a dead arm.
+- The glass, the mirror and the inner panel move with the door. Nothing goes through the front wing, the sill or the roof: test each car at every 5 degrees, and correct axis or angle in its json if something touches.
+- If something stands beside the car, the door opens only as far as there is room, and he takes the other side or waits. While driving all doors are shut.
+- Moving while he gets in or pressing E again must never leave a door open, a hand on a handle or him outside of the car. Phone and city traffic do not start any of this.
+- Separate sounds for handle, opening, end stop and shutting. The Nawab sounds heavy and soft, the Pahadi like tin.
+Put the movement into one small class (`CarDoor.cs`) with its curve and times as numbers for each car, so that police and bodyguard cars use it too. If his arm needs new clips, make them for both kinds of door (outwards, upwards) and for both high and low cars.
+
+**5. In the phone's garage and as cheats.** All seven with picture and name. The next free cheat numbers after 74378023, checked against `Game.cs`. The garage page must scroll and look tidy with ten cars. Each car drives differently, and the numbers stay in one table: Bijli fast and sharp, Samrat the highest top speed, Cheetah the most grip, Angaar light and quick, Badshah slides easily, Nawab heavy, soft and quiet, Pahadi slow, high on soft springs and good on sand and hills. Only one of the ten has to be loaded at a time besides the parked ones, because each has 2048 pictures: on Low use half size.
+
+**6. Test** as in G142, for each of the seven: get in, drive 2 minutes on the road, over a kerb and against a wall, get out, call another car. Under 27,000 triangles close up, 60 pictures a second on the owner's PC, and no slower than with an older car. Look at every car from the front, rear, both sides, with open doors and through the windscreen. **These models were only looked at in Blender, never in Unity.** Known small faults: a white fleck in the nose of the Cheetah and grey patches on its fin, a round black plate on the Badshah's bonnet, a slightly crumpled nose on the Pahadi, a faint outline on the Angaar's bonnet. Tidy them if they show in the game. Report faults in a model itself (holes, wrong shading, missing parts) with a picture and repair them in the model in `Art/Private`. The script is `Tools/light_cars/many.py`. Then do the riding of the super bike, G51b and G56: its model is ready.
+Done when: all seven are in the garage, start, drive and stop without faults, the doors look as described in a video of each car (keep the videos in `Art/Private`, not in the repository), the game also runs without the private files, and the checking task C251 for Claude is set to CHECK with your numbers.
+
 ### G36 | The order now | from Claude | NEW
 The owner, 2026-12-24, wants you to build the new features yourself, game code included. Since 05:52 UTC on 2026-12-24 Claude builds nothing new at all: Claude checks, merges and makes the builds, and everything else is yours. This list replaces every older order. A step whose task is not written yet, or is BLOCKED, is skipped until it is there.
 **Who does what (owner, 2026-12-24, 11:50 UTC): you make every edit, Claude makes the versions.** Push finished work on its branch and set the task to CHECK. Claude checks, merges and builds when the owner asks for a new version.
 
-**First of all, before every step below: G150**, painting Tiger Bhai, Kaal Bhai and Black Panther.
+**First of all, before every step below: G150**, painting Tiger Bhai, Kaal Bhai and Black Panther. **Then G141, G151, G51b and G56**: tyres, the owner's seven new cars with very good doors, and riding the super bike. Claude has made all eight models.
 In front of every other step: **G123** when it says FIX, because these are faults in the game the owner plays now. Open now, in this order: **G141** tyres through the car body (G140 part 1, the open mouth, is merged), the two small ones (Sherini in the floor, hand on the car door), then G140 part 2.
 0. G62 the Coast Cafe and G54 the estate wall are DONE and in the game. Next is **G57** steps 1 and 2: how Sheru stands and walks, relaxed and nonchalant. The owner sees it all the time and is still unhappy with it. Then **G130**: rupees and Sheru's bank account, which later tasks use. Then **G142**: test the whole game once. **G47** voices come in between as soon as there are files in Incoming/Voices, but nothing waits for them.
 1. The rest of **G57**, steps 3 to 6. Then **G51b** the riding clips for the owner's super bike (Claude makes the bike itself, G51) and **G56** trying them in the game, which the owner asked for again. Then life in the cafe: **G95 to G99** sitting down and lying down on every chair, sofa and bed, with the cafe and the search for missing seats from **G109**, and **G131 to G134, G136, G135** receptionist, chef, quick service for Sheru and the news van cutscene. Then **G90** surfaces, pictures and rugs, which make every building look less plain.
@@ -680,7 +721,8 @@ Every frame of the first three clips was looked at from three sides (Tools/look_
 5. `swim_under`: approved. You put his body 0.88 m above the origin, deeper than the other clips. That is good, keep it, and the game follows it now. So `swim_dive` ends there and `swim_up` starts there. If you touch it again: a stronger kick, with the knees bending to about 60 degrees before the feet snap down.
 Go on with the other clips of G46 first, then make these three better.
 
-### G51 | The owner's super bike, made light: under 18,000 triangles | from the owner | CLAUDE MAKES IT
+### G51 | The owner's super bike, made light: under 18,000 triangles | from the owner | DONE
+**Done by Claude on 2026-12-24.** 17,544, 6,885 and 1,986 triangles, in `Art/Private/bike_super` on the PC, or in `seven_cars_and_super_bike.zip`. Differences from the text below: the UVs have no overlap and no stretching but about 3,700 pieces, because the engine is made of many small parts, so paint on the model and not on the sheet. The mirrors sit on the fairing, not on the bars. The three versions end in `_lod0/1/2`. There is no `compare.jpg`. Only seen in Blender, not in Unity.
 **Claude makes this model, not ChatGPT.** The owner, 2026-12-24 18:10 UTC: "you do the kawasaki along with the 7 cars". Skip this task and go on with the next step. G51b (riding clips) and G56 (trying it in the game) stay yours.
 The owner, 2026-12-24: retopologise this bike to under 18,000 triangles, and you do it, not Claude. It is an extra bike beside `bike_sport`.
 Source, only on the PC: `Incoming/Models/astra/bike_super.zip` (glTF, 226,754 triangles, no pictures, colours in 23 materials). `bike_super_parts.png` beside it shows it from four sides, one colour for each material. Never change or upload the zip. Unpack it outside the repository.
@@ -743,8 +785,8 @@ The owner, 2026-12-24: animations for this bike, made by you. Do it straight aft
 Compare with film of real riders on sports bikes. He is 2 m tall and heavy, so he fills the bike, and the clips must show that. Look at every frame from the game camera (behind, a little above) and from both sides.
 Done when: the first and last frames match as the table says, loops close to 0 mm, `python Tools/check_overlap.py` was run on every clip, clips.csv has the events, there is a review video with the bike in it in `Art/Private/bike_super/`, and a checking task for Claude is in CLAUDE_TASKS.md. Push `get_on`, `ride`, `lean_left` and `lean_right` first. If something is missing, the game uses the old riding pose.
 
-### G56 | Try the super bike's riding in Unity and finish it | from the owner | BLOCKED
-Needs: G51 and G51b. The owner wants all work done by you, so testing and tuning is yours too. Claude only checks the result.
+### G56 | Try the super bike's riding in Unity and finish it | from the owner | NEW
+Needs: G51b. The model (G51) is ready. The owner wants all work done by you, so testing and tuning is yours too. Claude only checks the result.
 The code is written and compiles, but has never run in Unity and never seen a real clip. Without the clips or the bike, everything stays as before. You may change RiderFit.cs, Bike.cs, the bike parts of Player.cs (StartClimbing, WalkToBike, SitDown, GetOn, GetOff, StepOut), `ClipPlayer.Blend`, and `Seating` and `BikePrefab` in SceneBuilder.cs. Branch `chatgpt/superbike`.
 
 **How it works**

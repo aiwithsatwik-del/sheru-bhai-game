@@ -45,6 +45,9 @@ STATIC = {  # name: folder, and parts that must stay separate because they move
     "car_black_blue": ("Art/Kits/car_black_blue", ("steer", "wheel", "door", "inside")),
     "car_roadster": ("Art/Kits/car_roadster", ("steer", "wheel", "door", "inside")),      # test version only, see its README
 }
+# The owner's seven cars and the super bike: test versions only, on the owner's PC, never in the repository
+PRIVATE_CARS = ("car_bijli", "car_samrat", "car_cheetah", "car_angaar", "car_badshah", "car_nawab", "car_pahadi")
+STATIC.update({name: ("Art/Private/" + name, ("steer", "wheel", "door", "inside")) for name in PRIVATE_CARS})
 CHARACTERS = {
     "sheru": ("Art/Rig/sheru_rigged.fbx", "Art/Models/sheru/maps",
               {"basecolor": "sheru_basecolor.png", "normal": "sheru_normal.png", "orm": "sheru_orm.png"}),
@@ -236,12 +239,15 @@ def static(name, folder, moving):
         for f in sorted(os.listdir(os.path.join(ROOT, folder))):       # baked light, one picture for each room
             if f.startswith("light_") and f.endswith(".png"):
                 shutil.copy2(os.path.join(ROOT, folder, f), os.path.join(OUT, name, f))
-    inside = os.path.join(ROOT, folder, name + "_inside_")          # seats and dashboard of a car
-    if os.path.exists(inside + "orm.png"):
+    for sheet in ("_inside_", "_detail_"):                       # seats and dashboard of a car, and its lamps, grilles and wheels
+        start = os.path.join(ROOT, folder, name + sheet)
+        if not os.path.exists(start + "orm.png"):
+            continue
         for kind in ("basecolor", "normal", "emission"):
-            shutil.copy2(f"{inside}{kind}.png", os.path.join(OUT, name, f"{name}_inside_{kind}.png"))
-        shadow, roughness, metal = np.asarray(Image.open(inside + "orm.png").convert("RGB")).transpose(2, 0, 1)
-        mask(os.path.join(OUT, name, name + "_inside_mask.png"), metal, shadow, roughness)
+            if os.path.exists(f"{start}{kind}.png"):             # only some cars have screens that glow
+                shutil.copy2(f"{start}{kind}.png", os.path.join(OUT, name, f"{name}{sheet}{kind}.png"))
+        shadow, roughness, metal = np.asarray(Image.open(start + "orm.png").convert("RGB")).transpose(2, 0, 1)
+        mask(os.path.join(OUT, name, f"{name}{sheet}mask.png"), metal, shadow, roughness)
     if name == "mansion_inside":                                 # ChatGPT's picture sheet, or the first one until it is there
         sheet = os.path.join(ROOT, "Art/Textures/mansion_inside/pictures_basecolor.png")
         first = os.path.join(ROOT, folder, "pictures_starter.png")
@@ -262,7 +268,7 @@ def character(name, fbx, maps, files):
 
 
 def private(name):
-    """The super bike's own pictures, places, credit text and picture for the phone."""
+    """Pictures of the super bike, and for it and the owner's cars the places, credit text and picture for the phone."""
     folder = os.path.join(ROOT, "Art/Private", name)
     if not os.path.isdir(os.path.join(OUT, name)):
         return
@@ -297,7 +303,7 @@ def main():
             static(n, *STATIC[n])
             if n in ("bike_sport", "car_gold_sport", "fountain"):
                 details(n)
-            if n == "bike_super":
+            if n == "bike_super" or n in PRIVATE_CARS:
                 private(n)
         else:
             character(n, *CHARACTERS[n])

@@ -424,6 +424,9 @@ Review chatgpt/coast-cafe a6816eb against Docs/Art/town/cafe/inside and garden. 
 ### C54 | The estate wall in Unity | from ChatGPT | NEW
 Merged 2026-12-24: joints checked, pictures looked at, compiles, the five new pieces exported. Not yet seen in Unity by Claude. Look at in the next build: all four corners and both gate ends, first the front right one from (62, 1.7, 70), the change of distance while walking along a wall, corner lamps at night, a car driven against each side, gate halves clear of the wall, and the triangle count (all four sides 71,478 / 33,020 / 2,718).
 
+### C251 | The owner's seven new cars in the game | from the owner | BLOCKED
+Needs: G151. The models are in `Art/Private` on the owner's PC only. Read the branch for anything private first (models, pictures, makers' names outside of the credits). Then build and look at each car: lamps and wheels have their pictures (`Car detail`), his seat, hands and head, both doors at every angle, tyres in the arches, the credit lines, the garage with ten cars. Start the game once without the private files too. Six of the seven licences allow no use that earns money, and the files look as if they were copied out of other games, so they are for test versions only.
+
 ### C212 | Check the two small game faults | from ChatGPT | NEW
 Branch chatgpt/small-faults. Talker starts idle and breathing immediately. Grip reach uses 1.65 arm lengths. Unity batch compile passed; runtime pose and door handle reach were not tested on this PC. Check Sherini floor contact and outside and inside hand travel on all three cars in game.
 
