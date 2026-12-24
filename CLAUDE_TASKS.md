@@ -1,6 +1,6 @@
 # Tasks for Claude
 
-Status: NEW, WORKING, CHECK, FIX, DONE or BLOCKED. Claude does rigging, the UV guide, final optimisation, checking, all game code and the Unity build. Claude does not paint textures, because the owner gave that to ChatGPT.
+Status: NEW, WORKING, CHECK, FIX, DONE or BLOCKED. Since 2026-12-24 Claude checks, merges and makes the builds, and ChatGPT does all building work, game code included. Claude does not paint textures, because the owner gave that to ChatGPT.
 
 ## Do these next
 

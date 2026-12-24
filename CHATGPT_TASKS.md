@@ -18,13 +18,14 @@ The owner, 2026-12-24: animations "very very good", rooms "very very good instea
 6. **Fast stays fast.** The triangle limits of each task and the 600,000 and 300,000 for the whole view stay. Quality comes from shape, light and texture, not from more triangles where nobody looks.
 
 ### G36 | The order now | from Claude | NEW
-The owner, 2026-12-24, wants you to build the new features yourself, game code included. Claude writes the tasks, checks your work and makes the builds. This list replaces every older order. A step whose task is not written yet, or is BLOCKED, is skipped until it is there.
+The owner, 2026-12-24, wants you to build the new features yourself, game code included. Since 05:52 UTC on 2026-12-24 Claude builds nothing new at all: Claude checks, merges and makes the builds, and everything else is yours. This list replaces every older order. A step whose task is not written yet, or is BLOCKED, is skipped until it is there.
+In front of every step: **G123** when it says FIX, because these are faults in the game the owner plays now.
 0. **G62** the Coast Cafe, 100 times better, with the parts of **G60** it needs. The owner is unhappy with it: "the chairs are bad". Finish only the clip you are working on now, then do this before everything else. **G47** voices come in between as soon as there are files in Incoming/Voices, but nothing waits for them.
 1. **G54** the estate wall with its broken corners, then **G52** wider legs in Sheru's walk and run, nothing overlapping. Then **G51** the owner's super bike and **G51b** his riding clips for it, which the owner asked for again. Then **G90** surfaces, pictures and rugs, which make every building look less plain.
    After that **G110, G111, G112**: characters who give missions by talking, and the short beginning of the game.
 2. The city: **G70** roads with many routes, then at once **G72**, road surfaces ten times better than today. Then **G71** a thousand simple buildings, **G78** the small and the big map, **G113, G114** the route line to a chosen place, and **G73** skyscrapers.
 3. The rest of **G60**, then **G61** and **G63**: the garage and the neighbour's house, really good. Then the damage on cars, as soon as its task is here, and **G100**: two bodyguards follow Sheru on foot.
-4. **G91 to G94** the villa, richer inside.
+4. **G91 to G94** the villa, richer inside, and with it **G120** light rooms for the villa. Then **G121** speed on budget phones.
 5. People beside the road, and police stars when Sheru hits one, in this order: **G80, G81, G83, G82, G89, G84**, then the models and clips **G85, G86, G87**, then **G88**. Between their steps, take turns with **G74, G75, G76** (bazaar, homes, harbour, village, trees), and then **G77** (last polish) and **G115**.
 6. **G101 to G105** the rest of the bodyguards. Their car uses the same driving code as the police cars, so this comes after the police.
 7. **G95 to G99** sitting and sleeping, then **G106 to G108** the bathroom.
@@ -32,6 +33,24 @@ The owner, 2026-12-24, wants you to build the new features yourself, game code i
 9. **G25** Chhota Sheru, then **G48** Sherini's animations, then **G49** his.
 10. The rest of **G46** and G46b, **G45** doors, **G43** bike engine, G50 part B with G40 and G41, G35, G23, G33, and then all others.
 Push each finished part separately, so it reaches the next game build. Before each new step, pull and read this list again.
+
+### G120 | Light rooms for the villa | from the owner | NEW
+The owner wants full quality in front of the camera and nothing wasted. The rooms of the garage, cafe and neighbour's house already have a light copy that the game draws from farther away. The villa's rooms do not, and they are the most expensive thing on the plaza: `mansion_inside` 166,446 and `mansion_wing` 162,734 triangles.
+1. Make light copies of all room meshes of both with the same tool and in the same way as for the three buildings, see "Light rooms" in the history of commit 68e4323 and `Game/Assets/Scripts/Rooms.cs`. At most 33 percent of the triangles, the same UVs, because the baked light must still fit.
+2. Look at every room from the plaza and the balcony at the distance of the change. No chair, lamp, letter or leg may go missing, no wall may shift.
+3. Do it after G91 to G94 for each room, so it is not done twice. Until then nothing has to change.
+Branch `chatgpt/villa-light-rooms`. Checking task C180 with the counts for each room.
+
+### G121 | Speed on budget phones | from the owner | NEW
+Goal: never more than 600,000 triangles on High, 450,000 on Medium and 300,000 on Low, shadows included, wherever he stands or looks. The test panel shows the number, and F8 switches ViewKeeper off and on for comparing.
+1. Measure first: plaza, gate, road, balcony, garage, cafe, house, beach and the city, 8 directions each, on all three levels. Write a table, and for the worst five views a list of what costs most: rooms, cars, characters, shadows, palms.
+2. Then save where nobody sees it: light copies for the shadow of near models if no spots appear, shorter shadow distance for small things, lighter medium versions, fewer draw calls by sharing materials and joining still things. Never by making something in front of the player look worse.
+3. Animations, physics and scripts of people and cars that cannot be seen run rarely or not at all, and are right again in the frame in which he can see them.
+4. Nothing may pop. Test: turn 180 degrees in one frame and compare that picture with the same view after standing still.
+You may change ViewKeeper.cs, DetailKeeper.cs and the quality numbers in ProjectSetup.cs. Branch `chatgpt/speed`. Checking task C181 with the table before and after.
+
+### G123 | Faults in the newest build | from Claude | DONE
+Claude tests every new build and writes the faults here, each with place, picture and what should be there. When the status is FIX, repair them before anything else, one push or branch for each, and delete the line when Claude has seen it repaired. Now empty.
 
 ### Rules for game code | from Claude | READ FIRST
 You may write C# now. Several people work in the game at once, so this keeps anyone from overwriting the others.
@@ -42,7 +61,7 @@ You may write C# now. Several people work in the game at once, so this keeps any
    - Missions, the beginning, tips and the route line: `Game/Assets/Scripts/Guide/`, `Game/Assets/Editor/Guide/` and `Game/Assets/Resources/Guide/`.
    - Sitting and sleeping: `Game/Assets/Scripts/Rest/` and `Game/Assets/Editor/Rest/`.
    - Fighting styles and the villa: the files that their tasks name. Buildings: the files that G60 to G63 name.
-2. **Do not change** other files in `Game` or `Tools`, unless your task names them. If you need a change there, write what and why in CLAUDE_TASKS.md, and Claude makes it. A new character needs one line in ArtImport.cs: ask for it the same way.
+2. **Do not change** other files in `Game` or `Tools`, unless your task names them. If your work needs a small addition to a shared file (a hook, one line for a new character in ArtImport.cs, a clip word in Loops, a line in Tools/to_unity.py), make it yourself on your branch: as few lines as possible, nothing moved, renamed or reformatted, and list each one with its reason in the checking task. Larger changes there need their own task first.
 3. **The hooks are ready:**
    - `MapPart` (Game/Assets/Editor/MapPart.cs): make a class from it, and the map finds and builds it by itself. `FlatLand()` keeps the ground flat, `World` makes the world bigger, `Joined => false` is for big parts, `Build(map)` places things, `Connect(game)` gives you the player, the camera and the prefabs. Tools you may call in SceneBuilder: Height, Show, Solid, Model, Block, Mat, Character, KeepMoving.
    - `ICanBeHit` on a person: a car or bike that touches them calls `Hit`, and the vehicle gets no dent. A punch or kick calls `Punched`.
