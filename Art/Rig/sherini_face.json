@@ -1,0 +1,109 @@
+{
+ "name": "sherini",
+ "rigged": "Art/Rig/sherini_rigged",
+ "bodies": ["Sherini", "Sherini.001"],
+ "whole": [
+  ["Sherini", "Earring_L", "Earring_R", "Lotus_clasp"],
+  ["Sherini.001", "Earring_L.001", "Earring_R.001", "Lotus_clasp.001"]
+ ],
+ "close_head_above": 1.87,
+ "axis": [0, -0.06],
+ "mouth": [
+  [-52, 1.657],
+  [-47, 1.6525],
+  [-40, 1.6497],
+  [-31, 1.6486],
+  [-23, 1.6502],
+  [-16, 1.653],
+  [-8, 1.6567],
+  [0, 1.6595],
+  [8, 1.6567],
+  [16, 1.653],
+  [24, 1.6502],
+  [32, 1.6485],
+  [41, 1.6485],
+  [48, 1.6512],
+  [53, 1.657]
+ ],
+ "chin": 1.6385,
+ "hinge": [-0.02, 1.7],
+ "jaw_degrees": 13,
+ "jaw_back": 95,
+ "throat": 0.022,
+ "size": 0.85,
+ "lip_edge": 0.006,
+ "lip_edge_medium": 0.011,
+ "lid_edge": 0.005,
+ "lid_above": 0.022,
+ "lid_smooth": 70,
+ "brow_from": 0.005,
+ "cheek": 95,
+ "face_front_of": -0.06,
+ "eyes": {
+  "right": {
+   "deep": 0.02,
+   "above": 0.013,
+   "upper": [
+    [-0.0765, 1.7645],
+    [-0.07, 1.7735],
+    [-0.06, 1.775],
+    [-0.05, 1.7735],
+    [-0.043, 1.7645],
+    [-0.0385, 1.751]
+   ],
+   "lower": [
+    [-0.0765, 1.7645],
+    [-0.07, 1.7563],
+    [-0.0626, 1.7515],
+    [-0.054, 1.7503],
+    [-0.044, 1.7535],
+    [-0.0385, 1.751]
+   ]
+  },
+  "left": {
+   "deep": 0.02,
+   "above": 0.013,
+   "upper": [
+    [0.0385, 1.751],
+    [0.043, 1.7645],
+    [0.05, 1.7735],
+    [0.06, 1.775],
+    [0.07, 1.7735],
+    [0.0765, 1.7645]
+   ],
+   "lower": [
+    [0.0385, 1.751],
+    [0.044, 1.7535],
+    [0.054, 1.7503],
+    [0.0626, 1.7515],
+    [0.07, 1.7563],
+    [0.0765, 1.7645]
+   ]
+  }
+ },
+ "teeth": {
+  "fang": 0.008,
+  "small": 0.0035
+ },
+ "patch": [703, 391, 46],
+ "calm": [
+  [700, 108, 770, 148, 130],
+  [780, 108, 850, 148, 130]
+ ],
+ "patch_margin": 4,
+ "colours": {
+  "lip": [58, 40, 40],
+  "mouth": [128, 54, 58]
+ },
+ "maps": {
+  "basecolor": "Art/Textures/sherini/sherini_basecolor.png",
+  "normal": "Art/Textures/sherini/sherini_normal.png",
+  "orm": "Art/Textures/sherini/sherini_orm.png"
+ },
+ "maps_to": "Art/Kits/sherini",
+ "image_names": {
+  "basecolor": "sherini_basecolor",
+  "normal": "sherini_normal",
+  "orm": "sherini_orm"
+ }
+}

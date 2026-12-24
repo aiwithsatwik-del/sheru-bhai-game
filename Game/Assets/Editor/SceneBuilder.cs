@@ -55,6 +55,8 @@ namespace SheruBhai.EditorTools
             var camera = CameraRig();
             var crowd = new[] { Guard(new Vector3(-7.6f, 0, 63), 0), Guard(new Vector3(7.6f, 0, 63), 0), Guard(new Vector3(-3.6f, 0, 9.4f), 0), Guard(new Vector3(3.6f, 0, 9.4f), 0) };
 
+            Sherini(new Vector3(2.9f, .45f, 4.8f), 0);         // beside the front door, out of the way in
+
             var game = new GameObject("Game").AddComponent<Game>();
             game.player = player;
             game.world = world;
@@ -692,7 +694,7 @@ namespace SheruBhai.EditorTools
         static void Dress(GameObject o, string name, System.Func<string, Material> own = null)
         {
             foreach (var r in o.GetComponentsInChildren<Renderer>(true))
-                r.sharedMaterials = r.sharedMaterials.Select(m => own != null ? own(m == null ? "m0" : Clean(m.name)) : name == "sheru" || name == "gorilla_bodyguard" ? Skin(name) : name.EndsWith("_inside") || name == "mansion_wing" || Town.Any(t => t.name == name) ? Indoors(m == null ? "plaster" : Clean(m.name)) : Building(name, m == null ? "stone" : Clean(m.name))).ToArray();
+                r.sharedMaterials = r.sharedMaterials.Select(m => own != null ? own(m == null ? "m0" : Clean(m.name)) : name == "sheru" || name == "gorilla_bodyguard" || name == "sherini" ? Skin(name) : name.EndsWith("_inside") || name == "mansion_wing" || Town.Any(t => t.name == name) ? Indoors(m == null ? "plaster" : Clean(m.name)) : Building(name, m == null ? "stone" : Clean(m.name))).ToArray();
             var levels = new List<Renderer>[3];
             foreach (var r in o.GetComponentsInChildren<Renderer>(true))
             {
@@ -1220,6 +1222,28 @@ namespace SheruBhai.EditorTools
             talker.who = at.z > 40 ? "guard_gate" : "guard_door";
             talker.face = model.GetComponent<Face>();
             return talker.clips = model.GetComponent<ClipPlayer>();
+        }
+
+        /// <summary>Sheru's wife, to talk to. She waits for her own clips (G48), because she must never move like Sheru.</summary>
+        static void Sherini(Vector3 at, float turn)
+        {
+            if (Load("sherini") == null || OwnClips("sherini") == ClipFolder)
+            {
+                Debug.Log("SHERU: Sherini is not placed yet, she has no clips of her own.");
+                return;
+            }
+            var o = new GameObject("Sherini");
+            o.transform.SetPositionAndRotation(at, Quaternion.Euler(0, turn, 0));
+            var c = o.AddComponent<CapsuleCollider>();
+            c.height = 1.8f;
+            c.radius = .35f;
+            c.center = Vector3.up * .9f;
+            var model = Character("sherini", o.transform);
+            var talker = o.AddComponent<Talker>();
+            talker.who = "sherini";
+            talker.title = "Sherini";
+            talker.face = model.GetComponent<Face>();
+            talker.clips = model.GetComponent<ClipPlayer>();
         }
 
         /// <summary>The bodyguard as an opponent. Rivals get their own bodies when their models are ready.</summary>

@@ -20,6 +20,11 @@ sheru_018,Sheru Bhai,Talking to a bodyguard,[excited] అయితే నా స
 sheru_019,Sheru Bhai,Talking to a bodyguard,[warning] షెరిని అన్నీ లెక్కపెట్టింది. ఒక్కొక్కటీ!,Sherini counted them all. Every single one!
 sheru_020,Sheru Bhai,Talking to a bodyguard,[curious] నువ్వు ఆ కళ్లజోడు ఎప్పుడైనా తీస్తావా?,Do you ever take off those glasses?
 sheru_021,Sheru Bhai,Talking to a bodyguard,[warmly] శభాష్! నేనూ అంతే.,Good man! So do I.
+sheru_022,Sheru Bhai,Talking to Sherini,"[warmly] ఒక్క రౌండ్ వేసి వచ్చేస్తా, షెరినీ.","Just one round and I will be back, Sherini."
+sheru_023,Sheru Bhai,Talking to Sherini,[nervous] కొత్తది కాదు... బాగా కడిగానంతే!,It is not new... I just washed it well!
+sheru_024,Sheru Bhai,Talking to Sherini,[innocently] అది... మేక అయ్యుంటుంది!,That... must have been the goat!
+sheru_025,Sheru Bhai,Talking to Sherini,[amused] గాలిపటం వెనకాల పరుగెడుతుంటాడు.,He must be running after his kite.
+sheru_026,Sheru Bhai,Talking to Sherini,"[confident] హెల్మెట్ ఉంది, బ్రేకులు ఉన్నాయి, నువ్వు ఉన్నావు. ఇంకేం కావాలి?","I have a helmet, I have brakes, I have you. What else do I need?"
 sherini_001,Sherini,First meeting,[confident] నేను షెరిని. ఈ ఇంటికి మహారాణిని!,I'm Sherini. The queen of this house!
 sherini_002,Sherini,Guests arrive,"[warmly] రండి రండి, లోపలికి రండి. భోజనం చేసి వెళ్లండి.","Come, come in. Eat before you go."
 sherini_003,Sherini,Sheru buys a car,"[playful] షేరూ, మళ్లీ కొత్త కారు కొన్నావా?","Sheru, did you buy a new car again?"
@@ -32,6 +37,10 @@ sherini_009,Sherini,Quest done,[happy] శభాష్! నువ్వు చ�
 sherini_010,Sherini,Quest failed,"[warmly] పర్వాలేదు, మళ్లీ ప్రయత్నించు. నేనున్నాను కదా.","It's okay, try again. I'm here, aren't I?"
 sherini_011,Sherini,Race starts,[confident] రేసులో నన్ను ఓడించడం అంత సులువు కాదు!,Beating me in a race isn't that easy!
 sherini_012,Sherini,Family scene,[softly] మన కుటుంబమే మన అసలైన బంగారం.,Our family is our real gold.
+sherini_013,Sherini,Talking to Sheru,"[warmly] షేరూ, ఎక్కడికి వెళ్తున్నావు? భోజనం చేశావా?","Sheru, where are you going? Have you eaten?"
+sherini_014,Sherini,Talking to Sheru,[teasing] నీ ఒక్క రౌండ్ సంగతి నాకు తెలుసు. త్వరగా రా!,"I know all about your ""one round"". Come back soon!"
+sherini_015,Sherini,Talking to Sheru,[amused] పొగడ్తలు చాలు. లడ్డూలు ఎవరు తిన్నారో చెప్పు!,Enough flattery. Tell me who ate the laddus!
+sherini_016,Sherini,Talking to Sheru,[sighs] హోంవర్క్ చేయమంటే మాత్రం పరుగే పరుగు!,"But tell him to do his homework, and he runs even faster!"
 chhota_sheru_001,Chhota Sheru,First meeting,"[excited] నేనే చోటా షేరు! చిన్నోడినే, కానీ చిచ్చరపిడుగుని!","I'm Chhota Sheru! I'm small, but I'm a firecracker!"
 chhota_sheru_002,Chhota Sheru,Wants a ride,"[excited] నాన్నా, నాన్నా! నన్ను కూడా బండి ఎక్కించు!","Dad, Dad! Take me on the bike too!"
 chhota_sheru_003,Chhota Sheru,Kite quest starts,[sad] అయ్యో! నా గాలిపటం ఎగిరిపోయింది...,Oh no! My kite flew away...
