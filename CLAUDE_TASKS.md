@@ -378,3 +378,6 @@ Hand-smoothed plaster with trowel edges and pores, 2 m repeat, roughness 0.54 to
 
 ### C62paint | Check tex_paint in the cafe | from ChatGPT | NEW
 Brush-painted walls and tiles, 1 m repeat, roughness 0.42 to 0.68. Check near-white tinting, seam continuity and normal orientation beside Art/Textures/review/tex_paint_sun.jpg. Five 1024 maps, no triangle change.
+
+### C62cloth | Check tex_cloth in the cafe | from ChatGPT | NEW
+Woven upholstery and cushion fabric, 0.5 m repeat, roughness 0.60 to 0.84. Check near-white tinting, seam continuity and normal orientation beside Art/Textures/review/tex_cloth_sun.jpg. Five 1024 maps, no triangle change.
