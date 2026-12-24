@@ -72,6 +72,6 @@ end = tail[np.argsort(tail[:, 1])[:3]].mean(0)
 cuts = [root] + [tail[np.abs(tail[:, 1] - y) < .06].mean(0) for y in np.linspace(root[1], end[1], 5)[1:4]] + [end]
 d["extra_bones"] = {f"Tail{i + 1}": {"parent": "Hips" if i == 0 else f"Tail{i}", "head": cuts[i].round(4).tolist(), "tail": cuts[i + 1].round(4).tolist()} for i in range(4)}
 d["attach"] = {"Earring": "Head", "Lotus_clasp": "Spine"}
-d["skirt"] = {"top": .98, "bottom": .74, "blend": .10}
+d["skirt"] = {"top": .98, "bottom": .74, "blend": .10, "floor": .35}          # what reaches lower is trousers
 json.dump(d, open(sys.argv[2], "w"), indent=1)
 print(json.dumps({k: d[k] for k in ("joints", "fingers", "extra_bones")}))

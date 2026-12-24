@@ -80,8 +80,8 @@ tex_glass needs nothing: the game uses clean glass. black_marble_gold, cream_sto
 When Claude gets a set, the game measures it and stretches weak maps up to three times. Strong maps are used as they are, so do not hold back.
 Done when: check_surface.py prints PASS for the set, and there is one render per set (sphere and wall, low sun) in Art/Textures/review. Add a checking task for Claude after part A and after part B.
 
-### G48 | Sherini: her own animations | from the owner | BLOCKED
-Needs: G24b, then Claude puts her on the skeleton (C47). When `Art/Rig/sherini_rigged.blend` is there, set this to WORKING.
+### G48 | Sherini: her own animations | from the owner | NEW
+Her skeleton is ready: `Art/Rig/sherini_rigged.blend`. Read "Sherini" in Art/Rig/README.md first. Her place in the order is in G36.
 The owner, 2026-12-24: animations for Sherini and Chhota Sheru, while the voices are being prepared. Animate her in a copy of her own rig file. Do not copy, mirror or slow down Sheru's clips. Next to him everyone must see at once that she is a different person.
 
 Who she is: queen of the house, clever, warm, and nobody argues with her. Tall and straight, long neck, chin level, shoulders down and quiet. She moves less than others and stops cleanly. Her hands do the talking: soft wrists, fingers close together. Humour sits in a raised hand and a tilted head. She is a lady with dignity and not a model on a catwalk: no swinging hips, no hand waving at the wrist while she walks.
@@ -406,7 +406,8 @@ Make: Art/Icons/icon_boost.png in the same style, for the speed boost button whi
 From G26 the game needs these clips first: bike_ride, car_drive, lion_roar, punch_1. From G27: dance_1. The names must be exactly these.
 
 ### G24 | Sherini, picture, model, UVs and textures | from Claude | CHECK
-### G24b | Sherini, shape fixes before the skeleton goes in | from Claude | CHECK
+### G24b | Sherini, shape fixes before the skeleton goes in | from Claude | DONE
+Checked by Claude on the skeleton: hands, shoulders, coat, trousers and cheek are good.
 Revised the sleeves, open coat, trousers and continuous cheek colour. Embedded closed finger roots keep the joint detector compatible. C124b covers the rig check.
 Her own animations (G48) wait for this, so it is near the top now. See G36.
 Her face, coat pattern, colours and earrings are very good. Keep them. The skeleton was tried on her with your walk and run clips. The coat follows the legs and nothing clips there. Fix these first:
