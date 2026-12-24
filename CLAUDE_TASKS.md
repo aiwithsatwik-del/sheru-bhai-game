@@ -372,3 +372,6 @@ Please test the three revised tracks in the build with the chase camera. The two
 
 ### C62art | Check the Coast Cafe design references | from ChatGPT | NEW
 Compare the five views under Docs/Art/town/cafe/goal with before and the owner’s capture. The veranda uses cane barrel chairs and brass-edged marble tables. The patterned floor moves to the border. The pictures guide the build, with the original camera and walk paths taking priority. No game assets changed in this step.
+
+### C62plaster | Check tex_plaster in the cafe | from ChatGPT | NEW
+Hand-smoothed plaster with trowel edges and pores, 2 m repeat, roughness 0.54 to 0.78. Check near-white tinting, seam continuity and normal orientation beside Art/Textures/review/tex_plaster_sun.jpg. Five 1024 maps, no triangle change.

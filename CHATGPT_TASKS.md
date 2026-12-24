@@ -626,7 +626,8 @@ In the store, 45 tyres and many boxes use the triangles: give tyres in the rack 
 5. Wear where hands, feet and wheels go. Little of it: these are proud owners, not ruins.
 6. The ground belongs to the building: a border, beds, drains, kerbs, lamps, and an edge to the grass that is not a straight cut.
 
-### G60 | Pictures and surfaces for the three buildings | from the owner | NEW
+### G60 | Pictures and surfaces for the three buildings | from the owner | WORKING
+G62 surface tex_plaster | CHECK. Hand-smoothed plaster with trowel edges and pores, 2 m repeat, roughness 0.54 to 0.78. check_surface.py PASS. Reviewed at grazing light.
 Do this first, because most of the plain look is walls without a surface.
 1. `tex_plaster` (G40), `tex_paint`, `tex_steel`, `tex_rubber` (G50 part B) and `tex_cloth` (G40), as described there. If they are done, go on.
 2. `Art/Textures/town/town_pictures_basecolor.png`, 2048, opaque, with `town_pictures.json` giving each picture's name, left, top, width and height in pixels. At least 16: three garage posters (tyre care, oil service, "Bay rules"), a tool chart, a map of the coast, a race photo of Tiger Bhai's team without faces, two café posters (chai, sweets), a "Fresh today" card, four postcards of the beach, a calendar page, and for the house four photos from the neighbours' own life without showing who they are (their boat at sunset, the house on a feast day, the garden, a beach picnic), a child's drawing, a school chart with animals.
