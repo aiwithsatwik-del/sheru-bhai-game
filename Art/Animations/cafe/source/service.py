@@ -145,8 +145,8 @@ def pose(rig,clip,f,chef):
             else:curl=1.76
         elif skid:
             target=track(f,(0,m*w,-.28,1.06),(6,m*(w+.197),-.185,1.11),
-                (12,m*(w+.046),-.153,.86),(16,m*.123,-.197,.94),
-                (20,m*.145,-.208,.806),(24,m*w,-.12,.796))
+                (12,m*(w+.046),-.153,.86),(16,m*.151,-.26,.94),
+                (20,m*.181,-.29,.836),(24,m*(w+.04),-.18,.796))
         elif serve:
             if m>0:
                 target=track(f,(0,w+.039,-.384,1.065),(11,w+.026,-.424,1.035),
@@ -159,12 +159,21 @@ def pose(rig,clip,f,chef):
                 palm=True
         elif shock:
             target=track(f,(0,m*w,-.32,1.028),(12,m*w,-.26,1.158),
-                (20,m*.268,-.185,1.38),(27,m*.173,-.045,1.532),
-                (35,m*.176,-.053,1.526),(46,m*w,-.277,1.136),
-                (54,-.16,-.302,1.093 if m>0 else 1.02),
-                (59,-.24,-.245,1.133 if m>0 else 1.047),
-                (64,.16,-.31,1.024 if m>0 else 1.091),(68,.245,-.26,1.053 if m>0 else 1.129),
-                (72,m*w,-.29,1.05))
+                (20,m*.325,-.201,1.38),(27,m*.244,-.058,1.532),
+                (35,m*.245,-.062,1.526),(40,m*.327,-.119,1.44),
+                (46,m*w,-.319,1.136))
+            # Reach across to the opposite cuff. Lift the working wrist clear
+            # of the extended forearm, then draw it back towards the elbow.
+            if f>=46 and m>0:
+                target=track(f,(46,w,-.319,1.136),
+                    (53,-.062,-.414,1.19),(58,-.12,-.376,1.226),
+                    (61,.239,-.359,1.071),(64,.215,-.449,1.04),
+                    (68,.274,-.421,1.065),(72,w,-.31,1.05))
+            elif f>=46:
+                target=track(f,(46,-w,-.319,1.136),
+                    (53,-.214,-.449,1.04),(58,-.273,-.421,1.065),
+                    (61,-.216,-.372,1.223),(64,.062,-.414,1.19),
+                    (68,.12,-.376,1.226),(72,-w,-.31,1.05))
             curl=.37+1.14*ease(f,44,52)
         elif pan:
             if m<0:
@@ -173,7 +182,9 @@ def pose(rig,clip,f,chef):
                 curl=1.8
             else: target=Vector((w,-.175+.031*cos(phi*3),.945+.05*sin(phi*2)))
         target*=scale
-        solve(b,q,side+'UpperArm',side+'LowerArm',root,target,(m*.65,.7,-.83),palm and sprint)
+        pole=Vector((m*.65,.7,-.83))
+        if shock:pole=pole.lerp(Vector((m*.97,-.31,-.6)),ease(f,40,48))
+        solve(b,q,side+'UpperArm',side+'LowerArm',root,target,pole,palm and sprint)
         fingers(b,q,side,m,palm,.19 if palm else curl)
         wrist=joint(b,q,side+'Hand',root)
         if m>0 and (serve or clip=='sprint_tray_one'):
