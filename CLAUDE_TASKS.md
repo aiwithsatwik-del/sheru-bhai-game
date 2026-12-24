@@ -44,6 +44,8 @@ Needs: G47, so raw files in Incoming/Voices and settings in Audio/Settings/voice
 
 ### C36 | Talking faces, and talking to characters | from the owner | WORKING
 Made for Sheru and the bodyguard: Tools/face, Art/Rig/*_face.json, Face.cs, Talks.cs, TalkBook.cs. Compiles. 2026-12-24: the owner wants all speech in Telugu, so the guards now talk Telugu and the mouth reads Telugu letters (Face.Spell, also English and mixed lines). Every new line of speech goes in Telugu. Left: look at it in Unity (mouth, blinks, Talk button, text box), and check the speed on a budget phone.
+### C51 | The super bike: check, pose, game | from the owner | BLOCKED
+Needs: G51. The files are on the PC in Art/Private/bike_super, not in the repository. Check the counts (close under 18,000), flipped faces, UVs and names. RiderFit has one set of places now, so give each bike its own, like Car.cabin, from bike_super.json. Add it as a second bike, test version only, with the credit line on the Credits page (the text is in its license.txt) and in CREDITS.md. Without the folder the game must work as before.
 ### C47 | Sherini on the skeleton | from Claude | BLOCKED
 Needs: G24b. Run Tools/sherini/joints.py and Tools/rig_biped.py, test with Sheru's walk, run and a fist, save Art/Rig/sherini_rigged.blend, .fbx and .glb, and add her to Art/Rig/README.md with her tail bones. ChatGPT waits for this file (G48), so do it as soon as G24b is pushed. Then tell the faces thread (C36b).
 ### C48 | Chhota Sheru on the skeleton | from Claude | BLOCKED
