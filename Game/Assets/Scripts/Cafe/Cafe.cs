@@ -11,6 +11,9 @@ namespace SheruBhai
     {
         [Serializable] public class Line { public string id,speaker,text,mood; }
         public Game game;
+        public List<CafeChair> chairs=new List<CafeChair>();
+        CafeSeating seating;
+        CafeMouth mouth;
         public Shader lit;
         public Font telugu;
         public Vector3 counter;
@@ -40,7 +43,7 @@ namespace SheruBhai
         Face current;
         Seat seated;
         CafeGrid grid;
-        Coroutine order;
+        Coroutine order,returnTrip;
         GameObject plate,tray;
         readonly List<GameObject> foodOnTray=new List<GameObject>();
         Vector3 dishPlace;
@@ -65,6 +68,8 @@ namespace SheruBhai
             foreach(var l in lines) book[l.id]=l;
             sheru=game.player.GetComponentInChildren<Face>(true) ?? game.player.model.gameObject.AddComponent<Face>();
             animator=game.player.model.GetComponent<Animator>();
+            if(animator && animator.isHuman)seating=new CafeSeating(this,animator);
+            mouth=new CafeMouth(game.player.model);
             hud=Hud.Now;
             cast=new CafeCast(lit);
             menu=new CafeMenu(this);
@@ -95,7 +100,7 @@ namespace SheruBhai
         {
             Quiet();
             Line l=book[id];current=speaker;speaking=id;
-            var clip=Resources.Load<AudioClip>("Voices/"+id) ?? Resources.Load<AudioClip>("Cafe/Voices/"+id);
+            var clip=Resources.Load<AudioClip>("Voices/"+id);
             float duration=Mathf.Clamp(.9f+l.text.Length*.053f,1.65f,5.8f);
             if(speaker)
             {
@@ -155,11 +160,18 @@ namespace SheruBhai
             if(phase=="free" || phase=="finished")
             {
                 chef.PoseAt("cook_pan",Time.time);
-                host.PoseAt("serve_one",1.53f+.06f*Mathf.Sin(Time.time*2),false);
-                if(phase=="free" && !Resting.Now.Busy && pending && !p.PhoneOut && p.Vehicle==null &&
-                   !p.Fight.Dizzy && p.Fight.Target==null && rel.z>3.28f && Mathf.Abs(rel.x)<11 && game.Quests.Now==null)
+                if(pending && Resting.Now.Busy)
                 {
-                    pending=false;news.Begin();
+                    // Clear his aisle before he rotates out of the chair.
+                    var clear=waitAt+Vector3.left*.78f+Vector3.back*.16f;
+                    host.root.position=Vector3.MoveTowards(host.root.position,clear,1.35f*Time.deltaTime);
+                    FaceTable();
+                }
+                if(returnTrip==null)host.PoseAt("serve_one",1.53f+.06f*Mathf.Sin(Time.time*2),false);
+                if(phase=="free" && !Resting.Now.Busy && pending && !p.PhoneOut && p.Vehicle==null &&
+                   !p.Fight.Dizzy && p.Fight.Target==null && Mathf.Abs(rel.x)<11 && game.Quests.Now==null)
+                {
+                    pending=false;news.Begin(rel.z<-.30f?grid:null);
                 }
             }
             if(seated!=null && (p.PhoneOut || p.Fight.Dizzy || p.Fight.Target!=null) && phase!="free") Cancel();
@@ -172,6 +184,7 @@ namespace SheruBhai
         bool seatedBusy => seated!=null && phase!="free";
         void LateUpdate()
         {
+            seating?.Pose();
             if(InFilm) news.Frame();
             else if(closeup && serviceCamera)
                 serviceCamera.transform.SetPositionAndRotation(angle.position,angle.rotation);
@@ -237,10 +250,16 @@ namespace SheruBhai
         }
         IEnumerator Welcome()
         {
+            StopReturn();
             var p=game.player.transform;
             table=Table(p);
             waitAt=table+p.right*.82f;
             waitAt.y=seated.floor;
+            if(seated.name.StartsWith("cafe_chair_"))
+            {
+                table=seated.Ground+seated.Forward*.726f;
+                table.y=seated.floor+.756f;
+            }
             yield return Go(waitAt);
             FaceTable();
             for(float t=0;t<.8f;t+=Time.deltaTime){host.PoseAt("skid_stop",t,false);yield return null;}
@@ -298,7 +317,7 @@ namespace SheruBhai
                 eat=false;
                 Resting.Now.Do("sit_nod",1.5f);
                 for(float t=0;t<2.3f;t+=Time.deltaTime){bite=t/2.3f;yield return null;}
-                bite=-1;EmptyPlate();game.player.Heal(15);
+                mouth.Clear();bite=-1;EmptyPlate();game.player.Heal(15);
                 if(basket.Count==0) break;
                 yield return new WaitForSeconds(.26f);
                 NextDish();
@@ -360,6 +379,7 @@ namespace SheruBhai
                 width=Mathf.Max(.36f,Mathf.Abs(axes.x)*.87f);depth=Mathf.Max(.25f,Mathf.Abs(axes.z)*.87f);
                 top=.028f;
             }
+            if(n>6 && seated.name.StartsWith("cafe_chair_")) tray.transform.localScale=Vector3.one*.86f;
             int cols=n<=2?n:n<=6?3:4, rows=(n+cols-1)/cols;
             int index=0;
             foreach(int item in basket)
@@ -388,6 +408,21 @@ namespace SheruBhai
             cleared.transform.localScale=plate.transform.localScale;
             Destroy(plate);plate=cleared;
         }
+        internal void Reach(bool right, Vector3 aim, float blend)
+        {
+            if(!animator || !animator.isHuman)return;
+            var upper=animator.GetBoneTransform(right?HumanBodyBones.RightUpperArm:HumanBodyBones.LeftUpperArm);
+            var lower=animator.GetBoneTransform(right?HumanBodyBones.RightLowerArm:HumanBodyBones.LeftLowerArm);
+            var hand=animator.GetBoneTransform(right?HumanBodyBones.RightHand:HumanBodyBones.LeftHand);
+            var before=upper.rotation;var elbow=lower.localRotation;
+            for(int i=0;i<5;i++)
+            {
+                lower.rotation=Quaternion.FromToRotation(hand.position-lower.position,aim-lower.position)*lower.rotation;
+                upper.rotation=Quaternion.FromToRotation(hand.position-upper.position,aim-upper.position)*upper.rotation;
+            }
+            upper.rotation=Quaternion.Slerp(before,upper.rotation,blend);
+            lower.localRotation=Quaternion.Slerp(elbow,lower.localRotation,blend);
+        }
         void Bite()
         {
             var upper=animator.GetBoneTransform(HumanBodyBones.RightUpperArm);
@@ -397,19 +432,81 @@ namespace SheruBhai
             var p=game.player.transform;
             float lift=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.22f,.48f,bite))*(1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.63f,.85f,bite)));
             float blend=Mathf.SmoothStep(0,1,bite*5)*(1-Mathf.SmoothStep(0,1,(bite-.85f)*7));
-            Vector3 mouth=head.position+p.forward*.235f+p.right*.067f+Vector3.up*.018f;
-            Vector3 aim=Vector3.Lerp(dishPlace+p.right*.116f+Vector3.up*.08f,mouth,lift);
+            // Aim the lip of the glass at the muzzle, then solve for the wrist.
+            bool drink=dish<3;
+            this.mouth.Chew(bite,drink);
+            float rim=(dish==2?.155f:dish==1?.100f:.095f)*tray.transform.localScale.y;
+            float sip=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.46f,.56f,bite))
+                *(1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.59f,.69f,bite)));
+            Vector3 mouth=head.position+p.forward*.237f+Vector3.up*.04f;
+            var tilt=Quaternion.AngleAxis(-24*sip,p.right);
+            var target=mouth+p.forward*.025f-tilt*Vector3.up*rim;
+            var centre=Vector3.Lerp(dishPlace,target,lift)+Vector3.up*(.075f*Mathf.Sin(Mathf.PI*lift));
+            if(drink && plate)
+                plate.transform.SetPositionAndRotation(centre,tilt*tray.transform.rotation);
+            var grip=drink?centre+tilt*Vector3.up*(rim*.48f):Vector3.Lerp(dishPlace+Vector3.up*.05f,mouth,lift);
+            Vector3 reach=Vector3.Lerp(p.right*.144f+Vector3.up*.075f-p.forward*.052f,
+                p.right*.157f-Vector3.up*.073f+p.forward*.012f,lift);
+            Vector3 aim=grip+reach;
             for(int i=0;i<4;i++)
             {
                 lower.rotation=Quaternion.Slerp(Quaternion.identity,Quaternion.FromToRotation(hand.position-lower.position,aim-lower.position),blend)*lower.rotation;
                 upper.rotation=Quaternion.Slerp(Quaternion.identity,Quaternion.FromToRotation(hand.position-upper.position,aim-upper.position),blend)*upper.rotation;
             }
-            if(dish<3 && plate) plate.transform.position=Vector3.Lerp(dishPlace,mouth-p.right*.068f-Vector3.up*.085f,lift);
+            var knuckle=animator.GetBoneTransform(HumanBodyBones.RightMiddleProximal);
+            if(knuckle)
+            {
+                var contact=grip+p.right*.022f+p.forward*.028f;
+                var align=Quaternion.FromToRotation(knuckle.position-hand.position,contact-hand.position);
+                hand.rotation=Quaternion.Slerp(Quaternion.identity,align,blend)*hand.rotation;
+                float curl=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.13f,.29f,bite))*
+                    (1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.76f,.91f,bite)));
+                for(int digit=0;digit<4;digit++)
+                {
+                    var joint=(HumanBodyBones)((int)HumanBodyBones.RightIndexProximal+3*digit);
+                    var baseJoint=animator.GetBoneTransform(joint);
+                    var bend=animator.GetBoneTransform(joint+1);
+                    var tip=animator.GetBoneTransform(joint+2);
+                    float gripAngle=(drink?22:30)+digit*2;
+                    if(baseJoint)baseJoint.localRotation*=Quaternion.Euler(gripAngle*.59f*curl,0,0);
+                    if(bend)bend.localRotation*=Quaternion.Euler(gripAngle*curl,0,0);
+                    if(tip)tip.localRotation*=Quaternion.Euler(12*curl,0,0);
+                }
+            }
+        }
+        internal void StopReturn()
+        {
+            if(returnTrip!=null) StopCoroutine(returnTrip);
+            returnTrip=null;
+        }
+        internal void BackToCounter()
+        {
+            if(!host.root || !isActiveAndEnabled || returnTrip!=null || pending)return;
+            returnTrip=StartCoroutine(ReturnHost());
+        }
+        IEnumerator ReturnHost()
+        {
+            // Wait for the cut camera to release before moving out of the frame.
+            yield return null;
+            if(host.root.position.z>Door.z-.3f)
+            {
+                Vector3 inside=Door-Vector3.forward*.72f;
+                while(Vector3.Distance(host.root.position,inside)>.025f)
+                {
+                    host.root.rotation=Quaternion.RotateTowards(host.root.rotation,Quaternion.Euler(0,180,0),Time.deltaTime*320);
+                    host.root.position=Vector3.MoveTowards(host.root.position,inside,Time.deltaTime*2.25f);
+                    host.PoseAt("sprint",Time.time*.5f);
+                    yield return null;
+                }
+            }
+            yield return Go(counter);
+            host.root.rotation=Quaternion.Euler(0,90,0);
+            returnTrip=null;
         }
         internal void Cancel()
         {
             if(order!=null) StopCoroutine(order);
-            order=null;Settle();Quiet();bite=-1;
+            order=null;Settle();Quiet();if(bite>=0)mouth.Clear();bite=-1;
             menu.Toggle(false);menu.Notice("");menu.Eating(false);
             closeup=false;
             if(tray) Destroy(tray);
@@ -417,7 +514,7 @@ namespace SheruBhai
             menu.Reopen(seated!=null && Resting.Now && Resting.Now.At==seated);
             if(Resting.Now) Resting.Now.OrderActive=false;
             if(chef!=null)chef.root.rotation=Quaternion.Euler(0,-90,0);
-            if(host!=null)host.root.SetPositionAndRotation(counter,Quaternion.Euler(0,90,0));
+            if(host!=null && !pending)BackToCounter();
             phase="free";
         }
         void OnApplicationPause(bool on) {if(on && InFilm) news.End();}

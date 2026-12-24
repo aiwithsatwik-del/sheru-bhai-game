@@ -16,8 +16,10 @@ namespace SheruBhai
         readonly float[] angles;
         readonly float[] stop;
         internal float gap=100;
+        readonly VanTrim trim;
         public NewsVans(CafeCast cast,Transform group,NewsScene.Plan plan)
         {
+            trim=new VanTrim(Shader.Find("Universal Render Pipeline/Lit"));
             targets=plan.vans;angles=plan.yaws;stop=plan.stop;
             var paint=Resources.Load<Texture2D>("Cafe/news_van_basecolor");
             var mask=Resources.Load<Texture2D>("Cafe/news_van_dye").GetPixels32();
@@ -38,6 +40,7 @@ namespace SheruBhai
                     parts[i,j]=v.GetChild(j);
                     parts[i,j].GetComponent<MeshRenderer>().sharedMaterial=dy;
                 }
+                trim.Attach(i,parts[i,0]);
                 shut[i]=parts[i,1].localPosition;
             }
         }
@@ -52,7 +55,8 @@ namespace SheruBhai
                 float turn=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.29f,.93f,t));
                 float yaw=Mathf.Lerp(90*s,angles[i],turn);
                 float shift=30*remaining;
-                float opening=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.21f,.86f,time-stop[i]));
+                float opening=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.43f,.98f,time-stop[i]));
+                trim.Update(i,opening,time,stop[i]);
                 float settle=Mathf.Max(0,time-stop[i]);
                 float roll=s*(4.4f*Mathf.Sin(Mathf.PI*turn)-2.8f*Mathf.Sin(17*settle)*Mathf.Exp(-4*settle));
                 var pos=targets[i]+new Vector3(-s*shift,0,.46f*Mathf.Sin(remaining*Mathf.PI));
@@ -90,6 +94,7 @@ namespace SheruBhai
         }
         public void Dispose()
         {
+            trim.Dispose();
             foreach(var mat in dyes) Object.Destroy(mat);
             foreach(var map in maps) Object.Destroy(map);
         }

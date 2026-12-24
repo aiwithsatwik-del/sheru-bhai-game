@@ -80,7 +80,7 @@ namespace SheruBhai
         static Vector3 V(BinaryReader r) => new Vector3(r.ReadSingle(),r.ReadSingle(),r.ReadSingle());
         static Pose P(BinaryReader r) => new Pose(V(r),new Quaternion(r.ReadSingle(),r.ReadSingle(),r.ReadSingle(),r.ReadSingle()));
 
-        Mesh ReadMesh(BinaryReader r,Matrix4x4[] bind=null)
+        Mesh ReadMesh(BinaryReader r,Matrix4x4[] bind=null,bool van=false)
         {
             var mesh=new Mesh();
             made.Add(mesh);
@@ -92,6 +92,9 @@ namespace SheruBhai
             for(int i=0;i<n;i++)
             {
                 vertices[i]=V(r); normals[i]=V(r); uv[i]=new Vector2(r.ReadSingle(),r.ReadSingle());
+                // Only the top strip of the van atlas carries lettering. The
+                // Blender-to-game conversion reverses its reading direction.
+                if(van && uv[i].y>.75f) uv[i].x=1f-uv[i].x;
                 if(weights!=null)
                     weights[i]=new BoneWeight {
                         boneIndex0=r.ReadByte(),weight0=r.ReadSingle(),boneIndex1=r.ReadByte(),weight1=r.ReadSingle(),
@@ -99,8 +102,23 @@ namespace SheruBhai
             }
             int[] tris=new int[r.ReadInt32()];
             for(int i=0;i<tris.Length;i++) tris[i]=r.ReadInt32();
+            // Front faces in the runtime mesh must agree with its outward normals.
+            Array.Reverse(tris);
             if(n>65534) mesh.indexFormat=UnityEngine.Rendering.IndexFormat.UInt32;
-            mesh.vertices=vertices; mesh.normals=normals; mesh.uv=uv; mesh.triangles=tris;
+            // speech.py appends the cavity after the skin, which is first after reversal.
+            int inset=0;
+            if(bind!=null)
+                while(inset<tris.Length && uv[tris[inset]].x>2f)inset+=3;
+            if(inset>0)
+                for(int j=0;j<inset;j++)uv[tris[j]].x=.5f;
+            mesh.vertices=vertices; mesh.normals=normals; mesh.uv=uv;
+            if(inset==0)mesh.triangles=tris;
+            else
+            {
+                mesh.subMeshCount=2;
+                mesh.SetTriangles(tris,inset,tris.Length-inset,0);
+                mesh.SetTriangles(tris,0,inset,1);
+            }
             if(weights!=null) { mesh.boneWeights=weights; mesh.bindposes=bind; }
             int keys=r.ReadInt32();
             for(int j=0;j<keys;j++)
@@ -126,6 +144,18 @@ namespace SheruBhai
                 mat.SetTexture("_BumpMap",Resources.Load<Texture2D>("Cafe/"+normal));
                 mat.EnableKeyword("_NORMALMAP");
                 mat.SetFloat("_BumpScale",.58f);
+            }
+            if(id=="cafe_host_tripo_albedo")
+            {
+                var woven=Resources.Load<Texture2D>("Cafe/cafe_host_tripo_woven");
+                var mask=Resources.Load<Texture2D>("Cafe/cafe_host_tripo_mask");
+                if(woven && mask)
+                {
+                    mat.SetTexture("_BaseMap",woven);
+                    mat.SetTexture("_MetallicGlossMap",mask);mat.EnableKeyword("_METALLICSPECGLOSSMAP");
+                    mat.SetTexture("_OcclusionMap",mask);mat.EnableKeyword("_OCCLUSIONMAP");
+                    mat.SetFloat("_OcclusionStrength",.68f);mat.SetFloat("_Smoothness",.33f);
+                }
             }
             materials.Add(id,mat); made.Add(mat);
             return mat;
@@ -158,6 +188,22 @@ namespace SheruBhai
             go.transform.SetParent(parent,false);
             return go.transform;
         }
+        Material mouth;
+        Material Interior()
+        {
+            if(mouth)return mouth;
+            var palette=new Texture2D(1,5,TextureFormat.RGBA32,false);
+            palette.SetPixels32(new[]{new Color32(59,26,23,255),new Color32(99,43,38,255),
+                new Color32(232,204,160,255),new Color32(30,10,15,255),new Color32(151,59,66,255)});
+            palette.filterMode=FilterMode.Point;
+            palette.wrapMode=TextureWrapMode.Clamp;
+            palette.Apply(false,true);
+            mouth=new Material(shader){name="Oral cavity"};
+            mouth.SetTexture("_BaseMap",palette);
+            mouth.SetFloat("_Smoothness",.2f);
+            mouth.SetFloat("_Cull",0);
+            made.Add(palette);made.Add(mouth);return mouth;
+        }
         public Actor Person(string id,Transform parent,int lod=0)
         {
             Load(id);
@@ -167,7 +213,8 @@ namespace SheruBhai
             var body=a.body=a.root.gameObject.AddComponent<SkinnedMeshRenderer>();
             body.sharedMesh=skin.meshes[lod]; body.bones=a.bones; body.rootBone=a.root;
             body.localBounds=new Bounds(Vector3.up*.94f,new Vector3(2.4f,2.4f,2.4f));
-            body.sharedMaterial=skin.material;
+            if(body.sharedMesh.subMeshCount==2)body.sharedMaterials=new[]{skin.material,Interior()};
+            else body.sharedMaterial=skin.material;
             a.face=a.root.gameObject.AddComponent<Face>();
             return a;
         }
@@ -178,7 +225,7 @@ namespace SheruBhai
                 using var r=Open(kit);
                 parts=new Item[r.ReadInt32()];
                 for(int i=0;i<parts.Length;i++)
-                    parts[i]=new Item{name=r.ReadString(),mesh=ReadMesh(r),pivot=V(r)};
+                    parts[i]=new Item{name=r.ReadString(),mesh=ReadMesh(r,van:kit.StartsWith("van")),pivot=V(r)};
                 models.Add(kit,parts);
             }
             var group=Node(only??kit,parent);

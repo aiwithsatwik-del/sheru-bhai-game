@@ -114,11 +114,12 @@ namespace SheruBhai
             words.style.whiteSpace=WhiteSpace.Normal;
             Movie(owner.InFilm); Caption("",""); Notice(""); Eating(false); Toggle(Open);
         }
-        public void Reopen(bool on) => Show(reopen,on);
+        internal bool rendering;
+        public void Reopen(bool on) => Show(reopen,on && !rendering);
         public void Remove() => root?.RemoveFromHierarchy();
-        public void Eating(bool on) => Show(footer,on);
-        public void Movie(bool on) { Show(top,on);Show(bottom,on);Show(skipButton,on); }
-        public void Notice(string text) { status.text=text; Show(status,text.Length>0); }
+        public void Eating(bool on) => Show(footer,on && !rendering);
+        public void Movie(bool on) { Show(top,on);Show(bottom,on);Show(skipButton,on && !rendering); }
+        public void Notice(string text) { status.text=text; Show(status,text.Length>0 && (!rendering || text.StartsWith("TIP") || text.StartsWith("COAST"))); }
         public void Caption(string speaker,string text) { who.text=speaker; words.text=text; Show(box,text.Length>0); }
         public void Toggle(bool on)
         {

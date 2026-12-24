@@ -36,6 +36,7 @@ namespace SheruBhai.EditorTools
             var cafe=new GameObject("Coast Cafe Service").AddComponent<Cafe>();
             cafe.game=game;
             cafe.lit=Shader.Find("Universal Render Pipeline/Lit");
+            CafeDress.Build(cafe);
             cafe.telugu=AssetDatabase.LoadAssetAtPath<Font>("Assets/UI/Fonts/AnekTelugu-SemiBold.ttf");
             foreach(var row in File.ReadAllLines("../Dialogue/Telugu/cafe_lines.csv"))
             {
@@ -60,6 +61,11 @@ namespace SheruBhai.EditorTools
             if(!cafe.pan || Array.Exists(cafe.trays,t=>!t) || !cafe.lit || !cafe.telugu || !cafe.food || cafe.plates.Contains(null) || cafe.icons.Contains(null) || cafe.empty.Contains(null))
                 throw new Exception("Coast Café assets incomplete");
             Debug.Log($"CAFE3 connected {cafe.lines.Count} lines, {items.Length} items, register {cafe.counter}");
+        }
+        public static void FabricTest()
+        {
+            CafeFabric.Bake();
+            RefreshTest();
         }
         static void SeatClips()
         {
