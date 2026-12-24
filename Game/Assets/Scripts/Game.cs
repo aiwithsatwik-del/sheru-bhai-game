@@ -49,7 +49,6 @@ namespace SheruBhai
             Coins = PlayerPrefs.GetInt("coins", 500);
             if (clipTable != null)
             {
-                ClipSpeeds.Read(clipTable.text);
                 Move.Read(clipTable.text);
             }
             Vehicle.SpeedCheat = 1;

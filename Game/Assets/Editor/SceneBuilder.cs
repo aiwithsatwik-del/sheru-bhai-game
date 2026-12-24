@@ -1099,19 +1099,45 @@ namespace SheruBhai.EditorTools
             o.transform.localPosition = asset != null ? Vector3.zero : Vector3.up;
             Dress(o, name);
             if (o.GetComponent<Animator>() == null) o.AddComponent<Animator>();
-            o.AddComponent<ClipPlayer>().clips = Clips();
+            var clips = o.AddComponent<ClipPlayer>();
+            clips.clips = Clips(name);
+            clips.speeds = Speeds(name);
             o.AddComponent<Face>();
             return o;
         }
 
-        static AnimationClip[] Clips()
+        const string ClipFolder = "Assets/Art/Animations";
+
+        /// <summary>
+        /// Characters who move in their own way have a folder with their own clips, and get only those.
+        /// Everyone else moves like Sheru, whose clips are in the top folder.
+        /// </summary>
+        static string OwnClips(string character)
         {
-            if (!AssetDatabase.IsValidFolder("Assets/Art/Animations")) return new AnimationClip[0];
-            return AssetDatabase.FindAssets("t:AnimationClip", new[] { "Assets/Art/Animations" }).Select(AssetDatabase.GUIDToAssetPath).Distinct()
+            var folder = $"{ClipFolder}/{ArtImport.ClipsOf(character)}";
+            return AssetDatabase.IsValidFolder(folder) && ClipsIn(folder).Length > 0 ? folder : ClipFolder;
+        }
+
+        static AnimationClip[] Clips(string character) => ClipsIn(OwnClips(character));
+
+        static ClipSpeeds Speeds(string character)
+        {
+            var table = OwnClips(character).Replace("Assets/Art", "../Art") + "/clips.csv";
+            var speeds = new ClipSpeeds();
+            if (File.Exists(table)) speeds.Read(File.ReadAllText(table));
+            else Debug.LogWarning($"SHERU: {table} is missing, so the feet of {character} may slide.");
+            return speeds;
+        }
+
+        static AnimationClip[] ClipsIn(string folder)
+        {
+            if (!AssetDatabase.IsValidFolder(folder)) return new AnimationClip[0];
+            return AssetDatabase.FindAssets("t:AnimationClip", new[] { folder }).Select(AssetDatabase.GUIDToAssetPath).Distinct()
+                .Where(path => path.LastIndexOf('/') == folder.Length)          // not the folders inside it
                 .SelectMany(AssetDatabase.LoadAllAssetsAtPath).OfType<AnimationClip>().Where(c => !c.name.StartsWith("__preview")).ToArray();
         }
 
-        static bool HasClip(string name) => Clips().Any(c => ClipPlayer.ShortName(c.name) == name);
+        static bool HasClip(string name) => Clips("sheru").Any(c => ClipPlayer.ShortName(c.name) == name);
 
         static FollowCamera CameraRig()
         {

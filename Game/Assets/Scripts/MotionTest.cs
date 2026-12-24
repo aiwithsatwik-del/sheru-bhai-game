@@ -52,7 +52,7 @@ namespace SheruBhai
             cam.fieldOfView = 22;
 
             var report = new StringBuilder();
-            report.AppendLine($"clip speeds read by the game: walk {ClipSpeeds.Walk}, run {ClipSpeeds.Run}, sprint {ClipSpeeds.Sprint}");
+            report.AppendLine($"clip speeds read by the game: walk {player.clips.speeds.walk}, run {player.clips.speeds.run}, sprint {player.clips.speeds.sprint}");
             Time.captureFramerate = Rate;
             // How far the stick is pushed. Between a walk and a full run the game mixes two clips.
             yield return Watch("walk", .413f, 1, report);

@@ -8,7 +8,33 @@ namespace SheruBhai.EditorTools
     public class ArtImport : AssetPostprocessor
     {
         const string Art = "Assets/Art/";
-        const string RigPath = Art + "sheru/sheru.fbx";
+
+        /// <summary>Models on the shared skeleton, and the folder in Animations for the clips only they use.</summary>
+        static readonly string[,] Characters =
+        {
+            { "sheru", "" }, { "gorilla_bodyguard", "gorilla" }, { "sherini", "sherini" }, { "chhota_sheru", "chhota" }
+        };
+
+        public static string ClipsOf(string character)
+        {
+            for (int i = 0; i < Characters.GetLength(0); i++) if (Characters[i, 0] == character) return Characters[i, 1] == "" ? character : Characters[i, 1];
+            return character;
+        }
+
+        static bool IsCharacter(string path)
+        {
+            for (int i = 0; i < Characters.GetLength(0); i++) if (path.StartsWith($"{Art}{Characters[i, 0]}/")) return true;
+            return false;
+        }
+
+        /// <summary>Whose folder a clip is in: "sherini" for Animations/sherini/sherini_walk.fbx, and "sheru" for the top folder.</summary>
+        static string OwnerOf(string clipPath)
+        {
+            var words = clipPath.Substring((Art + "Animations/").Length).Split('/');
+            if (words.Length < 2) return "sheru";
+            for (int i = 0; i < Characters.GetLength(0); i++) if (Characters[i, 1] == words[0]) return Characters[i, 0];
+            return words[0];
+        }
 
         void OnPreprocessModel()
         {
@@ -20,7 +46,7 @@ namespace SheruBhai.EditorTools
             m.meshCompression = ModelImporterMeshCompression.Low;
             m.isReadable = assetPath.Contains("/car_") || assetPath.Contains("/bike_");         // crashes push their metal in
             bool clip = assetPath.StartsWith(Art + "Animations/");
-            bool character = assetPath.Contains("/sheru/") || assetPath.Contains("/gorilla_bodyguard/");
+            bool character = !clip && IsCharacter(assetPath);
             if (clip || character)
             {
                 m.animationType = ModelImporterAnimationType.Human;
@@ -35,7 +61,8 @@ namespace SheruBhai.EditorTools
                     m.importBlendShapeNormals = ModelImporterNormals.None;       // cheaper, and the lips look the same
                     return;
                 }
-                var avatar = AssetDatabase.LoadAssetAtPath<Avatar>(RigPath);
+                var owner = OwnerOf(assetPath);
+                var avatar = AssetDatabase.LoadAssetAtPath<Avatar>($"{Art}{owner}/{owner}.fbx");
                 if (avatar != null)
                 {
                     m.avatarSetup = ModelImporterAvatarSetup.CopyFromOther;
@@ -59,7 +86,7 @@ namespace SheruBhai.EditorTools
             foreach (var c in clips)
             {
                 c.name = name;
-                c.loopTime = Loops(name);
+                c.loopTime = OwnerOf(assetPath) == "sheru" ? Loops(name) : LoopsForOthers(name);
                 c.lockRootRotation = c.lockRootHeightY = c.lockRootPositionXZ = true;
                 c.keepOriginalOrientation = c.keepOriginalPositionY = c.keepOriginalPositionXZ = true;
             }
@@ -71,6 +98,13 @@ namespace SheruBhai.EditorTools
             foreach (var word in new[] { "_start", "_stop", "_to_", "jump_land", "turn_", "roar", "punch", "kick", "get_", "door_", "case_", "keys_", "phone_take", "phone_put", "wave", "look_around", "dizzy", "hit_", "finisher", "throw", "dodge", "swim_dive", "swim_up", "splash_in", "climb_out", "shake_dry" })
                 if (clip.Contains(word)) return false;
             return true;
+        }
+
+        /// <summary>The others have many gestures that play once, so here the few clips that go round are named.</summary>
+        static bool LoopsForOthers(string clip)
+        {
+            foreach (var word in new[] { "_idle", "_walk", "_skip", "_run", "_sprint", "_listen" }) if (clip.EndsWith(word)) return true;
+            return clip.Contains("_talk_");
         }
 
         void OnPreprocessTexture()

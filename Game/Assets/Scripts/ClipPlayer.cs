@@ -13,6 +13,7 @@ namespace SheruBhai
     public class ClipPlayer : MonoBehaviour
     {
         public AnimationClip[] clips;
+        public ClipSpeeds speeds = new ClipSpeeds();
 
         class Track
         {
@@ -94,20 +95,20 @@ namespace SheruBhai
 
         /// <summary>
         /// Walks, runs or sprints at any pace in metres per second. Two clips are mixed in step with each other,
-        /// left foot with left foot, and one step always covers as much ground as Sheru does, so feet do not slide.
+        /// left foot with left foot, and one step always covers as much ground as the character does, so feet do not slide.
         /// </summary>
         public bool Move(float pace, float fadeTime)
         {
             if (walk == null) return false;
-            float toRun = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(Mathf.Lerp(ClipSpeeds.Walk, ClipSpeeds.Run, .3f), Mathf.Lerp(ClipSpeeds.Walk, ClipSpeeds.Run, .9f), pace));
-            float toSprint = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(Mathf.Lerp(ClipSpeeds.Run, ClipSpeeds.Sprint, .2f), Mathf.Lerp(ClipSpeeds.Run, ClipSpeeds.Sprint, .93f), pace));
+            float toRun = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(Mathf.Lerp(speeds.walk, speeds.run, .3f), Mathf.Lerp(speeds.walk, speeds.run, .9f), pace));
+            float toSprint = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(Mathf.Lerp(speeds.run, speeds.sprint, .2f), Mathf.Lerp(speeds.run, speeds.sprint, .93f), pace));
             foreach (var t in tracks.Values) t.goal = 0;
             walk.goal += 1 - toRun;
             run.goal += toRun * (1 - toSprint);
             sprint.goal += toRun * toSprint;
-            float length = (1 - toRun) * ClipSpeeds.Walk * walk.clip.length
-                + toRun * (1 - toSprint) * ClipSpeeds.Run * run.clip.length
-                + toRun * toSprint * ClipSpeeds.Sprint * sprint.clip.length;
+            float length = (1 - toRun) * speeds.walk * walk.clip.length
+                + toRun * (1 - toSprint) * speeds.run * run.clip.length
+                + toRun * toSprint * speeds.sprint * sprint.clip.length;
             if (!moving && walk.weight + run.weight + sprint.weight < .05f) stride = 0;                                 // the first step is always the same foot
             stride = Mathf.Repeat(stride + Mathf.Clamp(pace / Mathf.Max(length, .1f), .35f, 3.4f) * Time.deltaTime, 1);
             Step(walk);
@@ -181,6 +182,38 @@ namespace SheruBhai
                 sum += t.weight;
             }
             foreach (var t in tracks.Values) mixer.SetInputWeight(t.input, t.weight / Mathf.Max(sum, .0001f));
+        }
+    }
+
+    /// <summary>How fast a character's moving clips were animated, in metres per second. The scene builder reads them from clips.csv.</summary>
+    [System.Serializable]
+    public class ClipSpeeds
+    {
+        public float walk = 1.5f, run = 4.9f, sprint = 7.5f;
+
+        /// <summary>Reads lines such as "sheru_walk,...". The column that names speed is found from the first line.</summary>
+        public void Read(string csv)
+        {
+            var lines = csv.Split('\n');
+            var head = lines[0].Split(',');
+            int column = System.Array.FindIndex(head, h => h.ToLowerInvariant().Contains("speed") || h.ToLowerInvariant().Contains("m/s"));
+            if (column < 0) return;
+            float w = 0, r = 0, s = 0;
+            foreach (var line in lines)
+            {
+                var cells = line.Split(',');
+                if (cells.Length <= column || !float.TryParse(cells[column].Trim(), System.Globalization.NumberStyles.Float,
+                    System.Globalization.CultureInfo.InvariantCulture, out var value) || value <= .1f) continue;
+                var name = ClipPlayer.ShortName(cells[0].Trim().Replace(".fbx", ""));
+                if (name == "walk") w = value;
+                else if (name == "run") r = value;
+                else if (name == "sprint") s = value;
+            }
+            if (w + r + s <= 0) return;
+            // A missing clip is replaced by its neighbour, the same way as in ClipPlayer, so it needs that speed
+            walk = w > 0 ? w : r > 0 ? r : s;
+            run = r > 0 ? r : s > 0 ? s : walk;
+            sprint = s > 0 ? s : run;
         }
     }
 }

@@ -527,30 +527,4 @@ namespace SheruBhai
             if (!Swim.Ready && transform.position.y < World.SeaLevel - .9f || transform.position.y < -20) Teleport(safePlace + Vector3.up * .3f, transform.rotation);
         }
     }
-
-    /// <summary>How fast each moving clip was animated, in metres per second. These come from clips.csv.</summary>
-    public static class ClipSpeeds
-    {
-        public static float Walk = 1.22f, Run = 2.8f, Sprint = 4.3f;
-
-        /// <summary>Reads lines such as "sheru_walk,...". The column that names speed is found from the first line.</summary>
-        public static void Read(string csv)
-        {
-            var lines = csv.Split('\n');
-            if (lines.Length < 2) return;
-            var head = lines[0].Split(',');
-            int column = System.Array.FindIndex(head, h => h.ToLowerInvariant().Contains("speed") || h.ToLowerInvariant().Contains("m/s"));
-            if (column < 0) return;
-            foreach (var line in lines)
-            {
-                var cells = line.Split(',');
-                if (cells.Length <= column || !float.TryParse(cells[column].Trim(), System.Globalization.NumberStyles.Float,
-                    System.Globalization.CultureInfo.InvariantCulture, out var value) || value <= .1f) continue;
-                var name = ClipPlayer.ShortName(cells[0].Trim().Replace(".fbx", ""));
-                if (name == "walk") Walk = value;
-                else if (name == "run") Run = value;
-                else if (name == "sprint") Sprint = value;
-            }
-        }
-    }
 }
