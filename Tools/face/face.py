@@ -130,6 +130,53 @@ def finer(bm, inside, longest):
         bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3])
 
 
+def pieces(bm):
+    """The loose pieces of a mesh."""
+    seen, out = set(), []
+    for v in bm.verts:
+        if v in seen:
+            continue
+        piece, todo = [], [v]
+        seen.add(v)
+        while todo:
+            w = todo.pop()
+            piece.append(w)
+            for e in w.link_edges:
+                o = e.other_vert(w)
+                if o not in seen:
+                    seen.add(o)
+                    todo.append(o)
+        out.append(piece)
+    return out
+
+
+def swap_head(ob, close, top):
+    """Gives a lighter version the head of the close one. A coarse face cannot be cut cleanly."""
+    def head(bm):
+        return max((p for p in pieces(bm) if max(v.co.z for v in p) > top), key=len)
+    for o, keep in ((ob, False), (close, True)):
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        h = set(head(bm))
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if (v in h) != keep], context="VERTS")
+        bm.to_mesh(o.data)
+        bm.free()
+    bpy.ops.object.select_all(action="DESELECT")
+    close.select_set(True)
+    ob.select_set(True)
+    bpy.context.view_layer.objects.active = ob
+    bpy.ops.object.join()
+
+
+def level(bm, inside, times):
+    """Evens out the depth of a place. Only front to back, so the picture on the skin stays where it is."""
+    todo = [v for v in bm.verts if inside(v)]
+    for _ in range(times):
+        new = [sum(e.other_vert(v).co.y for e in v.link_edges) / len(v.link_edges) for v in todo]
+        for v, y in zip(todo, new):
+            v.co.y += (y - v.co.y) * .5
+
+
 def heal(bm, face, deep):
     """Closes a mouth that was modelled as a groove, so that every mouth can be cut the same way."""
     lo, hi = face.corner
@@ -342,7 +389,9 @@ def inside_mouth(bm, face, pairs, spot, lod):
         if i in (0, n - 1):
             rows.append([u] * 7)
             continue
-        q = lambda deep, up, aa=1.: Vector(face.place(a[i] * aa, max(r[i] - deep * s, .012 * s), z[i] + up * s * k[i]))
+        def q(deep, up, aa=1.):                        # behind the skin at its own height too, for a chin that slopes back
+            h = z[i] + up * s * k[i]
+            return Vector(face.place(a[i] * aa, max(min(r[i], float(face.radius(a[i], h))) - deep * s, .012 * s), h))
         rows.append([u, point(q(.0035, .0006), u, 1, None), point(q(.012, .012), u, .6, None),
                      point(q(.055, -.009, .7), u, .1, .45),
                      point(q(.012, -.012), w, .6, None), point(q(.0035, -.0006), w, 1, None), w])
@@ -358,7 +407,7 @@ def inside_mouth(bm, face, pairs, spot, lod):
     # teeth stand on a smooth curve behind the lips
     fit = np.polyfit(a, z, 2)
     curve = lambda t: np.polyval(fit, t)
-    rad = lambda t: np.interp(t, a, r)
+    rad = lambda t, h=0.: min(np.interp(t, a, r), float(face.radius(t, curve(t) + h)))
     width = face.corner[1] - face.corner[0]
     mid = (face.corner[0] + face.corner[1]) / 2
     lip = lambda t: pairs[int(np.abs(a - t).argmin())]
@@ -371,7 +420,7 @@ def inside_mouth(bm, face, pairs, spot, lod):
         for i in range(steps + 1):
             t = mid + reach * (i / steps * 2 - 1)
             edge = small * (1 if i % 2 else .45) * (1.15 if abs(i / steps - .5) < .2 else .9)
-            ring.append([point(Vector(face.place(t, rad(t) - deep, curve(t) + h)), lip(t)[0 if side > 0 else 1], .25, jaw)
+            ring.append([point(Vector(face.place(t, rad(t, h) - deep, curve(t) + h)), lip(t)[0 if side > 0 else 1], .25, jaw)
                          for h in (side * .008 * s if side > 0 else -.011 * s, -edge if side > 0 else edge - .003 * s)])
         for i in range(steps):
             t = mid + reach * ((i + .5) / steps * 2 - 1)
@@ -380,7 +429,8 @@ def inside_mouth(bm, face, pairs, spot, lod):
             quad([ring[i][0], ring[i][1], ring[i + 1][1], ring[i + 1][0]], c, out)
         for t in ((-1, 1) if fang else ()):
             t = mid + t * width * (.235 if side > 0 else .185)
-            c = Vector(face.place(t, rad(t) - deep + .0005 * s, curve(t) + (.008 if side > 0 else -.011) * s))
+            h = (.008 if side > 0 else -.011) * s
+            c = Vector(face.place(t, rad(t, h) - deep + .0005 * s, curve(t) + h))
             tip = Vector(face.place(t, rad(t) - deep - .001 * s, curve(t) - side * (fang * (1 if side > 0 else .8) - .003 * s)))
             m = 6 if lod == 0 else 4
             base = [point(c + Vector((np.cos(b) * .0036 * s, np.sin(b) * .0036 * s, 0)), lip(t)[0 if side > 0 else 1], .25, jaw) for b in np.arange(m) / m * 2 * np.pi]
@@ -389,7 +439,7 @@ def inside_mouth(bm, face, pairs, spot, lod):
                 q = [base[i], base[(i + 1) % m], end]
                 quad(q, [(.6, .95), (.7, .95), (.65, .58)], (q[0].co + q[1].co) / 2 - c)
     # tongue
-    front = float(np.interp(mid, a, r))
+    front = rad(mid, -.0045 * s)
     nx, ny = (6, 5) if lod == 0 else (4, 3)
     grid = []
     for j in range(ny + 1):
@@ -531,7 +581,7 @@ def shapes(ob, face, tree, follow, pairs, lod):
         up = np.array(eye["upper"])
         c, half = up[:, 0].mean(), np.ptp(up[:, 0]) / 2
         h = np.interp(p[:, 0], up[:, 0], up[:, 1])
-        v = z - h
+        v = z - h - d.get("brow_from", 0)
         k = np.exp(-((p[:, 0] - c) / (half * 1.25)) ** 2) * np.where(v < 0, 0, ease(v / (.008 * s))) * np.exp(-(np.maximum(v - .012 * s, 0) / (.012 * s)) ** 2)
         brow = np.maximum(brow, k * skin)
         inner = np.exp(-(np.abs(p[:, 0] - face.axis[0]) / (.030 * s)) ** 2) * np.exp(-((z - h.max() - .008 * s) / (.013 * s)) ** 2) * skin
@@ -541,6 +591,12 @@ def shapes(ob, face, tree, follow, pairs, lod):
     pinch = np.exp(-((p[:, 0] - face.axis[0]) / (.045 * s)) ** 2)
     out["brow_down"] = np.stack([-np.sign(p[:, 0] - face.axis[0]) * .002 * s * brow, -.0025 * s * brow, -.0055 * s * brow * (.5 + .7 * pinch)], -1)
 
+    for name in ("brow_up", "brow_down"):              # the brows slide over the forehead instead of leaving it
+        move = out[name]
+        for i in np.nonzero(brow > .01)[0]:
+            y = [tree.ray_cast(Vector((p[i, 0] + m[0], p[i, 1] - .02, z[i] + m[2])), Vector((0, 1, 0)), .06)[0] for m in (zero, move[i])]
+            if None not in y:
+                move[i, 1] += np.clip(y[1].y - y[0].y, -.008, .008)
     for name, move in out.items():
         if name != "jaw_open" and not name.startswith("b"):
             for i, (src, much, jaw) in follow.items():
@@ -585,7 +641,13 @@ def paint(face, out):
             px[..., 1] = np.where(tooth, 80, 110)
         a = np.asarray(im).copy()
         a[box[1]:box[3], box[0]:box[2]] = np.clip(px, 0, 255).astype(np.uint8)
-        dst = src if out is None else os.path.join(out, os.path.basename(f))
+        if kind == "orm":                               # eyes that shine so much that the light hides them
+            for x0, y0, x1, y1, least in d.get("calm", []):
+                spot = a[int(y0 * k):int(y1 * k), int(x0 * k):int(x1 * k), 1]
+                np.maximum(spot, least, out=spot)
+        to = out or (os.path.join(ROOT, d["maps_to"]) if "maps_to" in d else os.path.dirname(src))     # "maps_to" keeps the painter's own files as they are
+        os.makedirs(to, exist_ok=True)
+        dst = os.path.join(to, os.path.basename(f))
         Image.fromarray(a).save(dst)
         for i in bpy.data.images:                       # the .blend and .glb carry their own copy
             if i.size[0] and d["image_names"].get(kind) and d["image_names"][kind] in i.name:
@@ -613,9 +675,18 @@ def main():
     cx, cy, half = d["patch"]
     pad = half - d.get("patch_margin", 3)
     spot = (cx / 1024, 1 - cy / 1024, pad / 1024)
+    spare = []
+    if "close_head_above" in d:
+        for name in d["bodies"][1:]:
+            o = bpy.data.objects[d["bodies"][0]].copy()
+            o.data = o.data.copy()
+            bpy.context.scene.collection.objects.link(o)
+            spare.append(o)
     for lod, name in enumerate(d["bodies"]):
         ob = bpy.data.objects[name]
         print(name)
+        if lod and spare:
+            swap_head(ob, spare[lod - 1], d["close_head_above"])
         lighten(ob, face, d.get("lighten_to", [9e9] * 3)[lod])
         tree = tree_of(ob.data)
         face.surface(tree)
@@ -631,7 +702,7 @@ def main():
                 return False
             for e in d["eyes"].values():
                 up, low = np.array(e["upper"]), np.array(e["lower"])
-                if up[0, 0] - .002 < v.co.x < up[-1, 0] + .002 and np.interp(v.co.x, low[:, 0], low[:, 1]) - .006 < v.co.z < np.interp(v.co.x, up[:, 0], up[:, 1]) + .010:
+                if up[0, 0] - .002 < v.co.x < up[-1, 0] + .002 and np.interp(v.co.x, low[:, 0], low[:, 1]) - .006 < v.co.z < np.interp(v.co.x, up[:, 0], up[:, 1]) + d.get("lid_above", .010):
                     return True
             return False
 
@@ -640,8 +711,12 @@ def main():
             a, r, z = face.polar(q)
             return abs(z[0] - face.mouth(a)[0]) < .009 * face.size and face.corner[0] - 4 < a[0] < face.corner[1] + 4 and r[0] > face.radius(a, z)[0] - .006
         finer(bm, lids, d.get("lid_edge", .006) * (1 if lod == 0 else 1.7))
-        if lod == 0:
-            finer(bm, lips, d.get("lip_edge", .008))
+        if lod == 0 or "lip_edge_medium" in d:
+            finer(bm, lips, d.get("lip_edge", .008) if lod == 0 else d["lip_edge_medium"])
+        if d.get("lid_smooth"):                         # an eye that was modelled as a sharp fold becomes a round one
+            level(bm, lids, d["lid_smooth"])
+            bm.to_mesh(ob.data)
+            tree = tree_of(ob.data)
         lid_lines(bm, d, tree)
         pairs = cut(bm, face, tree, lod)
         follow = inside_mouth(bm, face, pairs, spot, lod)
