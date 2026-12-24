@@ -21,8 +21,28 @@ namespace SheruBhai
         public float DoorOpen => doorOpen;
         /// <summary>1 opens it and 0 closes it. It takes a little less than half a second.</summary>
         public void MoveDoor(float to) => doorGoal = to;
-        /// <summary>Outside is the handle, inside the part he pulls it shut with.</summary>
-        public Vector3 Handle(bool inside) => door.TransformPoint(doorHandle + new Vector3(inside ? -.09f : 0, inside ? .02f : 0, inside ? .25f : 0));
+        /// <summary>Puts it there at once, for CarStep, which moves it together with him.</summary>
+        public void SetDoor(float open)
+        {
+            if (Mathf.Approximately(open, doorOpen)) return;
+            if (doorOpen <= 0) Game.Instance.Door(.35f);
+            doorOpen = doorGoal = open;
+            door.localRotation = Quaternion.AngleAxis(doorAngle * doorOpen, doorAxis) * doorRest;
+            if (doorOpen <= 0) Game.Instance.Door(.8f);
+        }
+
+        /// <summary>
+        /// Outside is the handle, inside the part he pulls it shut with. When a door that swings up is open, the handle is too high
+        /// and too far ahead for him, so his hand slides to the lower edge. Tools/retarget_car.py has the same rule.
+        /// </summary>
+        public Vector3 Handle(bool inside)
+        {
+            var at = doorHandle;
+            if (Mathf.Abs(doorAxis.x) > .5f) at.y -= (inside ? .45f : .35f) * doorOpen;
+            if (inside) at += new Vector3(-.09f, .02f, -doorHandle.z * .6f);
+            return door.TransformPoint(at);
+        }
+
         /// <summary>Where he stands to open it.</summary>
         public Vector3 DoorStep => transform.TransformPoint(Vector3.Scale(door.localPosition + doorHandle, new Vector3(1, 0, 1)) + new Vector3(.5f, 0, -.22f));
 

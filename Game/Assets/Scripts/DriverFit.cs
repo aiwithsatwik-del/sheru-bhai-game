@@ -38,6 +38,9 @@ namespace SheruBhai
         /// <summary>His phone is open: the left hand holds it next to the steering wheel and the right hand drives.</summary>
         public bool Texting { get; set; }
 
+        /// <summary>He drives, or is just settling into the seat.</summary>
+        public bool Mounted => car != null;
+
         public void Mount(Car on)
         {
             PutBack();
