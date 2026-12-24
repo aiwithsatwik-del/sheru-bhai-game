@@ -63,6 +63,8 @@ Needs: G106. Every frame from three sides with a basin block. Hands and mane, pl
 ### C99 | The bathroom: code and test | from Claude | BLOCKED
 Needs: G107 on the branch `chatgpt/bath`, `Swimming.Soak` and `Dry`. Compile, read, merge. He keeps his suit on, the camera never goes into the shower or toilet room, he is never locked in, Bath.Private is right on every way out.
 
+### C100 | Every seat in the game works | from the owner | BLOCKED
+Needs: G109, then G99. Run Tools/check_seats.py for every kit: no `none`, `step` only for drums and mats. Compare Docs/seats.md with the pictures of every room, look for chairs without a place. Bake the rooms that moved. rest.csv of G99: every seat, 0 FAIL.
 ### C90 | Check the villa's richer rooms | from the owner | BLOCKED
 Needs: G90 first, then G91 to G94 with G127 and G120. ChatGPT builds, bakes and exports. Claude only checks and merges.
 1. G90: Tools/check_surface.py for each set, and living, bedroom, kitchen and pool with look_villa.py.
