@@ -25,7 +25,7 @@ In front of every step: **G123** when it says FIX, because these are faults in t
    After that **G110, G111, G112**: characters who give missions by talking, and the short beginning of the game.
 2. The city: **G70** roads with many routes, then at once **G72**, road surfaces ten times better than today. Then **G71** a thousand simple buildings, **G78** the small and the big map, **G113, G114** the route line to a chosen place, and **G73** skyscrapers.
 3. The rest of **G60**, then **G61** and **G63**: the garage and the neighbour's house, really good. Then **G125** the hole in the black and blue car's roof and **G124** the damage on cars, and **G100**: two bodyguards follow Sheru on foot.
-4. **G91 to G94** the villa, richer inside, and with it **G120** light rooms for the villa. Then **G121** speed on budget phones.
+4. **G91 to G94** the villa, richer inside, and with it **G127** their light and the export and **G120** light rooms for the villa. Then **G121** speed on budget phones.
 5. People beside the road, and police stars when Sheru hits one, in this order: **G80, G81, G83, G82, G89, G84**, then the models and clips **G85, G86, G87**, then **G88**. Between their steps, take turns with **G74, G75, G76** (bazaar, homes, harbour, village, trees), and then **G77** (last polish) and **G115**.
 6. **G101 to G105** the rest of the bodyguards. Their car uses the same driving code as the police cars, so this comes after the police.
 7. **G95 to G99** sitting and sleeping, then **G106 to G108** the bathroom.
