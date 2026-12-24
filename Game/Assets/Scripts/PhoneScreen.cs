@@ -276,7 +276,7 @@ namespace SheruBhai
                 Hud.Words(q.from.Substring(0, 1), "face", Hud.Box("face-box", row).Wear(Skin.Paint("#6FE8C8", "#15A583")));
                 var side = Hud.Box("row-side", row);
                 Hud.Words(q.from, "row-name", side);
-                Hud.Words(game.Quests.IsDone(q) ? q.thanks : q.message, "row-text", side);
+                Hud.Words(game.Quests.IsDone(q) ? q.thanks : q.message, "row-text spoken", side);
                 if (unread) Hud.Box("dot", row);
                 list.Add(row);
             }
@@ -291,11 +291,11 @@ namespace SheruBhai
             foreach (var q in QuestBook.All)
             {
                 if (q.from != friend || !game.Quests.IsOpen(q)) continue;
-                Hud.Words(q.message, "bubble", list).Wear(Skin.Tile);
+                Hud.Words(q.message, "bubble spoken", list).Wear(Skin.Tile);
                 if (game.Quests.IsDone(q))
                 {
-                    Hud.Words("On my way!", "bubble bubble-mine", list).Wear(Skin.Paint("#3E9BFF", "#1C74E0"));
-                    last = Hud.Words(q.thanks, "bubble", list).Wear(Skin.Tile);
+                    Hud.Words("వస్తున్నా!", "bubble bubble-mine spoken", list).Wear(Skin.Paint("#3E9BFF", "#1C74E0"));
+                    last = Hud.Words(q.thanks, "bubble spoken", list).Wear(Skin.Tile);
                 }
                 else StartButton(last = Hud.Box("", list), q, false, game.Quests.Now == q);
                 game.Quests.MarkRead(q);
@@ -378,7 +378,7 @@ namespace SheruBhai
             {
                 "Sheru Bhai\nGame code and buildings by Claude. Pictures, vehicles, textures and animations by ChatGPT.",
                 "White and gold supercar\nThis work is based on \"McLaren White with Gold (Free)\" by SparkyEdit, licensed under CC-BY-4.0.\nsketchfab.com/3d-models/mclaren-white-with-gold-free-e33808bff0f648f5b496439a7d1499f2\ncreativecommons.org/licenses/by/4.0\nChanged: hidden parts removed, simplified, resized, recoloured, wheels separated.",
-                "Font\nBarlow Condensed by The Barlow Project Authors, SIL Open Font License 1.1.",
+                "Fonts\nBarlow Condensed by The Barlow Project Authors and Anek Telugu by The Anek Project Authors, SIL Open Font License 1.1.",
                 "Icons\nSome shapes from Phosphor Icons (MIT)."
             };
             // The licence asks for this line as long as the car is in the game. The car itself is for test versions only.

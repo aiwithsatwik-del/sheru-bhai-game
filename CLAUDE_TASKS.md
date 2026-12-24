@@ -4,8 +4,20 @@ Status: NEW, WORKING, CHECK, FIX, DONE or BLOCKED. Claude does rigging, the UV g
 
 ## Do these next
 
+### C42 | Doors opened and closed by hand | from the owner | WORKING
+Written, compiles, not yet seen in Unity. House doors: the door button (F) near a handle opens or closes them, both hands on a double door, and his hand lies on a door he walks against. Car doors: he walks round to the driver's door on the right, opens it, slides in and pulls it shut, and the way back (Player.Board, Player.CarDoor, Car.MoveDoor). Needs a part named door_right in the car, with its origin on the hinge. Until then he hops in as before.
+Look at: hands on the handles from both sides, the way round the car, a car parked against a wall, and that nothing gets stuck when the stick is moved.
+
+### C40 | Look at the newest build in Unity | from Claude | NEW
+Needs: the PC with Unity. Nothing here has been seen in Unity yet. First the short test and the desktop shortcut, then this list. Fixes come back as a text diff when the PC cannot push.
+1. Telugu: the build log says "joined Telugu letters are on", and the Screens panel has its ICU data. Take a picture of a guard talking and of a quest message in the phone. Compare the letters with Docs/reference/telugu_letters.png: signs under and beside letters must be joined, with no dotted circles or empty boxes. English labels still look the same.
+2. Baked room light: Sheru/Finish compiles with _ROOM for Windows and Android, light_*.png are linear, UVLight arrives as uv1. Pictures of the hall, throne room and living room by day and at night. Write down changes to _RoomDay and _RoomLamp in World.cs.
+3. Editor/Picture.cs: tonemapping, bloom, vignette and shaded corners are on for Medium and High. Picture of the plaza and the mansion front. The floor is stone slabs, not sand.
+4. Talking: mouth, blinks, roar, and Sheru still walks afterwards. Phone and keys sit in his hand, hands on the steering wheel, the old gold car is gone.
+5. Fights: kick, block, dodge, both fight quests. Crash: slower, repair in the garage works. The first song plays from the start.
+
 ### C36 | Talking faces, and talking to characters | from the owner | WORKING
-Made for Sheru and the bodyguard: Tools/face, Art/Rig/*_face.json, Face.cs, Talks.cs, TalkBook.cs. Compiles. Left: look at it in Unity (mouth, blinks, Talk button, text box), and check the speed on a budget phone.
+Made for Sheru and the bodyguard: Tools/face, Art/Rig/*_face.json, Face.cs, Talks.cs, TalkBook.cs. Compiles. 2026-12-24: the owner wants all speech in Telugu, so the guards now talk Telugu and the mouth reads Telugu letters (Face.Spell, also English and mixed lines). Every new line of speech goes in Telugu. Left: look at it in Unity (mouth, blinks, Talk button, text box), and check the speed on a budget phone.
 ### C36b | A face for every new character | from the owner | BLOCKED
 Needs: the character on the skeleton (C16b), first Sherini after G24b. Draw the mouth line with Tools/face/unwrap.py, write Art/Rig/NAME_face.json, run Tools/face/face.py, look at every shape from the front and the side, then add a Talker and conversations.
 ### C5 | Shared skeleton, put on Sheru | from Claude | DONE
@@ -181,7 +193,8 @@ Connect the new Art/Models/mansion GLBs to the repeating UV0 sets and sample man
 Report, 2026-12-23: the knees are clean and planted feet slide less than 1 cm in Blender. FIX for the style, see G34c: the hips move too much and the feet are too close together, which was Claude's own wrong target.
 Please refresh walk, run, sprint, both starts and stops, walk_to_run and run_to_walk. See Art/Animations/review/gait_checks.txt, stride_joins.txt and 30 fps tri-view MP4s. The new Tools/check_walk.py passes all three. All six transfers match the walk/run contact poses on reimport. Use clips.csv contact frames and travel speeds 1.5, 4.9 and 7.5 m/s. Test slipping, Unity retargeting, idle blends, toe clearance, right-foot landing on deceleration and speed changes on device. Run and sprint reach about 98% extension. Walk needs about 99.1% at heel strike for 15 degrees of bend on this rig, since strict 98% would exceed the 18-degree checker limit. No locked frames.
 
-### C135a | Check 13 replacement HUD action icons | from ChatGPT | NEW
+### C135a | Check 13 replacement HUD action icons | from ChatGPT | DONE
+Claude, 2026-12-24: compared all 13 side by side at button size. Dance, dodge, kick, lean, throw and wheelie are in the game unchanged. For brake, door, gas, handbrake, jump, punch and run the game keeps the icons the owner has already seen in the GUI preview. Good work, nothing to change.
 Import Art/Icons/solid/hud_*.png as white sprites with alpha. Keep #26272C at 60% behind the controls. See Art/Concepts/ui2/actions_bright.png and actions_dark.png for 40-pixel checks on a 640 x 360 viewport. Check wheelie versus lean and jump versus dance at final scale.
 
 ### C134d | Reimport the owner’s wider walk, run, sprint and six transfers | from ChatGPT | DONE
@@ -193,3 +206,7 @@ Import updated 1024 tex_trim and tex_stone sets. Use sRGB only on base colour, n
 ### C134e | G34c follow-up to C134d, new foot sliding test | from ChatGPT | DONE
 Claude: good work. All three clips pass now, zero side sway is allowed, and in the pictures he looks heavy. Still open: the sliding feet test in the real build (MotionTest).
 Please use these nine revised FBXs. The new checker now passes run and sprint. Walk passes every row except the 2–5 cm lateral hip travel minimum, which conflicts with the owner's direct instruction to use zero side sway. Please allow zero. Keep the 4–6 degree hip twist and 2–3 degree drop targets. Check the wider hands (28/22/22 cm), matching toe angles (9/6/5 degrees), planted contacts and changes of speed on a marked floor after Unity retargeting. See gait_checks.txt and stride_joins.txt in Art/Animations/review.
+
+### C141 | Verify the closed-door bake and opening hinges in the game | from ChatGPT | WORKING
+Claude, 2026-12-24: both models and the bake are in the game (40,102 / 12,850 / 2,528 triangles). Still to look at in Unity, with C40.
+Use both rebuilt Art/Models/mansion GLBs and mansion_bake.png together. Both LODs and the Blender file pass the current UV_bake checker with 8 px gaps. Source material slots, UV0 and all 12 node transforms match the kit. Test the four door pivots, jamb shadows, contact at both ends of the columns, and the step transitions. Red AO, green wear and blue dirt are linear. Keep the new tex_trim set. Compare the low-sun column and daylight entrance reviews.

@@ -256,7 +256,7 @@ namespace SheruBhai
 
         static readonly string[] pairs = { "th", "sh", "ch", "ph", "wh", "ck", "ee", "ea", "oo", "ou", "ow", "ai", "ay", "qu" };
 
-        /// <summary>Turns English words into mouth shapes. Returns the length in seconds.</summary>
+        /// <summary>Turns Telugu or English words, also mixed in one line, into mouth shapes. Returns the length in seconds.</summary>
         public static float Spell(string line, List<Sound> into)
         {
             into.Clear();
@@ -269,6 +269,11 @@ namespace SheruBhai
                 {
                     int end = s.IndexOf(']', i);
                     if (end > 0) { i = end; continue; }
+                }
+                if (IsTelugu(c))
+                {
+                    i = Telugu(s, i, ref t, into);
+                    continue;
                 }
                 if (!char.IsLetterOrDigit(c))
                 {
@@ -291,6 +296,88 @@ namespace SheruBhai
                 into.Add(m);
             }
             return t + .15f;
+        }
+
+        // Telugu is written in syllables: a consonant carries an "a" unless a vowel sign or the joiner (virama) follows it.
+        const char Virama = '\u0C4D', Anusvara = '\u0C02';
+
+        static bool IsTelugu(char c) => c >= '\u0C00' && c <= '\u0C7F' && !char.IsDigit(c);
+        static bool IsConsonant(char c) => c >= '\u0C15' && c <= '\u0C39' || c >= '\u0C58' && c <= '\u0C5A';
+        static bool IsVowelSign(char c) => c >= '\u0C3E' && c <= '\u0C4C';
+
+        /// <summary>Speaks the letter at i with everything attached to it. Returns the place of its last character.</summary>
+        static int Telugu(string s, int i, ref float t, List<Sound> into)
+        {
+            char c = s[i];
+            char next = i + 1 < s.Length ? s[i + 1] : ' ';
+            if (IsConsonant(c))
+            {
+                var m = Consonant(c);
+                if (next == Virama)
+                {
+                    i++;
+                    if (i + 1 < s.Length && s[i + 1] == c) m.seconds *= .7f;       // a double letter is one sound, held longer
+                    Add(m, ref t, into);
+                    return i;
+                }
+                Add(m, ref t, into);
+                if (IsVowelSign(next))
+                {
+                    i++;
+                    Add(Vowel(next), ref t, into);
+                }
+                else Add(Vowel('\u0C05'), ref t, into);
+            }
+            else if (c == Anusvara)                                // "m" before lip sounds and at the end of a word, else "n"
+                Add(Consonant(next >= '\u0C2A' && next <= '\u0C2E' || !IsTelugu(next) ? '\u0C2E' : '\u0C28'), ref t, into);
+            else if (c >= '\u0C05' && c <= '\u0C14' || IsVowelSign(c)) Add(Vowel(c), ref t, into);
+            return i;
+        }
+
+        static void Add(Sound m, ref float t, List<Sound> into)
+        {
+            m.start = t;
+            t += m.seconds;
+            into.Add(m);
+        }
+
+        /// <summary>Takes a vowel letter or its sign.</summary>
+        static Sound Vowel(char c)
+        {
+            switch (c)
+            {
+                case '\u0C05': return M(.08f, .42f, .1f);                                  // a
+                case '\u0C06': case '\u0C3E': return M(.15f, .7f, .1f);                    // aa
+                case '\u0C07': case '\u0C3F': return M(.08f, .24f, .55f);                  // i
+                case '\u0C08': case '\u0C40': return M(.15f, .2f, .8f);                    // ii
+                case '\u0C09': case '\u0C41': return M(.08f, .22f, 0, .75f);               // u
+                case '\u0C0A': case '\u0C42': return M(.15f, .2f, 0, 1);                   // uu
+                case '\u0C0B': case '\u0C43': case '\u0C44': return M(.1f, .22f, 0, .5f);  // ru
+                case '\u0C0E': case '\u0C46': return M(.09f, .34f, .4f);                   // e
+                case '\u0C0F': case '\u0C47': return M(.15f, .36f, .5f);                   // ee
+                case '\u0C10': case '\u0C48': return M(.16f, .45f, .4f);                   // ai
+                case '\u0C12': case '\u0C4A': return M(.09f, .4f, 0, .6f);                 // o
+                case '\u0C13': case '\u0C4B': return M(.15f, .45f, 0, .7f);                // oo
+                case '\u0C14': case '\u0C4C': return M(.16f, .5f, 0, .6f);                 // au
+                default: return M(.08f, .3f);
+            }
+        }
+
+        static Sound Consonant(char c)
+        {
+            if (c >= '\u0C2A' && c <= '\u0C2E') return M(c == '\u0C2B' ? .07f : .075f, c == '\u0C2B' ? .08f : 0, 0, 0, c == '\u0C2B' ? .8f : 0);    // p, ph (said as f), b, bh, m
+            switch (c)
+            {
+                case '\u0C35': return M(.06f, .12f, 0, .3f, .45f);                         // v, between v and w
+                case '\u0C1A': case '\u0C1B': case '\u0C1C': case '\u0C1D': return M(.07f, .15f, .15f, .2f);      // ch, j
+                case '\u0C36': case '\u0C37': return M(.08f, .15f, 0, .5f);                // sh
+                case '\u0C38': return M(.075f, .1f, .4f);                                  // s
+                case '\u0C2F': return M(.055f, .22f, .5f);                                 // y
+                case '\u0C30': case '\u0C31': return M(.05f, .2f, .1f);                    // r
+                case '\u0C39': return M(.045f, .3f);                                       // h
+                case '\u0C15': case '\u0C16': case '\u0C17': case '\u0C18': case '\u0C19': return M(.055f, .24f, .1f);   // k, g
+                default: return M(.055f, .18f, .2f);                                       // t, d, n, l and their retroflex forms
+            }
         }
 
         static Sound M(float seconds, float jaw, float wide = 0, float round = 0, float bite = 0) => new Sound { seconds = seconds, jaw = jaw, wide = wide, round = round, bite = bite };

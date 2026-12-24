@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Reflection;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
@@ -22,6 +23,7 @@ namespace SheruBhai.EditorTools
         [MenuItem("Sheru/1  Set up project and build the map", priority = 1)]
         public static void All()
         {
+            JoinedLetters();
             CopyIcons();
             Directory.CreateDirectory(Folder);
             AssetDatabase.Refresh();
@@ -34,6 +36,20 @@ namespace SheruBhai.EditorTools
             SceneBuilder.Build();
             AssetDatabase.SaveAssets();
             Debug.Log("SHERU: project is ready");
+        }
+
+        /// <summary>Turns on Unity's Advanced Text Generator. Without it Telugu letters are not joined. Unity has no public switch for scripts, so this goes through its own setting.</summary>
+        static void JoinedLetters()
+        {
+            foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
+            {
+                var on = assembly.GetType("UnityEditor.UIElements.UIToolkitProjectSettings")?.GetProperty("enableAdvancedText", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
+                if (on == null) continue;
+                on.SetValue(null, true);
+                Debug.Log("SHERU: joined Telugu letters are " + ((bool)on.GetValue(null) ? "on" : "OFF"));
+                return;
+            }
+            Debug.LogWarning("SHERU: tick Edit > Project Settings > UI Toolkit > Enable Advanced Text Generator by hand, or Telugu letters will not join");
         }
 
         static void CopyIcons()

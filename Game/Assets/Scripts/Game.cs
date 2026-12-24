@@ -35,7 +35,7 @@ namespace SheruBhai
         float headSize = 1, slow = 1;
         bool paused, everyoneDances;
         float danceUntil, momentUntil, moment = 1;
-        AudioClip ding, thump, crash;
+        AudioClip ding, thump, crash, door;
 
         void Awake()
         {
@@ -65,6 +65,7 @@ namespace SheruBhai
             ding = Resources.Load<AudioClip>("Music/ding");
             thump = Resources.Load<AudioClip>("Music/thump");
             crash = Resources.Load<AudioClip>("Music/crash");
+            door = Resources.Load<AudioClip>("Music/door");
         }
 
         /// <summary>First choice of graphics from the phone's memory. The player can change it in Settings.</summary>
@@ -106,6 +107,7 @@ namespace SheruBhai
         }
 
         public void Thump(float loud) => Sound(thump, loud);
+        public void Door(float loud) => Sound(door, loud);
         public void Crash(float loud) => Sound(crash, loud);
 
         void Sound(AudioClip clip, float loud)

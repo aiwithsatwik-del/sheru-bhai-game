@@ -213,9 +213,24 @@ def crash():
     write("crash", (x / np.abs(x).max() * .9)[:, None])
 
 
+
+def door():
+    """A latch that clicks, and a heavy, soft thud."""
+    n = int(.4 * SR)
+    t = np.arange(n) / SR
+    x = np.zeros(n)
+    for d, f, k in ((0, 2300, .5), (.045, 1700, .35)):
+        i = int(d * SR)
+        x[i:] += np.sin(2 * np.pi * f * t[:n - i]) * fall(n - i, .006) * k + soft(rng.normal(size=n - i), 5000, "high") * fall(n - i, .004) * k
+    i = int(.06 * SR)
+    x[i:] += np.sin(2 * np.pi * 78 * t[:n - i]) * fall(n - i, .06) + soft(rng.normal(size=n - i), 700) * fall(n - i, .04) * 1.5
+    write("door", (x / np.abs(x).max() * .8)[:, None])
+
+
 king()
 beach()
 laddu()
 ding()
 thump()
 crash()
+door()

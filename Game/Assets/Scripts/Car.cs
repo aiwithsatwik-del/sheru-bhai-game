@@ -10,6 +10,32 @@ namespace SheruBhai
         public LayerMask ground = ~0;
         public Cabin cabin = new Cabin();           // where DriverFit puts the driver
 
+        // The driver's door. Without a door part of its own he hops in, as before.
+        public Transform door;
+        public Vector3 doorAxis = Vector3.up, doorHandle;               // the handle is counted from the hinge, with the door shut
+        public float doorAngle = -62;
+
+        Quaternion doorRest;
+        float doorOpen, doorGoal;
+        public bool DoorMoving => !Mathf.Approximately(doorOpen, doorGoal);
+        public float DoorOpen => doorOpen;
+        /// <summary>1 opens it and 0 closes it. It takes a little less than half a second.</summary>
+        public void MoveDoor(float to) => doorGoal = to;
+        /// <summary>Outside is the handle, inside the part he pulls it shut with.</summary>
+        public Vector3 Handle(bool inside) => door.TransformPoint(doorHandle + new Vector3(inside ? -.09f : 0, inside ? .02f : 0, inside ? .25f : 0));
+        /// <summary>Where he stands to open it.</summary>
+        public Vector3 DoorStep => transform.TransformPoint(Vector3.Scale(door.localPosition + doorHandle, new Vector3(1, 0, 1)) + new Vector3(.5f, 0, -.22f));
+
+        protected override void Update()
+        {
+            base.Update();
+            if (door == null || !DoorMoving) return;
+            if (doorOpen <= 0) Game.Instance.Door(.35f);
+            doorOpen = Mathf.MoveTowards(doorOpen, doorGoal, Time.deltaTime / .42f);
+            door.localRotation = Quaternion.AngleAxis(doorAngle * Mathf.SmoothStep(0, 1, doorOpen), doorAxis) * doorRest;
+            if (doorOpen <= 0) Game.Instance.Door(.8f);
+        }
+
         readonly float[] squash = new float[4];
         Vector3[] wheelHome;
         Transform[] wheels;
@@ -17,6 +43,7 @@ namespace SheruBhai
         protected override void Awake()
         {
             base.Awake();
+            if (door != null) doorRest = door.localRotation;
             rb.mass = 1200;
             rb.centerOfMass = new Vector3(0, .25f, .05f);
             rb.angularDamping = 1.5f;

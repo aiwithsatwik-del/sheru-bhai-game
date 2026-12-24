@@ -1,6 +1,6 @@
 # Sheru Bhai game
 
-A free-roam mobile game for India, in Telugu, for ages 13 and over.
+A free-roam mobile game for India, with English menus and Telugu dialogue, for ages 13 and over.
 
 ## Where every file goes
 

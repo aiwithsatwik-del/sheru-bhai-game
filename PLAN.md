@@ -9,7 +9,7 @@ Engine: Unity 6.7 LTS (6000.7.1f1) with Android Build Support. The owner said ye
 1. First playable: mansion, gate and beach road, with Sheru, one bike, one gold car and the first cheat codes. Test: steady 30 frames per second on a 3 GB phone.
 2. Story and life: Sherini, Chhota Sheru, bodyguards, the first 8 quests (written, being tested), fights, first rival, garage, saving, traffic.
 3. Full map: bazaar, village, hill road, stunt ground, 10 quests, the other friends and rivals.
-4. Single-player release: all English voices, music, store page.
+4. Single-player release: all Telugu voices, music, store page.
 5. Multiplayer: rooms, races, safe phrases, then typed chat with the language filter.
 6. Voice chat: friends only, with reports and parent controls.
 

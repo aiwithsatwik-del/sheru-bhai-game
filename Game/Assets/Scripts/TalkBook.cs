@@ -22,7 +22,7 @@ namespace SheruBhai
 
     /// <summary>
     /// What people say when Sheru talks to them. To add somebody: write conversations with a new "who", and put a Talker with that name on the character.
-    /// The same lines, with acting directions, are in Dialogue/English for the voice recordings.
+    /// All speech is Telugu. The same lines, with acting directions and English meanings, are in Dialogue/Telugu for the voice recordings.
     /// </summary>
     public static class TalkBook
     {
@@ -35,9 +35,9 @@ namespace SheruBhai
                 who = "guard_gate", when = g => Open(g, "welcome"),
                 lines = new[]
                 {
-                    TalkLine.Them("guard_001", "Boss! You are back! The gate missed you.", Mood.Happy),
-                    TalkLine.Sheru("sheru_013", "The gate, or you?"),
-                    TalkLine.Them("guard_002", "Okay. Me. Please roar once, so the whole coast knows.", Mood.Happy)
+                    TalkLine.Them("guard_001", "బాస్! వచ్చేశారా! మీరు లేక గేటు బోసిపోయింది.", Mood.Happy),
+                    TalkLine.Sheru("sheru_013", "బోసిపోయింది గేటా, నువ్వా?"),
+                    TalkLine.Them("guard_002", "సరే బాస్, నేనే. ఒక్కసారి గర్జించండి, మీరొచ్చారని ఊరంతా తెలియాలి!", Mood.Happy)
                 }
             },
             new Conversation
@@ -45,10 +45,10 @@ namespace SheruBhai
                 who = "guard_gate",
                 lines = new[]
                 {
-                    TalkLine.Sheru("sheru_014", "Anything strange at the gate today?"),
-                    TalkLine.Them("guard_003", "One goat, boss. He looked at me. I looked at him."),
-                    TalkLine.Sheru("sheru_015", "And who won?", Mood.Surprised),
-                    TalkLine.Them("guard_004", "The goat, boss. Very strong eyes.", Mood.Sad)
+                    TalkLine.Sheru("sheru_014", "ఈ రోజు గేటు దగ్గర ఏమైనా వింత జరిగిందా?"),
+                    TalkLine.Them("guard_003", "ఒక మేక వచ్చింది బాస్. అది నన్ను చూసింది. నేను దాన్ని చూశాను."),
+                    TalkLine.Sheru("sheru_015", "మరి ఎవరు గెలిచారు?", Mood.Surprised),
+                    TalkLine.Them("guard_004", "మేకే బాస్. దాని చూపులో ఏదో పవర్ ఉంది.", Mood.Sad)
                 }
             },
             new Conversation
@@ -56,9 +56,9 @@ namespace SheruBhai
                 who = "guard_gate",
                 lines = new[]
                 {
-                    TalkLine.Them("guard_005", "Boss, are you going out on the bike?"),
-                    TalkLine.Sheru("sheru_016", "Always. The beach road is calling.", Mood.Happy),
-                    TalkLine.Them("guard_006", "Helmet first, boss. Style after that. You taught us!", Mood.Happy)
+                    TalkLine.Them("guard_005", "బాస్, బండి మీద బయటికి వెళ్తున్నారా?"),
+                    TalkLine.Sheru("sheru_016", "ఎప్పుడూ అంతేగా! బీచ్ రోడ్డు పిలుస్తోంది.", Mood.Happy),
+                    TalkLine.Them("guard_006", "ముందు హెల్మెట్ బాస్. తర్వాతే స్టైల్. మీరు నేర్పిందే కదా!", Mood.Happy)
                 }
             },
             new Conversation
@@ -66,9 +66,9 @@ namespace SheruBhai
                 who = "guard_door", when = g => Open(g, "party"),
                 lines = new[]
                 {
-                    TalkLine.Sheru("sheru_017", "Why are you standing like a statue?"),
-                    TalkLine.Them("guard_007", "It is our job, boss. But our feet want to dance.", Mood.Sad),
-                    TalkLine.Sheru("sheru_018", "Then watch my feet and learn!", Mood.Happy)
+                    TalkLine.Sheru("sheru_017", "ఏంటి, విగ్రహాల్లా నిలబడ్డారు?"),
+                    TalkLine.Them("guard_007", "అదే కదా బాస్ మా డ్యూటీ. కానీ కాళ్లు మాత్రం డాన్స్ చేయమంటున్నాయి.", Mood.Sad),
+                    TalkLine.Sheru("sheru_018", "అయితే నా స్టెప్పులు చూసి నేర్చుకోండి!", Mood.Happy)
                 }
             },
             new Conversation
@@ -76,9 +76,9 @@ namespace SheruBhai
                 who = "guard_door",
                 lines = new[]
                 {
-                    TalkLine.Them("guard_008", "Boss, I smell laddus from the kitchen."),
-                    TalkLine.Sheru("sheru_019", "Sherini counted them. All of them."),
-                    TalkLine.Them("guard_009", "Then I did not smell anything, boss!", Mood.Surprised)
+                    TalkLine.Them("guard_008", "బాస్, వంటగదిలోంచి లడ్డూల వాసన వస్తోంది."),
+                    TalkLine.Sheru("sheru_019", "షెరిని అన్నీ లెక్కపెట్టింది. ఒక్కొక్కటీ!"),
+                    TalkLine.Them("guard_009", "అయితే నాకు ఏ వాసనా రాలేదు బాస్!", Mood.Surprised)
                 }
             },
             new Conversation
@@ -86,9 +86,9 @@ namespace SheruBhai
                 who = "guard_door",
                 lines = new[]
                 {
-                    TalkLine.Sheru("sheru_020", "Do you ever take off those sunglasses?"),
-                    TalkLine.Them("guard_010", "Never, boss. I sleep in them."),
-                    TalkLine.Sheru("sheru_021", "Good man. So do I.", Mood.Happy)
+                    TalkLine.Sheru("sheru_020", "నువ్వు ఆ కళ్లజోడు ఎప్పుడైనా తీస్తావా?"),
+                    TalkLine.Them("guard_010", "అస్సలు తీయను బాస్. పడుకునేటప్పుడు కూడా పెట్టుకునే ఉంటాను."),
+                    TalkLine.Sheru("sheru_021", "శభాష్! నేనూ అంతే.", Mood.Happy)
                 }
             }
         };

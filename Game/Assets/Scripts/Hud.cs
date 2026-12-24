@@ -32,6 +32,7 @@ namespace SheruBhai
         VisualElement speech;
         Label speechName, speechText;
         Vehicle near;
+        SwingDoor nearDoor;
         PhoneScreen phone;
         StatsPanel stats;
         Rect lastSafe;
@@ -145,7 +146,7 @@ namespace SheruBhai
             speech = Box("speech", safe);
             var speechBox = Box("speech-box", speech).Wear(Skin.Panel);
             speechName = Words("", "speech-name", speechBox);
-            speechText = Words("", "speech-text", speechBox);
+            speechText = Words("", "speech-text spoken", speechBox);
 
             toast = Box("toast", safe);
             toastText = Words("", "toast-text", Box("toast-box", toast).Wear(Skin.Panel));
@@ -310,7 +311,7 @@ namespace SheruBhai
                 wasDriving = driving;
                 first = false;
             }
-            use.EnableInClassList("hidden", player.Nearby == null);
+            use.EnableInClassList("hidden", player.Nearby == null && player.NearDoor == null);
             talk.EnableInClassList("hidden", game.Talks.Near == null && game.Talks.With == null);
             if (speechText.text != game.Talks.Line)
             {
@@ -318,10 +319,11 @@ namespace SheruBhai
                 speechText.text = game.Talks.Line;
                 speech.EnableInClassList("show", game.Talks.Line != "");
             }
-            if (player.Nearby != near)
+            if (player.Nearby != near || player.NearDoor != nearDoor)
             {
                 near = player.Nearby;
-                if (near != null) use.ShowIcon(near is Bike ? "pin_bike" : "door");
+                nearDoor = player.NearDoor;
+                if (near != null || nearDoor != null) use.ShowIcon(near is Bike ? "pin_bike" : near != null ? "door" : "house_door");
             }
             if (driving)
             {

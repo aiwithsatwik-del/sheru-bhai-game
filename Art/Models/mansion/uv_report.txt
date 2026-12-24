@@ -1,35 +1,34 @@
 mansion_lod0.glb UV_bake
-FAIL: door has no UV map called UV_bake
-mansion_lod0.glb UVMap.001
-ok   Pieces: 3540 (any)
-ok   Tiny pieces: 3139 (any)
-ok   Filled space: 67% (at least 65%)
+ok   Pieces: 3950 (any)
+ok   Tiny pieces: 3486 (any)
+ok   Filled space: 65% (at least 65%)
 ok   Overlap: 0.0% (under 0.5%)
 ok   Stretched area: 0.0% (under 5%)
 ok   Smallest gap: 8 px (at least 4 px)
 ok   Outside the square: False (False)
-     Pixels for each metre: 14, mirrored area 0%, triangles 39540
+     Copies that share a place with another part: 0
+     Pixels for each metre: 14, mirrored area 0%, triangles 40102
 PASS
 mansion_lod1.glb UV_bake
-FAIL: door has no UV map called UV_bake
-mansion_lod1.glb UVMap.001
-ok   Pieces: 1765 (any)
-ok   Tiny pieces: 1364 (any)
-ok   Filled space: 67% (at least 65%)
+ok   Pieces: 2009 (any)
+ok   Tiny pieces: 1545 (any)
+ok   Filled space: 66% (at least 65%)
 ok   Overlap: 0.0% (under 0.5%)
 ok   Stretched area: 0.0% (under 5%)
 ok   Smallest gap: 8 px (at least 4 px)
 ok   Outside the square: False (False)
-     Pixels for each metre: 14, mirrored area 0%, triangles 12608
+     Copies that share a place with another part: 0
+     Pixels for each metre: 14, mirrored area 0%, triangles 12850
 PASS
 mansion_textured.blend UV_bake
-ok   Pieces: 3540 (any)
-ok   Tiny pieces: 3139 (any)
-ok   Filled space: 67% (at least 65%)
+ok   Pieces: 3950 (any)
+ok   Tiny pieces: 3486 (any)
+ok   Filled space: 65% (at least 65%)
 ok   Overlap: 0.0% (under 0.5%)
 ok   Stretched area: 0.0% (under 5%)
 ok   Smallest gap: 8 px (at least 4 px)
 ok   Outside the square: False (False)
-     Pixels for each metre: 14, mirrored area 0%, triangles 39540
+     Copies that share a place with another part: 0
+     Pixels for each metre: 14, mirrored area 0%, triangles 40102
 PASS
 37 relative textures found, no missing links
