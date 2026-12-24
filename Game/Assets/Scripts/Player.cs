@@ -115,7 +115,7 @@ namespace SheruBhai
 
         void Update()
         {
-            if (PhoneOut && vehicle == null && (Swim.InWater || Fight.Busy || Fight.Dizzy)) PhoneDropped?.Invoke();
+            if (PhoneOut && Time.timeScale > 0 && vehicle == null && (Swim.InWater || Fight.Busy || Fight.Dizzy)) PhoneDropped?.Invoke();
             var item = InHand();
             if (hands != null) hands.Hold(item);
             clips.Phone = item == HandHold.Item.Phone;
