@@ -31,6 +31,18 @@ namespace SheruBhai
 
         public void Begin(Player owner) => player = owner;
 
+        /// <summary>Forgets the fight, because he is in the water now.</summary>
+        public void Stop()
+        {
+            Target = null;
+            move = null;
+            combo = 0;
+            Blocking = false;
+            dash = Vector3.zero;
+            Jolt = Vector2.zero;
+            dizzyUntil = stunUntil = dodgeUntil = 0;
+        }
+
         public void Tick(Vector3 wish)
         {
             float dt = Time.deltaTime;
@@ -128,7 +140,7 @@ namespace SheruBhai
 
         public void TakeHit(Fighter by, Move m, float strength)
         {
-            if (player.Vehicle != null || Dizzy || Time.time < dodgeUntil) return;
+            if (player.Vehicle != null || player.Swim.InWater || Dizzy || Time.time < dodgeUntil) return;
             var way = Flat(transform.position - by.transform.position).normalized;
             bool front = Vector3.Angle(transform.forward, -way) < 80;
             if (Blocking && front)

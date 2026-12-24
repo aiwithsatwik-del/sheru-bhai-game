@@ -59,9 +59,48 @@ namespace SheruBhai
             yield return Watch("jog", .7f, 1, report);
             yield return Watch("run", 1, 1, report);
             yield return Watch("sprint", 1, 1.53f, report);
+            if (player.Swim.Ready) yield return Water(report);
             File.WriteAllText(Path.Combine(folder, "report.txt"), report.ToString());
             Debug.Log("SHERU motion test\n" + report);
             Application.Quit();
+        }
+
+        /// <summary>The same for swimming, in the sea: pictures from the side, from behind and from the front, just above the water.</summary>
+        IEnumerator Water(StringBuilder report)
+        {
+            foreach (var (name, stick, run, down) in new[] { ("swim_idle", 0f, false, false), ("swim_slow", .5f, false, false), ("swim", 1f, false, false), ("swim_fast", 1f, true, false), ("swim_under", 1f, false, true) })
+            {
+                push = Vector2.zero;
+                player.runBoost = 1;
+                player.Teleport(new Vector3(0, World.SeaLevel - 1.5f, 150), Quaternion.identity);
+                Game.Instance.follow.Snap();
+                yield return new WaitForSeconds(1);
+                push = new Vector2(0, stick);
+                GameInput.TouchRun = run;
+                GameInput.TouchDown = down;
+                yield return new WaitForSeconds(down ? .9f : 0);
+                GameInput.TouchDown = false;
+                yield return new WaitForSeconds(2.5f);
+                var end = new WaitForEndOfFrame();
+                float from = player.transform.position.z, high = float.MinValue, low = float.MaxValue;
+                for (int view = 0; view < 3; view++)
+                    for (int i = 0; i < Pictures; i++)
+                    {
+                        var at = player.transform.position + Vector3.up * 1.35f;
+                        cam.transform.position = at + (view == 0 ? Vector3.right * 6.5f : (view == 1 ? Vector3.back : Vector3.forward) * 6) + Vector3.up * (down ? 0 : 1.3f);
+                        cam.transform.LookAt(at);
+                        yield return end;
+                        high = Mathf.Max(high, player.transform.position.y);
+                        low = Mathf.Min(low, player.transform.position.y);
+                        var picture = ScreenCapture.CaptureScreenshotAsTexture();
+                        File.WriteAllBytes(Path.Combine(folder, $"{name}_{(view == 0 ? "side" : view == 1 ? "back" : "front")}_{i:00}.jpg"), picture.EncodeToJPG(85));
+                        Destroy(picture);
+                    }
+                float pace = (player.transform.position.z - from) / (3 * Pictures) * Rate;
+                report.AppendLine(string.Format(CultureInfo.InvariantCulture, "{0}: moves {1:0.00} m/s, clip {2}, in water {3}, goes up and down {4:0.0} cm", name, pace, player.clips.Playing, player.Swim.InWater, (high - low) * 100));
+                GameInput.TouchRun = false;
+            }
+            push = Vector2.zero;
         }
 
         IEnumerator Watch(string name, float stick, float boost, StringBuilder report)

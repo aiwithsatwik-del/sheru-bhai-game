@@ -121,6 +121,30 @@ namespace SheruBhai
             return true;
         }
 
+        /// <summary>Crawl at any speed. Both clips have the same hand in the water at the same moment, so they mix like walk and run.</summary>
+        public bool Stroke(float pace, float normal, float fast, float fadeTime)
+        {
+            if (!tracks.TryGetValue("swim", out var easy)) return false;
+            if (!tracks.TryGetValue("swim_fast", out var hard)) hard = easy;
+            float power = hard == easy ? 0 : Mathf.SmoothStep(0, 1, Mathf.InverseLerp(normal * 1.05f, fast * .95f, pace));
+            if (easy.weight + hard.weight < .05f) stride = 0;
+            foreach (var t in tracks.Values) t.goal = 0;
+            easy.goal += 1 - power;
+            hard.goal += power;
+            float length = (1 - power) * normal * easy.clip.length + power * fast * hard.clip.length;         // metres for one round of both arms
+            stride = Mathf.Repeat(stride + Mathf.Clamp(pace / Mathf.Max(length, .1f), .4f, 1.8f) * Time.deltaTime, 1);
+            Step(easy);
+            if (hard != easy) Step(hard);
+            moving = true;
+            fade = Mathf.Max(.01f, fadeTime);
+            current = power < .5f ? easy : hard;
+            Playing = current == easy ? "swim" : "swim_fast";
+            return true;
+        }
+
+        /// <summary>Seconds, or 0 if there is no such clip.</summary>
+        public float Length(string clip) => tracks.TryGetValue(clip, out var t) ? t.clip.length : 0;
+
         void Step(Track t)
         {
             t.playable.SetSpeed(0);

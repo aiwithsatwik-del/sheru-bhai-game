@@ -216,6 +216,7 @@ namespace SheruBhai
             var from = player.Vehicle != null ? player.Vehicle.transform : player.transform;
             var place = from.position + from.right * 3.2f + from.forward * 1.5f;
             if (Physics.Raycast(place + Vector3.up * 6, Vector3.down, out var hit, 20, ~0, QueryTriggerInteraction.Ignore)) place = hit.point;
+            if (player.Swim.InWater) place = player.LastDry;             // not into the sea
             called.Add(Instantiate(prefab, place + Vector3.up * .4f, Quaternion.Euler(0, from.eulerAngles.y, 0)));
         }
 

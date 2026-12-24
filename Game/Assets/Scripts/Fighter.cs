@@ -101,8 +101,8 @@ namespace SheruBhai
             switch (state)
             {
                 case State.Watch:
-                    bool busy = player.Vehicle != null || player.Fight.Dizzy;
-                    if (far > 2.6f || busy) step = busy && far < 6 ? Vector3.zero : way.normalized * (far > 6 ? 3 : 1.6f);
+                    bool busy = player.Vehicle != null || player.Fight.Dizzy || player.Swim.InWater;
+                    if (far > 2.6f || busy) step = busy && (far < 6 || player.Swim.InWater) ? Vector3.zero : way.normalized * (far > 6 ? 3 : 1.6f);
                     else if (far < 1.25f) step = -way.normalized * 1.2f;
                     else step = Vector3.Cross(Vector3.up, way.normalized) * circle * .8f;
                     Walk(step);

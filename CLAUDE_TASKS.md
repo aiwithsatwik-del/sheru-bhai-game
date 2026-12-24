@@ -8,6 +8,18 @@ Status: NEW, WORKING, CHECK, FIX, DONE or BLOCKED. Claude does rigging, the UV g
 Written, compiles, not yet seen in Unity. House doors: the door button (F) near a handle opens or closes them, both hands on a double door, and his hand lies on a door he walks against. Car doors: he walks round to the driver's door on the right, opens it, slides in and pulls it shut, and the way back (Player.Board, Player.CarDoor, Car.MoveDoor). Needs a part named door_right in the car, with its origin on the hinge. Until then he hops in as before.
 Look at: hands on the handles from both sides, the way round the car, a car parked against a wall, and that nothing gets stuck when the stick is moved.
 
+### C46 | Swimming | from the owner | WORKING
+Written, compiles, not yet seen in Unity. swim_idle, swim and swim_slow (G46) are in the game folder, so it is on. The others join when they are reviewed. Until then dives and climbing out move without their own clip. Run Tools/to_unity.py and "Sheru" 1 again after new clips come in, because ArtImport.cs decides which clips loop.
+Code: Swimming.cs (floating, slow and fast swimming, diving, climbing out, wet clothes), Waters.cs (where the water is), Splash.cs, Water.shader and SeaBed.shader (clear water without a depth picture), ClipPlayer.Stroke, SceneBuilder.Pools and Swimmable. The clips keep the surface 1.50 m above his origin.
+Pools: "pools" in mansion.json and mansion_wing.json, from the thread that owns the villa. The ground under them is cut open. Without that list only the sea can be swum in.
+Buttons: in the water Jump becomes up or climb out, Punch becomes down, Run is fast swimming, Dance is floating on his back. Keys: Space, C, Shift, G. The yellow line is his breath, and nobody drowns.
+Look at in Unity, also with SheruBhai.exe -motiontest FOLDER, which now makes swim pictures too:
+1. Walk from the beach into the sea and back out: no jump in height where he starts to swim and where he stands up.
+2. Jump in from a pool's edge, dive, come up under the edge, climb out on all four sides, with the button and by pushing the stick against the edge. After climbing he must not move by even one centimetre when the clip ends.
+3. Camera: always clearly above or clearly under the water, and it never shows the empty world at a pool's wall.
+4. Water: clear close by, blue far out, foam on the beach, no hard line at z 102 between beach and sea bed, day, sunset and night. FPS on a budget phone at the beach.
+5. Guards do not follow him into the water, a cheat bike called in the sea lands on the beach, size cheats, the gold cheat, and riding right after a swim.
+
 ### C40 | Look at the newest build in Unity | from Claude | NEW
 Needs: the PC with Unity. Nothing here has been seen in Unity yet. Build from the newest main, not from an older commit. First C50 (shader errors and pink surfaces, because everything is drawn with the new Finish.shader), then the short test and the desktop shortcut, then this list, then C42, C43 and C142. If Finish.shader fails, copy the exact error text and build from 30de02b until it is fixed. Fixes come back as a text diff when the PC cannot push.
 1. Telugu: the build log says "joined Telugu letters are on", and the Screens panel has its ICU data. Take a picture of a guard talking and of a quest message in the phone. Compare the letters with Docs/reference/telugu_letters.png: signs under and beside letters must be joined, with no dotted circles or empty boxes. English labels still look the same.
@@ -239,3 +251,12 @@ Move the controller at 1.6 m/s in the named direction for the four looping boxin
 Claude, 2026-12-24: not in the game yet. The phone stops the game's clock, so its clips need a player that runs on real time, plus the prop track. Until then HandHold does the pose.
 Check seven 30 Hz FBXs and the matching prop movement in Art/Animations/hand_props.csv. Each row gives visibility and a Unity character-local position in metres plus rotation (qx, qy, qz, qw). Use the clip pose and prop track during these interactions. HandHold's fixed wrist and head override would cancel the reach, spin, call or lift. Keep its normal overlay during free movement.
 Verify idle → phone_take_out → phone_use → phone_put_away → idle. Tap frames are 24, 47 and 90. Crossfade from reading to the separate phone_call loop at his ear and back. Keys rotate once on frames 14–26 and end in the held pose. For the case use a 0.09 m width instead of 0.11 m to clear the boot at a 0.40 m offset. Height 0.31 m, depth 0.44 m, floor grip 0.355 m. Check pickup, carry and set-down on level ground. See Art/Animations/review/holds.txt and the three-angle videos. G44 Talking poses is a separate open task.
+
+### C150a1 | Review tex_paving in the build | from ChatGPT | NEW
+Use the updated tex_paving set. Tools/check_surface.py passed. Compare with Art/Textures/review/tex_paving_sun.jpg under a moving low sun. Check seams and highlights near the camera and at phone distance. Use a 3.6 × 4.8 m repeat in the plaza. The slabs are 1.2 × 0.8 m with staggered joints.
+
+### C150a2 | Review tex_stone in the build | from ChatGPT | NEW
+Use the updated tex_stone set. Tools/check_surface.py passed. Compare with Art/Textures/review/tex_stone_sun.jpg under a moving low sun. Check seams and highlights near the camera and at phone distance. Check the block edges at the 3 m repeat.
+
+### C150a3 | Review tex_trim in the build | from ChatGPT | NEW
+Use the updated tex_trim set. Tools/check_surface.py passed. Compare with Art/Textures/review/tex_trim_sun.jpg under a moving low sun. Check seams and highlights near the camera and at phone distance. Check the 2 m repeat on the round columns. Original cream colour retained.
