@@ -142,23 +142,25 @@ def smooth(W, e, n, mask=None):
     return W
 
 
-def hair_vertices(ob, d, root):
+def hair_vertices(ob, d, root, what="hair"):
+    """Points of the materials named by colour in the id map: {"id_map": FILE, "color": "#..." or a list, "above": height}."""
     import bpy
-    h = d.get("hair")
-    if not h:
+    h = d.get(what)
+    if not h or "color" not in h:
         return np.zeros(len(ob.data.vertices), bool)
     im = bpy.data.images.load(os.path.join(root, h["id_map"])); w, hh = im.size
     px = np.empty(w * hh * 4, np.float32); im.pixels.foreach_get(px); px = px.reshape(hh, w, 4)[..., :3]
-    c = np.array([int(h["color"][i:i + 2], 16) / 255 for i in (1, 3, 5)])
+    colours = [h["color"]] if isinstance(h["color"], str) else h["color"]
+    c = np.array([[int(k[i:i + 2], 16) / 255 for i in (1, 3, 5)] for k in colours])
     uv = ob.data.uv_layers.active.data
     hit, tot = np.zeros(len(ob.data.vertices)), np.zeros(len(ob.data.vertices))
     for p in ob.data.polygons:
         m = sum((uv[i].uv for i in p.loop_indices), Vector((0, 0))) / len(p.loop_indices)
-        ok = np.abs(px[min(int(m.y * hh), hh - 1), min(int(m.x * w), w - 1)] - c).max() < .06
+        ok = np.abs(px[min(int(m.y * hh), hh - 1), min(int(m.x * w), w - 1)] - c).max(1).min() < .06
         for v in p.vertices:
             hit[v] += ok; tot[v] += 1
     bpy.data.images.remove(im)
-    return hit / np.maximum(tot, 1) > .5
+    return (hit / np.maximum(tot, 1) > .5) & (np.array([v.co.z for v in ob.data.vertices]) > h.get("above", -9))
 
 
 def sample(points, v, f, W):
@@ -185,13 +187,13 @@ def shells(n, e):
         par = new
 
 
-def skirt_weights(W, P, e, ix, d):
+def skirt_weights(W, P, e, ix, d, cloth):
     """A long coat or dress: each side goes with its own thigh, so the legs do not come through."""
     top, bottom, blend = d["skirt"]["top"], d["skirt"]["bottom"], d["skirt"]["blend"]
-    par = shells(len(P), e)
-    for s in np.unique(par):
+    par = np.where(cloth, 0, -1) if cloth.any() else shells(len(P), e)      # a coat that is one piece with the body is found by its colour
+    for s in np.unique(par[par >= 0]):
         k = par == s; q = P[k]
-        if np.ptp(q[:, 0]) < .3 or q[:, 2].min() > bottom or q[:, 2].max() < top + .1 or q[:, 2].min() < d["skirt"].get("floor", 0):
+        if not cloth.any() and (np.ptp(q[:, 0]) < .3 or q[:, 2].min() > bottom or q[:, 2].max() < top + .1 or q[:, 2].min() < d["skirt"].get("floor", 0)):
             continue
         ease = lambda t: t * t * (3 - 2 * t)
         down = ease(np.clip((top - q[:, 2]) / (top - bottom), 0, 1)); left = ease(np.clip(q[:, 0] / blend / 2 + .5, 0, 1))
@@ -249,7 +251,7 @@ def skin_body(ob, rig, d, root):
         i = ix[s + "UpperLeg"]; W[:, ix["Hips"]] += W[:, i] * k; W[:, i] *= 1 - k
     W = smooth(W, e, 2)
     if d.get("skirt"):
-        W = skirt_weights(W, P, e, ix, d)
+        W = skirt_weights(W, P, e, ix, d, hair_vertices(ob, d, root, "skirt"))
     hair = hair_vertices(ob, d, root)
     if hair.any():
         neck, head = J["Neck"][1], J["Head"][1]
@@ -269,6 +271,9 @@ def skin_body(ob, rig, d, root):
                 move = ~hair; W[move, ix["UpperChest"]] += W[move, ix[n]]; W[move, ix[n]] = 0
         W = smooth(W, e, 4)
         print("hair vertices:", int(hair.sum()))
+    stiff = hair_vertices(ob, d, root, "stiff")         # a chain that is one piece with the body must not bend
+    if stiff.any():
+        W[stiff] = 0; W[stiff, ix[d["stiff"]["bone"]]] = 1
     set_weights(ob, W, names)
     return names
 
