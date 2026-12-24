@@ -216,10 +216,10 @@
 
 | Number | Cheat | Build |
 |---|---|---|
-| 74378801 | Add 10,000 coins | first |
-| 74378802 | Add 100,000 coins | later |
-| 74378803 | Add 1,000,000 coins | later |
-| 74378804 | Unlimited coins | later |
+| 74378801 | Add ₹100 crore | first |
+| 74378802 | Add ₹1,000 crore | later |
+| 74378803 | Add ₹10,000 crore | later |
+| 74378804 | Unlimited money | later |
 | 74378805 | Unlock all bikes | later |
 | 74378806 | Unlock all cars | later |
 | 74378807 | Unlock all outfits | later |

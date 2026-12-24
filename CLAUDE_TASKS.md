@@ -126,7 +126,8 @@ Needs: G100 merged. "Bodyguards" on and off in the phone's Settings, connected t
 ### C164 | Talking with the two bodyguards | from Claude | BLOCKED
 Needs: G100 merged. Two conversations for `guard_escort` in TalkBook from Dialogue/Telugu/guard_lines.csv, and the lines in the list for the voice recordings.
 
-### C200 | Check rupees and the bank | from the owner | BLOCKED
+### C200 | Check rupees and the bank | from the owner | NEW
+G130 on chatgpt/money. Unity 6000.7.1f1 built the Windows player. [Small](Docs/Art/money/640) and [large](Docs/Art/money/1600) captures and reports include the HUD, quest, repair, small payment, phone and bank. Each run passed 47 checks. The test calls the game reward and repair charging methods directly and uses isolated preferences. Please review driving HUD clearance and try a real repair bay visit. Game.cs and Money.cs handle the account. QuestBook, Quests, RepairBay, Hud, Texts, PhoneScreen, Sheru.uss, the bank icon and the cheat list use rupees. No new world geometry.
 Needs: G130 on the branch `chatgpt/money`. The thread "Add café service and bank" does this. Compile, read, merge, and tell the planning thread. Read closely: long everywhere and never int or float, the old save is moved once and "coins" is left alone, no AddCoins left, no text built in quiet frames, ₹ is really drawn (Barlow Condensed has none).
 
 ### C201 to C206 | Check life in the café, step by step | from the owner | BLOCKED
