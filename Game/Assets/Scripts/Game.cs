@@ -14,7 +14,7 @@ namespace SheruBhai
         public FollowCamera follow;
         public ClipPlayer[] crowd;                 // bodyguards and others who can dance
         public string carName = "Vajra", carPicture = "car_white_gold";
-        public GameObject bikePrefab, superBikePrefab, carPrefab, whiteCarPrefab, fighterPrefab;
+        public GameObject bikePrefab, superBikePrefab, carPrefab, whiteCarPrefab, blueCarPrefab, fighterPrefab;
         public string superBikeCredit = "";        // from the license.txt that came with the model
         public Material goldMaterial;
         public Transform headBone;
@@ -164,6 +164,7 @@ namespace SheruBhai
             c.Add("002", "Sports car", _ => Call(carPrefab), once: true);
             c.Add("021", "White and gold supercar", _ => Call(whiteCarPrefab), once: true);
             if (superBikePrefab != null) c.Add("022", "Super bike", _ => Call(superBikePrefab), once: true);
+            c.Add("023", "Black and blue supercar", _ => Call(blueCarPrefab), once: true);
             c.Add("101", "Super speed", on => Vehicle.SpeedCheat = on ? 1.8f : 1);
             c.Add("102", "Unlimited boost", on => Vehicle.EndlessBoost = on);
             c.Add("201", "Super jump", on => player.jumpBoost = on ? 6 : 1);
@@ -204,6 +205,7 @@ namespace SheruBhai
         public void BringSuperBike() => Call(superBikePrefab);
         public void BringCar() => Call(carPrefab);
         public void BringWhiteCar() => Call(whiteCarPrefab);
+        public void BringBlueCar() => Call(blueCarPrefab);
 
         void Call(GameObject prefab)
         {

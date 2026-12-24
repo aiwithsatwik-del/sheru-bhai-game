@@ -37,8 +37,9 @@ STATIC = {  # name: folder, and parts that must stay separate because they move
     "bike_sport": ("Art/Models", ("wheel", "fork", "handle")),
     "bike_super": ("Art/Private/bike_super", ("wheel", "fork")),        # test version only, on the owner's PC, never in the repository
     "car_gold_sport": ("Art/Models", ("wheel", "door", "steer")),
-    "car_white_gold": ("Art/Kits/car_white_gold", ("steer", "wheel")),
-    "car_roadster": ("Art/Kits/car_roadster", ("steer", "wheel")),      # test version only, see its README
+    "car_white_gold": ("Art/Kits/car_white_gold", ("steer", "wheel", "door", "inside")),
+    "car_black_blue": ("Art/Kits/car_black_blue", ("steer", "wheel", "door", "inside")),
+    "car_roadster": ("Art/Kits/car_roadster", ("steer", "wheel", "door", "inside")),      # test version only, see its README
 }
 CHARACTERS = {
     "sheru": ("Art/Rig/sheru_rigged.fbx", "Art/Models/sheru/maps",
@@ -221,6 +222,12 @@ def static(name, folder, moving):
         for f in sorted(os.listdir(os.path.join(ROOT, folder))):       # baked light, one picture for each room
             if f.startswith("light_") and f.endswith(".png"):
                 shutil.copy2(os.path.join(ROOT, folder, f), os.path.join(OUT, name, f))
+    inside = os.path.join(ROOT, folder, name + "_inside_")          # seats and dashboard of a car
+    if os.path.exists(inside + "orm.png"):
+        for kind in ("basecolor", "normal", "emission"):
+            shutil.copy2(f"{inside}{kind}.png", os.path.join(OUT, name, f"{name}_inside_{kind}.png"))
+        shadow, roughness, metal = np.asarray(Image.open(inside + "orm.png").convert("RGB")).transpose(2, 0, 1)
+        mask(os.path.join(OUT, name, name + "_inside_mask.png"), metal, shadow, roughness)
     if name == "mansion_inside":                                 # ChatGPT's picture sheet, or the first one until it is there
         sheet = os.path.join(ROOT, "Art/Textures/mansion_inside/pictures_basecolor.png")
         first = os.path.join(ROOT, folder, "pictures_starter.png")

@@ -12,15 +12,17 @@
 
 | Version | Triangles |
 |---|---|
-| Close | 14,676 |
-| Medium | 8,854 |
-| Far | 4,020 |
+| Close, with the inside | 19,332 |
+| Medium | 9,296 |
+| Far | 3,958 |
 
-- Changed from the source: engine and hidden parts removed, simplified from 640,149 triangles, painted gold, badges and number plate text left out, steering wheel moved to the right, wheels separated.
-- The windows are see-through, with simple seats and a dash. The far version has dark solid windows and no cabin.
+- Changed from the source: engine and hidden parts removed, simplified from 640,149 triangles, painted gold, badges, the name on the dashboard and the number plate text left out, steering wheel moved to the right, wheels and doors separated, inside in brown and dark leather.
+- The windows are clear with a light blue-grey tint. Close up there is a full inside. The medium version has simple seats and a dash, the far version dark solid windows.
 - Metres, front facing -Y in Blender, tyres at height 0, both axles the same distance from the middle.
-- `Body`, `Steering_wheel` (close and medium only, origin in the middle of the rim) and four wheels that turn around their own centres.
-- Materials `Car gloss`, `Car gold`, `Car rubber`, `Car glass`. The colours are in the mesh, so nothing needs painting.
+- Parts: `Body`, `Inside` (close only), `Door_left` and `Door_right` (origin on the hinge, finished on the inner side), `Steering_wheel` (close and medium, origin in the middle of the rim) and four `Wheel_` parts that turn around their own centres.
+- The doors swing 58 degrees up and outwards. Hinge axis and handle are in `CarPrefab` in `SceneBuilder.cs`.
+- Outside, the colours are in the mesh and there are no pictures. Materials: `Car gloss`, `Car gold`, `Car rubber`, `Car glass`.
+- Inside, `Car inside` uses one set of pictures at 2048: `*_inside_basecolor`, `normal`, `orm` (red shadow, green roughness, blue metal) and `emission` for the screens. ChatGPT may paint over the colours. The UVs may not change.
 - Sheru drives at 80% size, because the roof is only 1.12 m high.
 
-Make it again: `python -I Tools/light_cars/roadster.py SCENE.gltf Art/Kits/car_roadster`, then `python Tools/to_unity.py car_roadster`.
+Make it again: `python -I Tools/light_cars/roadster.py SCENE.gltf Art/Kits/car_roadster`, then `python Tools/to_unity.py car_roadster`. It takes about four minutes.

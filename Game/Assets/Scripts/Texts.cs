@@ -60,6 +60,7 @@ namespace SheruBhai
             ["bike"] = "Sports bike",
             ["superbike"] = "Super bike",
             ["whitecar"] = "Vajra",
+            ["bluecar"] = "Neelam",
             ["bring"] = "Bring it",
             ["go"] = "Show the way",
             ["clear"] = "Clear",
