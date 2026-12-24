@@ -64,7 +64,7 @@ namespace SheruBhai
 
             // Turning: sharp when slow, wide when fast
             float turn = steer * Mathf.Lerp(115, 42, Mathf.InverseLerp(5, 45, Mathf.Abs(Speed))) * Mathf.Clamp01(Mathf.Abs(Speed) / 4) * Mathf.Sign(Speed);
-            if (Handbrake && driver != null && Speed > 5) turn *= 1.6f;
+            if (Handbrake && Driven && Speed > 5) turn *= 1.6f;
             if (!Grounded) turn *= .5f;
             heading += turn * dt;
 
@@ -74,11 +74,11 @@ namespace SheruBhai
                 float push = 0;
                 if (Gas > 0 && Speed < Top) push = Pull * (1 - Mathf.Clamp01(Speed / Top) * .7f);
                 if (Brake > 0) push = Speed > .8f ? -17 : Speed > -3 ? -4 : 0;
-                if (driver == null) push = -Mathf.Clamp(Speed * 6, -12, 12);
+                if (!Driven) push = -Mathf.Clamp(Speed * 6, -12, 12);
                 else if (Handbrake) push -= Mathf.Clamp(Speed * 3, -9, 9);
                 else if (Gas == 0 && Brake == 0) push -= Mathf.Clamp(Speed, -1, 1) * 1.6f;
                 forward = Vector3.ProjectOnPlane(Quaternion.Euler(0, heading, 0) * Vector3.forward, up).normalized;
-                float slip = Handbrake && driver != null ? 2.2f : 11;
+                float slip = Handbrake && Driven ? 2.2f : 11;
                 var sideways = Vector3.ProjectOnPlane(velocity, up) - forward * Speed;
                 velocity -= sideways * (1 - Mathf.Exp(-slip * dt));
                 velocity += forward * push * dt;
@@ -93,7 +93,7 @@ namespace SheruBhai
         void Lean(float dt)
         {
             float want = -steer * Mathf.Clamp01(Mathf.Abs(Speed) / 14) * 38;
-            if (driver == null) want = 9;                    // rests on its stand
+            if (!Driven) want = 9;                    // rests on its stand
             lean = Mathf.Lerp(lean, want, 1 - Mathf.Exp(-7 * dt));
 
             // Wheelie lifts the front, leaning forward lifts the back while braking

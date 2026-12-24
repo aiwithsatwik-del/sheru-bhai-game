@@ -43,7 +43,16 @@ namespace SheruBhai
 
         Game game;
 
+        /// <summary>The one on the screen now.</summary>
+        public static Hud Now { get; private set; }
+
+        void Awake() => Now = this;
+
         public StatsPanel Stats => stats;
+
+        /// <summary>For parts of the screen that have their own file. Built is called every time the screens are made, and gives an empty layer over the game.</summary>
+        public event System.Action<VisualElement> Built;
+        public VisualElement Extra { get; private set; }
 
         void Start()
         {
@@ -103,6 +112,9 @@ namespace SheruBhai
             drive.Add(new RoundButton("lean", "DOWN", null, on => GameInput.TouchLeanForward = on, "bike").At(-397, 655, 148).Key("Q"));
             drive.Add(new RoundButton("wheelie", "UP", null, on => GameInput.TouchWheelie = on, "bike").At(-180, 655, 148).Key("E"));
             drive.Add(new RoundButton("door", Texts.Get("leave"), Leave).At(-160, 348, 110).Key("F"));
+
+            Extra = Box("layer", safe);
+            Built?.Invoke(Extra);
 
             var phoneButton = new RoundButton("phone", "PHONE", OpenPhone).At(565, 963, 132).Key("TAB");
             badge = Words("", "badge badge-big", phoneButton);

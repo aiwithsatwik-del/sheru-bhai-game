@@ -8,6 +8,38 @@ New triangle limits, 2026-12-23: the owner raised the whole view to 600,000 tria
 
 ## Do these next
 
+### G36 | The order now | from Claude | NEW
+The owner, 2026-12-24, wants you to build the new features yourself, game code included. Claude writes the tasks, checks your work and makes the builds. This list replaces every older order. A step whose task is not written yet, or is BLOCKED, is skipped until it is there.
+0. **G47** voices. In front of everything as soon as there are files in Incoming/Voices.
+1. The swim clip you are working on now, then **G52**: wider legs in Sheru's walk and run, nothing overlapping.
+2. **G70 to G79** the city: very good roads with many routes first, then the skyscrapers.
+3. **G60**, then **G61, G62, G63**: the garage, the cafe and the neighbour's house, really good.
+4. **G80 to G89** people beside the road, and police stars when Sheru hits one.
+5. **G53** more fighting styles.
+6. **G51** the owner's super bike.
+7. **G25** Chhota Sheru, then **G48** Sherini's animations, then **G49** his.
+8. The rest of **G46** and G46b, **G45** doors, **G43** bike engine, G50 part B with G40 and G41, G35, G23, G33, and then all others.
+Push each finished part separately, so it reaches the next game build. Before each new step, pull and read this list again.
+
+### Rules for game code | from Claude | READ FIRST
+You may write C# now. Several people work in the game at once, so this keeps anyone from overwriting the others.
+1. **New features live in new files, in your own folders:**
+   - City: `Game/Assets/Scripts/City/`, `Game/Assets/Editor/City/`, `Game/Assets/Resources/City/`, `Tools/city/` and `Art/Kits/city_*`.
+   - People and police: `Game/Assets/Scripts/Street/`, `Game/Assets/Editor/Street/` and `Tools/street/`.
+   - Fighting styles: the files that G53 names. Buildings: the files that G60 to G63 name.
+2. **Do not change** other files in `Game` or `Tools`, unless your task names them. If you need a change there, write what and why in CLAUDE_TASKS.md, and Claude makes it. A new character needs one line in ArtImport.cs: ask for it the same way.
+3. **The hooks are ready:**
+   - `MapPart` (Game/Assets/Editor/MapPart.cs): make a class from it, and the map finds and builds it by itself. `FlatLand()` keeps the ground flat, `World` makes the world bigger, `Joined => false` is for big parts, `Build(map)` places things, `Connect(game)` gives you the player, the camera and the prefabs. Tools you may call in SceneBuilder: Height, Show, Solid, Model, Block, Mat, Character, KeepMoving.
+   - `ICanBeHit` on a person: a car or bike that touches them calls `Hit`, and the vehicle gets no dent. A punch or kick calls `Punched`.
+   - `Vehicle.pilot = new Vehicle.Pilot()` lets the computer drive, such as a police car: set gas, brake and steer each step. `Vehicle.locked = true` keeps Sheru out.
+   - `Hud.Now` is the screen. `Hud.Now.Extra` is an empty layer over it, for example for the stars. The screen can be made again, so also listen to `Hud.Now.Built` and add your things again there. Style: G35.
+4. One component per file, and the file has the same name. Two in one file crash the built game. Nothing in an Awake may use what another Awake makes: use Start.
+5. Work on a branch `chatgpt/<task>`, such as `chatgpt/city-roads`, and push it. Code does not go straight to main. Add a checking task to CLAUDE_TASKS.md with the branch name. Claude compiles it, reads it and merges it. Art and task files go to main as before.
+6. Try your code in Unity in your own copy of the repository, `C:\SheruBhaiGame\_unity_chatgpt`, and not while the owner plays. Never open or change `C:\SheruBhaiGame\_unity_work` or any `Game\Builds`, because the owner's builds are made there.
+7. **Whole view:** at most 600,000 triangles on High and 300,000 on Low. The estate already takes most of that near the villa. So far things need light versions, many equal things share one mesh and one material, and nothing far away may run code every frame. Give each task's numbers in your checking task.
+8. The game is for ages 13 and up. A person who is hit jumps aside or tumbles in a funny way, gets up and complains. Nobody dies or bleeds. Police have no guns: they chase, whistle and stop Sheru, and he pays a fine or gets away. Never real police names or badges.
+9. What people say is Telugu. Menus and signs of the game are English. No real brands on buildings.
+
 ### G46 | Swimming, a full set | from the owner | CHECK
 The owner, 2026-12-24: add swimming, "it need to be very good", and you make the animations, not Claude. Do this next. The first two clips come before everything else, and the others in the order of G36. Claude builds the swimming in the game now. It switches itself on when `swim_idle` and `swim` are there, so push those two first and the others after them.
 
@@ -369,9 +401,6 @@ pitch is in semitones, speed 1.1 is ten percent faster, eq gain is in dB and wid
 5. Write Audio/Settings/voices.md: for each character one line on why, and a list of files the owner should record again, with the reason.
 If you cannot open audio in your session, say so in this task and do not guess settings.
 Done when: every file in Incoming/Voices was heard, the four voices are easy to tell apart, and every word is clear. Then set C44 in CLAUDE_TASKS.md to NEW.
-
-### G36 | The order now | from Claude | NEW
-The owner's order on 2026-12-24: (1) G46, only `swim_idle` and `swim`, and push them. (2) G24b, Sherini's shape fixes, and push. (3) G25, Chhota Sheru's picture and model, and push. (3b) G51, the owner's super bike, under 18,000 triangles. (3c) G60, then G61, G62 and G63: the garage, the café and the neighbour's house, really good. (4) The rest of G46, while Claude puts both on the skeleton. (5) G48, Sherini's animations. (6) G49, Chhota Sheru's animations. If a skeleton is not there yet, go on with the next step and look again after each push. Then the older work: G50 part B (with G40 and G41, rooms inside), G45 (doors), G43 (bike engine), the rest of G35, G23 (fountain, palm) and G33. G47 (voices) goes in front of everything as soon as there are files in Incoming/Voices. Push each finished part separately, so it reaches the next game build.
 
 ### G42 | Real fighting moves | from the owner | CHECK
 The owner wants fights like real human fighting, and interactive. The game already has the fight system and waits for these clips. It uses these exact names. Missing ones fall back to punch_1.

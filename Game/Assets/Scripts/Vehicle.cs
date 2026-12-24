@@ -71,7 +71,7 @@ namespace SheruBhai
             foreach (var v in All)
             {
                 float d = (v.transform.position - from).sqrMagnitude;
-                if (v.driver == null && d < least)
+                if (!v.Driven && !v.locked && d < least)
                 {
                     least = d;
                     best = v;
@@ -89,10 +89,22 @@ namespace SheruBhai
 
         public virtual void StopDriving() => driver = null;
 
-        protected float Gas => driver != null ? GameInput.Gas : 0;
-        protected float Brake => driver != null ? GameInput.Brake : 0;
-        protected bool Handbrake => driver == null || GameInput.Handbrake;
-        protected float SteerInput => driver != null ? Mathf.Clamp(GameInput.Steer + pullSide * Mathf.Clamp01(.5f - Condition) * Mathf.Clamp01(Mathf.Abs(Speed) / 8), -1, 1) : 0;
+        /// <summary>Lets the computer drive, such as a police car. Set it to null and the vehicle stands still again.</summary>
+        public Pilot pilot;
+        /// <summary>Sheru cannot get in.</summary>
+        public bool locked;
+
+        public class Pilot
+        {
+            public float gas, brake, steer;                      // 0 to 1, 0 to 1, and -1 (left) to 1 (right)
+            public bool handbrake;
+        }
+
+        public bool Driven => driver != null || pilot != null;
+        protected float Gas => driver != null ? GameInput.Gas : pilot != null ? pilot.gas : 0;
+        protected float Brake => driver != null ? GameInput.Brake : pilot != null ? pilot.brake : 0;
+        protected bool Handbrake => driver != null ? GameInput.Handbrake : pilot == null || pilot.handbrake;
+        protected float SteerInput => Driven ? Mathf.Clamp((driver != null ? GameInput.Steer : pilot.steer) + pullSide * Mathf.Clamp01(.5f - Condition) * Mathf.Clamp01(Mathf.Abs(Speed) / 8), -1, 1) : 0;
         protected float Top => topSpeed * Mathf.Lerp(.35f, 1, Mathf.Sqrt(Condition)) * SpeedCheat * (Boosting ? 1.35f : 1);
         protected float Pull => (Time.time < stalledUntil ? 0 : power) * Mathf.Lerp(.5f, 1, Condition) * SpeedCheat * (Boosting ? 1.9f : 1);
 
@@ -117,6 +129,11 @@ namespace SheruBhai
         {
             if (Time.time - lastCrash < .25f || c.contactCount == 0) return;
             if (c.rigidbody != null && c.rigidbody.TryGetComponent<SwingDoor>(out _)) return;
+            if (c.collider.GetComponentInParent<ICanBeHit>() is ICanBeHit soft)
+            {
+                soft.Hit(this, c.GetContact(0).point, c.relativeVelocity.magnitude);
+                return;
+            }
             var touch = c.GetContact(0);
             float hit = Mathf.Abs(Vector3.Dot(c.relativeVelocity, touch.normal));
             hit -= touch.normal.y > .7f ? 10 : 4;                       // wheels and springs take most of a landing

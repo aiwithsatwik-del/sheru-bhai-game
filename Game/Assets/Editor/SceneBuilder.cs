@@ -31,11 +31,23 @@ namespace SheruBhai.EditorTools
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             map = new GameObject("Map").transform;
 
+            parts = MapPart.FindAll();
+            flat = parts.SelectMany(p => p.FlatLand()).ToArray();
+            wider = null;
+            foreach (var r in parts.Select(p => p.World).Where(r => r != null))
+                wider = wider == null ? r : Rect.MinMaxRect(Mathf.Min(wider.Value.xMin, r.Value.xMin), Mathf.Min(wider.Value.yMin, r.Value.yMin), Mathf.Max(wider.Value.xMax, r.Value.xMax), Mathf.Max(wider.Value.yMax, r.Value.yMax));
             var road = RoadLine();
             Land(road);
             Estate();
             Buildings();
             Swimmable();
+            foreach (var p in parts)
+            {
+                var own = new GameObject(p.GetType().Name).transform;
+                own.SetParent(map, false);
+                p.Build(own);
+                if (!p.Joined) KeepMoving(own);
+            }
             Palms(road);
             NewModels(road);
             var world = Sky();
@@ -78,6 +90,8 @@ namespace SheruBhai.EditorTools
             player.follow = camera;
             Picture.Colours(camera.GetComponent<Camera>());
 
+            foreach (var p in parts) p.Connect(game);
+
             Screens(MapPicture());
             Reflections();
             foreach (var t in map.GetComponentsInChildren<Transform>(true))
@@ -99,6 +113,12 @@ namespace SheruBhai.EditorTools
         const string MainCar = "car_roadster", MainCarName = "Toofan";
 
         static readonly List<Transform> moving = new List<Transform>();
+        static MapPart[] parts = new MapPart[0];
+        static Rect[] flat = new Rect[0];
+        static Rect? wider;                          // set when a part of the map makes the world bigger
+
+        /// <summary>For things that move in the game. Everything else in the map is joined together and cannot move.</summary>
+        internal static void KeepMoving(Transform t) => moving.Add(t);
 
         // ---------------------------------------------------------------- land
 
@@ -132,20 +152,20 @@ namespace SheruBhai.EditorTools
             return line;
         }
 
-        static float Height(float x, float z)
+        internal static float Height(float x, float z)
         {
             if (z > 116) return Mathf.Lerp(-2.6f, -7.5f, Mathf.InverseLerp(116, 175, z));     // deep enough to dive
             if (z > 92) return Mathf.Lerp(-.06f, -2.6f, Mathf.InverseLerp(94, 116, z));      // the beach goes down into the sea
             float outside = Mathf.Max(Mathf.Abs(x) - 268, -208 - z);
-            float hills = outside <= 0 ? 0 : Mathf.SmoothStep(0, 34, outside / 70) * (.7f + .3f * Mathf.PerlinNoise(x * .021f + 50, z * .021f + 50));
+            float hills = outside <= 0 || wider != null ? 0 : Mathf.SmoothStep(0, 34, outside / 70) * (.7f + .3f * Mathf.PerlinNoise(x * .021f + 50, z * .021f + 50));
             hills *= Mathf.SmoothStep(0, 1, Mathf.InverseLerp(90, 30, z));                  // they run down to the beach, or the sea side shows a cut
             float inside = Mathf.Clamp01(Mathf.Min(Mathf.Min(232 - Mathf.Abs(x), z + 172), 62 - z) / 26);
             bool estate = Mathf.Abs(x) < 76 && z > -62;
             float bumps = estate ? 0 : inside * Mathf.Clamp01((Mathf.Max(Mathf.Abs(x) - 76, -62 - z)) / 25) * 6 * Mathf.PerlinNoise(x * .018f + 9, z * .018f + 3);
             float height = -.06f + hills + bumps;
-            foreach (var t in Town)                             // every building stands on flat land with a soft edge
+            foreach (var land in Town.Select(t => t.land).Concat(flat))                             // every building stands on flat land with a soft edge
             {
-                float away = Mathf.Max(Mathf.Max(t.land.xMin - x, x - t.land.xMax), Mathf.Max(t.land.yMin - z, z - t.land.yMax));
+                float away = Mathf.Max(Mathf.Max(land.xMin - x, x - land.xMax), Mathf.Max(land.yMin - z, z - land.yMax));
                 if (away < 14) height = Mathf.Lerp(-.06f, height, Mathf.SmoothStep(0, 1, Mathf.InverseLerp(6, 14, away)));
             }
             return height;
@@ -154,7 +174,7 @@ namespace SheruBhai.EditorTools
         static void Land(List<Vector3> road)
         {
             var holes = Pools().Select(p => Rect.MinMaxRect(p.water.min.x - .33f, p.water.min.z - .33f, p.water.max.x + .33f, p.water.max.z + .33f)).ToArray();       // the rim covers the cut
-            Solid("Grass", new Shapes().Grid(new Rect(-380, -330, 760, 422), 76, 42, Height, 3).Cut(holes).Make("grass"), "grass");
+            Solid("Grass", (wider == null ? new Shapes().Grid(new Rect(-380, -330, 760, 422), 76, 42, Height, 3) : new Shapes().Grid(new Rect(-268, -208, 536, 300), 54, 30, Height, 3)).Cut(holes).Make("grass"), "grass");
             Solid("Beach", new Shapes().Grid(new Rect(-380, 92, 760, 10), 38, 2, Height, 1.8f).Make("beach"), "sand");
             Solid("Sea bed", new Shapes().Grid(new Rect(-380, 102, 760, 160), 19, 16, Height, 1.8f).Make("sea_bed"), "sea bed");
             Solid("Road", new Shapes().Strip(road, 12, 0, 2).Make("road"), "road");
@@ -183,10 +203,11 @@ namespace SheruBhai.EditorTools
             var sea = Show("Sea", new Shapes().Grid(new Rect(-700, 94, 1400, 700), 14, 7, (x, z) => World.SeaLevel, 10).Make("sea"), "water");
             sea.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
 
+            var edge = wider ?? Rect.MinMaxRect(-372, -322, 372, 130);
             foreach (var (centre, size) in new[]
             {
-                (new Vector3(-372, 30, -110), new Vector3(2, 90, 480)), (new Vector3(372, 30, -110), new Vector3(2, 90, 480)),
-                (new Vector3(0, 30, -322), new Vector3(760, 90, 2))
+                (new Vector3(edge.xMin, 30, (edge.yMin + 130) / 2), new Vector3(2, 90, 150 - edge.yMin)), (new Vector3(edge.xMax, 30, (edge.yMin + 130) / 2), new Vector3(2, 90, 150 - edge.yMin)),
+                (new Vector3(edge.center.x, 30, edge.yMin), new Vector3(edge.width + 16, 90, 2))
             })
             {
                 var wall = new GameObject("Edge of the map");
@@ -228,7 +249,7 @@ namespace SheruBhai.EditorTools
             }
         }
 
-        static GameObject Show(string name, Mesh mesh, string material)
+        internal static GameObject Show(string name, Mesh mesh, string material)
         {
             var o = new GameObject(name);
             o.transform.SetParent(map);
@@ -239,14 +260,14 @@ namespace SheruBhai.EditorTools
             return o;
         }
 
-        static GameObject Solid(string name, Mesh mesh, string material)
+        internal static GameObject Solid(string name, Mesh mesh, string material)
         {
             var o = Show(name, mesh, material);
             o.AddComponent<MeshCollider>().sharedMesh = o.GetComponent<MeshFilter>().sharedMesh;
             return o;
         }
 
-        static Mesh Save(Mesh m)
+        internal static Mesh Save(Mesh m)
         {
             var path = Made + m.name + ".asset";
             var old = AssetDatabase.LoadAssetAtPath<Mesh>(path);
@@ -514,7 +535,7 @@ namespace SheruBhai.EditorTools
             ("house", new Vector3(-235, 0, -20), -90, Rect.MinMaxRect(-243, -31, -222, -9)),
         };
 
-        static bool Taken(float x, float z, float gap = 0) => Town.Any(t => x > t.land.xMin - gap && x < t.land.xMax + gap && z > t.land.yMin - gap && z < t.land.yMax + gap);
+        internal static bool Taken(float x, float z, float gap = 0) => Town.Select(t => t.land).Concat(flat).Any(r => x > r.xMin - gap && x < r.xMax + gap && z > r.yMin - gap && z < r.yMax + gap);
 
         static void Buildings()
         {
@@ -672,7 +693,7 @@ namespace SheruBhai.EditorTools
 
         static void Wall(Vector3 at, float turn) => Model("wall_piece", at, turn);
 
-        static GameObject Block(GameObject owner, Vector3 centre, Vector3 size)
+        internal static GameObject Block(GameObject owner, Vector3 centre, Vector3 size)
         {
             var o = new GameObject("Block");
             o.transform.SetParent(owner.transform, false);
@@ -682,9 +703,9 @@ namespace SheruBhai.EditorTools
             return o;
         }
 
-        static GameObject Load(string name) => AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Art/{name}/{name}.fbx");
+        internal static GameObject Load(string name) => AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Art/{name}/{name}.fbx");
 
-        static GameObject Model(string name, Vector3 at, float turn)
+        internal static GameObject Model(string name, Vector3 at, float turn)
         {
             var asset = Load(name);
             if (asset == null) return null;
@@ -1155,14 +1176,15 @@ namespace SheruBhai.EditorTools
         {
             var o = new GameObject("Map camera");
             var c = o.AddComponent<Camera>();
-            o.transform.SetPositionAndRotation(new Vector3(0, 200, -50), Quaternion.Euler(90, 0, 0));
+            o.transform.SetPositionAndRotation(new Vector3(MapArea.center.x, 300, MapArea.center.y), Quaternion.Euler(90, 0, 0));
             c.orthographic = true;
             c.orthographicSize = MapArea.height / 2;
             c.aspect = MapArea.width / MapArea.height;
-            c.farClipPlane = 400;
+            c.farClipPlane = 500;
             bool fog = RenderSettings.fog;
             RenderSettings.fog = false;
-            var texture = Shoot(c, 1024, 1024);
+            int side = MapArea.width > 700 ? 2048 : 1024;
+            var texture = Shoot(c, side, side);
             RenderSettings.fog = fog;
             Object.DestroyImmediate(o);
             File.WriteAllBytes(Made + "minimap.png", texture.EncodeToPNG());
@@ -1170,7 +1192,16 @@ namespace SheruBhai.EditorTools
             return AssetDatabase.LoadAssetAtPath<Texture2D>(Made + "minimap.png");
         }
 
-        static readonly Rect MapArea = new Rect(-300, -350, 600, 600);
+        /// <summary>The square of the world on the minimap.</summary>
+        static Rect MapArea
+        {
+            get
+            {
+                if (wider == null) return new Rect(-300, -350, 600, 600);
+                float side = Mathf.Max(wider.Value.width, wider.Value.height) + 40;
+                return new Rect(wider.Value.center.x - side / 2, wider.Value.center.y - side / 2, side, side);
+            }
+        }
 
         public static Texture2D Shoot(Camera c, int width, int height)
         {
@@ -1212,7 +1243,7 @@ namespace SheruBhai.EditorTools
             return player;
         }
 
-        static ClipPlayer Guard(Vector3 at, float turn)
+        internal static ClipPlayer Guard(Vector3 at, float turn)
         {
             if (Load("gorilla_bodyguard") == null) return null;
             var o = new GameObject("Bodyguard");
@@ -1266,7 +1297,7 @@ namespace SheruBhai.EditorTools
             return Prefab(o);
         }
 
-        static GameObject Character(string name, Transform parent)
+        internal static GameObject Character(string name, Transform parent)
         {
             var asset = Load(name);
             GameObject o;
@@ -1749,7 +1780,7 @@ namespace SheruBhai.EditorTools
             return true;
         }
 
-        static Material Mat(string name, string model = null)
+        internal static Material Mat(string name, string model = null)
         {
             if (materials.TryGetValue(name, out var found)) return found;
             Material m;

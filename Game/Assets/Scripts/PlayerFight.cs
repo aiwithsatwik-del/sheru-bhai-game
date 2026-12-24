@@ -132,6 +132,14 @@ namespace SheruBhai
                 Fx.Hit(f.transform.position - way.normalized * .3f + Vector3.up * (move.clip.StartsWith("kick") ? 1.1f : 1.5f), move.heavy && through);
                 any |= through;
             }
+            var ahead = transform.position + transform.forward * move.reach * .6f * player.Size + Vector3.up * 1.1f * player.Size;
+            foreach (var c in Physics.OverlapSphere(ahead, .7f * player.Size))
+            {
+                if (!(c.GetComponentInParent<ICanBeHit>() is ICanBeHit soft)) continue;
+                soft.Punched(move, transform.position);
+                any = true;
+                break;
+            }
             if (!any) return;
             player.follow.Shake(move.heavy ? 1 : .4f);
             Game.Instance.Thump(move.heavy ? 1 : .6f);
