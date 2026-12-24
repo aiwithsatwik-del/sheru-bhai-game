@@ -1,0 +1,182 @@
+{
+  "menu_0": {
+    "left": 8,
+    "top": 8,
+    "width": 496,
+    "height": 360
+  },
+  "menu_1": {
+    "left": 520,
+    "top": 8,
+    "width": 496,
+    "height": 360
+  },
+  "menu_2": {
+    "left": 1032,
+    "top": 8,
+    "width": 496,
+    "height": 360
+  },
+  "label_0": {
+    "left": 8,
+    "top": 384,
+    "width": 288,
+    "height": 68
+  },
+  "label_1": {
+    "left": 312,
+    "top": 384,
+    "width": 288,
+    "height": 68
+  },
+  "label_2": {
+    "left": 616,
+    "top": 384,
+    "width": 288,
+    "height": 68
+  },
+  "label_3": {
+    "left": 920,
+    "top": 384,
+    "width": 288,
+    "height": 68
+  },
+  "label_4": {
+    "left": 1224,
+    "top": 384,
+    "width": 288,
+    "height": 68
+  },
+  "label_5": {
+    "left": 8,
+    "top": 468,
+    "width": 288,
+    "height": 68
+  },
+  "label_6": {
+    "left": 312,
+    "top": 468,
+    "width": 288,
+    "height": 68
+  },
+  "label_7": {
+    "left": 616,
+    "top": 468,
+    "width": 288,
+    "height": 68
+  },
+  "label_8": {
+    "left": 920,
+    "top": 468,
+    "width": 288,
+    "height": 68
+  },
+  "label_9": {
+    "left": 1224,
+    "top": 468,
+    "width": 288,
+    "height": 68
+  },
+  "chai": {
+    "left": 1544,
+    "top": 8,
+    "width": 496,
+    "height": 400
+  },
+  "sweets": {
+    "left": 1544,
+    "top": 424,
+    "width": 496,
+    "height": 400
+  },
+  "fish": {
+    "left": 8,
+    "top": 560,
+    "width": 480,
+    "height": 480
+  },
+  "cane": {
+    "left": 504,
+    "top": 560,
+    "width": 504,
+    "height": 480
+  },
+  "fresh": {
+    "left": 1024,
+    "top": 560,
+    "width": 488,
+    "height": 280
+  },
+  "border": {
+    "left": 1024,
+    "top": 856,
+    "width": 1008,
+    "height": 176
+  },
+  "boat": {
+    "left": 8,
+    "top": 1056,
+    "width": 1008,
+    "height": 492
+  },
+  "waves": {
+    "left": 16,
+    "top": 1576,
+    "width": 1008,
+    "height": 132
+  },
+  "tin_0": {
+    "left": 16,
+    "top": 1728,
+    "width": 150,
+    "height": 84
+  },
+  "tin_1": {
+    "left": 182,
+    "top": 1728,
+    "width": 150,
+    "height": 84
+  },
+  "tin_2": {
+    "left": 348,
+    "top": 1728,
+    "width": 150,
+    "height": 84
+  },
+  "tin_3": {
+    "left": 514,
+    "top": 1728,
+    "width": 150,
+    "height": 84
+  },
+  "tin_4": {
+    "left": 680,
+    "top": 1728,
+    "width": 150,
+    "height": 84
+  },
+  "tin_5": {
+    "left": 846,
+    "top": 1728,
+    "width": 150,
+    "height": 84
+  },
+  "clock": {
+    "left": 1040,
+    "top": 1060,
+    "width": 376,
+    "height": 376
+  },
+  "radio": {
+    "left": 1440,
+    "top": 1060,
+    "width": 580,
+    "height": 310
+  },
+  "ticket": {
+    "left": 1450,
+    "top": 1390,
+    "width": 130,
+    "height": 200
+  }
+}

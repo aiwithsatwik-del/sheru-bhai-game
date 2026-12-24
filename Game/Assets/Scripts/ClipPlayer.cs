@@ -27,7 +27,7 @@ namespace SheruBhai
         PlayableGraph graph;
         AnimationMixerPlayable mixer;
         Track current;
-        float fade = .2f, stride;
+        float fade = .2f, stride, beat;
         bool moving;
         Track walk, run, sprint;
 
@@ -141,6 +141,44 @@ namespace SheruBhai
             Playing = current == easy ? "swim" : "swim_fast";
             return true;
         }
+
+        /// <summary>
+        /// Mixes loops of the same length, all at the same moment, such as riding straight and leaning. The amounts are shares.
+        /// Clips that are not there are left out. Returns false if none of them is.
+        /// </summary>
+        public bool Blend(string[] names, float[] amounts, float fadeTime)
+        {
+            Track most = null;
+            float top = -1;
+            string name = "";
+            foreach (var t in tracks.Values) t.goal = 0;
+            for (int i = 0; i < names.Length; i++)
+            {
+                if (!tracks.TryGetValue(names[i], out var t)) continue;
+                t.goal = Mathf.Max(0, amounts[i]);
+                if (t.goal <= top) continue;
+                top = t.goal;
+                most = t;
+                name = names[i];
+            }
+            if (most == null) return false;
+            if (top <= 0) most.goal = 1;
+            beat = Mathf.Repeat(beat + Time.deltaTime / Mathf.Max(.1f, most.clip.length), 1);
+            foreach (var n in names)
+            {
+                if (!tracks.TryGetValue(n, out var t)) continue;
+                t.playable.SetSpeed(0);
+                t.playable.SetTime(beat * t.clip.length);
+            }
+            moving = true;
+            fade = Mathf.Max(.01f, fadeTime);
+            current = most;
+            Playing = name;
+            return true;
+        }
+
+        /// <summary>How many seconds the clip that is playing has run.</summary>
+        public float Clock => current == null ? 0 : (float)current.playable.GetTime();
 
         /// <summary>Seconds, or 0 if there is no such clip.</summary>
         public float Length(string clip) => tracks.TryGetValue(clip, out var t) ? t.clip.length : 0;

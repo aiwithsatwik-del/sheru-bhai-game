@@ -9,6 +9,7 @@ CARFILE=sys.argv[2] if len(sys.argv)>2 else ROOT+'/Art/Kits/car_white_gold/car_w
 HEADP=6;TURN=60;GRIP=12;WR=(.03,.035,-.03);FD=(.9,.12,.4)
 CARS={  # his size, seat, recline, hips, ankle, middle of the steering wheel, its axis towards him, its radius
     'car_white_gold':(.85,(.36,-.08,.17),13,(.3625,.27,.22),(.13,.235,.80),(.362,.678,.575),(0,.251,-.968),.156),
+    'car_black_blue':(.74,(.345,.04,.07),12,(.345,.37,.17),(.12,.33,.64),(.337,.805,.413),(0,.246,-.969),.15),
     'car_roadster':(.8,(.375,-.05,.05),14,(.375,.265,.19),(.13,.235,.77),(.375,.721,.465),(0,.265,-.964),.16),
 }
 SC,SEAT,RECL,HIP,ANK,WC,AX,RAD=CARS[next((n for n in CARS if n in CARFILE),'car_white_gold')]

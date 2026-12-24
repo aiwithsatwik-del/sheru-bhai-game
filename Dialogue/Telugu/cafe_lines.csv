@@ -1,0 +1,27 @@
+file,character,talk,mood,telugu_line,english_meaning
+waiter_001,Waiter,greet,Happy,షేరు భాయ్ గారూ! రండి రండి సార్!,"Sheru Bhai! Please come in, sir!"
+waiter_002,Waiter,greet,Happy,నమస్కారం సార్! ఎక్కడైనా కూర్చోండి సార్.,"Namaskaram, sir! Please sit anywhere, sir."
+waiter_003,Waiter,welcome,Happy,నమస్కారం సార్! మీరు మా కేఫ్‌కి రావడం మా అదృష్టం.,"Namaskaram, sir! We are lucky that you came to our café."
+sheru_039,Sheru Bhai,welcome,Calm,సింహానికి ఆకలేస్తోంది. ఏమున్నాయి?,The lion is hungry. What do you have?
+waiter_004,Waiter,welcome,Happy,"ఇదిగోండి మెనూ సార్. మీరు ఏది అడిగినా, ముప్పై సెకన్లలో మీ ముందుంటుంది!","Here is the menu, sir. Whatever you ask for will be in front of you in thirty seconds!"
+waiter_005,Waiter,again,Happy,మళ్లీ వచ్చారా సార్! చాలా సంతోషం. ఇదిగోండి మెనూ.,"You came again, sir! I'm so happy. Here is the menu."
+sheru_040,Sheru Bhai,order,Happy,ఇవి తీసుకురా. వేడివేడిగా ఉండాలి!,Bring these. They must be hot!
+waiter_006,Waiter,hurry,Happy,తప్పకుండా సార్! ఇప్పుడే తెస్తాను!,"Of course, sir! I'll bring it right now!"
+waiter_007,Waiter,shout,Surprised,"షేరు భాయ్ ఆర్డర్! త్వరగా, త్వరగా!","Sheru Bhai's order! Quick, quick!"
+waiter_008,Waiter,shout,Surprised,అన్నీ పక్కన పెట్టండి! షేరు భాయ్ వచ్చారు!,Put everything else aside! Sheru Bhai is here!
+cook_001,Cook,kitchen,Happy,వస్తోంది! పెనం వేడిగానే ఉంది!,Coming! The pan is already hot!
+cook_002,Cook,kitchen,Happy,"షేరు భాయ్‌కా? అయితే నెయ్యి ఇంకొంచెం!","For Sheru Bhai? Then a little more ghee!"
+barista_001,Barista,kitchen,Happy,ఒక్క నిమిషం కూడా పట్టదు!,It won't even take a minute!
+guest_001,Guest,guests,Surprised,"అరే, షేరు భాయ్!","Hey, it's Sheru Bhai!"
+guest_002,Guest,guests,Happy,ఆయన వస్తే మనకీ త్వరగా వస్తుంది!,"When he comes, ours comes quickly too!"
+waiter_009,Waiter,serve,Happy,"ఇదిగోండి సార్, వేడివేడిగా! మీ కోసమే చేయించాను.","Here you are, sir, piping hot! I had it made just for you."
+sheru_041,Sheru Bhai,tasty,Happy,అదిరిపోయింది!,That's fantastic!
+waiter_010,Waiter,ask_tip,Calm,సార్... ఏమీ అనుకోకపోతే... చిన్న టిప్ ఏమైనా?,"Sir... if you don't mind... maybe a small tip?"
+sheru_042,Sheru Bhai,give_tip,Happy,"చిన్నదా? షేరు దగ్గర చిన్నవి ఉండవు. ఇదిగో, కోటి రూపాయలు!","Small? Sheru has nothing small. Here, one crore rupees!"
+waiter_011,Waiter,thanks,Surprised,కో... కోటి రూపాయలా?! మా అమ్మకి ఫోన్ చేయాలి సార్!,"One... one crore rupees?! I have to call my mother, sir!"
+waiter_012,Waiter,thanks,Surprised,"సార్, ఇందులో సున్నాలు లెక్కపెట్టలేకపోతున్నాను!","Sir, I can't even count the zeros in this!"
+waiter_013,Waiter,bye,Happy,మళ్లీ రండి సార్! మీ కోసం ఎప్పుడూ చోటుంటుంది.,"Come again, sir! There is always a place for you."
+waiter_014,Waiter,leaves,Calm,"పర్వాలేదు సార్, ఎప్పుడైనా రండి.","No problem, sir, come any time."
+waiter_015,Waiter,hey,Surprised,"అయ్యో సార్, ట్రే పడిపోతుంది!","Oh no, sir, the tray will fall!"
+cook_003,Cook,hey,Surprised,బాబోయ్! ఇక్కడ వేడి నూనె ఉంది సార్!,"Whoa! There's hot oil here, sir!"
+waiter_016,Waiter,other_guest,Happy,ఇదిగోండి మీ ఆర్డర్.,Here is your order.

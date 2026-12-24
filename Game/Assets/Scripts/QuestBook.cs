@@ -36,6 +36,7 @@ namespace SheruBhai
     public class Quest
     {
         public string id, name, from, message, thanks;
+        public string after;                   // the quest that opens this one. Null: the one before it in the list. "": open from the start
         public int coins;
         public bool fireworks;
         public QuestStep[] steps;

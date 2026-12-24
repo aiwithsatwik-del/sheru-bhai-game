@@ -1,0 +1,36 @@
+file,character,talk,mood,telugu_line,english_meaning
+sherini_017,Sherini,intro_home,Happy,వచ్చేశావా షేరూ! ఇప్పుడే ఇది ఇల్లులా ఉంది.,"You're back, Sheru! Now it feels like home."
+sheru_027,Sheru Bhai,intro_home,Happy,నువ్వున్న చోటే నా ఇల్లు. అంతా బాగానే ఉందా?,Home is where you are. Is everything fine?
+sherini_018,Sherini,intro_home,Sad,"ఎక్కడ బాగుంది! పండగ కిరీటాన్ని ముక్కలు చేసి, మన ప్రత్యర్థులు తలా ఒకటి పట్టుకుపోయారు.","Fine? Our rivals took the festival crown apart, and each of them ran off with a piece."
+sheru_028,Sheru Bhai,intro_home,Angry,నా ఊళ్లో నా కిరీటమా? అన్ని ముక్కలూ తిరిగి తెస్తా!,"My crown, in my own town? I'll bring back every piece!"
+sherini_019,Sherini,intro_home,Happy,ముందు గేటు దగ్గరికి వెళ్లు. నీ గర్జన కోసం అందరూ ఎదురుచూస్తున్నారు.,First go to the gate. Everyone is waiting for your roar.
+guard_011,Bodyguard,offer_welcome,Happy,"బాస్, మీరు వచ్చారని ఊరంతా తెలియాలి. గేటు దగ్గర ఒక్క గర్జన, ప్లీజ్!","Boss, the whole town must know you're back. One roar at the gate, please!"
+sheru_029,Sheru Bhai,offer_welcome,Calm,"గర్జన ఎందుకు, ఫోన్ చేస్తే సరిపోదా?",Why roar? Isn't a phone call enough?
+guard_012,Bodyguard,offer_welcome,Surprised,ఫోన్ సముద్రం దాకా వినిపించదు బాస్!,"A phone can't be heard all the way to the sea, boss!"
+chhota_sheru_013,Chhota Sheru,offer_crowns,Sad,"నాన్నా, ఒక చిన్న పొరపాటు జరిగింది...","Dad, there was a small mistake..."
+sheru_032,Sheru Bhai,offer_crowns,Surprised,నీ చిన్న పొరపాటు అంటేనే నాకు భయం. ఏమైంది?,Your small mistakes scare me. What happened?
+chhota_sheru_014,Chhota Sheru,offer_crowns,Sad,"నీ ఎనిమిది బంగారు కిరీటాలు తోటలో పోయాయి. అమ్మకి చెప్పొద్దు, ప్లీజ్!","Your eight golden crowns are lost in the garden. Don't tell Mum, please!"
+tiger_001,Tiger Bhai,offer_beach,Happy,"షేరూ! నీ కొత్త బైక్ నడుస్తుందా, లేక ఫోటోలకేనా?","Sheru! Does your new bike run, or is it only for photos?"
+sheru_034,Sheru Bhai,offer_beach,Happy,"నడవడం కాదు, ఎగురుతుంది!","It doesn't run, it flies!"
+tiger_002,Tiger Bhai,offer_beach,Happy,అయితే బీచ్ రోడ్డు మీద ఒక రౌండ్ వేసి చూపించు!,"Then show me, one round on the beach road!"
+sherini_020,Sherini,offer_sweets,Happy,"షేరూ, లడ్డూలు రెడీ. పక్కింటి వాళ్లకి ఇచ్చి వస్తావా?","Sheru, the laddus are ready. Will you take them to the neighbours?"
+sheru_036,Sheru Bhai,offer_sweets,Happy,తప్పకుండా! ఒక్కటి రుచి చూసి...,Of course! After I taste just one...
+sherini_021,Sherini,offer_sweets,Angry,"చూడ్డానికి కూడా వీల్లేదు! మూడు డబ్బాలు, లెక్క నా దగ్గరుంది.","Don't even look at them! Three boxes, and I have counted."
+guard_013,Bodyguard,offer_party,Sad,"బాస్, నిలబడి నిలబడి కాళ్లు తిమ్మిరెక్కాయి. మాకు డాన్స్ నేర్పిస్తారా?","Boss, our legs are numb from standing. Will you teach us to dance?"
+sheru_030,Sheru Bhai,offer_party,Happy,నేర్పిస్తా. కానీ కళ్లజోడు కింద పడకూడదు!,I will. But the glasses must not fall off!
+guard_014,Bodyguard,offer_party,Happy,"పడదు బాస్, గమ్ పెట్టి అతికించాం!","They won't, boss. We glued them on!"
+guard_015,Bodyguard,offer_practice,Calm,"బాస్, కాల్ భాయ్ మనుషులు వస్తున్నారట. తోటలో కాస్త ప్రాక్టీస్ చేద్దామా?","Boss, Kaal Bhai's men are coming, they say. Shall we practise in the garden?"
+sheru_031,Sheru Bhai,offer_practice,Happy,సరే. దెబ్బ తగిలితే ఏడవకూడదు మరి!,All right. But no crying if it hurts!
+guard_016,Bodyguard,offer_practice,Surprised,ఏడవను బాస్... మరీ గట్టిగా మాత్రం కొట్టకండి!,"I won't cry, boss... just don't hit too hard!"
+chhota_sheru_015,Chhota Sheru,offer_wheelie,Happy,"నాన్నా, నువ్వు నాలుగు సెకన్లు వీలీ చేస్తావని ఫ్రెండ్స్‌కి చెప్పేశా!","Dad, I told my friends you can hold a wheelie for four seconds!"
+sheru_033,Sheru Bhai,offer_wheelie,Surprised,నన్ను అడగకుండానే చెప్పేశావా?,You told them without asking me?
+chhota_sheru_016,Chhota Sheru,offer_wheelie,Happy,"నువ్వు మా నాన్నవి కదా, అడగడం ఎందుకు!","You're my dad, why would I need to ask!"
+tiger_003,Tiger Bhai,offer_speed,Happy,నా జీపు నూట యాభైలో వెళ్తుంది. మరి నీ కారు సంగతేంటి?,My jeep does 150. What about your car?
+sheru_035,Sheru Bhai,offer_speed,Calm,నూట డెబ్బై. నువ్వు కళ్లు మూసి తెరిచేలోపు.,170. Before you can blink.
+tiger_004,Tiger Bhai,offer_speed,Happy,"మాటలు కాదు మిత్రమా, మీటర్ చూపించు!","No talk, my friend, show me the meter!"
+kaal_001,Kaal Bhai,offer_beachfight,Angry,"తిరిగొచ్చావా, తెల్ల సింహం? నా మనుషులు బీచ్‌లో ఉన్నారు.","Back again, white lion? My men are at the beach."
+sheru_037,Sheru Bhai,offer_beachfight,Happy,"ఎందుకు, ఇసుకతో ఇల్లు కట్టుకుంటున్నారా?","Why, are they building a sand castle?"
+kaal_002,Kaal Bhai,offer_beachfight,Angry,నీ కోసమే ఎదురుచూస్తున్నారు! దమ్ముంటే వెళ్లు.,"They're waiting for you! Go, if you dare."
+kaal_003,Kaal Bhai,offer_circle,Calm,"రింగ్ రోడ్డు, ఒక్క రౌండ్. నా టైమ్‌ని దాటగలవా?","The ring road, one round. Can you beat my time?"
+sheru_038,Sheru Bhai,offer_circle,Happy,నీ టైమ్ దాటడానికి నాకు ఎక్కువ టైమ్ పట్టదు!,Beating your time won't take me much time!
+kaal_004,Kaal Bhai,offer_circle,Angry,మాటల్లో గెలవడం తేలిక. రోడ్డు మీద చూద్దాం!,Winning with words is easy. We'll see on the road!

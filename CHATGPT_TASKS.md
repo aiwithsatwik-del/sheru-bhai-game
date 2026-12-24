@@ -8,21 +8,72 @@ New triangle limits, 2026-12-23: the owner raised the whole view to 600,000 tria
 
 ## Do these next
 
+### Quality bar for every task | from the owner | READ FIRST
+The owner, 2026-12-24: animations "very very good", rooms "very very good instead of AI slop", "every part need to be textured", and the roads ten times better. This counts for all work below, also where a task does not say it. A task that fails one point is not finished: do it again, do not set it to CHECK.
+1. **Every visible part has a real texture:** colour, roughness and normal detail that fit what it is made of. Never one flat colour, also not on the back, the underside, inside a drawer or on a small prop. Paint, metal, wood, cloth, leather, stone and glass must be told apart at first sight, without their colour. Textures follow G50, pass `Tools/check_surface.py`, and are equally sharp on things that stand together. Small things share one picture sheet, so phones stay fast.
+2. **No slop.** No plain box as furniture, no large empty wall, no things that float, go through each other or are of the wrong size, no thing whose use nobody can name. Edges are rounded or bevelled where a hand would touch them. Things stand where people would really put them. Look at photos of real places first, and write in the task which real things you followed. Never copy a brand.
+3. **Animations** are judged frame by frame from the player's camera, 4.4 m behind and a little above him, then from the front and the side. Weight comes from the feet, planted feet do not slide, nothing goes through the body, no part stands still while the rest moves, and every start and end flows into the next clip. Run `Tools/check_walk.py` or `Tools/check_overlap.py` where they fit.
+4. **Roads** fill half of the screen, so they get the same care as a hero car: fine stones near the wheels, worn tracks, repaired places, clean kerbs, crisp markings with worn paint. No repeat that a driver can see, and no blur right in front of the car.
+5. **Compare before CHECK.** Take the same pictures from the player's eye height before and after, by day and by night, and put them side by side in `Docs/Art/<task>/`. Then write down the three weakest things you see and fix them. Do this at least twice. If somebody who sees only the picture would say "plain" or "made by a computer", go on.
+6. **Fast stays fast.** The triangle limits of each task and the 600,000 and 300,000 for the whole view stay. Quality comes from shape, light and texture, not from more triangles where nobody looks.
+
 ### G36 | The order now | from Claude | NEW
-The owner, 2026-12-24, wants you to build the new features yourself, game code included. Claude writes the tasks, checks your work and makes the builds. This list replaces every older order. A step whose task is not written yet, or is BLOCKED, is skipped until it is there.
-0. **G47** voices. In front of everything as soon as there are files in Incoming/Voices.
-1. The swim clip you are working on now, then **G52**: wider legs in Sheru's walk and run, nothing overlapping.
-2. **G70, G71, G78, G72, G73** the city: roads with many routes, a thousand simple buildings, the small and the big map, very good road surfaces, skyscrapers.
-3. **G60**, then **G61, G62, G63**: the garage, the cafe and the neighbour's house, really good. Then **G100**: two bodyguards follow Sheru on foot.
-4. **G90 to G94** the villa, richer inside.
-5. People beside the road, and police stars when Sheru hits one, in this order: **G80, G81, G83, G82, G89, G84**, then the models and clips **G85, G86, G87**, then **G88**. Between their steps, take turns with **G74, G75, G76** (bazaar, homes, harbour, village, trees), and then **G77** (last polish).
-6. **G101 to G104** the rest of the bodyguards. Their car uses the same driving code as the police cars, so this comes after the police.
-7. **G95 to G99** sitting and sleeping.
+The owner, 2026-12-24, wants you to build the new features yourself, game code included. Since 05:52 UTC on 2026-12-24 Claude builds nothing new at all: Claude checks, merges and makes the builds, and everything else is yours. This list replaces every older order. A step whose task is not written yet, or is BLOCKED, is skipped until it is there.
+In front of every step: **G123** when it says FIX, because these are faults in the game the owner plays now.
+0. **G62** the Coast Cafe, 100 times better, with the parts of **G60** it needs. The owner is unhappy with it: "the chairs are bad". Finish only the clip you are working on now, then do this before everything else. Straight after it **G130**: rupees and Sheru's bank account, which later tasks use. **G47** voices come in between as soon as there are files in Incoming/Voices, but nothing waits for them.
+1. **G54** the estate wall with its broken corners, then **G52** wider legs in Sheru's walk and run, nothing overlapping. Then **G51** the owner's super bike, **G51b** his riding clips for it and **G56** trying them in the game, which the owner asked for again. Then life in the cafe: **G95, G96, G98** sitting down at chairs and tables, and **G131 to G135** cooks, guests and quick service for Sheru. Then **G90** surfaces, pictures and rugs, which make every building look less plain.
+   After that **G110, G111, G112**: characters who give missions by talking, and the short beginning of the game.
+2. The city: **G70** roads with many routes, then at once **G72**, road surfaces ten times better than today. Then **G71** a thousand simple buildings, **G78** the small and the big map, **G113, G114** the route line to a chosen place, and **G73** skyscrapers.
+3. The rest of **G60**, then **G61** and **G63**: the garage and the neighbour's house, really good. Then **G125** the hole in the black and blue car's roof and **G124** the damage on cars, and **G100**: two bodyguards follow Sheru on foot.
+4. **G91 to G94** the villa, richer inside, and with it **G127** their light and the export and **G120** light rooms for the villa. Then **G121** speed on budget phones.
+5. People beside the road, and police stars when Sheru hits one, in this order: **G80, G81, G83, G82, G89, G84**, then the models and clips **G85, G86, G87**, then **G88**. Between their steps, take turns with **G74, G75, G76** (bazaar, homes, harbour, village, trees), and then **G77** (last polish) and **G115**.
+6. **G101 to G105** the rest of the bodyguards. Their car uses the same driving code as the police cars, so this comes after the police.
+7. The rest of **G95 to G99**, sitting and sleeping, then **G106 to G108** the bathroom.
 8. **G53** more fighting styles.
-9. **G51** the owner's super bike.
-10. **G25** Chhota Sheru, then **G48** Sherini's animations, then **G49** his.
-11. The rest of **G46** and G46b, **G45** doors, **G43** bike engine, G50 part B with G40 and G41, G35, G23, G33, and then all others.
+9. **G55** Chhota Sheru on the skeleton, then **G48** Sherini's animations, then **G49** his.
+10. The rest of **G46** and G46b, **G45** doors, **G43** bike engine, G50 part B with G40 and G41, G35, G23, G33, and then all others.
 Push each finished part separately, so it reaches the next game build. Before each new step, pull and read this list again.
+
+### G120 | Light rooms for the villa | from the owner | NEW
+The owner wants full quality in front of the camera and nothing wasted. The rooms of the garage, cafe and neighbour's house already have a light copy that the game draws from farther away. The villa's rooms do not, and they are the most expensive thing on the plaza: `mansion_inside` 166,446 and `mansion_wing` 162,734 triangles.
+1. Make light copies of all room meshes of both with `Tools/far_rooms.py`, which `Tools/to_unity.py` uses for the three buildings already. The game side is in `Game/Assets/Scripts/Rooms.cs`. You may add the two villa names there and in to_unity.py, and export both models to `Game/Assets/Art`. At most 33 percent of the triangles, the same UVs, because the baked light must still fit.
+2. Look at every room from the plaza and the balcony at the distance of the change. No chair, lamp, letter or leg may go missing, no wall may shift.
+3. Do it after G91 to G94 for each room, so it is not done twice. Until then nothing has to change.
+Branch `chatgpt/villa-light-rooms`. Checking task C180 with the counts for each room.
+
+### G121 | Speed on budget phones | from the owner | NEW
+Goal: never more than 600,000 triangles on High, 450,000 on Medium and 300,000 on Low, shadows included, wherever he stands or looks. The test panel shows the number, and F8 switches ViewKeeper off and on for comparing.
+1. Measure first: plaza, gate, road, balcony, garage, cafe, house, beach and the city, 8 directions each, on all three levels. Write a table, and for the worst five views a list of what costs most: rooms, cars, characters, shadows, palms.
+2. Then save where nobody sees it: light copies for the shadow of near models if no spots appear, shorter shadow distance for small things, lighter medium versions, fewer draw calls by sharing materials and joining still things. Never by making something in front of the player look worse.
+3. Animations, physics and scripts of people and cars that cannot be seen run rarely or not at all, and are right again in the frame in which he can see them.
+4. Nothing may pop. Test: turn 180 degrees in one frame and compare that picture with the same view after standing still.
+You may change ViewKeeper.cs, DetailKeeper.cs and the quality numbers in ProjectSetup.cs. Branch `chatgpt/speed`. Checking task C181 with the table before and after.
+
+### G123 | Faults in the newest build | from Claude | DONE
+Claude tests every new build and writes the faults here, each with place, picture and what should be there. When the status is FIX, repair them before anything else, one push or branch for each, and delete the line when Claude has seen it repaired. Now empty.
+
+### G124 | Cars that really break: scratches, glass, lamps, loose parts, smoke | from the owner | NEW
+The owner, 2026-12-24: the smoke of the car "is kind of bad"; the dents are "kind of good, but I need scratches, all of them, I mean like damaged parts". You make models, pictures and code. Do G125 first.
+**What is there.** `Vehicle.cs`: `OnCollisionEnter` measures the hit (`strength` 0 to 1), lowers `Condition` (1 is whole), calls `Dent(point, normal, depth, radius)` and `Fx.Crash`; under .45 it calls `Fx.Steam`; `Repair()` is called by the Garage app (`PhoneScreen.Garage`). Keep the dents, the slower speed and the pull to one side as they are.
+**Files you may change:** `Vehicle.cs`, `Car.cs`, `Fx.cs`, the car parts of `SceneBuilder.cs` (`CarPrefab`, `CarDoor`, the `car ...` lines in `Mat`), `Tools/to_unity.py`, and the models in `Art/Kits/car_roadster`, `car_white_gold`, `car_black_blue`. New code goes in `Game/Assets/Scripts/Damage/`, one component per file. Branch `chatgpt/car-damage`.
+**Parts of the cars now:** `Body`, `Inside`, `Door_left`, `Door_right`, `Steering_wheel`, `Wheel_front_left`, `Wheel_front_right`, `Wheel_rear_left`, `Wheel_rear_right`. The doors can come loose today. Bumpers, lamps, bonnet, mirrors and wing are still inside `Body`. Glass is the material `Car glass`, on the body and on the doors.
+1. **Cut the parts that break** out of `Body` in all three cars, along the panel lines that are there: `Bumper_front`, `Bumper_rear`, `Bonnet`, `Mirror_left`, `Mirror_right`, and `Wing` on the black and blue car. Origin at the place where it holds on. Keep vertex colours and material names. Behind each part a simple dark surface, so nobody sees through the car. Front and rear lamps get their own material `Car lamp`. Medium versions get the same parts; far versions stay as they are. A whole car close up stays at or under 20,000 triangles (now 19,332, 19,523 and 18,828), so take what you need from places nobody sees. Never put parts of one car on another.
+2. **Scratches where the hit was.** Every hit leaves marks at the touched place, in the direction the car slid: thin bright lines through the paint, wider scraped areas with grey primer and bare metal, and dirt. Sliding along a wall draws a long scrape, not one spot. A light hit gives scratches without a dent. They stay on the car and turn, bend and open with the part they are on. The outside has no UV map, so either keep the last 16 hits per car as positions in the part's own space and draw them in a car paint shader, or give the outside a UV map and paint into one 512 mask per car. Use whichever is faster on Low, and write down why.
+3. **Glass:** windscreen, rear window and each door window crack alone when the hit is near them (`strength` over .25): first a star with long cracks around the hit, then on a second hard hit a white net. Side windows may fall out in small pieces. The driver must stay visible through the cracks.
+4. **Lamps** near the hit break: dark, cracked, no light, a few pieces on the road.
+5. **Loose and missing parts.** Each part has its own strength. After hard hits near it, it hangs crooked and shakes with the speed; after more it falls off, tumbles on the road with physics, makes sound and disappears after 15 seconds or when 6 parts lie there. A lost part never blocks a car or trips a person. The driver's door may hang loose but falls off only when nobody is getting in or out. Without a door Sheru still gets in: `Car.door` may be null then, and `Player` hops in. Steering wheel and wheels stay on.
+6. **Smoke.** Replace `Fx.Steam` for vehicles with real looking smoke: soft picture sheet of smoke that changes shape while it grows, lit by the sun, rising and bending away with the wind of driving, no hard edge where it meets the car or the road. `Condition` .45 to .3: thin white steam from the bonnet edge. .3 to .15: thicker grey. Under .15: dark smoke, and now and then small sparks. It comes out where the front was hit, never through the windows. Keep `Fx.Steam` working for the bike. No fire and no explosion.
+7. **Repair** in the Garage app brings everything back: paint, glass, lamps, all parts, no smoke. A car called again by cheat or garage is whole.
+8. **Computer cars and police cars** (G82, G84, `Vehicle.pilot`) use the same code with fewer parts: scratches, one crack and smoke only.
+**Fast:** nothing runs on a whole car. At most 60 smoke pictures on High and 24 on Low for all cars together, at most two more draw calls for a damaged car (without the parts that lie on the road), no memory allocated while driving, and a hit takes under 2 ms on a budget phone. On Low, lost parts disappear after 5 seconds.
+Done when: a video or picture row in `Docs/Art/G124/` shows each car whole, after a light scrape along a wall, after a head-on hit, after a side hit, almost broken with smoke, and after repair, by day and by night from the player's camera; you wrote triangles, draw calls and times on Low; it compiles in your own copy; and there is a checking task C191 for Claude with the branch name.
+
+### G125 | A hole in the black and blue car's roof, and the last looks of the cars | from Claude | NEW
+Files: `Art/Kits/car_black_blue` (`_lod0.glb`, `_lod1.glb`, `_lod2.glb`), then `python Tools/to_unity.py car_black_blue`. It is built by `Tools/light_cars/black_blue.py` from a file that is not in the repository, so repair the finished GLB files in Blender.
+1. **The roof scoop** in the middle of the roof (Blender x -.2 to .2, y -.2 to .5, z about 1.16) has an open panel with a torn edge: the lining under it shows, black in normal light. Close it with one clean panel that joins the edges of the scoop, in the satin paint colour around it (`Car gloss`), about 40 triangles. Then look for parts of `Inside` that stand above the paint there and push them under it.
+2. **The car inside pictures** of all three cars (`*_inside_basecolor.png`, `_normal`, `_orm`, `_emission`) are baked from the shape and plain. Paint real leather, stitching, carbon, brushed metal and clear small signs into them, on the same UV map and in the same colours. Never a maker's name or badge. The torn spots around the buttons on the middle console of `car_roadster` need clean shapes.
+Whole car close up stays at or under 20,000 triangles. Keep part names, origins and material names.
+Done when: pictures from above, front, side and through the open door are in `Docs/Art/G125/`, there is no hole from any side, and there is a checking task C192 for Claude.
 
 ### Rules for game code | from Claude | READ FIRST
 You may write C# now. Several people work in the game at once, so this keeps anyone from overwriting the others.
@@ -30,14 +81,16 @@ You may write C# now. Several people work in the game at once, so this keeps any
    - City: `Game/Assets/Scripts/City/`, `Game/Assets/Editor/City/`, `Game/Assets/Resources/City/`, `Tools/city/`, `Docs/city/` and `Art/Kits/city_*`.
    - People and police: `Game/Assets/Scripts/Street/`, `Game/Assets/Editor/Street/` and `Tools/street/`.
    - Bodyguards: `Game/Assets/Scripts/Guards/` and `Game/Assets/Editor/Guards/`.
+   - Missions, the beginning, tips and the route line: `Game/Assets/Scripts/Guide/`, `Game/Assets/Editor/Guide/` and `Game/Assets/Resources/Guide/`.
    - Sitting and sleeping: `Game/Assets/Scripts/Rest/` and `Game/Assets/Editor/Rest/`.
    - Fighting styles and the villa: the files that their tasks name. Buildings: the files that G60 to G63 name.
-2. **Do not change** other files in `Game` or `Tools`, unless your task names them. If you need a change there, write what and why in CLAUDE_TASKS.md, and Claude makes it. A new character needs one line in ArtImport.cs: ask for it the same way.
+2. **Do not change** other files in `Game` or `Tools`, unless your task names them. If your work needs a small addition to a shared file (a hook, one line for a new character in ArtImport.cs, a clip word in Loops, a line in Tools/to_unity.py), make it yourself on your branch: as few lines as possible, nothing moved, renamed or reformatted, and list each one with its reason in the checking task. Larger changes there need their own task first.
 3. **The hooks are ready:**
    - `MapPart` (Game/Assets/Editor/MapPart.cs): make a class from it, and the map finds and builds it by itself. `FlatLand()` keeps the ground flat, `World` makes the world bigger, `Joined => false` is for big parts, `Build(map)` places things, `Connect(game)` gives you the player, the camera and the prefabs. Tools you may call in SceneBuilder: Height, Show, Solid, Model, Block, Mat, Character, KeepMoving.
    - `ICanBeHit` on a person: a car or bike that touches them calls `Hit`, and the vehicle gets no dent. A punch or kick calls `Punched`.
    - `Vehicle.pilot = new Vehicle.Pilot()` lets the computer drive, such as a police car: set gas, brake and steer each step. `Vehicle.locked = true` keeps Sheru out.
    - `Hud.Now` is the screen. `Hud.Now.Extra` is an empty layer over it, for example for the stars. The screen can be made again, so also listen to `Hud.Now.Built` and add your things again there. Style: G35.
+   - `ViewKeeper` leaves out everything behind the camera and behind houses. A building without an inside, such as a skyscraper, gets a `SolidBlock` whose `Box` lies 0.3 m inside its walls, so nothing behind it costs time. Shadows only for things near the road.
 4. One component per file, and the file has the same name. Two in one file crash the built game. Nothing in an Awake may use what another Awake makes: use Start.
 5. Work on a branch `chatgpt/<task>`, such as `chatgpt/city-roads`, and push it. Code does not go straight to main. Add a checking task to CLAUDE_TASKS.md with the branch name. Claude compiles it, reads it and merges it. Art and task files go to main as before.
 6. Try your code in Unity in your own copy of the repository, `C:\SheruBhaiGame\_unity_chatgpt`, and not while the owner plays. Never open or change `C:\SheruBhaiGame\_unity_work` or any `Game\Builds`, because the owner's builds are made there.
@@ -66,7 +119,7 @@ This step: the whole road network, solid and smooth, with the materials the game
 6. **Bridges.** Flyover and Lighthouse Bridge with a deck 0.9 m thick, railings 1.1 m, and pillars every 32 m. A flyover pillar never stands on a road, a pavement or a crossing. Railings are solid for vehicles. Under the Lighthouse Bridge a ship can pass.
 7. **Land.** Everything between the roads and up to the edge of the world. Blocks are flat, at 0.10 m. The old grass reaches x -268 to 268 and z -208 to 92 at -0.06, so stay above it there. Temple Hill rises to meet its road: the road never floats and is never buried, with slopes of at most 40 degrees beside it. Outside the Coast Highway: 60 m of land, then hills up to 45 m that hide the edge of the world. On the sea side: beach, and sea bed under the bridge down to -7.5 m. The old beach, sea bed and sea end at x -380 and 380 and at x -700 and 700, so go on from there with the same height (`SceneBuilder.Height`) and the same materials.
 8. **`Scripts/City/CityLights.cs`**: `CityLights.Green(int junction, int road)` and `Yellow` with the same arguments. Only one arm is green at a time, as Docs/street.md says: 10 s green, 2.5 s yellow, 2 s red for all. Junctions start at different moments. `Walk(int crossing)` tells people when they may cross. Only the timing now, the lamps come in G72. Traffic, police and people use it at once.
-9. **`Scripts/City/CityStream.cs`**: shows and hides the cells as the plan says, and sets `World.Sight` (450 m times this number) from the graphics level: 2.9, 2.0 and 1.45.
+9. **`Scripts/City/CityStream.cs`**: shows and hides the cells as the plan says, and sets `World.Sight` (450 m times this number) from the graphics level: 2.9, 2.0 and 1.45. Each cell has four objects: `ground` and `always` (colliders and `SolidBlock`), which stay on, and `near` and `far`, which are switched and each carry a `StreamedPart`. Right after switching one on, call `ViewKeeper.Add(group)` in the same frame, and `ViewKeeper.Remove(group)` when switching it off. Switch on at most one new cell in a frame. Nothing in these groups may move.
 
 Test and report, all of it in your checking task C70:
 - `python Tools/city/plan_city.py` prints PASS and changes no file.
@@ -83,25 +136,34 @@ Now the city gets its real shape, with plain stand-ins, so that the owner can dr
 1. **`Editor/City/Plots.cs`** cuts every block into plots along its roads. Fixed random number, the same result each time. Plot fronts: towers 28 to 45 m, offices 35 to 60, bazaar 7 to 12, beach 30 to 50, harbour 30 to 60, homes 16 to 26, village 18 to 35 with gaps. Depth at most half of the block. Corners get their own corner plot. Keep the plots in `places` free, 25 m around each police station for the station itself, and 12 m under and beside the flyover for parking and food stalls.
 2. Count and height as in the table "Districts" of the plan. In Lion Heights the height grows towards Lion Circle: 25 to 50 m at the edge, 90 to 180 m around the circle. Neighbours differ by at least 3 m, and the skyline from Sheru's balcony has two or three clear peaks and is not a flat wall.
 3. Every plot asks for a building by district, size and corner or not, from a list `Art/City/buildings.json` (name, district, width, depth, height, corner, weight). Until the real ones exist, a stand-in is made in code: base, middle and set-back top, roof edge, window rows from one simple picture, 8 calm colours for each district. No plain boxes. Same building never within 80 m of itself, unless turned or in another colour.
-4. Near group, far mesh, colliders and shadows as in the plan. The far mesh of one building has 12 to 60 triangles and the same colours as the near one, so nobody sees the change.
+4. Every tower and closed building gets a `SolidBlock`: `Box` in world metres, 0.3 m inside the walls of both the near and the far version, from the ground to where the building gets narrower. A building that is turned gets a smaller box that still fits inside. Nothing that moves may stand under a part with `Joined => false`, so moving things get a second `MapPart`.
+5. Near group, far mesh, colliders and shadows as in the plan. The far mesh of one building has 12 to 60 triangles and the same colours as the near one, so nobody sees the change.
 Test: pictures and numbers from the same ten places and from the villa's balcony. No building on a road, a pavement or in another building: the test checks all boxes against all roads. Loading takes at most 6 seconds longer than before on the PC. Write the size of the scene file and of the build.
 Branch `chatgpt/city-buildings`, checking task C71.
 
 ### G72 | The city: roads that look very good | from the owner | NEW
-Needs: G70. The owner wants the road "very good", and the road fills half the screen, so this comes before the skyscrapers. First one picture of each road kind as the goal, in `Art/Concepts/city`.
-1. Surfaces, 1024, five files each, following G50 (they must pass `Tools/check_surface.py`): `tex_asphalt` (8 m: dark, fine stones, soft wheel tracks, a few repaired patches, hair cracks), `tex_concrete` (6 m, for the highway and decks), `tex_lane_paving` (3 m, worn stone for the bazaar lanes), `tex_kerb` (4 m, yellow and black painted kerb with chips and dirt), `tex_red_earth` (4 m, roadside and village). The pavement uses tex_paving.
-2. One picture `city_street`, 2048, with normal and orm, for all road things: markings with worn paint, arrows, zebra, manhole covers, drains, oil spots, skid marks, repair patches, road signs, name signs. Markings use it with cut-out edges.
+Needs: G70. The owner wants the road "ten times better" than today, and the road fills half the screen, so this comes right after the first roads you can drive, before the buildings. Where a point needs something that is not there yet, such as shop windows, do it when it is. First one picture of each road kind as the goal, in `Art/Concepts/city`.
+1. **Judge it from the driver's camera**, 4.4 m behind and 2 m above the road, at a standstill and at 60 km/h. The nearest asphalt is 4 m away and has to show single stones.
+   Surfaces, five files each, following G50 (they pass `Tools/check_surface.py`):
+   - `tex_asphalt`, 2048 for 6 m: dark grey with stones of 5 to 15 mm that differ in colour and shine, tar between them, hair cracks. No tracks, stains or patches in it, because they would repeat.
+   - `tex_asphalt_old`, 2048 for 6 m: paler, stones coming out, tar-filled cracks. The two are mixed.
+   - `tex_concrete`, 2048 for 6 m, for highway and decks, with fine grooves across and joints. `tex_lane_paving`, 2048 for 3 m, worn stone slabs for the bazaar. `tex_kerb`, 1024 for 4 m, yellow and black painted, with chips, tyre rubber and dirt at its foot. `tex_red_earth`, 1024 for 4 m. The pavement uses tex_paving.
+   **Own shader** `Game/Assets/Shaders/CityRoad.shader`, copied from Finish.shader (this one new file there is allowed). It keeps the rain, room and fog lines, and adds: a mix of new and old asphalt by mesh colour red, polished wheel tracks by green, dust at the kerb by blue, and `city_road_large`, one 1024 picture laid over the world every 90 m, that changes tone and shine softly. At most five texture reads on Low.
+   **Shape.** The road is highest in the middle and falls 2 percent to the kerbs, with a gutter of 0.4 m, so light moves over it as one drives. Cross-sections every 3 m in curves and 6 m on straights carry the mesh colours. The highest place is at height 0 of the plan, and `CityMap.Lane` gives the real surface.
+2. One picture `city_street`, 2048, `Art/Textures/city/city_street_*` with the same five files as every surface, for all road things: markings with worn paint, arrows, zebra, manhole covers, drains, oil spots, skid marks, repair patches, road signs, name signs. Markings use it with cut-out edges, 300 pixels for each metre, thick paint that catches the light, worn where wheels cross it. Stains, patches and tyre marks are thin meshes like the markings, never two the same way round within 60 m: about one for every 12 m of road, more before junctions and in the bazaar, at most 60 in view.
 3. Road furniture in one kit, `Art/Kits/city_street`, close / medium / far: lamp post for the highway with two arms and for the street with one (350 / 90 / 12), traffic light on a mast and on a post (400 / 100 / 12), crash rail 4 m (60 / 20), green direction sign over the road (500 / 80), signs (60 / 12), bollard, manhole, concrete divider with plants 4 m (250 / 60), bus stop (900 / 200 / 30), police barrier, bench, bin, electric pole with cables (300 / 60 / 10), advertising board (300 / 60 / 12).
 4. Place them along the roads from code, with their right distance: lamps every 32 m on both sides of highways and avenues and every 28 m on one side of streets. Posts stand 0.35 m behind the kerb, and the middle of the pavement stays free with 0.5 m on each side, because people walk there. Every road gets its name on a sign at its junctions, and the big signs show the right districts.
 5. Traffic lights and little walking-man lights show what `CityLights` says (G70), on every arm of every `signal` junction.
 6. At night the city must be beautiful: warm lamp heads with a soft glow, light circles on road and pavement, shop windows that light the pavement in front of them, long coloured reflections on wet asphalt, red blinking lights on the towers, a row of lights along both bridges. All of it in pictures and simple shapes, with real lights only for the nearest four lamps.
 7. The road never looks copied: worn tracks, patches, cracks, leaves and dust at the kerb, drains and tyre marks before junctions lie in different places. From the driving camera no repeat may be seen over 200 m.
-8. Wet roads in rain work already through Surfaces.cs. Check that the puddles look right on the new asphalt.
+8. Wet roads: puddles stand in the gutter and in worn tracks, and lamps and brake lights draw long reflections. They work through the same global values as Surfaces.cs.
+9. **Test.** From the driver's camera on highway, avenue, street, bazaar lane, flyover and the present Ring Road, by day, at sunset, at night and in rain: one picture at a standstill and a video of 10 seconds at 60 km/h. The picture stays sharp from 4 to 15 m, markings do not flicker in the distance, no repeat is seen over 200 m, and nobody can see where two road pieces meet. Put the old road from today's game beside each picture. FPS and draw calls with and without the new road.
+The present Ring Road gets the same new surface, laid over the old one, because players start there. This part can go into the game first, so push it first.
 Branch `chatgpt/city-street`, art to main, checking task C72.
 
 ### G73 | The city: skyscrapers | from the owner | NEW
 Needs: G71. First two pictures as the goal: Lion Heights from the ground at Lion Circle, and the skyline behind the villa at sunset. Original designs, no copy of a real tower.
-1. One facade picture for the whole city, `Art/Textures/city/city_facade`, 4096 x 4096, basecolor, normal, orm, and `glow` for windows at night. It is cut into rows that repeat from left to right without a seam: 8 kinds of window rows for towers, 4 for offices, 6 for flats and hotels, 4 for the bazaar, 2 for warehouses, 4 shop fronts, roof edges, stone, plaster, metal strips, gold strip, glass, roof tiles, sheet metal. Every row is 3.5 m high (shops 4.5 m), with 16 pixels free above and below. Write the rows into `Docs/city/facade.md` with their place in the picture. All city buildings use only this picture and one material.
+1. One facade picture for the whole city, `Art/Textures/city/city_facade`, 4096 x 4096, the same five files as every surface, and `glow` for windows at night. It is cut into rows that repeat from left to right without a seam: 8 kinds of window rows for towers, 4 for offices, 6 for flats and hotels, 4 for the bazaar, 2 for warehouses, 4 shop fronts, roof edges, stone, plaster, metal strips, gold strip, glass, roof tiles, sheet metal. Every row is 3.5 m high (shops 4.5 m), with 16 pixels free above and below. Write the rows into `Docs/city/facade.md` with their place in the picture. All city buildings use only this picture and one material.
 2. Twelve towers and four office blocks in `Art/Kits/city_towers`, as `.glb` with `_LOD0`, `_LOD1`, `_LOD2`:
 | | Close | Medium | Far |
 |---|---|---|---|
@@ -110,7 +172,8 @@ Needs: G71. First two pictures as the goal: Lion Heights from the ground at Lion
 | Office | 2,500 | 700 | 40 |
    They need different outlines: twisted, stepped, round, with a hole, twin towers with a sky bridge, a crown-shaped top on the tallest (180 m, the landmark at Lion Circle, with a gold lion head in relief like the villa's). Balconies, fins and columns are real shapes on the lowest 15 m and come from the normal map above that. Every tower has a base with an entrance, glass doors, canopy and shops, so that it looks good from two metres away. Roofs have machines, a tank, a helipad or a garden, because one sees them from the flyover and Temple Hill.
 3. The wall colour comes from mesh colours (white means the picture as it is), so each building can have 4 colours. One vertex colour set, two UV sets: UVMap for the rows, UV_bake is not needed.
-4. Glass mirrors the sky. At night 30 to 40 percent of the windows are lit, in warm and cool light, not in a regular pattern. Claude adds the light of `glow` to the shader (C73a).
+4. `SolidBlock` as in G71, measured from the real shape. Towers with a hole, twin towers and round towers get a box only where nobody can look through.
+5. Glass mirrors the sky. At night 30 to 40 percent of the windows are lit, in warm and cool light, not in a regular pattern. Claude adds the light of `glow` to the shader (C73a).
 Test: the ten pictures again by day, at sunset and at night, and the numbers. Branch `chatgpt/city-towers`, art to main, checking task C73.
 
 ### G74 | The city: bazaar and homes | from the owner | NEW
@@ -209,7 +272,10 @@ Opponents fight in styles too: bodyguards box, Kaal Bhai's men use the street st
 **Order:** (A) boxer clips and the new C, and push. (B) reactions, and push. (C) kickboxer, street hero and lion, one push for each.
 Done when: the project compiles in Unity without errors in your own copy, you played a fight with each style, `python Tools/check_overlap.py` was run on every new clip (a hand at the chin may touch), clips.csv is right, the clips are in both animation folders, and C54 in CLAUDE_TASKS.md is set to NEW. If you cannot open Unity, say so in C54.
 
-### G54 | The estate wall: real corners, nothing overlapping | from the owner | NEW
+### G54 | The estate wall: real corners, nothing overlapping | from the owner | DONE
+Checked and merged by Claude, 2026-12-24. Very good work: all 170 joints are 3 cm deep, all four corners and both gate ends are clean, every lion is whole. Nothing to fix.
+
+Reviewed 19 matched pairs in Docs/Art/estate_wall, including the requested front-right camera and four night views. Used the existing stone course, gate lantern and lion artwork. First pass split the four runs, centred the panel and sealed the open ends. Second pass restored the clipped gold face, simplified the medium lantern and kept the narrow mane gaps. Maximum panel plus pier 847 / 394 / 36. All 170 joints measure 3.00 to 3.10 cm. Unity editor test confirmed 4 groups, 12 meshes and 5 blockers. Gate files unchanged.
 The owner, 2026-12-24, with a picture of the front corner: fix the overlapping. He is right, it is broken at all four corners.
 
 **Why.** One piece (post and 4 m of wall) repeats every 5 m, but the sides are 106 and 109 m long, so it never comes out even. Today the front wall runs from x -56 to 55, although the corners are at x -53 and 53, so 2 to 3 m stick out past each corner. The end of a piece is hollow and open, which is the torn edge with the loose shard. The left wall starts with a wall and no post, and the back wall is moved by 1 m.
@@ -239,7 +305,7 @@ Corners at (53, 60), (-53, 60), (53, -49), (-53, -49). That is 4 corners, 80 pos
 - The palms, lamps and cars near the wall do not touch it.
 - There is a checking task C54 for Claude with the branch name.
 
-### G46 | Swimming, a full set | from the owner | CHECK
+### G46 | Swimming, a full set | from the owner | DONE
 The owner, 2026-12-24: add swimming, "it need to be very good", and you make the animations, not Claude. Do this next. The first two clips come before everything else, and the others in the order of G36. Claude builds the swimming in the game now. It switches itself on when `swim_idle` and `swim` are there, so push those two first and the others after them.
 
 Who swims: a big, heavy lion boss, 2 m tall, in a suit. Strong and calm, wide shoulders, long strokes, a bit proud. Not a thin athlete, not a cartoon, and no swinging hips. The camera is behind and a little above him, so shoulders, back, arms and kicking feet must read from there.
@@ -357,7 +423,7 @@ Good work: she is calm and straight, and nobody will take her for Sheru. Both cl
 4. From now on also run `python Tools/check_overlap.py --rig Art/Rig/sherini_rigged.blend FILE` on her clips. Folded hands and a hand on the heart may touch, up to 1.5 cm.
 
 ### G49 | Chhota Sheru: his own animations | from the owner | BLOCKED
-Needs: G25, then Claude puts him on the skeleton (C48). When `Art/Rig/chhota_sheru_rigged.blend` is there, set this to WORKING. The file names begin with `chhota_`.
+Needs: G55, which is yours too. When `Art/Rig/chhota_sheru_rigged.blend` is there, set this to WORKING. The file names begin with `chhota_`.
 
 Who he is: a lion boy of about seven, 1.15 m tall, big head, short legs. A firecracker who wants to be like his dad. He is never quite still. He starts too early, stops too late and puts his whole body into every feeling. Quick up, small hold, quick down. He leads with his head and his belly. Do not shrink Sheru's clips: a child takes shorter and faster steps, lifts the knees higher and lets the arms fly out. He never fights, so no punches or kicks.
 
@@ -403,7 +469,15 @@ Then `chhota_walk_start`, `chhota_walk_stop` (he slides to a stop and catches hi
 9. Passing is not enough. The first walk passed and the owner still called it a "ladies moon walk". Look at every single frame from the front, the side and behind. Then put her, him and Sheru next to each other in one video and turn them into black shapes. If you cannot tell who is who from the movement alone, make it again.
 10. Save a review video or frame sheet from three sides in the `review` folder beside the clips, and add a checking task for Claude for each push.
 
-### G46b | Swimming: first review by Claude | from Claude | CHECK
+### G46c | Climbing out of the water: the right leg | from Claude | FIX
+All 11 swim clips are in the game, very good work. Every join is 0.0 mm (dive to under, up, splash_in and climb_out to swim_idle, climb_out and shake_dry to idle). Only `swim_climb_out` needs another round. Seen with a wall 0.45 m ahead, top at 1.75 m:
+1. Frames 19 to 22: the right foot jumps 46 cm in one frame and the knee folds to 170 degrees, so the heel goes through his seat. It stays at 156 to 170 until frame 29. Never bend a knee past 135. Start lifting the knee at frame 14, swing it out to the side and forward in at least 8 frames, and set the knee down on the edge at y -0.55.
+2. Frames 21 to 30: both hands leave the edge while he still hangs over the water with nothing under him. The hands stay planted until the right knee carries him (about frame 27), and then push off one after the other.
+3. Frames 23 to 31: the left leg swings 60 cm out to the side and the knee turns fast at frame 31. Bring that foot up closer to the body and put it flat on the edge in front of the right knee.
+4. If it needs more time, 1.8 s is fine. The first and last frame stay as they are. The game reads the length from the clip.
+Test: `python Tools/look_at_clip.py swim_climb_out OUT.jpg 1.5`, no foot faster than 25 cm a frame.
+
+### G46b | Swimming: first review by Claude | from Claude | DONE
 Updated the eggbeater, both entries, shoulder extension, glide, kick drift and the clips joining swim_idle. See C146.
 Every frame of the first three clips was looked at from three sides (Tools/look_at_clip.py CLIP OUT.jpg 1.5, you can use it too). All three are in the game now, and your newer versions replace them.
 1. `swim`: very good. Real shoulder roll, high elbow, breath and timing. One wish: when a hand enters the water (frames 0 and 21) it lies close beside his head with the elbow bent 35 degrees. Let it enter about 15 cm farther forward and then stretch to a nearly straight arm for 3 or 4 frames before the pull. Use the same in `swim_fast`.
@@ -434,10 +508,87 @@ Close: at most 17,900 for everything together. Medium: at most 7,100. Far: at mo
 
 **Surface.** One texture set, 2048: basecolor, normal, orm. Bake normals and shadows from the 226,754 triangle version, so bolts, fins, chain links, tread, hoses and seams are in the pictures and not in the mesh. Two materials: `Bike_super` and `Bike_super_glass` for the screen. UVs by Docs/uv-guide.md, 1024-safe padding, `Tools/check_uv.py ... --machine` passes. Different metals must look different: polished headers with blue and gold heat colours, satin covers, rough cast engine, matt rubber, deep lacquer. Colours: black pearl lacquer with a gold tube frame, gold wheel rims and thin cream lines, so it belongs to Sheru and does not look like the real brand.
 
-**For Sheru's pose** write `bike_super.json` with these places in metres: seat (where his hips go), both grips (middle of the rubber), both foot pegs, the steering axis (two points), both axles and both wheel radii.
+**For Sheru's pose** write `bike_super.json`. The game reads it, so use exactly these names, each with three numbers in metres from the middle of the bike on the ground: x to the right, y up, z forward (Blender: x right is -X, z forward is -Y).
+`{"seat": [0, ..], "grip": [..], "peg": [..], "steer_low": [..], "steer_high": [..], "axle_front": [..], "axle_rear": [..], "radius_front": 0, "radius_rear": 0}`
+seat is where his hip joints go, about 10 cm over the seat. grip is the middle of the right rubber, peg the outer middle of the right foot peg, steer_low and steer_high two points of the steering axis.
+**Animations for it** are G51b.
 
-**Rights.** The file says CC-BY-4.0 by djgaming4885 on Sketchfab. Copy `license.txt` beside the result. The parts inside are named `.rip`, which is what tools that copy models out of other games write. So this bike is for test versions only until the owner has cleared it up, and nothing of it goes into the public repository: save everything in `Art/Private/bike_super/`, which git ignores: `bike_super.blend`, `.glb` and the pictures.
-Done when: the counts above are met with no holes, no flipped faces (look with back-face culling on), and renders from the four sides next to the original look the same at 3 m. Save them as `Art/Private/bike_super/compare.jpg`. Then add a checking task for Claude, who checks it on the PC, fits Sheru and puts it into the game.
+**Rights.** The file says CC-BY-4.0 by djgaming4885 on Sketchfab. Copy `license.txt` beside the result. The parts inside are named `.rip`, which is what tools that copy models out of other games write. So this bike is for test versions only until the owner has cleared it up, and nothing of it goes into the public repository: save everything in `Art/Private/bike_super/`, which git ignores: `bike_super.blend`, `bike_super_lod0.glb`, `bike_super_lod1.glb`, `bike_super_lod2.glb`, `bike_super_basecolor.png`, `bike_super_normal.png`, `bike_super_orm.png`, `bike_super.json`, `license.txt` and `preview.png` (the bike from the front side on a dark ground, for the phone). The game is ready for these names and takes the bike by itself.
+Done when: the counts above are met with no holes, no flipped faces (look with back-face culling on), and renders from the four sides next to the original look the same at 3 m. Save them as `Art/Private/bike_super/compare.jpg`. Then add a checking task for Claude, who checks it on the PC, fits Sheru and puts it into the game. Go straight on with G51b, his animations for it.
+
+### G51b | Riding the super bike: Sheru's animations | from the owner | NEW
+The owner, 2026-12-24: animations for this bike, made by you. Do it straight after G51, and push the clips as soon as they are good. The bike stays private, but the clips have no bike in them, so they go into the public repository as always.
+
+**How the game uses them.** Today the riding pose is only a formula in RiderFit.cs. For this bike that is changed since 2026-12-24 (RiderFit.cs, written and compiled, not yet run in Unity): your clips give his back, shoulders, head, elbows, knees and mane, and the game mixes them all the time by speed, corner, brake and wheelie. It only pulls hands and feet onto the exact places, also when the bars turn. The seat comes from your clips, so his hips must sit exactly on the saddle. So make real, clear poses with life in them. Stiff poses would show.
+
+**Fixed for every clip**
+- Animate on your finished `bike_super` in the scene, with the places from `bike_super.json`. The clip's origin is the middle of the bike on the ground, and the bike looks to -Y. Export the rig alone.
+- The bike stands upright and still in the clip. The game leans it and lifts it, and he goes with it. So a lean clip shows only what he does on the bike. Only in get_on and get_off the bike leans on its stand first, 9 degrees to his left.
+- 30 fps, names exactly as below. All loops except `idle` begin in the same moment of breathing and have the same length, 60 frames, so they can be mixed.
+- Hands on the grips, two fingers over the levers, except where the table says something else. Balls of the feet on the pegs. The jacket does not go through the tank or the seat.
+
+| Clip | Length | Loop | What he does |
+|---|---|---|---|
+| `sheru_superbike_get_on` | 1.8 s | no | He stands left of the bike, left hand to the left grip, right hand to the tank. Weight on the left foot, the right leg swings over the tail, he sits down and lifts the bike off its stand. Ends in frame 0 of idle. Events: `hands N seat N up N`. |
+| `sheru_superbike_get_off` | 1.6 s | no | Stand down with the left heel, the bike leans, the right leg swings back over the tail, he stands beside it and lets go. Events: `stand N free N`. |
+| `sheru_superbike_idle` | 4 s | yes | The bike stands. Left foot flat on the ground, right foot on the rear brake, back upright, left hand on his thigh, right hand on the grip. One small twist of the gas with the wrist, a look to the side. |
+| `sheru_superbike_start` | 0.9 s | no | Left hand takes the clutch, chest comes forward, the left foot pushes off and goes up to its peg. Ends in frame 0 of ride. Event: `go N`, where the bike begins to roll. |
+| `sheru_superbike_ride` | 2 s | yes | Sports pose at town speed: back about 40 degrees forward, elbows soft and a little out, knees at the tank, chin up. |
+| `sheru_superbike_tuck` | 2 s | yes | Full speed: chest on the tank, chin just above it, eyes through the screen, elbows and knees tucked in, the mane pulled straight back by the wind. |
+| `sheru_superbike_lean_left`, `_right` | 2 s | yes | Hard corner like a racer: hips 10 cm off the seat to the inside, inner knee out and down, chest and head to the inside, outer arm across the tank, eyes level and into the corner. |
+| `sheru_superbike_brake` | 2 s | yes | Hard braking: arms push against the bars, chest up, hips back, knees squeeze the tank, head stays level. |
+| `sheru_superbike_wheelie` | 2 s | yes | Arms long, chest near the tank, weight back, he looks past the side of the screen, a proud grin in the shoulders. |
+
+**So that nothing jumps in the game**
+- Frame 0 of get_on is frame 0 of `sheru_idle`, standing 0.60 m left of the middle of the bike and 0.05 m behind it (Blender x +0.60, y +0.05), looking the way the bike looks. The game walks him to that place first. get_off ends in the same pose at the same place.
+- `up N` in get_on: from that frame the bike comes up from 9 degrees to 0 in 10 frames, slow at both ends. `stand N` in get_off: from that frame it goes from 0 to 9 degrees in the same way. Animate the bike like that in your scene, so his hands and seat stay on it.
+- Write events with a space and the frame, all in the one events cell, without commas: `hands 12 seat 34 up 38`.
+- In the lean clips keep the head in line with the body. The game levels it (by 60 percent of the lean).
+- In idle and start the game leaves his left hand and both feet alone, and in get_on and get_off it touches nothing at all. There the clip must fit the bike by itself.
+
+Compare with film of real riders on sports bikes. He is 2 m tall and heavy, so he fills the bike, and the clips must show that. Look at every frame from the game camera (behind, a little above) and from both sides.
+Done when: the first and last frames match as the table says, loops close to 0 mm, `python Tools/check_overlap.py` was run on every clip, clips.csv has the events, there is a review video with the bike in it in `Art/Private/bike_super/`, and a checking task for Claude is in CLAUDE_TASKS.md. Push `get_on`, `ride`, `lean_left` and `lean_right` first. If something is missing, the game uses the old riding pose.
+
+### G56 | Try the super bike's riding in Unity and finish it | from the owner | BLOCKED
+Needs: G51 and G51b. The owner wants all work done by you, so testing and tuning is yours too. Claude only checks the result.
+The code is written and compiles, but has never run in Unity and never seen a real clip. Without the clips or the bike, everything stays as before. You may change RiderFit.cs, Bike.cs, the bike parts of Player.cs (StartClimbing, WalkToBike, SitDown, GetOn, GetOff, StepOut), `ClipPlayer.Blend`, and `Seating` and `BikePrefab` in SceneBuilder.cs. Branch `chatgpt/superbike`.
+
+**How it works**
+- `Bike.riding = "superbike"` (set in SceneBuilder.BikePrefab) is the first word of the clip names. With `superbike_ride` in the list, RiderFit goes into its own mode with three phases: GetOn, Ride, GetOff.
+- E near the bike: Player.WalkToBike takes him around the front or tail to `Bike.Step` on the left. After 4.5 s without getting there he hops on as on the other bike. Moving or E stops it.
+- GetOn and GetOff: `Bike.parked` is on, so the bike ignores gas, brake and bars, and `Bike.stand` (0 to 1) leans it. The moments come from clips.csv. Holding the gas makes him get on 1.5 times as fast.
+- GetOff first waits until the bike rolls slower than 0.5 m/s. If something stands on the left, he gets off in the old way.
+- Ride: idle below 0.5 m/s, then start, then ClipPlayer.Blend mixes the six loops. Order of importance: wheelie, brake, lean, tuck, ride.
+
+**Look at, with pictures or a video from the chase camera**
+1. Getting on from all four sides of the bike, and with a wall on its left. No jump between walking, get_on, idle, get_off and idle on foot.
+2. Hands on the grips at full lock, feet on the pegs, seat on the saddle. If wrists or ankles are off, correct the steps from grip to wrist and from peg to ankle in SceneBuilder.Seating: they are estimates.
+3. Fast left and right corners, brake in a corner, wheelie, tuck at top speed: no shaking, no elbow or knee that flips over, head level.
+4. Stop and go again and again within a second: start must not play twice in a row without reason.
+5. The normal sports bike, cars, falling off, getting off on a slope, the phone and a fight near the bike work as before.
+Done when: all five are good, with the video in Art/Private/bike_super (the bike never goes into the public repository). Then set C51 to CHECK.
+
+### G55 | Chhota Sheru on the skeleton | from the owner | NEW
+This was Claude's task C48. The owner wants all work done by you. Sherini went the same way and works, so copy her.
+
+**Steps** (`pip install bpy numpy scipy`, in Blender's Python or plain Python)
+1. Joints: copy `Tools/sherini/joints.py` to `Tools/chhota/joints.py`. It finds sleeve, leg, shoe, palm and fingers as separate shells by their height. All heights in it are for a woman of 1.89 m, so measure his: hips, knees, elbows, neck. Name in the file: `chhota_sheru`. Compare the result with `Art/Rig/sherini_joints.json`. Metres, Y up, facing +Z, his left is +X.
+2. In the joints file: `extra_bones` Tail1 to Tail4 as Sherini has them, plus `Pendant` as in `sheru_joints.json`. In `attach`, chain to UpperChest, pendant to Pendant. `skirt` only if his jacket hangs over the thighs. Then `floor` must lie below the hem and above the trouser ends.
+3. Medium and far versions: `node Tools/lods.mjs IN.glb OUT_DIR 6000 2100`. Do not use Blender's Decimate: it tears the UVs.
+4. `python Tools/rig_biped.py Art/Rig/chhota_sheru_joints.json Art/Rig LOD0.glb LOD1.glb LOD2.glb` writes `chhota_sheru_rigged.blend`, `.fbx` and `.glb`.
+5. Put his hip height into the `chhota` part of `Tools/check_walk.py`, a "Chhota Sheru" part into `Art/Rig/README.md`, and a picture `Art/Rig/chhota_sheru_pose_test.png`.
+
+**Traps**
+- Elbows and knees need a small natural bend in the rest pose, elbows back and knees forward. A straight limb bends the wrong way.
+- The fingers must be separate shells rooted in the palm. If two are swapped, a fist looks broken: look at the order thumb to little finger on both hands.
+- Without `floor`, the skirt rule caught Sherini's trousers and pulled them off her shoes.
+- `rig_biped.py` writes files without a face. The face comes afterwards from `Tools/face/face.py`, and must be run again after every new rigging. That is C36b and not part of this task.
+- Blender's `mesh.validate()` can silently drop faces. Count triangles before and after.
+- An FBX clip opened in Blender takes its frame 0 as rest pose. Compare with the rest pose of the rigged .blend.
+- Never rename a bone: Unity finds them by the Humanoid names. Only the four tail bones and Pendant are extra.
+
+**Test and look at every picture:** four poses of Sheru's walk and four of his run, a fist, an arm straight up, a bent elbow, a crouch, one thigh lifted 85 degrees, the head turned 30 degrees, the tail in an S. Front, side and back. No sleeve, hem or trouser end comes loose, cheeks and neck stay whole, chain and pendant do not sink into the chest. Export one test clip with `Tools/export_clip.py`: bake error under 0.1 mm.
+Done when: all that is good and the counts are at most 18,000 / 7,200 / 2,160. Set C48 to CHECK and go on with G49.
 
 ### G60 to G63 | Garage, café and neighbour's house: really, really good | from the owner | NEW
 The owner, 2026-12-24, about these three buildings: "make it good, like really really good", and "some part looks plain". Then: give it to ChatGPT. So you do the upgrade now, and Claude checks it, bakes the light and puts it in the game.
@@ -459,21 +610,24 @@ python Tools/look_town.py DIR garage OUT_DIR front dusk corner side workshop
 - Sheru will sit on chairs and sleep in beds (G95 to G99), so he needs room. `spot(...)` marks a seat: the point on top of it, and yaw as the way he looks. Keep every one, and add one for each new seat.
   - Chairs with arms (`r.chair`) at a desk or table: 0.80 m free in front of the seat point, as if somebody just got up. They may be turned up to 40 degrees. The boss chair in the garage lounge has only 0.42 m today.
   - Chairs without arms, stools, benches and café booths may stay at their tables, but one side of each needs a free place 0.6 m wide beside the seat. The open end of a booth is fine. Where chairs stand in a row, the outer ones are enough.
-- Stay on the flat land, in the script's own metres (x, y): garage x -13 to 13, y -12 to 15.5. Café x -11.5 to 12.5, y -12 to 13.5. House inside its garden wall. The road is in front of y -12.
+- Stay on the flat land, in the script's own metres (x, y). Garage: x -13 to 13, y -6.8 to 15.5. Café: x -21 to 21, y -6.8 to 19. House: inside its garden wall. The pavement of the road begins at y -6.8.
 - Two faces never lie in the same plane: put a flat thing at least 4 mm in front of the wall. No glass in front of glass.
 - Signs and prices in English, no real brands, no real people. No weapons, alcohol or cigarettes: the bar in the garage has soft drinks and juice, so make its bottles look like that.
 - Every lamp you can see also needs `lamp(...)`, or the room light does not know it. At most 6 new lamps in a room.
 
 **Most triangles, everything included**
 
+The owner's counter read 563,797 triangles at most in one frame in front of the garage, and the limit is 600,000. So the garage and the house may get richer, but not heavier than this:
+
 | Part | Now | At most |
 |---|---|---|
-| Outside close / medium / far, each building | 14,700 to 20,000 / 6,200 to 7,500 / 1,400 to 2,400 | 30,000 / 10,000 / 2,500 |
-| Garage: workshop, reception, store, lounge | 36,500, 14,000, 30,000, 18,900 | 50,000, 25,000, 35,000, 32,000 |
-| Café: tea room, kitchen | 64,700, 14,600 | 72,000, 25,000 |
-| House: hall, living, kitchen, bedroom, children | 16,200, 19,000, 15,800, 10,900, 8,200 | 24,000 each |
+| Garage outside, close / medium / far | 14,700 / 6,200 / 2,400 | 24,000 / 8,000 / 2,500 |
+| Garage: workshop, reception, store, lounge | 36,500, 14,000, 30,000, 18,900 | 36,000, 14,000, 16,000, 20,000 |
+| Café | | see G62 |
+| House outside, close / medium / far | 20,000 / 6,400 / 1,400 | 30,000 / 10,000 / 2,500 |
+| House: hall, living, kitchen, bedroom, children | 16,200, 19,000, 15,800, 10,900, 8,200 | 80,000 together, none over 20,000 |
 
-Spend them on what is seen from eye height. Make a small thing once and use it often. The finished script prints the counts.
+In the store, 45 tyres and many boxes use the triangles: give tyres in the rack 12 sides and no inside. Spend them on what is seen from eye height. Make a small thing once and use it often. The finished script prints the counts.
 
 **What "really good" means, in every room and on every side of a building**
 1. No plain wall wider than 2 m from floor to ceiling. Break it with trim, a niche, a shelf, a sign, a lamp, a pipe or pictures. But leave some calm places, so the eye finds the important thing in the room.
@@ -483,7 +637,13 @@ Spend them on what is seen from eye height. Make a small thing once and use it o
 5. Wear where hands, feet and wheels go. Little of it: these are proud owners, not ruins.
 6. The ground belongs to the building: a border, beds, drains, kerbs, lamps, and an edge to the grass that is not a straight cut.
 
-### G60 | Pictures and surfaces for the three buildings | from the owner | NEW
+### G60 | Pictures and surfaces for the three buildings | from the owner | WORKING
+Coast Cafe interior sheet | CHECK. Reused the unoccupied lower half for brackets of waves, printed labels, tickets, clock and radio without moving existing UVs.
+Cafe walls and garden | CHECK. Added a 2048 decal sheet with ten isolated marks, a fishing boat mural and a tiled border. Remaining town artwork stays in G60.
+Cafe art | CHECK. town_pictures now holds 18 cafe graphics including the three complete menus, ten sweet labels, cane weave, fish tiles, two posters and Fresh Today. Space stays open for the other buildings. G60 is still in progress.
+G62 surface tex_cloth | CHECK. Woven upholstery and cushion fabric, 0.5 m repeat, roughness 0.60 to 0.84. check_surface.py PASS. Reviewed at grazing light.
+G62 surface tex_paint | CHECK. Brush-painted walls and tiles, 1 m repeat, roughness 0.42 to 0.68. check_surface.py PASS. Reviewed at grazing light.
+G62 surface tex_plaster | CHECK. Hand-smoothed plaster with trowel edges and pores, 2 m repeat, roughness 0.54 to 0.78. check_surface.py PASS. Reviewed at grazing light.
 Do this first, because most of the plain look is walls without a surface.
 1. `tex_plaster` (G40), `tex_paint`, `tex_steel`, `tex_rubber` (G50 part B) and `tex_cloth` (G40), as described there. If they are done, go on.
 2. `Art/Textures/town/town_pictures_basecolor.png`, 2048, opaque, with `town_pictures.json` giving each picture's name, left, top, width and height in pixels. At least 16: three garage posters (tyre care, oil service, "Bay rules"), a tool chart, a map of the coast, a race photo of Tiger Bhai's team without faces, two café posters (chai, sweets), a "Fresh today" card, four postcards of the beach, a calendar page, and for the house four photos from the neighbours' own life without showing who they are (their boat at sunset, the house on a feast day, the garden, a beach picnic), a child's drawing, a school chart with animals.
@@ -503,15 +663,79 @@ Needs: G60. What looks plain today, in the order it matters:
 8. Lounge: a very large bare floor behind the sofa, and the desk stands alone. Add a second rug and a pool table or table football between bar and sofa (a `block`, 1.2 m free around it), a helmet and race suit in a glass case, wood panels behind the desk, a book shelf, curtains or blinds at the front window, wall lamps, a ceiling with panels or beams between the light frames. The bar needs sink, tap, glasses, a menu board and fruit.
 Mood: a rich, clean, proud race workshop. Black, orange, brass, warm wood.
 
-### G62 | Coast Cafe | from the owner | NEW
-Needs: G60. What looks plain today:
-1. Front: a white wall with openings. Add a plinth of patterned tiles, corner stones, a moulding over each arch, tile pictures between the windows, a hanging cup sign at the corner, a chalk board on a stand by the steps, a lit menu box at the door, bulbs along the awnings, a flower basket on each lamp.
-2. Ground: a flat sheet. Make a paved garden with a low white wall or a rope fence towards the road, two or three umbrella tables on it, planted beds, a bicycle stand with a bicycle, a surfboard, a small fountain or a shell-shaped bird bath, path lamps, sand at the edges. Keep the way to the steps 2.5 m wide.
-3. Left, right and back: blind arches in teal, all empty. Fill some with tile murals (wave, fish, boat, coconut palm), some with a window with shutters and a flower box. Back: a delivery door (closed), crates, gas cage, extractor pipe, bins behind a wooden screen.
-4. Roof terrace: large empty floor behind the pergola and a long low wall. Add a wooden deck under the pergola, a bar cart or tea counter with a small roof, planters along the wall, lanterns, floor cushions, a telescope towards the sea, a second string of lights. The back of the big name board is visible from here, so give it a frame and struts.
-5. Tea room: rich already. Improve the white wall over the wood panels: a painted band with waves under the beams, wall lamps between the booths, one feature wall with a mural or a shelf of old radios and shells, a coat stand, a small stage corner with a guitar on a stand, cushions in the booths, sugar and napkins on every table, curtains halfway up the windows. The ceiling needs boards between the beams. Stay under 72,000: make the sweets lighter first (they use most of the triangles and are small).
-6. Kitchen: walls over the tiles and the floor in the middle. Add order slips on a rail over the hatch, hanging pots, a clock, a wall fan, an apron on a hook, vegetable crates, a rolling pan rack, floor mat, drains, a dough machine, a hand basin, jars with labels.
-Mood: sunny, hand painted, sea air. Teal, coral, cream, brass.
+### G62 | Coast Cafe: 100 times better, chairs first | from the owner | CHECK
+Step 5 | CHECK. a6816eb on chatgpt/coast-cafe. See Docs/Art/town/cafe/inside for 10 matched pairs. Based on cafe banquettes, kitchen pass rails and bentwood tea furniture. Round 1 replaced the loud tile field and bare upper walls with a woven carpet, wave frieze, wall lamps, coastal artwork and timber boards. Round 2 moved the planter off the stage, gave the booth wall its own prints, padded the rear bench and rounded the display. Added the service kitchen and chai station. Round 3 lifted the counter lighting, attached the hanging rails, trimmed the rug and added sill herbs and kitchen cloths. Tea room 48,797 and kitchen 14,804. Walking PASS. Lamps in the rooms 29 and 8, up 6 and 0.
+Steps 3 and 4 | CHECK. chatgpt/coast-cafe f4b7964. Docs/Art/town/cafe/garden has 13 pairs and 4 medium views. Round 1 filled the bare stair flank and courtyard edges with a mural, raised planting and a deck. Round 2 cut 47,072 triangles to fit by removing hidden faces and simplifying hardware, then added a cart, cycle and draped canvas. Round 3 curved the palms, broke up the straight boundary with plants, cobbles and flowers, and lit the dim veranda. Outside 43,198 / 10,910 / 2,032 plus doors and shade. Walk PASS. 57 spots, all original locations retained.
+Step 1 | CHECK. Five paintovers are in Docs/Art/town/cafe/goal. Use the rendered camera and the measured stair and door locations for the build. Keep the 0.9 m parapet even where the concept leaves the stair edge exposed. Step 2 | CHECK on chatgpt/coast-cafe at f0b0689.
+Used real No. 14 bentwood joints, café terrace groupings, stool foot rings and folding deckchair pivots. Round 1 improved the cane, button depth and lounger rails. Round 2 corrected chair direction, floor contrast and expensive menu type. Round 3 fixed the shutter covering the fish tile, pointed sweets and dark veranda tables. See Docs/Art/town/cafe/furniture/README.md and 12 matched views. Town walk PASS, 42 existing spots plus three reading seats. No shared hooks changed.
+The owner, 2026-12-24, after seeing it in the real game: "make the coffee place very good ... they're bad, the chairs are bad, all of that stuff ... make it 100 times better". This is your first job. You need only the parts of G60 that the café uses: tex_plaster, tex_paint, and the pictures and decals for it. Read the rules above G60 first ("How you work on them" and "What really good means").
+
+**What the player sees today.** Look at `Docs/reference/cafe_in_game_2026-12-24.jpg`, the owner's own picture, and at the nine pictures in `Docs/Art/town/cafe/before/`:
+- From the side: one flat cream wall, three flat green shapes that should be windows, a stair as thin as paper with a wire for a rail, one lonely post, and the house stands on bare lawn like a box somebody put down.
+- The chairs: a slab, a slab and four sticks. The indoor chairs are bent wire. The tables are discs on a pole.
+- The back is worse than the side. The roof is a large empty floor.
+- Inside it is the best part, but the tables stand far apart on a very loud floor, and the walls above the wood are empty.
+
+**Step 1. Paint the goal.** With your image tool, paint over game_side, game_right, game_door, game_chairs and game_in: the same camera and the same building, as a beach café people drive an hour for. Save them in `Docs/Art/town/cafe/goal/`. Build what you painted. No people in them.
+
+**Step 2. Furniture, one piece at a time.** Make each piece alone, look at it from 1.5 m, from all sides and from a sitting height, compare it with photos of real café furniture, and only then put it in the café. Real furniture has thickness that changes, curves that flow, joints, soft cushions with a seam and a dent, and feet that touch the floor.
+
+| Piece | How it looks | Most triangles |
+|---|---|---|
+| Indoor chair | Steam-bent dark wood, one flowing hoop for back and back legs, a smaller hoop inside it, round seat with woven cane, ring between the legs. Seat 0.46 high, back 0.88. Round bars with 8 sides, curves with at least 12 steps, no corners you can count | 1,100 |
+| Veranda chair | Rattan armchair, round back, woven sides, thick cushion with piping in teal or coral, wooden feet with brass tips | 1,300 |
+| Terrace chair | Folding wooden slats, painted, slightly worn at the edges, thin cushion with ties | 700 |
+| Bar stool | Turned legs, foot ring in brass, round padded seat with buttons | 600 |
+| Round table | Marble or patterned tile top with a rounded brass edge, cast iron foot with three curved legs and a turned column | 700 |
+| Booth sofa | Deep buttoned back, rolled top, piping, plinth, small brass nails. It looks soft | 1,500 a side |
+| Sofa corner, new | Two-seat sofa and an armchair with a low table and a lamp, in the corner by the window | 2,500 together |
+| Lounger | Curved wooden frame, thick mattress with folds, head roll, small side table | 900 |
+| Umbrella | Eight curved cloth fields, ribs and struts under it, a scalloped edge, a heavy foot | 700 |
+
+Chairs do not stand like soldiers: turn each one a little, pull one out, put a cushion askew. Every table has something different on it. Keep the free places for sitting down from the rules above.
+
+**Step 3. The outside, all four sides.** Every side must look like somebody designed it, because the road, the beach and the lawn show all of them.
+1. Walls: thick, soft-cornered, hand-smoothed plaster (tex_plaster) with a stone foot, corner stones, a moulding at the roof, and a warm colour below with a painted border. Rain streaks and salt marks, very light.
+2. The green shapes become real windows or real art. Left: two windows 25 cm deep with shutters, sill, flower box and dark glass (material `shade`, no new way in), and one large tile picture of waves and a fishing boat. Right: the same, fitted around the stair. Back: closed delivery door with a lamp, one tile picture, extractor pipe, gas cage, crates, a wooden screen with bins behind it.
+3. The stair on the right becomes a proper one: solid wall under it with an arch and a bench or plants inside, patterned tiles on the risers, a plastered side wall 0.9 m high with a rounded top instead of the wire, lanterns, pots on every third step at the wall side. Keep the steps, the width of 1.25 m and the ramp where they are. The lonely post becomes an arch.
+4. Front: tile foot, deep mouldings over the arches, a hanging cup sign on an iron arm, a lit menu box, a chalk board by the steps, bulbs under the awnings, cloth that sags a little. Bigger, better plants. The awning gets a frame you can see from below.
+5. Roof line: it is a straight box today. Add a curved gable behind the name board, small tiled roofs over the windows, a tall pergola with bougainvillea that hangs over the edge, and a chimney.
+6. Roof terrace: wooden deck under the pergola, tea counter with a small tiled roof, planters along the wall, lanterns, floor cushions round a low table, telescope towards the sea, strings of lights. The back of the name board gets a frame and struts.
+
+**Step 4. A garden, so it no longer stands on bare lawn.** Your ground is x -21 to 21 and y -6.8 to 19 in the script's metres. The pavement of the road begins at y -6.8. Claude keeps this land flat and free of palms. Make it part of the outside model:
+- Paved court in front, with an edge of stones and sand between them, a low white wall with a wavy top and two gate posts with lamps at the road. The way to the steps stays 3 m wide.
+- Left garden: umbrella tables, a swing seat, a round fountain with tiles, beds.
+- Right garden, in front of the stair, which is what the owner saw: an outdoor sitting place under a cloth sail with sofas and a low table, a surfboard rack, a bicycle, a small food cart.
+- Back: yard with paving, herb bed, washing line with tea towels, delivery bay.
+- Three to five trees and tall plants of your own at the corners (at most 900 triangles each), hedges, big pots in groups of three, path lamps, stepping stones. The outer edge fades into the lawn: grass tufts, sand and stones, never a straight cut.
+- Flat ground costs almost nothing in triangles, so spend the shapes on edges and plants. All ground lies between 0 and 0.12 m above the lawn. Everything Sheru can bump into gets a `block(...)`.
+
+**Step 5. Inside, the same care.** Calm the floor: the star pattern becomes a border and a carpet in the middle, with plain warm tiles around it. Painted band with waves and boards between the beams, wall lamps, one large mural behind the booths, curtains halfway up the windows, shelves with old radios, shells and books, a small stage corner with a guitar, coat stand, things on every table. The counter gets a rounded front, a cake stand, a tip jar, a tea machine with steam pipes. Kitchen: order slips on a rail over the hatch, hanging pots, a clock, a wall fan, an apron on a hook, crates with vegetables, a floor mat, labelled jars.
+
+**Most triangles.** The game already draws up to 564,000 in one frame at the garage, and the limit is 600,000. So everything together stays as follows:
+
+| Part | Now | At most |
+|---|---|---|
+| Outside with garden, close / medium / far | 17,500 / 7,500 / 1,500 | 45,000 / 14,000 / 3,500 |
+| Tea room | 64,700 | 50,000 |
+| Kitchen | 14,600 | 15,000 |
+
+The tea room must become lighter while it looks better: the 700 sweets in the counter use more than all the furniture. Make each with 5 to 8 sides, no faces at the bottom, and hide nothing under them. The medium version is what the owner sees from about 35 m, so it needs the real outline: windows with depth, stair wall, gable, pergola, umbrellas, garden wall, trees. Check it with `VERSION=1`.
+
+**How you judge it.** These views have the camera height and angle of the game (60 degrees):
+```
+python Tools/look_town.py DIR cafe OUT_DIR game_side game_left game_right game_back game_door game_chairs game_terrace game_in game_table
+VERSION=1 python Tools/look_town.py DIR cafe OUT_DIR_MEDIUM game_side game_left game_right game_back
+```
+Put each picture next to the one in before/ and the one in goal/ and ask:
+1. Would somebody who does not know the game stop and look at it?
+2. Is there any wall, floor or lawn larger than 2 x 2 m in the front half of the picture with nothing on it?
+3. Can you see a box, a stick or a disc where there should be furniture?
+4. Does it look built into its place, or put down on the grass?
+5. Does it still read as the same café: teal, coral, cream, brass, big name, cup?
+If one answer is wrong, it is not finished. Do at least three rounds, and write in the task what you changed in each.
+
+Done when: all nine views pass these questions, the counts are kept, check_inside_walk.py prints PASS, and the points under "Done when, for each of G61, G62 and G63" are true. Push after step 2, after steps 3 and 4 together, and after step 5, each time with pictures in `Docs/Art/town/cafe/`. Set it to CHECK after each push and go on without waiting.
 
 ### G63 | The neighbour's house | from the owner | NEW
 Needs: G60. What looks plain today:
@@ -617,6 +841,93 @@ The owner, 2026-12-24: "add npcs, they are walking beside the road. When we hit 
 - Branch: `chatgpt/street`, one commit or more for each task. Compile in your copy with `Unity.exe -batchmode -quit -projectPath Game -executeMethod SheruBhai.EditorTools.ProjectSetup.All -logFile setup.log` and look for `error CS` and `Exception` in the log. Unity makes many extra files (.meta, Assets/Made, Assets/Scenes, Assets/Settings): add your files by name and never use `git add .`.
 - Push after each task. Set it to CHECK and set the matching task C80 to C89 to NEW, with what you tested, what is not tested, pictures in `Docs/Art/street`, and the report of the test. Go on with the next task without waiting. FIX goes first.
 
+### G110 | People give missions | from the owner | NEW
+Needs: nothing new, so it can come before the city. Read `Docs/guide.md` first: files, hooks, look and rules for G110 to G115. "Rules for game code" above count too. The owner, 2026-12-24: characters give the missions. Today every quest starts from the phone. That stays, and now Sheru can also walk up to somebody and talk.
+1. `GuidePart.cs`, `Guide.cs`, `GuideTalks.cs`: the object in the scene, the lines from guide_lines.csv, and conversations made from them.
+2. **Who gives what**, in `Resources/Guide/givers.json`, so that a new person needs one line and no code: `who`, `title`, `model`, `at`, `yaw`, `quests`.
+   | who | Stands | Quests |
+   |---|---|---|
+   | `guard_gate` | is there already | welcome |
+   | `guard_door` | is there already | party, practice |
+   | `sherini` | is there already | sweets |
+   | `chhota_sheru` | on the lawn near (-12, 0, 28) | crowns, wheelie |
+   | `tiger` | in front of his garage, beside the reception door and not in front of a shutter (the garage is at (100, 0, 66)) | beach, speed |
+   | `kaal` | at the inner edge of the beach road near (44, 0, 74) | beachfight, circle |
+   The first three only get the "!" on their `Talker`. If two have the same `who`, only the first one gets it. The others are placed by `GuidePart` with `SceneBuilder.Character`, a capsule collider and a `Talker`, like `SceneBuilder.Sherini`, on free ground, looking at the way he comes from. **A person whose model or own clips are not in the project is skipped without an error**, and his quests come only by phone. No stand-ins: a gorilla is not Tiger Bhai.
+3. **The mark:** a gold "!" over the head of whoever has the first open quest that is not done, 0.45 m high, 0.35 m above the head, turning slowly, at most 120 triangles, seen up to 60 m. The same mark as a small sign on the small map, waiting at its edge when it is far, and as a pin on the big map once G78 is there. Hidden while a quest is on.
+4. **Talking:** `TalkBook.Special` returns the conversation `offer_<quest id>` when he has the mark, and `Talker.wants` is true. After the last line the mission card comes (see "The look"). Start: `MarkRead`, then `StartQuest`. Later, walking 5 m away, or getting into a vehicle: the card goes, and he can be asked again. Keys on a PC: Enter and Backspace. In the card, the first goal is `steps[0].words`.
+5. Without a mission, and during a quest, everybody talks as before.
+6. `GuideTest.cs` with test 1.
+Done when: test 1 is all PASS, and pictures at 1600 x 720 show the mark from 5 and 40 m, a conversation, and the card. Branch `chatgpt/guide`, checking task C170.
+
+### G111 | The beginning: learn by playing | from the owner | NEW
+Needs: G110. A small introduction, so that people understand what to do. At most two minutes, nothing to read for long, and SKIP is always there. It uses the first quest that exists ("Boss is back"), so nothing has to be done twice.
+
+It starts by itself when the quest `welcome` is not done and PlayerPrefs `guide_beginning` is 0. Players who have finished it before never see it, but Settings has "Play the beginning". When it starts, Sheru stands at (0, 0.1, 20), looking at the house.
+
+| Step | Hint on a phone | Hint on a PC | Ring | Goes on when |
+|---|---|---|---|---|
+| Title | the words SHERU BHAI, large, 3 s | the same | | the camera has flown 6 s from high above the gate to its place behind him, or any touch or key |
+| Look | Drag on the right side to look around | Hold the right mouse button to look around | | the camera has turned 60 degrees in all |
+| Walk | Push the stick. Sherini is waiting at the door | Walk with W A S D. Sherini is waiting at the door | stick | he is within 2.6 m of her |
+| Talk | Tap TALK | Press T | `talk` | conversation `intro_home` was heard, then quest `welcome` starts |
+| Run | Hold RUN to get there faster | Hold SHIFT to run | `run` | he has run 2 s, or reached the gate |
+| Roar | Now roar! | Press R to roar | `boost` | the quest goes on |
+| Ride | Your bike is at the steps. Tap the button beside it | Stand beside your bike and press F | `door` | he sits in any vehicle, or the quest is finished on foot |
+| Drive | Hold GO, and steer with the arrows | W to go, A and D to steer | `gas`, then `left` and `right` | he has driven 40 m |
+| Stop | Hold STOP to brake | S to brake | `brake` | he has braked once, or the quest is finished |
+| Phone | New missions come on your phone. A gold ! is somebody who needs you | the same, and "TAB opens it" | `phone` | the phone was opened, or 10 s |
+
+- Nothing is locked. If he does something else first, the step waits, and the hint goes away after 12 s and comes back after 20 s. A step he has already done by himself is skipped.
+- The title flight turns `game.follow` off, moves the camera, and turns it on again with `Snap()` in every case, also when he skips, opens the phone or the scene is left. It never flies through the house or a palm.
+- If Sherini is not in the scene, Look goes straight to the quest, and Walk and Talk are left out.
+- While walking to Sherini and to the bike, a light like the one of the quests stands there. Use the material `game.world.sparkMaterial`.
+- If he falls into the water, fights or leaves the quest: the beginning ends quietly and counts as done. After SKIP: done, all of it goes away, the quest stays as it is.
+Done when: test 2 is all PASS, a video of the whole beginning at phone size (1600 x 720) and one on a PC are in `Art/UI/review`, and nothing covers a button. Branch `chatgpt/guide`, checking task C171.
+
+### G112 | Tips at the right moment | from the owner | NEW
+Needs: G111. What the beginning leaves out is explained when it is needed for the first time, with the same hint box and ring, for 6 seconds, and without stopping the game.
+
+| Tip | When, for the first time | Phone (PC keys in the same way) |
+|---|---|---|
+| fight | `player.Fight.Target` is there | PUNCH again and again for a combo. Hold BLOCK when he swings |
+| dizzy | he lost a fight | Block and dodge. Health comes back by itself |
+| swim | in the water | UP and DOWN to swim. The yellow line is your air |
+| car | first time in a car | BOOST makes you faster. HOLD makes you slide |
+| wheelie | on the bike, faster than 8 m/s, after 20 s | Hold UP for a wheelie |
+| damage | `Condition` under 0.6 | Your vehicle is damaged. Repair it in the garage, or with the Garage app |
+| door | a `NearDoor` | Tap the button to open the door |
+| map | the first time a goal is over 300 m away | The gold line shows the way. Open the map to choose your own place |
+| photo | 10 minutes of play | Take photos with the Camera app on your phone |
+| cheats | 15 minutes of play | Try numbers in the Dialer. They all begin with 74378 |
+| stars | `Wanted.Now.Stars` is over 0 (only when that file is there) | The police are after you. Get out of their sight until the stars go out |
+| sit | near a seat (only when Scripts/Rest is there) | Sit down here |
+
+One tip at a time and at least 40 s apart, except fight, swim and stars, which come at once. Never during the beginning, a race, a clock, a conversation or a dance. Each is saved in PlayerPrefs and comes once, and "Play the beginning" makes them new. The list is `Resources/Guide/tips.json` for words and icons, and the conditions are in code.
+**What now?** If no quest and no goal is on for 90 s, he stands or walks, and an open mission is there: once in each game "<name> has a mission for you", with the mark of G110 pulsing on the small map for 6 s. If that person is not in the scene: "You have a new message", and the ring at the phone.
+Done when: test 3 is all PASS and there is a picture of each tip. Branch `chatgpt/guide`, checking task C172.
+
+### G113 | The way on both maps | from the owner | NEW
+Needs: G70 and G78. The owner wants a waypoint system. He sets a place on the big map, or a quest has a goal, and a line shows the way along the roads.
+1. `RoadWay.cs`: the way from Sheru to `Hud.Now.Heading`, as in "The way" in Docs/guide.md. It has the points, the length that is left, and the turns: at which point, left, right or straight on, the name of the next road, and at Lion Circle which exit. A turn counts when the direction changes by more than 35 degrees, or when the road has another name and there is a choice.
+2. `WayLine.cs`, small map: one element in `Hud.Now.MapSheet`, drawn with `generateVisualContent` and `painter2D`. Gold #FFC533, 10 px on the screen at every `MapScale`, with a dark edge of 2 px on each side, round corners, below the arrow and the signs. The part behind him disappears. Draw it again only when the way changes, every 10 m, or when `MapScale` has changed by 10 percent.
+3. Big map: the same line in `BigMap.Sheet`, 8 px at every zoom. It is there at once when he taps a place, with the length in km and the time, such as "2.4 km, 3 min". The time comes from the speed of the roads.
+4. The goal has a flag on both maps in place of the plain dot of a place he chose himself. The quest's goal stays a gold mark.
+5. `Resources/Guide/estate.json` for the ways on the estate.
+Done when: tests 4 and 5 are all PASS, and there are pictures of both maps with a way from the villa to Lion Circle, to the harbour, over the flyover, over Lighthouse Bridge and up Temple Hill. Branch `chatgpt/guide-way`, checking task C173.
+
+### G114 | The way on the road, and turn signs | from the owner | NEW
+Needs: G113.
+1. **Arrows on the road:** gold chevrons, 1.1 m wide, 3 m apart, 0.05 m above the road, from 8 m to 90 m in front of him (45 m on foot, 60 m on Low). They follow curves, slopes and bridges and flow gently forward at 4 m/s. They fade in and out over 10 m at both ends, and are at most 60 percent solid. One mesh with fixed buffers that are filled again, at most 400 triangles, no shadow, no collider. Material: a copy of `sparkMaterial` made in GuidePart. They do not flicker against the lane markings and do not shine through hills, cars and people. On the estate they lie on the drive.
+2. **Place he chose himself:** a slim light like the one of the quests, with a small label over it that shows the metres, seen from 400 m. A quest has its own light already, so do not make a second one.
+3. **Turn sign:** a strip inside the lower edge of the small map (`MapSheet.parent.parent`), 46 px high: an arrow, the metres and the next road, such as "120 m  Marina Street". It comes 250 m before a turn while driving and 60 m on foot, and grows for a moment at 60 m. Without a turn it shows the metres to the goal. It does not cover the sign N or the road name of G78.
+4. New icons in `Art/Icons/solid`, G35 style, 256 x 256: `hud_way_left`, `hud_way_right`, `hud_way_straight`, `hud_way_circle`, `hud_way_uturn`, `hud_flag`, `hud_mission`. Ask Claude in C174 to copy them, and show words until then.
+5. Settings are Claude's file. Read PlayerPrefs `way_line` (1 is on), and Claude adds the switch.
+Done when: videos from the bike and the car over three ways at normal speed, by day, at night and in the rain. The road ahead can still be seen well, and somebody who does not know the city finds Lion Circle without opening the map. Branch `chatgpt/guide-way`, checking task C174.
+
+### G115 | Everything together | from the owner | NEW
+Needs: G112 and G114. Run all tests with the city, people, police and bodyguards that are there by then. Then let the game start as on a new phone and play the first 30 minutes yourself, at 1600 x 720 and with the touch buttons. Write down every moment when you did not know what to do, had two hints at once, or could not see something because of a hint, and repair it. Give the triangles, the draw calls, the milliseconds and the memory of the guide code on High and on Low. Branch `chatgpt/guide`, checking task C175.
+
 ### G80 | People walk beside the road | from the owner | NEW
 Needs: G70 (roads and `CityMap`). Everything about the road plan is in `Docs/city/README.md`.
 1. `Editor/Street/StreetPart.cs`: a `MapPart`. `Build` does nothing. `Connect(game)` puts one object "Street" at the top of the scene, not under the map, because everything under the map stands still. It has the `Street` component with the prefabs and the lines. Save your prefabs in `Assets/Made/street_*.prefab`, and copy `../Dialogue/Telugu/street_lines.csv` to `Assets/Made/street_lines.txt` as a TextAsset.
@@ -658,7 +969,7 @@ Done when: test 8 is all PASS for 10 minutes at the five busiest junctions, and 
 Needs: G81. Can come before G82.
 1. `Wanted.cs` and the stars, blinking, whistle and "You got away!" as in "Heat and stars" and "The screen". Without police yet nobody sees him, so the stars go out by themselves.
 2. Ramming: `TrafficCar` and `PoliceCar` have their own `OnCollisionEnter`. If the other body is `Game.Instance.player.Vehicle`, they tell `Wanted`, with strength `clamp01((speed along the contact normal - 4) / 26)`, the same as in Vehicle.cs.
-3. Coins only through `Game.AddCoins`.
+3. Money only through `Game.Pay` (G130), with the line "Police fine". The fine is ₹50 lakh for each star.
 4. Make `whistle.ogg` and `siren.ogg` (a loop of about 2 s) with your own script, not from a sound library and not a copy of a real siren. Keep them soft: the owner plays on phone speakers.
 Done when: test 3 is all PASS, and pictures at 1920 x 1080, 2400 x 1080 and 640 x 360 show the stars with a quest line, a fight and without both.
 
@@ -786,14 +1097,14 @@ Needs: G102 and G103, and Claude's C161 and C162.
 Done when: all tests PASS, the triangle limit holds, and the owner can play it.
 
 ### G90 to G94 | The villa inside: very good rooms | from the owner | NEW
-The owner, 2026-12-24: give it to ChatGPT, "make my previous rooms of Sheru Bhai's home very good", with real texture on them, and earlier: "very very good instead of slop". You do this upgrade now. Claude checks it, bakes the light and puts it in the game.
+The owner, 2026-12-24: give it to ChatGPT, "make my previous rooms of Sheru Bhai's home very good", with real texture on them, and earlier: "very very good instead of slop". You do this upgrade now. Claude checks what you deliver.
 
 Rooms, sizes, colours, doors and the modern luxury style stay, except for the new bathroom in G91: cream, black marble, gold, dark walnut, one strong colour in each room. Look at every room first with look_villa.py. Two things make them look plain today:
 - **Surfaces.** Floors, parquet, wall plaster, all cloth, paint and water have no texture at all. They are one flat colour each. That is most of the problem, so G90 comes first and goes into the game by itself.
 - **Finish.** Big furniture is there, but the middle and small things are missing, and nothing shows that a family lives here.
 
 **How you work on the rooms (G91 to G94)**
-- You may change `Tools/build_mansion_inside.py`, `Tools/build_mansion_wing.py`, `Tools/look_villa.py`, and add one new file, `Tools/villa_finish.py`, for your own shared parts. Claude leaves these files alone until you set the task to CHECK. Do not change `mansion_room.py`, `building.py`, `town_kit.py` or `build_villa.py`, because other buildings use them. If a shared part is not good enough (sofa, chair, rug, palm, curtain), write a better one in villa_finish.py and use that. Read mansion_room.py first.
+- You may change `Tools/build_mansion_inside.py`, `Tools/build_mansion_wing.py`, `Tools/look_villa.py`, and add one new file, `Tools/villa_finish.py`, for your own shared parts. Claude does not change them. Do not change `mansion_room.py`, `building.py`, `town_kit.py` or `build_villa.py`, because other buildings use them. If a shared part is not good enough (sofa, chair, rug, palm, curtain), write a better one in villa_finish.py and use that. Read mansion_room.py first.
 - Build and look. DIR and WING are folders outside the repository:
 ```
 python Tools/build_mansion_inside.py --wing DIR
@@ -801,7 +1112,7 @@ python Tools/build_mansion_wing.py WING
 python Tools/check_inside_walk.py DIR/mansion_inside.json WING/mansion_wing.json Art/Kits/mansion/mansion.json
 python Tools/look_villa.py DIR OUT_DIR bedroom living      (room names, each gives two or three views, no names = all)
 ```
-- Push the scripts, your pictures in `Art/Textures`, and before and after pictures in `Docs/Art/villa/`. Do not touch Art/Kits or Game. The room light only fits the exact model it was made from, so Claude builds, bakes and exports after your CHECK.
+- Push the scripts, your pictures in `Art/Textures`, and before and after pictures in `Docs/Art/villa/`. The room light only fits the exact model it was made from, so each changed room needs new light: G127 says how, and which files in Art/Kits and Game you may change for it.
 - **Big and small apart.** Walls, floor, ceiling and furniture belong to the room `r`. Everything smaller than about 40 cm goes into a second object: `d = r.details()`, use d like r, and add d to the list in `save(...)`. The game draws details only close to Sheru. That is how the rooms get rich without slowing cheap phones.
 - Building: `r.side(i)[0]` gives a wall, u goes along it, d is minus into the room, z is the height. Metres, front of the house to -Y. Floors at 0.45 and 5.3.
 - Everything Sheru can bump into needs a `block(...)`. Small things do not. Keep 1.2 m free on the way to every door, stair and seat, and keep windows, doorways and pools where they are. The upper opening from the hall to the throne room is a balcony to look down from, so its rail stays.
@@ -845,7 +1156,7 @@ This goes into the game before any new model. Push each set as soon as it is rea
 2. The picture sheet of G40, `Art/Textures/mansion_inside/pictures_basecolor.png`, same places as in pictures_starter.png. Today the same road, motorbike and crown pictures hang in almost every room.
 3. `Art/Textures/villa/villa_pictures_basecolor.png`, 2048, with `villa_pictures.json` giving each picture's name, left, top, width and height in pixels. At least 16 new ones: six modern paintings in cream, black and gold, the villa at night, Araku hills, a temple tower at sunset, a fishing boat, the family at the beach (Sheru, Sherini, Chhota Sheru), a film poster for the cinema, a boxing poster, two record covers, a race car drawing, a dashboard for the smart home panel, two arcade screens.
 4. `Art/Textures/villa/villa_rugs_basecolor.png` and `_normal.png`, 2048, with `villa_rugs.json`: six rugs seen from above, each with border and pattern: living (emerald and cream, modern lines), bedroom (rose and cream), dining (navy and gold), library (deep red, classic), Sherini (soft pink, scallops), Chhota Sheru (a town with streets), and a piece of the red and the green runner that repeats.
-Use the names as materials `villa_pictures` and `villa_rugs` in villa_finish.py, registered with `materials(...)` as town_kit.py does it, and teach look_villa.py to load them. Claude adds both to the game.
+Use the names as materials `villa_pictures` and `villa_rugs` in villa_finish.py, registered with `materials(...)` as town_kit.py does it, and teach look_villa.py to load them. G127 says how both get into the game.
 Done when: every set passes, and look_villa.py shows living, bedroom, kitchen and pool with them, without a visible repeat on a 10 m floor or ceiling.
 
 ### G91 | The rooms where they live: living, bedroom, kitchen, dining, and a new bathroom | from the owner | NEW
@@ -919,6 +1230,149 @@ Until they are there: fight_idle with open arms for block, and the officer stand
 3. Lines escort_009 and escort_017 to escort_021 from guard_lines.csv.
 4. Test 8, and a 90 second video of an escape on foot and one by car.
 Done when: test 8 is all PASS, it is funny and never brutal, and after ten chases you feel that they helped you but that you got away yourself.
+
+### G127 | Light for the villa's rooms, and the finished rooms into the game | from the owner | NEW
+The owner, 2026-12-24: all tasks go to you, Claude only checks. So you also make the baked light of the rooms and export them.
+**Now:** 17 of 19 rooms have their light picture on main and are clean. Missing are `game_room` and `chhota_room` (these two show plain lamp light until then). `trophy_hall` has one with a few specks. Do these three when you change the rooms in G92 to G94, not before. The others stay valid until their room changes or, for the five rooms named below, until the next export.
+
+**How.** One DIR for each kit, outside the repository, with 4 processor cores about 5 to 9 minutes for a room, two rooms side by side:
+```
+python Tools/build_mansion_inside.py --wing DIR                    (wing: python Tools/build_mansion_wing.py DIR2)
+python Tools/build_villa.py 1 EXT DIR DIR2                         (the house around the rooms, for the shade of its roofs)
+python Tools/bake_inside_light.py DIR --glb                        (makes UVLight and the .glb)
+OUTSIDE=EXT/mansion_lod1.blend SAMPLES=50 THREADS=2 python Tools/bake_inside_light.py DIR game_room chhota_room
+```
+- In PowerShell set the three values first: `$env:OUTSIDE="..."; $env:SAMPLES="50"; $env:THREADS="2"`.
+- 50 samples for normal rooms, 90 for dark ones (cinema, showroom, game_room, music_studio). With 20 the walls get patches.
+- Every change to a room's shape moves its light map. A light picture only fits the `.glb` that came from the same `--glb` run. So bake a room again after its last change, not after each small step.
+- All rooms of a kit are in one file. The light map of a room that did not change comes out the same again, so its old picture still fits. **Five rooms are different:** hall, throne, cinema, music_studio and trophy_hall got their light map by hand from an older version. A new `--glb` run gives them a new map, so they need new light in the first export you make, even if you did not touch them.
+
+**Small things (`detail_ROOM`)** are new and nothing knows them yet. You may change these files for it: `Tools/bake_inside_light.py` (their light as `light_detail_ROOM.png`, 512 pixels), `Tools/to_unity.py`, `Game/Assets/Scripts/Rooms.cs` and the method `Inside` in `Game/Assets/Editor/SceneBuilder.cs` (draw them only when Sheru is in that room or closer than 12 m, never on Low from outside, and give them their light), the materials `villa_pictures`, `villa_rugs` and `bath_frost`, and the three bathroom doors as SwingDoor. The rooms of the garage, café and house must work as before.
+
+**Into the game:** copy the `.glb`, `.json` and `light_*.png` to Art/Kits/mansion_inside and Art/Kits/mansion_wing, run `python Tools/to_unity.py mansion_inside mansion_wing` together with G120, and update the triangle table in both README files. Code on the branch `chatgpt/villa-rooms`.
+
+**Done when**
+1. For each room there is a picture with only the baked light (texture colour x light, no lamps), next to the look_villa.py picture, in `Docs/Art/villa/light/`. There are no patches, no black floors, no black stripes at edges and no bright specks. A black floor means that two faces lie in the same plane. A black pattern on a chair or lamp means that its faces point inwards.
+2. check_inside_walk.py prints PASS.
+3. In your Unity copy all rooms have their light by day and by night, and the triangle counts on the plaza and in the hall are in the checking task C90.
+
+### Rules for G130 to G135 | money in rupees, and life in the café | from the owner | NEW
+The owner, 2026-12-24: people work in the kitchen of the café, Sheru sits down, a man comes and talks very nicely to him because he is rich, he chooses from about 10 things, they hurry because it is Sheru Bhai and bring it within 30 seconds, and they serve the other guests too. Then they ask for a tip and Sheru gives 1 crore. He has a bank account with 10 trillion rupees, written the Indian way, in crores.
+- "Rules for game code" and the quality bar count here too. G130 is on the branch `chatgpt/money`, G133 to G135 on `chatgpt/cafe-service`. Models, clips and pictures (G131, G132) go to main as before.
+- Your places for the café: `Game/Assets/Scripts/Cafe`, `Game/Assets/Editor/Cafe`, `Game/Assets/Resources/Cafe` and `Tools/cafe`. You may also add to your own `Scripts/Rest`.
+- What people say is Telugu and comes only from `Dialogue/Telugu/cafe_lines.csv`. Menus, buttons and the bank are English.
+
+### G130 | Rupees, and Sheru's bank account | from the owner | NEW
+Needs: nothing. It is small, and later tasks use it. Branch `chatgpt/money`.
+You may change: `Game.cs`, `Hud.cs`, `PhoneScreen.cs`, `Quests.cs`, `QuestBook.cs`, `RepairBay.cs`, `Texts.cs`, `Sheru.uss`, `Docs/cheat-codes.md` (lines 801 to 804). New: `Scripts/Money.cs` and an icon `app_bank`.
+
+1. **One account, no purse.** `Game.Rupees` is a `long`. Everything he earns or spends goes in and out of the bank. Coins are gone from every word on the screen.
+2. **The start:** 10 trillion rupees = `10_000_000_000_000` = ₹10,00,000 crore.
+3. **Old coins:** 1 coin = ₹1,00,000 (1 lakh). So quests pay ₹3 crore to ₹25 crore. In `QuestBook` rename `coins` to `rupees` (long) and write the new amounts there. Playing a quest again still pays a quarter.
+4. **Saving:** PlayerPrefs has no long, so save the balance as text in `"rupees"` with the invariant culture. If that key is missing or cannot be read: start amount plus the old `"coins"` (500 if missing) x 1 lakh, once. Never write or delete `"coins"`, because older versions on the owner's PC use the same saved game. The balance stays between 0 and 10^17, and nothing may overflow.
+5. **Two methods in Game** replace `AddCoins`, and no `AddCoins` is left:
+   - `void Earn(long rupees, string what)`
+   - `long Pay(long rupees, string what)` takes at most what he has and returns what was really paid.
+   `what` is a short English line for the bank, such as "Quest: Crown hunt" or "Garage: repair". The event is `MoneyChanged(long balance, long change)`. Negative amounts are an error in the log and do nothing.
+6. **Writing money**, only in `Money.cs`, never with the phone's own language settings:
+   | Method | Example |
+   |---|---|
+   | `Money.Full(long)`, Indian commas: the last three digits, then pairs | 10000000000000 is `₹1,00,00,00,00,00,000`, 125000 is `₹1,25,000` |
+   | `Money.Short(long)`: from 1 crore in crore, from 1 lakh in lakh, below that in full, at most 2 decimals, cut and not rounded up, no zeros at the end | `₹10,00,000 crore`, `₹3 crore`, `₹1.5 crore`, `₹50 lakh`, `₹60` |
+   Below zero gets `−` in front of ₹. **The menu font Barlow Condensed has no ₹**, and Anek Telugu has one. So give the money labels a font fallback to Anek Telugu, or draw ₹ in a label of its own. Look at it in a built game: no empty box, and the same height as the digits.
+7. **On the screen:** where the coins were stands `Money.Short`. A payment of ₹60 cannot be seen in ₹10,00,000 crore, so every change also shows beside it for 2 seconds: `+₹3 crore` in green, `−₹60` in white. Several in one second are added up. `Hud.shownCoins` is a float and cannot hold this number: count in `double` or `long`, over 0.6 s, and end on the exact balance. No text is built in frames in which nothing changes. The line keeps its place and must fit at 640 x 360 with the speed beside it.
+8. **Repair** in the phone and in the repair bay: ₹10 lakh for each point the old formula gave as 10 coins, so at most ₹3 crore. The quest list, the messages and the banner at the end of a quest use `Money.Short`.
+9. **The Bank app**, a new tile on the phone, in the look of the other apps. Name: `Sheru Bank`, our own sign, no real bank and no real payment brand.
+   - At the top: "Sheru Bhai", an account number `•••• 7437`, the balance large in short form, and the full number small below it, without a line break in the middle.
+   - Below: the last 30 movements, newest first: what, the amount in green with + or in white with −, and "Today", "Yesterday" or the date. Saved in PlayerPrefs `"bank"`, and a broken or missing entry gives an empty list, never an error.
+   - When the list is empty: "No payments yet".
+   - No PIN, no sending to other people, no loans, no buying with real money.
+10. **Cheats:** 801 "Add ₹100 crore". In the document also 802 "Add ₹1,000 crore", 803 "Add ₹10,000 crore" and 804 "Unlimited money", which stay "later".
+11. **Test:** `Scripts/MoneyTest.cs`, only with `SheruBhai.exe -moneytest FOLDER`, like MotionTest.cs. It puts back the player's own saved values at the end, also after a fault. It checks: both ways of writing with 0, 60, 99,999, 1 lakh, 1,49,99,999, 1 crore, 10 trillion and 10^17; a new game; an old save with 500 and with 12,345 coins; loading twice adds nothing twice; `"coins"` is unchanged; earning and paying up to the limits; more to pay than he has; and a phone set to German, Hindi and Arabic.
+
+Done when: the test is all PASS, a search for "coin" in the scripts finds only the reading of the old save, pictures of the screen, the bank, a quest reward and a repair at 1600 x 720 and 640 x 360 are in `Docs/Art/money/`, and C200 is filled in.
+
+### G131 | Café people and food: pictures, models, textures | from the owner | NEW
+Needs: G62 on CHECK. Same way as G25 and G85: picture first, then model, UVs, textures. All original, grown-ups, animal people like the rest of the cast.
+1. **Three people of the café**, each at most 7,000 / 2,500 / 600 triangles, one 1024 texture set and one material each:
+   | Name | Who |
+   |---|---|
+   | `cafe_waiter` | Mongoose man, about 35, slim and quick, very polite. White shirt, teal waistcoat, coral bow tie, long cream apron, cloth over the left forearm. 1.74 m |
+   | `cafe_cook` | Red panda man, about 50, round and strong, proud of his food. White cook's jacket with rolled sleeves, low cream cap that leaves the ears free, checked trousers, a stained apron. 1.70 m |
+   | `cafe_barista` | Civet woman, about 30, calm and fast, makes chai and coffee. Teal kurti, cream apron, cloth headband, flat shoes. 1.65 m |
+   A `NAME_dye.png` as in G85 for waistcoat, apron and kurti, so the second waiter is the same model in coral with a different height.
+2. **Two guests first from G85:** make `town_uncle` and `town_girl` now, exactly as G85 says. They sit here as guests, and G85 then has two fewer to do. If the owner's own people are in `Incoming/Models/people`, use those.
+3. **Skeleton:** put all five on the shared skeleton yourself, the way G55 describes, with its traps and its test pictures. Lungi, apron and kurti must allow sitting on a 0.50 m seat and a 60 cm step.
+4. **Food**, `Art/Models/cafe_food/`, one model each, origin in the middle of the bottom, at most 450 triangles each, together one 1024 set and one material. It must make people hungry: golden edges, steam holes, wet shine on chutney, no plain discs. These are 10 of the 12 things on the board in the café, with the prices of the board:
+   | Id | On the menu | Price | Looks like |
+   |---|---|---|---|
+   | `chai` | Masala chai | ₹20 | Small ribbed glass, foam, cinnamon stick |
+   | `coffee` | Filter coffee | ₹30 | Steel tumbler in its deep saucer, thick foam |
+   | `cold_coffee` | Cold coffee | ₹60 | Tall glass, ice, cream |
+   | `samosa` | Samosa | ₹15 | Two on a plate with green and brown chutney |
+   | `dosa` | Masala dosa | ₹50 | Long golden roll on a banana leaf, three chutneys, sambar |
+   | `vada` | Vada | ₹20 | Two, with a bowl of sambar |
+   | `pakora` | Pakora | ₹40 | A heap in a paper cone holder |
+   | `laddu` | Laddu | ₹15 | Three on a small brass plate |
+   | `jalebi` | Jalebi | ₹20 | Orange spirals, shiny with syrup |
+   | `kaju_katli` | Kaju katli | ₹40 | Six diamonds with silver leaf |
+   Each also as eaten: `NAME_empty`, the plate or glass with a few crumbs. And a picture of each for the menu, 256 x 256 with a see-through background, `Art/UI/cafe/food_<id>.png`, made from the finished model in one light.
+5. **Things for hands:** `tray` (round, brass edge, 0.42 m), `menu_card`, `order_pad`, `pan`, `ladle`, `knife_kitchen` (only for the board, never in a hand that points at anybody), `cloth`, `milk_jug`, `chai_glass`. At most 250 triangles each, in the same set.
+Done when: all are in the project through `Tools/to_unity.py`, the review pictures show each person from four sides and all food together at 1.2 m, and C201 is filled in. Push `cafe_waiter` first.
+
+### G132 | Clips for the café | from the owner | NEW
+Needs: G131's waiter on the skeleton, and G95. "Rules for every clip in G48 and G49" count here. Look at every frame.
+**Café people**, `Art/Animations/cafe/cafe_<clip>.fbx` with its own clips.csv, made on `cafe_waiter`, checked on all three. Blocks in Blender: worktop 0.90 m high, its edge 0.25 m in front of his origin. Table 0.75 m high.
+| Clip | Length | Loop | What |
+|---|---|---|---|
+| idle | 4 s | yes | Straight, hands folded in front of the apron, eyes on the guests |
+| walk | 32 frames | yes | 1.4 m/s, light and quick steps |
+| walk_tray, hurry_tray | 32, 20 frames | yes | 1.4 and 3.4 m/s, tray level on the right hand at shoulder height, left hand free. In the hurry the legs fly and the tray stays calm: at most 2 cm up and down, 3 degrees tilt |
+| hurry | 20 frames | yes | 3.4 m/s, apron flying, one hand holds the bow tie |
+| namaste | 1.6 s | no | Hands together, deep bow from the hips, warm look |
+| talk_polite | 4 s | yes | Bent forward 10 degrees, one hand on the chest, the other opens towards the guest |
+| listen_write | 3 s | yes | Writes on the pad, looks up, nods |
+| menu_give | 1.2 s | no | Offers the card with both hands, event `give N` |
+| serve | 2.2 s | no | Takes from the tray and sets down in front of the guest, never over his head, events `put N` for up to three things |
+| ask_tip | 2.5 s | no | Looks left and right, rubs his hands shyly, small smile |
+| tip_shock | 3 s | no | Freezes, eyes on his phone, knees give way, both hands on the head, then a jump of joy |
+| wipe_table | 4 s | yes | Circles with the cloth, the body goes along |
+| cook_stir, cook_pan, cook_dosa, cook_chop | 3 to 4 s | yes | Stirs the pot; shakes the pan and throws the food up 20 cm; spreads the batter in circles and turns the dosa; cuts vegetables with the finger tips drawn back |
+| cook_bell | 1 s | no | Puts the plate on the hatch, hits the bell with the flat hand, event `ding N` |
+| chai_pour | 3 s | yes | Pours chai from high up, 0.8 m between jug and glass, and does not look at it |
+| wash_up | 4 s | yes | Washes a plate, holds it against the light, puts it in the rack |
+**Sheru**, `Art/Animations/sheru_<clip>.fbx`, all from and to frame 0 of sit_idle, seat rules of G95, table edge 0.40 m in front of S:
+| Clip | Length | What |
+|---|---|---|
+| sit_menu | 4 s, loop | Holds the card in his left hand, a finger of the right one goes down the list |
+| sit_order | 2 s | Points at the card and gives it back like a king |
+| sit_wait | 4 s, loop | Drums his fingers on the table, looks at the kitchen |
+| sit_eat | 3 s, loop | Takes a bite with the right hand, chews, enjoys it. The hand stops 3 cm in front of the mouth |
+| sit_drink | 2.5 s | Lifts the glass, drinks, wipes the foam from his beard |
+| sit_pay | 2.5 s | Phone out, one proud tap, puts it away, waves the waiter off, event `pay N` |
+**Guests** (on town_uncle, checked on town_girl), `Art/Animations/people`: sit_idle, sit_eat, sit_drink, sit_talk, and sit_look (turns to Sheru, mouth hand, nudges the other one), 3 to 4 s each, loops.
+Things in hands never go through fingers, table or body. A pose at 98 percent is not finished here, because the camera is 3 m away.
+Done when: frame sheets from three sides are in the review folders, and C202 is filled in. Push idle, walk, hurry_tray, serve, cook_pan and chai_pour first.
+
+### G133 | The café works: cooks, waiters and guests | from the owner | NEW
+Needs: G130 merged, G62 merged and exported. Read `Docs/cafe.md` first, all of it: files, places, numbers. Until the models and clips of G131 and G132 are there, use the gorilla with `_Tint` and the nearest clip that exists.
+1. `CafePart.cs`, the walking grid, `Cafe.cs`, `Worker.cs`: cook, barista and two waiters do real work the whole day, as in "The day in the café".
+2. `Guest.cs`: guests sit, order, get their food, eat, pay. No guest ever takes the last free seat Sheru could use in the tea room.
+3. Everybody greets Sheru once when he comes in, and works a little faster while he is there.
+4. `CafeTest.cs` with tests 1 to 3.
+Done when: tests 1 to 3 are all PASS, and a 60 second video, half from a table and half in the kitchen, looks like a busy café. Watch it without sound: can you say at each moment what each person is doing? If not, go on.
+
+### G134 | Sheru orders, and they run | from the owner | NEW
+Needs: G133, and G96 and G98 merged.
+1. He sits down with E, as in G96 and G98. The waiter comes and talks very politely, brings the menu, takes 1 to 3 of the 10 things, runs, and it stands on Sheru's table **at most 30 seconds after ORDER**. Every step with its times is in "Sheru's order" in Docs/cafe.md.
+2. `CafeMenu.cs`: the menu on the screen.
+3. Eating and drinking, then the bill, the tip of ₹1 crore and what the waiter does then. Money only through `Game.Pay`.
+4. Tests 4 to 7.
+Done when: tests 4 to 7 are all PASS, and a video of the whole visit at a booth, at a chair and on the veranda, with the touch buttons at 1600 x 720, makes somebody smile who sees it for the first time.
+
+### G135 | The café, everything together | from the owner | NEW
+Needs: G131 to G134. All stand-ins out. Run all tests on Low, Medium and High. Then play 15 minutes: order ten times on ten seats, walk away in the middle, open the phone, stand in the way, bring the bodyguards if G100 is in, hit the waiter, drive a bike to the door, come at night and in rain. Write down everything that looked wrong or took too long, and repair it. Give triangles, draw calls, memory and time.
+Done when: every line of the list in Docs/cafe.md is true, one video of a full visit is in `Docs/Art/cafe_life/`, and C205 is filled in.
 
 ### G95 to G99 | Sitting and sleeping: E at a chair, a sofa or a bed | from the owner | NEW
 The owner, 2026-12-24: go to a chair or a bed, press E, and Sheru sits down, lies down, sleeps, "all of that stuff". You make the clips and the code, Claude checks and puts it in the build. Do the steps in order: G95 clips for sitting, G96 the code, G97 lying and sleeping, G98 seats at tables, G99 a last look. After G96 the game already has something to show.
@@ -1029,6 +1483,54 @@ Done when: he sits in a cafe booth, on a cafe chair and on a bar stool, and no l
 4. Try to break it: phone while sitting down, a cheat number while he sleeps, giant and tiny size, a bodyguard in the way, leaving through a teleport, the sprint button held all the time, E pressed ten times a second.
 Done when: rest.csv, 12 good pictures in `Docs/Art/rest/` and the list of seats that still fail are pushed, and C95 to C97 are filled in.
 
+### G106 to G108 | The bathroom | from the owner | NEW
+The owner, 2026-12-24: "do all animations like all of that bathroom animations", and the bodyguards follow Sheru everywhere except into the bathroom. You make clips and code, Claude checks. They come after G96, because they use its walking, buttons, camera and `Leave()`. Same files and branch rules as G95 to G99, branch `chatgpt/bath`. Sounds that you make yourself may go into `Game/Assets/Resources/Rest/`.
+
+**Good manners, fixed.** The game is for 13 and up. Sheru keeps his whole suit on, always, and everybody finds that normal: he showers in his suit and comes out dripping. That is the joke. No bare body, no undone trousers, no toilet sounds except the flush. The camera never goes into the shower or the toilet room while he is in there.
+
+**The places** come from the villa's room `bathroom` through `SceneBuilder.Places()`, kind `bath`: `bath_wash`, `bath_brush`, `bath_towel` (standing points, yaw is the way he looks), `bath_shower` (middle of the shower floor, looking at the shower head), `bath_toilet` (on top of the seat, 0.45 m high). Outside the main door the guards wait at `bath_guard_left` and `bath_guard_right`. Doors: `door_bath_main`, `door_bath_toilet`, `door_bath_shower`. If the room is not there yet, make the clips, and test the code with plain blocks in your own Unity copy.
+
+### G106 | Clips for the bathroom | from the owner | NEW
+Rules as in G95: same rig, 30 fps, feet planted, no face keys, no hand through the mane, events in clips.csv, frame sheets from three sides.
+Block for Blender: a basin whose front edge is 0.30 m in front of his origin, rim 0.90 m high, bowl 0.15 m deep, the water falls 0.50 m in front of him from 1.05 m.
+
+| Clip | Length | Loop | What he does |
+|---|---|---|---|
+| `wash_hands` | 4.0 s | no | From idle: he pushes both sleeves back a little, takes the soap, rubs palm on palm, then the back of each hand, holds both under the water and flicks the drops off. Events `water 20`, `off 105`. |
+| `wash_face` | 3.5 s | no | From idle: he bends 35 degrees from the hips, fills both hands, brings them to his face twice, comes up and wipes his eyes once. Hands stop 2 cm in front of the face. Events `water 10`, `splash N` twice, `off 85`. |
+| `brush_teeth` | 3.0 s | yes | Right hand with the brush at the mouth, small quick strokes, the elbow moves and not the whole arm. Left hand on the basin's edge. He looks into the mirror and turns his head 15 degrees to each side to admire himself. |
+| `brush_teeth_end` | 2.0 s | no | He bends and rinses, comes up, puts the brush away, and points at himself in the mirror like a film hero. Ends in idle. Event `rinse 12`, `hide 30`. |
+| `towel_dry` | 3.5 s | no | From idle: he takes the towel 0.45 m in front of him at 1.20 m, dries his face, rubs the mane with both hands, hangs it back. Events `take 12`, `back 95`. |
+| `shower` | 6.0 s | yes | Under the water: face up, both hands through the mane from front to back, scrubs his shoulders, sways and sings with one hand as a microphone. Seen only as a shape through frosted glass, so the movements are big and clear. |
+
+The clips from standing start and end in frame 0 of idle. `brush_teeth` starts from idle with a blend of 0.4 s.
+Models, no brand: toothbrush (200 triangles), soap (80), towel (400, one folded and one open shape) in Art/Models/bath_props, with the grip at the origin.
+Done when: you looked at every frame, the sheets are in Art/Animations/review, and C98 has a line that the clips are ready.
+
+### G107 | The bathroom code | from the owner | NEW
+Needs: G96 and G106.
+1. `Scripts/Rest/Bath.cs`, called by `Resting` for places of kind `bath`. It has `public static bool Bath.Private`: true while Sheru is inside the room `bathroom`, false when he has left it. The bodyguards read it. Set it to false in `OnDestroy` and when `Player.Moved` fires.
+2. E, or the same touch button as for a seat, within 1.2 m of a place. He walks onto the standing point like in G96, and the controller stays on in standing actions.
+
+| Place | What happens |
+|---|---|
+| `bath_wash` | `wash_hands`, then `wash_face`. Water runs from `water` to `off`. |
+| `bath_brush` | Brush in his right hand (hang it on the hand bone, like HandHold does with the phone), `brush_teeth` for 6 s, then `brush_teeth_end`. |
+| `bath_towel` | `towel_dry`, then `player.Swim.Dry()`. |
+| `bath_shower` | The door opens (`SwingDoor.Use`), he walks in, it shuts. Water, steam and `shower` for 8 s or until E. After 1 s `player.Swim.Soak(1)`. Then the door opens, he walks out and drips. Health is full. |
+| `bath_toilet` | He walks into the small room and the door shuts. The camera stays outside, looking at the door. 4 s of nothing, the flush, the door opens and he walks out, pulling his jacket straight. No clip is needed inside: he only stands there. Then `Toast("Wash your hands, boss")`, until he has done it. |
+
+3. `Soak` and `Dry` are small connections in Swimming.cs that Claude adds. If they are not on main yet, leave the calls out and write it in C99.
+4. The stick or E ends every action early: the water stops, things leave his hands, doors open, and he is never locked in. If a door does not open within 1.5 s, or he is stuck for 3 s, put him in front of it.
+5. Water: one thin stream at the tap with small drops, at most 60 particles. Shower: at most 150 particles, steam 20 large soft ones. Everything is off when nobody uses it. Low graphics gets half.
+6. Camera in the shower: outside the frosted glass, looking at it. At the basin: a little to the side, so that both he and the mirror can be seen. Do not build a real mirror picture.
+Done when: every place works 10 times in a row, also when it is broken off at each second, he is never locked in, and the guards' switch `Bath.Private` is right on every way in and out, also by teleport.
+
+### G108 | The bathroom in the villa, all together | from the owner | NEW
+Needs: G107 and the finished bathroom in the villa (G91).
+Play it as the owner would: walk from the bed to the bathroom with both guards behind you, they stay outside, toilet, wash, brush, shower, towel, out again. Look for hands inside the basin, feet in the shower wall, doors through his body and a camera that sees too much. Add the bathroom places to RestTest (G99), and push 8 pictures to `Docs/Art/rest/bath/` and one 60 second video.
+Done when: all PASS and C99 is filled in.
+
 ### G42 | Real fighting moves | from the owner | CHECK
 The owner wants fights like real human fighting, and interactive. The game already has the fight system and waits for these clips. It uses these exact names. Missing ones fall back to punch_1.
 - fight_idle: guard up, weight on both feet, small bounce. Loops. Every attack starts and ends in this pose.
@@ -1096,7 +1598,7 @@ Walk: a proud boss walk. 32 to 34 frames, feet made for about 1.5 m/s, back stra
 Run: 20 to 22 frames, about 4.9 m/s. Lean 8 to 10 degrees. Both feet are in the air for about a quarter of the time. Knees stay bent about 20 degrees when he lands.
 Sprint: 16 to 18 frames, about 7.5 m/s. Lean 15 to 18 degrees. High knees, long steps, elbows drive hard, both feet in the air about 40 percent of the time.
 Keep walk, run and sprint in step: the left foot lands on frame 0 in all three, and the right foot lands exactly halfway. The game mixes them.
-bike_ride: the game now holds his hips, back, head, hands and feet on the bike by itself (Game/Assets/Scripts/RiderFit.cs, picture Art/Rig/bike_ride_fit.png). Only his fingers, mane and pendant come from the clip. Close the fingers around the grip, two of them resting on the levers, and let mane and pendant move in the wind. Bike clips for leaning and wheelies are no longer needed, so skip bike_lean_left, bike_lean_right, bike_wheelie and bike_stoppie in G26.
+bike_ride: the game now holds his hips, back, head, hands and feet on the bike by itself (Game/Assets/Scripts/RiderFit.cs, picture Art/Rig/bike_ride_fit.png). Only his fingers, mane and pendant come from the clip. Close the fingers around the grip, two of them resting on the levers, and let mane and pendant move in the wind. Bike clips for leaning and wheelies are no longer needed, so skip bike_lean_left, bike_lean_right, bike_wheelie and bike_stoppie in G26. The super bike gets its own riding clips, see G51b.
 Done when: all three print PASS, the feet do not slide, and a front and a side picture strip of each looks natural. If a number fights with a natural look, keep the natural look and write why in the checking task. Then add a checking task for Claude.
 
 ### G20 | Put your finished work on GitHub | from Claude | CHECK
@@ -1186,7 +1688,7 @@ Now needed for his animations (G49), so it comes right after G24b.
 2. Who: Sheru and Sherini's cheeky son, a white lion cub of about seven. 1.15 m tall to the top of the head, big head (about a quarter of his height), short legs, round belly, large amber eyes, small fluffy cream mane tuft. Cream jacket with gold embroidery over a white t-shirt, thin gold chain with a lion pendant, cream trousers, white sneakers, a thin tail with a cream tip.
 3. Model: at most 18,000 / 7,200 / 2,160 triangles. Real hands with five separate fingers that grow out of the palm, trousers with folds and hems over the sneakers, sleeves that flow into the shoulders. These were the weak places on Sherini. Tail, pendant and chain are separate objects. Three rings of edges at every elbow, knee, finger and shoulder. Head rules for talking: the note above and "Character rules" in Docs/gpt-brief.md.
 4. UVs by Docs/uv-guide.md, one 1024 texture set, and an empty square of 90 x 90 pixels for the inside of the mouth.
-Done when: he looks like a child and not like a small adult, from all sides. Save as `Art/Models/chhota_sheru.blend` and `.glb`, textures in Art/Textures/chhota_sheru, and add a checking task for Claude. Then Claude puts him on the skeleton.
+Done when: he looks like a child and not like a small adult, from all sides. Save as `Art/Models/chhota_sheru.blend` and `.glb`, textures in Art/Textures/chhota_sheru, and add a checking task for Claude. Then he goes on the skeleton (G55).
 ### G26 | Riding, driving, phone and fight animations | from Claude | NEW
 Place: keep the origin the way you did it in bike_ride and car_drive: under the middle of his hips, facing the way the vehicle drives. The game puts that point 0.19 m behind the middle of the bike, and at x -0.41, y 0.06 in the car. All other bike and car clips use the same places. Measured from the middle of the bike: On the bike his hips are at (0, 0.27, 0.93), feet near (0.215 left and right, 0.26, 0.50) and hands near (0.36 left and right, -0.37, 0.99) in Blender metres. Picture: Art/Rig/bike_ride_fit.png. In the car he sits on the right side.
 Needs: G21. Clips: bike_get_on, bike_ride, bike_lean_left, bike_lean_right, bike_wheelie, bike_stoppie, bike_get_off, bike_fall_funny, car_get_in, car_drive, car_get_out, phone_take_out, phone_use, phone_call, phone_put_away, punch_1, punch_2, punch_3, kick_1, kick_2, block, dodge, throw, lion_roar, finisher, hit_light, hit_heavy, dizzy_sit, get_up, handshake

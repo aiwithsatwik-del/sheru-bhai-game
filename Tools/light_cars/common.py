@@ -9,8 +9,10 @@ import os
 import bpy
 import meshoptimizer
 import numpy as np
-from mathutils import Vector
+from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
 from scipy.spatial import Delaunay
 
 # This version of the package does not tell Python the number types, so decimals would be refused
@@ -19,7 +21,7 @@ call = meshoptimizer.simplifier.lib.meshopt_simplifyWithAttributes
 call.argtypes = [P, P, SIZE, P, SIZE, SIZE, P, SIZE, P, SIZE, P, SIZE, ctypes.c_float, ctypes.c_uint, P]
 call.restype = SIZE
 
-PAINT, METAL, RUBBER, GLASS = MATERIALS = ["Car gloss", "Car gold", "Car rubber", "Car glass"]
+PAINT, METAL, RUBBER, GLASS, GLOW = MATERIALS = ["Car gloss", "Car gold", "Car rubber", "Car glass", "Car glow"]
 DARK, NIGHT = (.02, .02, .022), (.008, .008, .009)
 
 
@@ -112,6 +114,30 @@ def half(p, n):
     p[middle, 0] = 0
     n[middle, 0] = 0
     return p, n / np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-12)
+
+
+def split(p, n, normal, offset):
+    """Cuts along a plane. Returns the part where `normal` times the point is less than `offset`, then the rest."""
+    done = []
+    away = p @ np.array(normal, float) - offset
+    for sign in (1, -1):
+        d = away * sign
+        whole = (d <= 1e-6).all(1)
+        out_p, out_n = [p[whole]], [n[whole]]
+        for a, b, e in zip(*(v[~whole & (d < -1e-6).any(1)] for v in (p, n, d))):
+            q, m = [], []
+            for i in range(3):
+                j = (i + 1) % 3
+                if e[i] <= 0:
+                    q.append(a[i]), m.append(b[i])
+                if (e[i] <= 0) != (e[j] <= 0):
+                    t = e[i] / (e[i] - e[j])
+                    q.append(a[i] + (a[j] - a[i]) * t), m.append(b[i] + (b[j] - b[i]) * t)
+            for i in range(1, len(q) - 1):
+                out_p.append(np.array([[q[0], q[i], q[i + 1]]])), out_n.append(np.array([[m[0], m[i], m[i + 1]]]))
+        m = np.concatenate(out_n)
+        done.append((np.concatenate(out_p), m / np.maximum(np.linalg.norm(m, axis=-1, keepdims=True), 1e-12)))
+    return done
 
 
 def panel(p, axis):
@@ -283,7 +309,8 @@ def build(name, soup, shift, scale, origin=(0, 0, 0)):
     me = bpy.data.meshes.new(name)
     me.from_pydata(p.reshape(-1, 3)[first].tolist(), [], t.tolist())
     for x in MATERIALS:
-        me.materials.append(bpy.data.materials[x])
+        if x != GLOW or MATERIALS.index(GLOW) in m:
+            me.materials.append(bpy.data.materials[x])
     me.polygons.foreach_set("material_index", m)
     me.polygons.foreach_set("use_smooth", np.ones(len(m), bool))
     colours = me.color_attributes.new("Color", "FLOAT_COLOR", "CORNER")
@@ -298,14 +325,18 @@ def build(name, soup, shift, scale, origin=(0, 0, 0)):
 
 
 def finishes():
-    for name, metal, rough in ((PAINT, 0, .1), (METAL, 1, .24), (RUBBER, 0, .7), (GLASS, 0, .05)):
+    for name, metal, rough in ((PAINT, 0, .1), (METAL, 1, .24), (RUBBER, 0, .7), (GLASS, 0, .05), (GLOW, 0, .4)):
         m = bpy.data.materials.new(name)
+        m["own"] = True
         m.use_nodes = True
         b = m.node_tree.nodes["Principled BSDF"]
         b.inputs["Metallic"].default_value, b.inputs["Roughness"].default_value = metal, rough
         a = m.node_tree.nodes.new("ShaderNodeVertexColor")
         a.layer_name = "Color"
         m.node_tree.links.new(a.outputs["Color"], b.inputs["Base Color"])
+        if name == GLOW:                                # light strips
+            b.inputs["Emission Color"].default_value = (.004, .09, .95, 1)
+            b.inputs["Emission Strength"].default_value = 1
         if name == GLASS:
             b.inputs["Alpha"].default_value = .4
             m.surface_render_method = "BLENDED"
@@ -372,19 +403,65 @@ def pushed(soup, distance):
     return s
 
 
+def pieces(p):
+    """The loose pieces of a part: one (triangle numbers, lowest corner, highest corner) for each."""
+    _, ids = np.unique(np.round(p.reshape(-1, 3), 4), axis=0, return_inverse=True)
+    t = ids.reshape(-1, 3)
+    size = t.max() + 1
+    pairs = np.concatenate([t[:, :2], t[:, 1:]])
+    label = connected_components(coo_matrix((np.ones(len(pairs)), pairs.T), (size, size)), False)[1][t[:, 0]]
+    order = np.argsort(label, kind="stable")
+    return [(g, p[g].min((0, 1)), p[g].max((0, 1))) for g in np.split(order, np.flatnonzero(np.diff(label[order])) + 1)]
+
+
+def edging(skin, deep, grow=1., outward=True):
+    """A dark strip along the open border of a door skin, going `deep` towards the middle of the car.
+    Around the door it faces outward. For the hole in the body it is a little larger and faces the hole."""
+    p = np.concatenate(skin.p)
+    points, ids = np.unique(np.round(p.reshape(-1, 3), 4), axis=0, return_inverse=True)
+    t = ids.reshape(-1, 3)
+    edges = np.concatenate([t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]])
+    _, back, count = np.unique(np.sort(edges, 1), axis=0, return_inverse=True, return_counts=True)
+    centre = (points.min(0) + points.max(0)) / 2 * [0, 1, 1]
+    q, n = [], []
+    for a, b in edges[count[back.reshape(-1)] == 1]:
+        a, b = ((points[i] - centre) * [1, grow, grow] + centre for i in (a, b))
+        c, d = b - [deep, 0, 0], a - [deep, 0, 0]
+        f = np.cross(b - a, c - a)
+        if np.linalg.norm(f) < 1e-9:
+            continue
+        f /= np.linalg.norm(f)
+        if (np.dot(f, ((a + b) / 2 - centre) * [0, 1, 1]) > 0) != outward:
+            a, b, c, d, f = b, a, d, c, -f
+        if not outward and f[2] < -.6:                  # nothing above the opening, only the window is there
+            continue
+        q += [(a, b, c), (a, c, d)]
+        n += [np.tile(f, (3, 1))] * 2
+    q, n = np.array(q), np.array(n)
+    if not outward:                                     # not around small holes, such as the one for the handle
+        stays = np.concatenate([g for g, lo, hi in pieces(q) if np.linalg.norm(hi[1:] - lo[1:]) > .3])
+        q, n = q[stays], n[stays]
+    return Soup().add(q, n, RUBBER, DARK)
+
+
 def middle(soup):
     q = np.concatenate(soup.p).reshape(-1, 3)
     return (q.min(0) + q.max(0)) / 2
 
 
-def save(folder, name, lod, body, wheels, steering, shift, scale):
-    """`wheels` is a list of (name, soup, side, position), `steering` is (soup, middle of the rim) or None."""
+def save(folder, name, lod, body, wheels, steering, shift, scale, door=None):
+    """`wheels` is a list of (name, soup, side, position), `steering` is (soup, middle of the rim) or None,
+    `door` is (soup of the left door, its hinge) or None. The right door is its mirror image."""
     os.makedirs(folder, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     finishes()
     total = build("Body", body, shift, scale)[1]
     for part, made, side, at in wheels:
         total += build(part, made.moved(np.diag([side, side, 1.]), np.array(at)), shift, scale, at)[1]
+    if door:
+        soup, at = door
+        for part, side in (("Door_left", 1), ("Door_right", -1)):
+            total += build(part, soup.moved(np.diag([side, 1., 1.]), 0), shift, scale, np.array(at) * [side, 1, 1])[1]
     if steering:
         soup, at = steering
         total += build("Steering_wheel", soup.moved(np.eye(3), 0), shift, scale, at)[1]

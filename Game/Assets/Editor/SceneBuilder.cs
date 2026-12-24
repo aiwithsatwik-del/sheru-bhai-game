@@ -46,7 +46,9 @@ namespace SheruBhai.EditorTools
                 var own = new GameObject(p.GetType().Name).transform;
                 own.SetParent(map, false);
                 p.Build(own);
-                if (!p.Joined) KeepMoving(own);
+                if (p.Joined) continue;
+                KeepMoving(own);
+                own.gameObject.AddComponent<StandsStill>();
             }
             Palms(road);
             NewModels(road);
@@ -54,14 +56,17 @@ namespace SheruBhai.EditorTools
             var lamps = Lamps();
             world.lamps = lamps;
 
-            var bike = BikePrefab();
+            var bike = BikePrefab("bike_sport");
+            var superBike = Load("bike_super") != null ? BikePrefab("bike_super") : null;
             var whiteCar = CarPrefab("car_white_gold");
             bool special = Load(MainCar) != null;
             var car = special ? CarPrefab(MainCar) : whiteCar;
+            var blueCar = Load("car_black_blue") != null ? CarPrefab("car_black_blue") : null;
             Place(bike, new Vector3(9, .02f, 22), 0);
+            if (superBike != null) Place(superBike, new Vector3(-9, .02f, 22), 0);
             Place(car, new Vector3(13, .02f, 16.5f), 60);       // the two car places in mansion.json
             Place(special ? whiteCar : car, new Vector3(-13, .02f, 16.5f), -60);
-            if (special) Place(car, new Vector3(21, .02f, 21), 60);
+            if (blueCar != null || special) Place(blueCar != null ? blueCar : car, new Vector3(21, .02f, 21), 60);
 
             var player = Sheru(new Vector3(0, .1f, 26));
             var camera = CameraRig();
@@ -75,10 +80,13 @@ namespace SheruBhai.EditorTools
             game.follow = camera;
             game.crowd = crowd.Where(c => c != null).ToArray();
             game.bikePrefab = bike;
+            game.superBikePrefab = superBike;
+            if (superBike != null && File.Exists(SuperBike + "license.txt")) game.superBikeCredit = File.ReadAllText(SuperBike + "license.txt").Trim();
             game.carPrefab = car;
             game.carName = special ? MainCarName : "Vajra";
             game.carPicture = special ? MainCar : "car_white_gold";
             game.whiteCarPrefab = whiteCar;
+            game.blueCarPrefab = blueCar;
             game.fighterPrefab = FighterPrefab();
             game.goldMaterial = Mat("gold");
             game.sheruRenderers = player.GetComponentsInChildren<Renderer>(true);
@@ -308,25 +316,6 @@ namespace SheruBhai.EditorTools
                 // Both halves stand open, so Sheru can drive straight out
                 foreach (var leaf in gate.GetComponentsInChildren<Transform>().Where(t => t.name.Contains("gate_leaf")).ToArray()) OpenLeaf(leaf, gate.transform);
             }
-            const float step = 5;
-            for (float x = 5.9f; x < HalfWidth; x += step)
-            {
-                Wall(new Vector3(x + 4.5f, 0, GateZ), 0);
-                Wall(new Vector3(-x - .6f, 0, GateZ), 0);
-            }
-            for (float z = BackZ; z < GateZ - 1; z += step)
-            {
-                Wall(new Vector3(HalfWidth + 1, 0, z), 90);
-                Wall(new Vector3(-HalfWidth - 1, 0, z + 4.5f), -90);
-            }
-            for (float x = -HalfWidth; x < HalfWidth; x += step) Wall(new Vector3(x, 0, BackZ), 180);
-            foreach (var (c, s) in new[]
-            {
-                (new Vector3(29.5f, 1.5f, GateZ), new Vector3(47, 3, 1.2f)), (new Vector3(-29.5f, 1.5f, GateZ), new Vector3(47, 3, 1.2f)),
-                (new Vector3(HalfWidth + 1, 1.5f, (GateZ + BackZ) / 2), new Vector3(1.2f, 3, GateZ - BackZ + 1)), (new Vector3(-HalfWidth - 1, 1.5f, (GateZ + BackZ) / 2), new Vector3(1.2f, 3, GateZ - BackZ + 1)),
-                (new Vector3(0, 1.5f, BackZ), new Vector3(107, 3, 1.2f))
-            }) Block(map.gameObject, c, s);
-
             if (Model("fountain", new Vector3(0, 0, 34), 0) is GameObject real)
             {
                 foreach (float turn in new[] { 0, 45 })                                    // eight sides
@@ -476,13 +465,15 @@ namespace SheruBhai.EditorTools
                     {
                         name = area.name,
                         bounds = bounds,
-                        renderers = parts.Where(r => Key(r.name) == "room_" + area.name || !r.name.StartsWith("room_") && bounds.Contains(r.bounds.center)).ToArray(),
+                        renderers = parts.Where(r => !r.name.StartsWith("room_") && !r.name.StartsWith("far_room_") && bounds.Contains(r.bounds.center)).ToArray(),
+                        full = parts.Where(r => Key(r.name) == "room_" + area.name).ToArray(),
+                        distant = parts.Where(r => Key(r.name) == "far_room_" + area.name).ToArray(),
                         lamps = Lamps(owner.transform, area.Bounds, data.lamps, at, stand)
                     };
                     all.Add(room);
                     var light = AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Art/{ready[k]}/light_{area.name}.png");
                     if (light == null) continue;
-                    foreach (var r in room.renderers.Where(r => r.name.StartsWith("room_"))) r.sharedMaterials = r.sharedMaterials.Select(m => Lit(m, area.name, light)).ToArray();
+                    foreach (var r in room.full.Concat(room.distant)) r.sharedMaterials = r.sharedMaterials.Select(m => Lit(m, area.name, light)).ToArray();
                     foreach (var l in room.lamps) l.intensity *= .3f;       // now only for Sheru and for shine on gold and marble
                 }
             }
@@ -526,7 +517,62 @@ namespace SheruBhai.EditorTools
             var around = rooms.rooms[0].bounds;
             foreach (var r in rooms.rooms) around.Encapsulate(r.bounds);
             rooms.house = around;
+            rooms.solid = Solids(rooms.rooms.Select(r => r.bounds).ToArray());
             return rooms;
+        }
+
+        /// <summary>
+        /// The largest boxes that rooms fill together. Each room grows as long as only rooms and the walls between them are inside.
+        /// They end 0.4 m inside the outer walls.
+        /// </summary>
+        static Bounds[] Solids(Bounds[] rooms)
+        {
+            const float wall = .35f, step = .5f;
+            bool Filled(Vector3 p) => rooms.Any(r => r.SqrDistance(p) <= wall * wall);
+            bool Full(Bounds b)
+            {
+                int nx = Mathf.CeilToInt(b.size.x / step), ny = Mathf.CeilToInt(b.size.y / step), nz = Mathf.CeilToInt(b.size.z / step);
+                for (int x = 0; x <= nx; x++) for (int y = 0; y <= ny; y++) for (int z = 0; z <= nz; z++)
+                    if (!Filled(b.min + new Vector3(b.size.x * x / nx, b.size.y * y / ny, b.size.z * z / nz))) return false;
+                return true;
+            }
+            var all = new List<Bounds>();
+            foreach (var room in rooms)
+            {
+                var box = room;
+                for (bool grew = true; grew;)
+                {
+                    grew = false;
+                    for (int side = 0; side < 6; side++)
+                    {
+                        Vector3 lo = box.min, hi = box.max, more = Vector3.zero;
+                        more[side / 2] = step;
+                        var slice = new Bounds();
+                        if (side % 2 == 0) slice.SetMinMax(lo - more, hi - Vector3.Scale(hi - lo, more / step));
+                        else slice.SetMinMax(lo + Vector3.Scale(hi - lo, more / step), hi + more);
+                        if (!Full(slice)) continue;
+                        box.Encapsulate(slice);
+                        grew = true;
+                    }
+                }
+                box.Expand(-.8f);
+                if (!all.Any(b => b.Contains(box.min) && b.Contains(box.max))) all.Add(box);
+            }
+            // Two boxes that are nearly the same are of no use
+            var best = new List<Bounds>();
+            foreach (var b in all.OrderByDescending(b => b.size.x * b.size.y * b.size.z))
+            {
+                bool same = false;
+                foreach (var o in best)
+                {
+                    var both = new Bounds();
+                    both.SetMinMax(Vector3.Max(b.min, o.min), Vector3.Min(b.max, o.max));
+                    var s = both.size;
+                    same |= s.x > 0 && s.y > 0 && s.z > 0 && s.x * s.y * s.z > .8f * b.size.x * b.size.y * b.size.z;
+                }
+                if (!same && best.Count < 4) best.Add(b);
+            }
+            return best.ToArray();
         }
 
         // ---------------------------------------------------------------- the town
@@ -538,7 +584,7 @@ namespace SheruBhai.EditorTools
         static readonly (string name, Vector3 at, float turn, Rect land)[] Town =
         {
             ("garage", new Vector3(100, 0, 66), 0, Rect.MinMaxRect(87, 50, 114, 79)),
-            ("cafe", new Vector3(-120, 0, 66), 0, Rect.MinMaxRect(-133, 52, -108, 79)),
+            ("cafe", new Vector3(-120, 0, 66), 0, Rect.MinMaxRect(-142, 46, -98, 79)),
             ("house", new Vector3(-235, 0, -20), -90, Rect.MinMaxRect(-243, -31, -222, -9)),
         };
 
@@ -713,7 +759,6 @@ namespace SheruBhai.EditorTools
             leaf.RotateAround(hinge, Vector3.up, left ? 96 : -96);
         }
 
-        static void Wall(Vector3 at, float turn) => Model("wall_piece", at, turn);
 
         internal static GameObject Block(GameObject owner, Vector3 centre, Vector3 size)
         {
@@ -862,6 +907,7 @@ namespace SheruBhai.EditorTools
         static Material Building(string model, string name)
         {
             if (name == "water") return Mat("pool");                    // "water" is the sea
+            if (name == "car inside") return CarInside(model);
             var bake = AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Art/{model}/{model}_bake.png");
             Texture2D Get(string kind) => AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Art/Textures/tex_{(name == "black" ? "black_metal" : name)}_{kind}.png");
             if (bake == null || name == "glass" || name == "light" || name == "leaf" || Get("basecolor") == null || Get("normal") == null || Get("mask") == null) return Mat(name, model);
@@ -870,6 +916,26 @@ namespace SheruBhai.EditorTools
             var m = Tiled(own, name, $"Assets/Art/Textures/tex_{(name == "black" ? "black_metal" : name)}_");
             m.SetTexture("_BaseMap", bake);
             m.SetFloat("_Baked", 1);
+            return materials[own] = m;
+        }
+
+        /// <summary>Seats, dashboard and door panels of one car: one set of pictures, and the screens and light strips glow.</summary>
+        static Material CarInside(string model)
+        {
+            string own = model + " inside", start = $"Assets/Art/{model}/{model}_inside_";
+            if (materials.TryGetValue(own, out var found)) return found;
+            var m = New(own, "Universal Render Pipeline/Lit");
+            m.SetColor("_BaseColor", Color.white);
+            m.SetFloat("_Smoothness", .4f);
+            Pictures(m, start);
+            var glow = AssetDatabase.LoadAssetAtPath<Texture2D>(start + "emission.png");
+            if (glow != null)
+            {
+                m.EnableKeyword("_EMISSION");
+                m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+                m.SetTexture("_EmissionMap", glow);
+                m.SetColor("_EmissionColor", Color.white * 1.6f);
+            }
             return materials[own] = m;
         }
 
@@ -1386,9 +1452,50 @@ namespace SheruBhai.EditorTools
 
         // ---------------------------------------------------------------- vehicles
 
-        static GameObject BikePrefab()
+        /// <summary>
+        /// The owner's super bike, made light by ChatGPT (G51). TEST VERSION ONLY: its parts seem to come from another game, so its
+        /// files are never in the repository. Without this folder the game has one bike, as before.
+        /// </summary>
+        const string SuperBike = "Assets/Art/bike_super/";
+
+#pragma warning disable 0649
+        /// <summary>bike_super.json: metres from the middle of the bike on the ground, x right, y up, z forward.</summary>
+        [System.Serializable]
+        class BikeData
         {
-            var o = new GameObject("bike_sport") { layer = 2 };
+            public float[] seat, grip, peg, steer_low, steer_high;
+        }
+#pragma warning restore 0649
+
+        /// <summary>His places on a bike, from the points of the bike itself. The steps between them were measured on bike_sport.</summary>
+        static void Seating(Bike bike, string file)
+        {
+            var d = JsonUtility.FromJson<BikeData>(File.ReadAllText(file));
+            Vector3 Point(float[] a) => new Vector3(Mathf.Abs(a[0]), a[1], a[2]);
+            if (d.seat?.Length == 3) bike.rider.hips = new Vector3(0, d.seat[1], d.seat[2]);
+            if (d.grip?.Length == 3) bike.rider.wrist = Point(d.grip) + new Vector3(-.065f, .075f, -.075f);          // the palm lies on the grip
+            if (d.peg?.Length == 3)
+            {
+                bike.rider.ankle = Point(d.peg) + new Vector3(0, .1f, -.06f);                                       // the ball of the foot stands on it
+                bike.rider.ankleDown = new Vector3(bike.rider.ankle.x + .095f, .135f, bike.rider.hips.z + .12f);
+            }
+            if (d.steer_low?.Length == 3 && d.steer_high?.Length == 3) bike.forkAxis = (V(d.steer_high) - V(d.steer_low)).normalized;
+        }
+
+        static Material SuperBikeMaterial(string material)
+        {
+            string own = "bike_super " + (material.ToLowerInvariant().Contains("glass") ? "glass" : "paint");
+            if (materials.TryGetValue(own, out var found)) return found;
+            if (own.EndsWith("glass")) return materials[own] = SeeThrough(own, new Color(.55f, .66f, .74f, .35f), .95f);
+            var made = New(own, "Universal Render Pipeline/Lit");
+            made.SetColor("_BaseColor", Pictures(made, SuperBike + "bike_super_") ? Color.white : new Color(.05f, .05f, .06f));
+            return materials[own] = made;
+        }
+
+        static GameObject BikePrefab(string name)
+        {
+            bool strong = name == "bike_super";
+            var o = new GameObject(name) { layer = 2 };
             var bike = o.AddComponent<Bike>();
             bike.ground = ~(1 << 2);
             var visible = new GameObject("Visible").transform;
@@ -1396,11 +1503,13 @@ namespace SheruBhai.EditorTools
             bike.visible = visible;
             bike.wheelRadius = .32f;
             bike.cameraDistance = 4.6f;
-            bike.topSpeed = 50;
-            bike.power = 13;
+            bike.topSpeed = strong ? 64 : 50;
+            bike.power = strong ? 17 : 13;
+            if (strong && File.Exists(SuperBike + "bike_super.json")) Seating(bike, SuperBike + "bike_super.json");
             bike.rideClips = new[] { "bike_ride" };
-            var asset = Load("bike_sport");
-            if (asset != null) Fit((GameObject)PrefabUtility.InstantiatePrefab(asset, visible), "bike_sport", bike);
+            if (strong) bike.riding = "superbike";                    // clips made for it (G51b), once they are there
+            var asset = Load(name);
+            if (asset != null) Fit((GameObject)PrefabUtility.InstantiatePrefab(asset, visible), name, bike, strong ? SuperBikeMaterial : null);
             else
             {
                 Part(visible, "body", new Shapes().Box(new Vector3(0, .62f, .1f), new Vector3(.3f, .4f, 1.05f)).Box(new Vector3(0, .86f, -.45f), new Vector3(.24f, .1f, .7f))
@@ -1453,8 +1562,24 @@ namespace SheruBhai.EditorTools
                 car.cabin.wheelAxis = new Vector3(0, .265f, -.964f);
                 car.cabin.wheelRadius = .16f;
                 car.cabin.recline = 14;
+                CarDoor(car, new Vector3(1, -.12f, 0), new Vector3(.002f, 0, -1.065f));
                 Bumper(o, new Vector3(0, .55f, .1f), new Vector3(1.98f, .46f, 4.6f));        // body
                 Bumper(o, new Vector3(0, .94f, -.2f), new Vector3(1.3f, .32f, 1.7f));        // roof
+            }
+            else if (name == "car_black_blue")
+            {
+                // The lowest roof and the highest floor of the three
+                car.hidesDriver = false;
+                car.seat.localPosition = new Vector3(.345f, .04f, .07f);
+                car.seat.localScale = Vector3.one * .74f;
+                car.cabin.hips = new Vector3(.345f, .37f, .17f);
+                car.cabin.ankle = new Vector3(.12f, .33f, .64f);
+                car.cabin.wheelAxis = new Vector3(0, .246f, -.969f);
+                car.cabin.wheelRadius = .15f;
+                car.cabin.recline = 12;
+                CarDoor(car, new Vector3(.9f, -.4f, 0), new Vector3(-.11f, .02f, -1.048f));
+                Bumper(o, new Vector3(0, .57f, .13f), new Vector3(1.9f, .46f, 4.6f));        // body
+                Bumper(o, new Vector3(0, .97f, -.12f), new Vector3(1.3f, .34f, 1.7f));       // roof
             }
             else if (name == "car_white_gold")
             {
@@ -1462,11 +1587,21 @@ namespace SheruBhai.EditorTools
                 car.hidesDriver = false;
                 car.seat.localPosition = new Vector3(.36f, -.08f, .17f);
                 car.seat.localScale = Vector3.one * .85f;
+                CarDoor(car, new Vector3(.83f, -.55f, 0), new Vector3(-.006f, -.027f, -.975f));
                 Bumper(o, new Vector3(0, .57f, .14f), new Vector3(1.84f, .44f, 4.4f));       // body
                 Bumper(o, new Vector3(0, .95f, -.12f), new Vector3(1.3f, .36f, 1.7f));       // roof
             }
             else Bumper(o, new Vector3(0, .72f, 0), new Vector3(1.8f, .74f, 4.2f));
             return Prefab(o);
+        }
+
+        /// <summary>The driver's door swings up and outwards around its front end. The handle is counted from the hinge.</summary>
+        static void CarDoor(Car car, Vector3 axis, Vector3 handle)
+        {
+            if (car.door == null) return;
+            car.doorAxis = axis.normalized;
+            car.doorAngle = 58;
+            car.doorHandle = handle;
         }
 
         static void Bumper(GameObject o, Vector3 centre, Vector3 size)
@@ -1478,10 +1613,10 @@ namespace SheruBhai.EditorTools
         }
 
         /// <summary>Finds the wheels, handlebar and size of a finished model by name and place.</summary>
-        static void Fit(GameObject model, string name, Vehicle v)
+        static void Fit(GameObject model, string name, Vehicle v, System.Func<string, Material> own = null)
         {
             PrefabUtility.UnpackPrefabInstance(model, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
-            Dress(model, name);
+            Dress(model, name, own);
             var wheels = model.GetComponentsInChildren<MeshFilter>().Where(f => f.name.ToLowerInvariant().Contains("wheel") && !f.name.ToLowerInvariant().Contains("steer"))
                 .Where(f => !f.name.Contains("_LOD1") && !f.name.Contains("_LOD2")).ToArray();
             var pivots = new List<Transform>();
@@ -1849,7 +1984,15 @@ namespace SheruBhai.EditorTools
                 case "car gloss": m = Finish(name, 0, .8f); break;
                 case "car gold": m = Finish(name, 1, .68f); break;
                 case "car rubber": m = Finish(name, 0, .3f); break;
-                case "car glass": m = SeeThrough(name, new Color(.03f, .035f, .042f, .45f), .95f); break;
+                case "car glass": m = SeeThrough(name, new Color(.30f, .40f, .46f, .16f), .95f); break;     // clear, a little blue-grey: the inside must be easy to see
+                case "car glow":            // light strips
+                    m = New(name, "Universal Render Pipeline/Lit");
+                    m.SetColor("_BaseColor", new Color(.02f, .12f, .6f));
+                    m.SetFloat("_Smoothness", .6f);
+                    m.EnableKeyword("_EMISSION");
+                    m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+                    m.SetColor("_EmissionColor", new Color(.01f, .16f, 1) * 2.2f);
+                    break;
                 case "cream limestone": m = Finish(name, .02f, .49f, "fountain/lotus_inlay"); break;
                 case "gilt bronze": m = Finish(name, .86f, .77f); break;
                 case "ringed bark": m = Finish(name, 0, .2f, "palm/bark_rings"); break;
@@ -2068,6 +2211,9 @@ namespace SheruBhai.EditorTools
                         break;
                     }
                 }
+                // Of every room only one version counts, the same one as on High
+                foreach (var room in Object.FindObjectsByType<Rooms>().SelectMany(h => h.rooms))
+                    inGroups.UnionWith(room.distant.Length > 0 && room.bounds.SqrDistance(at) > 15 * 15 ? room.full : room.distant);
                 foreach (var r in Object.FindObjectsByType<Renderer>())
                     if (!inGroups.Contains(r) && GeometryUtility.TestPlanesAABB(planes, r.bounds)) total += Triangles(r);
                 Debug.Log($"SHERU: {name} view has about {total:N0} triangles before shadows. The limit is 600,000 on strong phones and about 300,000 on budget phones.");

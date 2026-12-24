@@ -468,6 +468,12 @@ namespace SheruBhai
             foreach (var r in Game.Instance.sheruRenderers) if (r != null) r.SetPropertyBlock(wet > 0 ? look : null);
         }
 
+        /// <summary>Makes him at least this wet, from 0 to 1, for example under the shower. He dries as always.</summary>
+        public void Soak(float amount) => wet = Mathf.Max(wet, Mathf.Clamp01(amount));
+
+        /// <summary>He used a towel: dry at once, and he does not shake himself any more.</summary>
+        public void Dry() => wet = shakeAt = 0;
+
         /// <summary>On land, once he stands still, he shakes like a wet lion. Returns true at the moment he should start.</summary>
         public bool WantsToShake(bool standing)
         {

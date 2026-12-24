@@ -70,7 +70,9 @@ namespace SheruBhai.EditorTools
                 var picture = Path.GetFullPath("../Art/Concepts/final_" + name + ".png");
                 if (File.Exists(picture)) File.Copy(picture, "Assets/Resources/Garage/" + name + ".png", true);
             }
-            foreach (var name in new[] { "car_white_gold", "car_roadster" })
+            const string superBike = "Assets/Art/bike_super/preview.png";
+            if (File.Exists(superBike)) File.Copy(superBike, "Assets/Resources/Garage/bike_super.png", true);
+            foreach (var name in new[] { "car_white_gold", "car_roadster", "car_black_blue" })
             {
                 var picture = Path.GetFullPath("../Art/Kits/" + name + "/preview.png");
                 if (File.Exists(picture)) File.Copy(picture, "Assets/Resources/Garage/" + name + ".png", true);

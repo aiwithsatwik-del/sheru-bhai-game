@@ -15,6 +15,9 @@ import bpy
 import numpy as np
 from PIL import Image
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from far_rooms import far_room  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "Game", "Assets", "Art")
 STATIC = {  # name: folder, and parts that must stay separate because they move
@@ -28,13 +31,19 @@ STATIC = {  # name: folder, and parts that must stay separate because they move
     "house_inside": ("Art/Kits/house", ("room_",)),
     "mansion_wing": ("Art/Kits/mansion_wing", ("room_",)),
     "gate_lion": ("Art/Kits/gate_lion", ("gate_leaf",)),
-    "wall_piece": ("Art/Kits/wall_piece", ()),
+    "wall_post": ("Art/Kits/wall_piece", ()),
+    "wall_corner": ("Art/Kits/wall_piece", ()),
+    "wall_front": ("Art/Kits/wall_piece", ()),
+    "wall_side": ("Art/Kits/wall_piece", ()),
+    "wall_back": ("Art/Kits/wall_piece", ()),
     "fountain": ("Art/Models", ()),
     "palm": ("Art/Models", ()),
     "bike_sport": ("Art/Models", ("wheel", "fork", "handle")),
+    "bike_super": ("Art/Private/bike_super", ("wheel", "fork")),        # test version only, on the owner's PC, never in the repository
     "car_gold_sport": ("Art/Models", ("wheel", "door", "steer")),
-    "car_white_gold": ("Art/Kits/car_white_gold", ("steer", "wheel")),
-    "car_roadster": ("Art/Kits/car_roadster", ("steer", "wheel")),      # test version only, see its README
+    "car_white_gold": ("Art/Kits/car_white_gold", ("steer", "wheel", "door", "inside")),
+    "car_black_blue": ("Art/Kits/car_black_blue", ("steer", "wheel", "door", "inside")),
+    "car_roadster": ("Art/Kits/car_roadster", ("steer", "wheel", "door", "inside")),      # test version only, see its README
 }
 CHARACTERS = {
     "sheru": ("Art/Rig/sheru_rigged.fbx", "Art/Models/sheru/maps",
@@ -47,7 +56,8 @@ CHARACTERS = {
 }
 
 SURFACES = ["tex_stone", "tex_marble", "tex_gold", "tex_glass", "tex_wood", "tex_black_metal", "tex_hedge",
-            "tex_trim", "tex_leaf", "tex_paving", "tex_floor", "tex_parquet", "tex_cloth", "tex_plaster", "tex_paint", "tex_steel", "tex_rubber", "cream_stone/tex_cream_stone", "road/tex_road", "grass/tex_grass", "sand/tex_sand"]
+            "tex_trim", "tex_leaf", "tex_paving", "tex_floor", "tex_parquet", "tex_cloth", "tex_plaster", "tex_paint", "tex_steel", "tex_rubber", "cream_stone/tex_cream_stone", "road/tex_road", "grass/tex_grass", "sand/tex_sand",
+            "tex_asphalt", "tex_asphalt_old", "tex_concrete", "tex_lane_paving", "tex_kerb", "tex_red_earth", "city/city_street", "city/city_facade"]
 
 
 def mask(path, metallic, ao, roughness):
@@ -200,6 +210,9 @@ def static(name, folder, moving):
         counts.append(total)
     if len(files) == 1 and name not in ONE_VERSION:
         counts += distances(name, made)
+    if name in ONE_VERSION:                                     # and light copies of the rooms, far_room_NAME, for looking in from far away
+        far = [far_room(o, "far_" + o.name) for o in made if o.name.startswith("room_")]
+        counts.append(sum(len(o.data.polygons) for o in far))
     os.makedirs(os.path.join(OUT, name), exist_ok=True)
     bpy.ops.object.select_all(action="SELECT")
     bpy.ops.export_scene.fbx(filepath=os.path.join(OUT, name, name + ".fbx"), use_selection=True, object_types={"MESH"},
@@ -213,6 +226,12 @@ def static(name, folder, moving):
         for f in sorted(os.listdir(os.path.join(ROOT, folder))):       # baked light, one picture for each room
             if f.startswith("light_") and f.endswith(".png"):
                 shutil.copy2(os.path.join(ROOT, folder, f), os.path.join(OUT, name, f))
+    inside = os.path.join(ROOT, folder, name + "_inside_")          # seats and dashboard of a car
+    if os.path.exists(inside + "orm.png"):
+        for kind in ("basecolor", "normal", "emission"):
+            shutil.copy2(f"{inside}{kind}.png", os.path.join(OUT, name, f"{name}_inside_{kind}.png"))
+        shadow, roughness, metal = np.asarray(Image.open(inside + "orm.png").convert("RGB")).transpose(2, 0, 1)
+        mask(os.path.join(OUT, name, name + "_inside_mask.png"), metal, shadow, roughness)
     if name == "mansion_inside":                                 # ChatGPT's picture sheet, or the first one until it is there
         sheet = os.path.join(ROOT, "Art/Textures/mansion_inside/pictures_basecolor.png")
         first = os.path.join(ROOT, folder, "pictures_starter.png")
@@ -232,9 +251,22 @@ def character(name, fbx, maps, files):
     print(name, "copied")
 
 
-def details(name):
+def private(name):
+    """The super bike's own pictures, places, credit text and picture for the phone."""
+    folder = os.path.join(ROOT, "Art/Private", name)
+    if not os.path.isdir(os.path.join(OUT, name)):
+        return
+    details(name, os.path.join(folder, name))
+    for f in (name + ".json", "license.txt", "preview.png"):
+        if os.path.exists(os.path.join(folder, f)):
+            shutil.copy2(os.path.join(folder, f), os.path.join(OUT, name, f))
+        else:
+            print(name, "has no", f)
+
+
+def details(name, start=None):
     """Detail pictures for models whose colours are in the mesh."""
-    start = os.path.join(ROOT, "Art/Textures", name, name)
+    start = start or os.path.join(ROOT, "Art/Textures", name, name)
     if not all(os.path.exists(f"{start}_{k}.png") for k in ("basecolor", "normal", "orm")):
         return
     for kind in ("basecolor", "normal"):
@@ -251,6 +283,8 @@ def main():
             static(n, *STATIC[n])
             if n in ("bike_sport", "car_gold_sport", "fountain"):
                 details(n)
+            if n == "bike_super":
+                private(n)
         else:
             character(n, *CHARACTERS[n])
     if not sys.argv[1:]:
