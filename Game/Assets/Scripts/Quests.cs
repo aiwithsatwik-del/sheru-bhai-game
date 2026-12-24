@@ -36,6 +36,11 @@ namespace SheruBhai
             crown = Crown();
             ring = Ring();
             game.player.Did += Did;
+        }
+
+        // Not in Begin, because Sheru only gets his fighting when he wakes up, and that may be after the game
+        void Start()
+        {
             game.player.Fight.Lost += () =>
             {
                 if (Now == null || Now.steps[step].kind != QuestStep.Kind.Fight) return;
