@@ -8,7 +8,7 @@ New triangle limits, 2026-12-23: the owner raised the whole view to 600,000 tria
 
 ## Do these next
 
-### G46 | Swimming, a full set | from the owner | NEW
+### G46 | Swimming, a full set | from the owner | WORKING
 The owner, 2026-12-24: add swimming, "it need to be very good", and you make the animations, not Claude. Do this next. The first two clips come before everything else, and the others in the order of G36. Claude builds the swimming in the game now. It switches itself on when `swim_idle` and `swim` are there, so push those two first and the others after them.
 
 Who swims: a big, heavy lion boss, 2 m tall, in a suit. Strong and calm, wide shoulders, long strokes, a bit proud. Not a thin athlete, not a cartoon, and no swinging hips. The camera is behind and a little above him, so shoulders, back, arms and kicking feet must read from there.
