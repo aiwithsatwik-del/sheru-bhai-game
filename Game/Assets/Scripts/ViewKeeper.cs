@@ -86,7 +86,13 @@ namespace SheruBhai
             houses = FindObjectsByType<Rooms>();
             world.blocks = Array.FindAll(FindObjectsByType<SolidBlock>(), b => b.GetComponentInParent<StreamedPart>() == null);
             var taken = new HashSet<Renderer>(Game.Instance.player.GetComponentsInChildren<Renderer>(true));
-            foreach (var h in houses) foreach (var r in h.rooms) taken.UnionWith(r.renderers);       // Rooms does these
+            foreach (var h in houses)
+                foreach (var r in h.rooms)                       // Rooms does these
+                {
+                    taken.UnionWith(r.renderers);
+                    taken.UnionWith(r.full);
+                    taken.UnionWith(r.distant);
+                }
             Collect(Array.FindAll(FindObjectsByType<LODGroup>(), g => g.GetComponentInParent<StreamedPart>() == null),
                 Array.FindAll(FindObjectsByType<Renderer>(), r => r.GetComponentInParent<StreamedPart>() == null), taken, world, false);
         }

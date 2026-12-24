@@ -482,13 +482,15 @@ namespace SheruBhai.EditorTools
                     {
                         name = area.name,
                         bounds = bounds,
-                        renderers = parts.Where(r => Key(r.name) == "room_" + area.name || !r.name.StartsWith("room_") && bounds.Contains(r.bounds.center)).ToArray(),
+                        renderers = parts.Where(r => !r.name.StartsWith("room_") && !r.name.StartsWith("far_room_") && bounds.Contains(r.bounds.center)).ToArray(),
+                        full = parts.Where(r => Key(r.name) == "room_" + area.name).ToArray(),
+                        distant = parts.Where(r => Key(r.name) == "far_room_" + area.name).ToArray(),
                         lamps = Lamps(owner.transform, area.Bounds, data.lamps, at, stand)
                     };
                     all.Add(room);
                     var light = AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Art/{ready[k]}/light_{area.name}.png");
                     if (light == null) continue;
-                    foreach (var r in room.renderers.Where(r => r.name.StartsWith("room_"))) r.sharedMaterials = r.sharedMaterials.Select(m => Lit(m, area.name, light)).ToArray();
+                    foreach (var r in room.full.Concat(room.distant)) r.sharedMaterials = r.sharedMaterials.Select(m => Lit(m, area.name, light)).ToArray();
                     foreach (var l in room.lamps) l.intensity *= .3f;       // now only for Sheru and for shine on gold and marble
                 }
             }
@@ -2171,6 +2173,9 @@ namespace SheruBhai.EditorTools
                         break;
                     }
                 }
+                // Of every room only one version counts, the same one as on High
+                foreach (var room in Object.FindObjectsByType<Rooms>().SelectMany(h => h.rooms))
+                    inGroups.UnionWith(room.distant.Length > 0 && room.bounds.SqrDistance(at) > 15 * 15 ? room.full : room.distant);
                 foreach (var r in Object.FindObjectsByType<Renderer>())
                     if (!inGroups.Contains(r) && GeometryUtility.TestPlanesAABB(planes, r.bounds)) total += Triangles(r);
                 Debug.Log($"SHERU: {name} view has about {total:N0} triangles before shadows. The limit is 600,000 on strong phones and about 300,000 on budget phones.");

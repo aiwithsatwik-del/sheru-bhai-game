@@ -15,6 +15,9 @@ import bpy
 import numpy as np
 from PIL import Image
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from far_rooms import far_room  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "Game", "Assets", "Art")
 STATIC = {  # name: folder, and parts that must stay separate because they move
@@ -202,6 +205,9 @@ def static(name, folder, moving):
         counts.append(total)
     if len(files) == 1 and name not in ONE_VERSION:
         counts += distances(name, made)
+    if name in ONE_VERSION:                                     # and light copies of the rooms, far_room_NAME, for looking in from far away
+        far = [far_room(o, "far_" + o.name) for o in made if o.name.startswith("room_")]
+        counts.append(sum(len(o.data.polygons) for o in far))
     os.makedirs(os.path.join(OUT, name), exist_ok=True)
     bpy.ops.object.select_all(action="SELECT")
     bpy.ops.export_scene.fbx(filepath=os.path.join(OUT, name, name + ".fbx"), use_selection=True, object_types={"MESH"},
