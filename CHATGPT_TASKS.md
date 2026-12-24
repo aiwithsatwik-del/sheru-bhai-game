@@ -49,8 +49,38 @@ Goal: never more than 600,000 triangles on High, 450,000 on Medium and 300,000 o
 4. Nothing may pop. Test: turn 180 degrees in one frame and compare that picture with the same view after standing still.
 You may change ViewKeeper.cs, DetailKeeper.cs and the quality numbers in ProjectSetup.cs. Branch `chatgpt/speed`. Checking task C181 with the table before and after.
 
-### G123 | Faults in the newest build | from Claude | DONE
-Claude tests every new build and writes the faults here, each with place, picture and what should be there. When the status is FIX, repair them before anything else, one push or branch for each, and delete the line when Claude has seen it repaired. Now empty.
+### G123 | Faults in the newest build | from Claude | FIX
+Claude tests every new build and writes the faults here, each with place, picture and what should be there. When the status is FIX, repair them before anything else, one push or branch for each, and delete the line when Claude has seen it repaired. Open now:
+- **Sheru's mouth hangs open all the time**, everywhere in the game, also when he does not talk. It must be closed at rest. Cause, picture and exact repair: **G140**.
+
+### G140 | Sheru's mouth hangs open | from the owner | FIX
+The owner, 2026-12-24, with a picture from the game: "why sheru bhai mouth, fix that". Picture: `Docs/Art/G140/fault.jpg`. 1 is the game, 2 is our model with all face shapes switched on, 3 and 4 are how he must look when he does not talk. The fault is Claude's.
+
+**Cause.** The mouth in the model is closed. But all ten face shapes are stored in the files at full strength (100) instead of 0:
+- Blender 5 gives a new shape key the value 1. `Tools/face/face.py` (the loop with `shape_key_add(name=name, ...)`) never sets it to 0, so `DeformPercent` is 100 for all 20 shapes in the FBX of `sheru`, `gorilla_bodyguard` and `sherini`. Unity takes that number as the starting weight.
+- `Game/Assets/Scripts/Face.cs`, `Show()`: a shape is written only when it differs from `shown`, and `shown` starts at 0. A shape that should be 0 from the start is therefore never written, and stays at 100 until its first use. So jaw, smile, sad and the rest all stand open together.
+Read in the files and the code, and the picture fits it. Not yet watched inside Unity, so confirm it there first: before Play, the weights on `Sheru_Body_LOD0` in the Inspector should show 100.
+
+**Part 1, the open mouth. Small, do it now and push it alone.**
+1. `Face.cs`, `Awake()`: set every face shape that was found to weight 0 on every part, once.
+2. `face.py`: set `k.value = 0` for each new shape.
+3. Set the values to 0 in `Art/Rig/sheru_rigged`, `gorilla_bodyguard_rigged` and `sherini_rigged` (`.blend`, `.fbx`, `.glb`), with the same export settings as the end of face.py. Do not run face.py on them again: it stops at a file that has a face. Then `python Tools/to_unity.py` for the three. Points, bones, weights, UVs and pictures stay as they are.
+4. In `to_unity.py`, stop with a clear message if a face shape of a character is not 0, so it cannot come back with Chhota Sheru and the others.
+
+**Part 2, a clean mouth while he talks and roars.** Pictures 5 to 8: the pink places are faces turned the wrong way. The game does not draw those, so one can see through the corners of the mouth, worst in the medium version (`Sheru_Body_LOD1`). The gorilla has the same at both corners; Sherini a little.
+1. Close the corners: lip edge and mouth bag must meet without a gap in every shape, in the close and medium versions, and every face one can see from outside must point outwards. Do not hide it by making the material two-sided.
+2. Teeth and tongue stay behind the lips. No tooth goes through a lip, the tongue does not lie on the lower lip, and the lower teeth move with the jaw.
+3. Look, colour and the closed face stay exactly as now. Sheru at most 30,000 / 12,000 / 3,606 triangles, the others 18,000 / 7,200 and their far version as it is. Same ten shape names, same bones. If you change it in `face.py`, build all three again from files without a face.
+
+**How to check.** Head only, in Unity, from the front, 45 degrees left and right, and the side, close and medium version, by day:
+- just after the start, before anything was pressed: lips closed, no teeth, no gap, eyes open. The same for a gorilla guard, and for Sherini when she is in the map;
+- 10 seconds of walking, running, driving and riding: the mouth stays closed. Only blinks move;
+- talking to a guard: the mouth moves with the words and is closed within half a second after each line;
+- roar (R): opens fully, closed again about 2 seconds after pressing;
+- each shape alone at 100, and jaw .6 with wide, round and smile: no sky or background through the mouth.
+Put the pictures next to the old ones in `Docs/Art/G140/`.
+Files you may change: `Face.cs`, `Tools/face/face.py`, `Tools/to_unity.py`, the three rigged characters in `Art/Rig` and their folders in `Game/Assets/Art`. Branches `chatgpt/mouth` for part 1 and `chatgpt/mouth-inside` for part 2.
+Done when: every point above is seen in Unity, the pictures are in, and the branch names are in Claude's checking task C210.
 
 ### G124 | Cars that really break: scratches, glass, lamps, loose parts, smoke | from the owner | NEW
 The owner, 2026-12-24: the smoke of the car "is kind of bad"; the dents are "kind of good, but I need scratches, all of them, I mean like damaged parts". You make models, pictures and code. Do G125 first.
