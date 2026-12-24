@@ -11,6 +11,15 @@ sheru_009,Sheru Bhai,Quest done,"[happy] పని అయిపోయింద�
 sheru_010,Sheru Bhai,Quest failed,[warmly] పర్వాలేదు. ఇంకోసారి ప్రయత్నిద్దాం.,No problem. Let's try once more.
 sheru_011,Sheru Bhai,Talking to Sherini,"[softly] షెరినీ, నువ్వు నవ్వితే ఈ ఇల్లంతా వెలిగిపోతుంది.","Sherini, when you smile, this whole house lights up."
 sheru_012,Sheru Bhai,Talking to Chhota Sheru,"[chuckles] చోటా, నువ్వు అచ్చం నాలాగే ఉన్నావు... అల్లరిలో కూడా!","Chhota, you're exactly like me... even in mischief!"
+sheru_013,Sheru Bhai,Talking to a bodyguard,"[teasing] బోసిపోయింది గేటా, నువ్వా?","Did the gate feel empty, or did you?"
+sheru_014,Sheru Bhai,Talking to a bodyguard,[calm] ఈ రోజు గేటు దగ్గర ఏమైనా వింత జరిగిందా?,Anything strange at the gate today?
+sheru_015,Sheru Bhai,Talking to a bodyguard,[amused] మరి ఎవరు గెలిచారు?,And who won?
+sheru_016,Sheru Bhai,Talking to a bodyguard,[happy] ఎప్పుడూ అంతేగా! బీచ్ రోడ్డు పిలుస్తోంది.,Always! The beach road is calling.
+sheru_017,Sheru Bhai,Talking to a bodyguard,"[amused] ఏంటి, విగ్రహాల్లా నిలబడ్డారు?","What is this, standing like statues?"
+sheru_018,Sheru Bhai,Talking to a bodyguard,[excited] అయితే నా స్టెప్పులు చూసి నేర్చుకోండి!,Then watch my steps and learn!
+sheru_019,Sheru Bhai,Talking to a bodyguard,[warning] షెరిని అన్నీ లెక్కపెట్టింది. ఒక్కొక్కటీ!,Sherini counted them all. Every single one!
+sheru_020,Sheru Bhai,Talking to a bodyguard,[curious] నువ్వు ఆ కళ్లజోడు ఎప్పుడైనా తీస్తావా?,Do you ever take off those glasses?
+sheru_021,Sheru Bhai,Talking to a bodyguard,[warmly] శభాష్! నేనూ అంతే.,Good man! So do I.
 sherini_001,Sherini,First meeting,[confident] నేను షెరిని. ఈ ఇంటికి మహారాణిని!,I'm Sherini. The queen of this house!
 sherini_002,Sherini,Guests arrive,"[warmly] రండి రండి, లోపలికి రండి. భోజనం చేసి వెళ్లండి.","Come, come in. Eat before you go."
 sherini_003,Sherini,Sheru buys a car,"[playful] షేరూ, మళ్లీ కొత్త కారు కొన్నావా?","Sheru, did you buy a new car again?"
@@ -35,3 +44,13 @@ chhota_sheru_009,Chhota Sheru,Race starts,[playful] రేస్ పెట్ట
 chhota_sheru_010,Chhota Sheru,Walking a long time,[tired] కాళ్లు నొప్పులు పుడుతున్నాయి... ఎత్తుకో నాన్నా.,"My legs hurt... carry me, Dad."
 chhota_sheru_011,Chhota Sheru,Watching Sheru drive,[happy] పెద్దయ్యాక నేనూ నాన్నలాగే అవుతా!,"When I grow up, I'll be just like Dad!"
 chhota_sheru_012,Chhota Sheru,Quest or race lost,"[sighs] అయ్యో, ఓడిపోయాం. ఇంకొక్కసారి ఆడదాం, ప్లీజ్!","Oh no, we lost. Let's play one more time, please!"
+guard_001,Bodyguard,Talking to a bodyguard,[excited] బాస్! వచ్చేశారా! మీరు లేక గేటు బోసిపోయింది.,Boss! You are back! The gate felt empty without you.
+guard_002,Bodyguard,Talking to a bodyguard,"[laughs softly] సరే బాస్, నేనే. ఒక్కసారి గర్జించండి, మీరొచ్చారని ఊరంతా తెలియాలి!","Okay boss, me. Please roar once, so the whole town knows you are here!"
+guard_003,Bodyguard,Talking to a bodyguard,[serious] ఒక మేక వచ్చింది బాస్. అది నన్ను చూసింది. నేను దాన్ని చూశాను.,"One goat came, boss. It looked at me. I looked at it."
+guard_004,Bodyguard,Talking to a bodyguard,[ashamed] మేకే బాస్. దాని చూపులో ఏదో పవర్ ఉంది.,"The goat, boss. There is some power in its eyes."
+guard_005,Bodyguard,Talking to a bodyguard,"[curious] బాస్, బండి మీద బయటికి వెళ్తున్నారా?","Boss, are you going out on the bike?"
+guard_006,Bodyguard,Talking to a bodyguard,[proud] ముందు హెల్మెట్ బాస్. తర్వాతే స్టైల్. మీరు నేర్పిందే కదా!,"Helmet first, boss. Style after that. You taught us!"
+guard_007,Bodyguard,Talking to a bodyguard,[sad] అదే కదా బాస్ మా డ్యూటీ. కానీ కాళ్లు మాత్రం డాన్స్ చేయమంటున్నాయి.,"That is our duty, boss. But our feet want to dance."
+guard_008,Bodyguard,Talking to a bodyguard,"[whispers] బాస్, వంటగదిలోంచి లడ్డూల వాసన వస్తోంది.","Boss, I smell laddus from the kitchen."
+guard_009,Bodyguard,Talking to a bodyguard,[startled] అయితే నాకు ఏ వాసనా రాలేదు బాస్!,"Then I did not smell anything, boss!"
+guard_010,Bodyguard,Talking to a bodyguard,[serious] అస్సలు తీయను బాస్. పడుకునేటప్పుడు కూడా పెట్టుకునే ఉంటాను.,"Never, boss. I keep them on even when I sleep."
