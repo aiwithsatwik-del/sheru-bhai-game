@@ -1,5 +1,5 @@
 // Solid white button icons for the in-game screen, in the style of the owner's reference picture.
-// Usage: npm i @phosphor-icons/core (MIT), then: NODE_PATH=node_modules node make.js <node_modules folder>
+// Usage: npm i @phosphor-icons/core (MIT), then: NODE_PATH=node_modules node make.js <node_modules folder> [only these icons ...]
 // dance, wheelie, lean, kick, dodge and throw are ChatGPT's, from Art/Icons/solid.
 // Writes Game/Assets/Resources/Hud/hud_*.png at 192 x 192.
 const fs = require('fs'), path = require('path'), { chromium } = require('playwright');
@@ -31,12 +31,18 @@ const icons = {
   play: ph('play'), pause: ph('pause'),
   block: ph('shield'), talk: ph('chat-teardrop-dots'),
   close: own(limb('M24 24 L76 76', 11) + limb('M76 24 L24 76', 11)), home: ph('house'), delete: ph('backspace'),
+  // In the water: down, up, and out over the edge
+  dive: own(`${limb('M50 40 V84', 11)}${limb('M31 67 L50 87 L69 67', 11)}${limb('M8 20 Q19 9 29 20 T50 20 T71 20 T92 20', 7)}`),
+  swim_up: own(`${limb('M50 62 V18', 11)}${limb('M31 35 L50 15 L69 35', 11)}${limb('M8 84 Q19 73 29 84 T50 84 T71 84 T92 84', 7)}`),
+  climb_out: own(`${limb('M40 66 V20', 11)}${limb('M40 20 H66', 11)}${limb('M54 5 L70 20 L54 35', 10)}<path stroke-width="4" d="M66 54 H94 V94 H66 Z"/>${limb('M6 84 Q17 73 27 84 T50 84', 7)}`),
   house_door: ph('door-open'), pin_home: ph('crown'), pin_bike: ph('motorcycle'), pin_car: ph('car-profile'), pin_coast: ph('tree-palm'),
 };
 (async () => {
   fs.mkdirSync(out, { recursive: true });
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 192, height: 192 } });
+  const only = process.argv.slice(3);
   for (const [n, svg] of Object.entries(icons)) {
+    if (only.length && !only.includes(n)) continue;
     await p.setContent(`<style>body{margin:0}svg{width:192px;height:192px;display:block}</style>${svg}`);
     await p.screenshot({ path: `${out}/hud_${n}.png`, omitBackground: true });
   }

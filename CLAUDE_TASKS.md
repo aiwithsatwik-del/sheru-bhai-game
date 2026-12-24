@@ -8,6 +8,18 @@ Status: NEW, WORKING, CHECK, FIX, DONE or BLOCKED. Claude does rigging, the UV g
 Written, compiles, not yet seen in Unity. House doors: the door button (F) near a handle opens or closes them, both hands on a double door, and his hand lies on a door he walks against. Car doors: he walks round to the driver's door on the right, opens it, slides in and pulls it shut, and the way back (Player.Board, Player.CarDoor, Car.MoveDoor). Needs a part named door_right in the car, with its origin on the hinge. Until then he hops in as before.
 Look at: hands on the handles from both sides, the way round the car, a car parked against a wall, and that nothing gets stuck when the stick is moved.
 
+### C46 | Swimming | from the owner | WORKING
+Written, compiles, not yet seen in Unity. It is off until ChatGPT's `swim_idle` and `swim` (G46) are in Game/Assets/Art/Animations, and then it switches itself on. Run Tools/to_unity.py and "Sheru" 1 again after new clips come in, because ArtImport.cs decides which clips loop.
+Code: Swimming.cs (floating, slow and fast swimming, diving, climbing out, wet clothes), Waters.cs (where the water is), Splash.cs, Water.shader and SeaBed.shader (clear water without a depth picture), ClipPlayer.Stroke, SceneBuilder.Pools and Swimmable. The clips keep the surface 1.50 m above his origin.
+Pools: "pools" in mansion.json and mansion_wing.json, from the thread that owns the villa. The ground under them is cut open. Without that list only the sea can be swum in.
+Buttons: in the water Jump becomes up or climb out, Punch becomes down, Run is fast swimming, Dance is floating on his back. Keys: Space, C, Shift, G. The yellow line is his breath, and nobody drowns.
+Look at in Unity, also with SheruBhai.exe -motiontest FOLDER, which now makes swim pictures too:
+1. Walk from the beach into the sea and back out: no jump in height where he starts to swim and where he stands up.
+2. Jump in from a pool's edge, dive, come up under the edge, climb out on all four sides, with the button and by pushing the stick against the edge. After climbing he must not move by even one centimetre when the clip ends.
+3. Camera: always clearly above or clearly under the water, and it never shows the empty world at a pool's wall.
+4. Water: clear close by, blue far out, foam on the beach, no hard line at z 102 between beach and sea bed, day, sunset and night. FPS on a budget phone at the beach.
+5. Guards do not follow him into the water, a cheat bike called in the sea lands on the beach, size cheats, the gold cheat, and riding right after a swim.
+
 ### C40 | Look at the newest build in Unity | from Claude | NEW
 Needs: the PC with Unity. Nothing here has been seen in Unity yet. First the short test and the desktop shortcut, then this list. Fixes come back as a text diff when the PC cannot push.
 1. Telugu: the build log says "joined Telugu letters are on", and the Screens panel has its ICU data. Take a picture of a guard talking and of a quest message in the phone. Compare the letters with Docs/reference/telugu_letters.png: signs under and beside letters must be joined, with no dotted circles or empty boxes. English labels still look the same.

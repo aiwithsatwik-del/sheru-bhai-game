@@ -10,6 +10,7 @@ namespace SheruBhai
 
         float yaw, pitch = 12, distance = 4.5f, lastTouch, shake;
         int view;
+        float below;                         // 0 is above the water, 1 is under it with him
         Vector2 turning;
         Vector3 smoothed;
         Camera cam;
@@ -70,14 +71,16 @@ namespace SheruBhai
 
             float size = player != null ? player.Size : 1;
             float near = view == 0 ? 1 : view == 1 ? 1.5f : .62f;
-            float want = (vehicle != null ? vehicle.cameraDistance + speed * .035f : 4.4f * size) * near;
+            var swim = player != null && vehicle == null && player.Swim.InWater ? player.Swim : null;
+            float want = (vehicle != null ? vehicle.cameraDistance + speed * .035f : (swim != null ? 5 : 4.4f) * size) * near;
             distance = Mathf.Lerp(distance, want, 1 - Mathf.Exp(-5 * dt));
-            float height = vehicle != null ? vehicle.cameraHeight : 1.55f * size;
+            float height = vehicle != null ? vehicle.cameraHeight : (swim == null ? 1.55f : swim.Under ? 1.45f : 1.95f) * size;
+            var at = target.position + (swim != null ? swim.CameraShift : Vector3.zero);
 
             // The height is smoothed more than the ground position, so bumps feel soft
-            smoothed.x = target.position.x;
-            smoothed.z = target.position.z;
-            smoothed.y = Mathf.Lerp(smoothed.y, target.position.y, 1 - Mathf.Exp(-12 * dt));
+            smoothed.x = at.x;
+            smoothed.z = at.z;
+            smoothed.y = Mathf.Lerp(smoothed.y, at.y, 1 - Mathf.Exp(-12 * dt));
 
             var turn = Quaternion.Euler(pitch, yaw, 0);
             var pivot = smoothed + Vector3.up * height;
@@ -91,6 +94,11 @@ namespace SheruBhai
                 position += Random.insideUnitSphere * shake * .15f;
                 shake = Mathf.Lerp(shake, 0, 1 - Mathf.Exp(-6 * dt));
             }
+            // The picture is either above or under the water, never half in it
+            below = Mathf.MoveTowards(below, swim != null && swim.Under ? 1 : 0, dt / .45f);
+            if (swim != null)
+                position.y = Mathf.Lerp(Mathf.Max(position.y, swim.Surface + .3f), Mathf.Min(position.y, swim.Surface - .3f), Mathf.SmoothStep(0, 1, below));
+            World.UnderWater = Waters.At(position, out float top, out _) && position.y < top - .02f && (swim != null || below > 0);
             transform.SetPositionAndRotation(position, turn);
             float fov = 60 + Mathf.Clamp(Mathf.Abs(speed) * .35f, 0, 16) + (vehicle != null && vehicle.Boosting ? 6 : 0);
             cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, fov, 1 - Mathf.Exp(-4 * dt));

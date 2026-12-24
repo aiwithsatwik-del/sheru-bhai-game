@@ -34,6 +34,7 @@ namespace SheruBhai.EditorTools
             var road = RoadLine();
             Land(road);
             Estate();
+            Swimmable();
             Palms(road);
             NewModels(road);
             var world = Sky();
@@ -130,6 +131,7 @@ namespace SheruBhai.EditorTools
 
         static float Height(float x, float z)
         {
+            if (z > 116) return Mathf.Lerp(-2.6f, -7.5f, Mathf.InverseLerp(116, 175, z));     // deep enough to dive
             if (z > 92) return Mathf.Lerp(-.06f, -2.6f, Mathf.InverseLerp(94, 116, z));      // the beach goes down into the sea
             float outside = Mathf.Max(Mathf.Abs(x) - 268, -208 - z);
             float hills = outside <= 0 ? 0 : Mathf.SmoothStep(0, 34, outside / 70) * (.7f + .3f * Mathf.PerlinNoise(x * .021f + 50, z * .021f + 50));
@@ -141,15 +143,17 @@ namespace SheruBhai.EditorTools
 
         static void Land(List<Vector3> road)
         {
-            Solid("Grass", new Shapes().Grid(new Rect(-380, -330, 760, 422), 76, 42, Height, 3).Make("grass"), "grass");
-            Solid("Beach", new Shapes().Grid(new Rect(-380, 92, 760, 30), 38, 6, Height, 1.8f).Make("beach"), "sand");
+            var holes = Pools().Select(p => Rect.MinMaxRect(p.water.min.x - .15f, p.water.min.z - .15f, p.water.max.x + .15f, p.water.max.z + .15f)).ToArray();
+            Solid("Grass", new Shapes().Grid(new Rect(-380, -330, 760, 422), 76, 42, Height, 3).Cut(holes).Make("grass"), "grass");
+            Solid("Beach", new Shapes().Grid(new Rect(-380, 92, 760, 10), 38, 2, Height, 1.8f).Make("beach"), "sand");
+            Solid("Sea bed", new Shapes().Grid(new Rect(-380, 102, 760, 160), 19, 16, Height, 1.8f).Make("sea_bed"), "sea bed");
             Solid("Road", new Shapes().Strip(road, 12, 0, 2).Make("road"), "road");
             Show("Road lines", new Shapes().Strip(road, .22f, .025f, 1, 9, 9).Make("road_lines"), "paint");
             Show("Pavement", new Shapes().Strip(road, 14.4f, -.03f, 2).Make("pavement"), "paving");
             var plaza = new Shapes();
             plaza.Quad(new Vector3(-34, 0, 0), new Vector3(-34, 0, 46), new Vector3(34, 0, 46), new Vector3(34, 0, 0), 2);
             plaza.Quad(new Vector3(-5, 0, 46), new Vector3(-5, 0, RoadZ - 6), new Vector3(5, 0, RoadZ - 6), new Vector3(5, 0, 46), 2);
-            Solid("Plaza", plaza.Make("plaza"), "paving");
+            Solid("Plaza", plaza.Cut(holes).Make("plaza"), "paving");
 
             // Jumps on the beach road, because bikes need something to jump
             var ramps = new Shapes();
@@ -180,6 +184,37 @@ namespace SheruBhai.EditorTools
                 var box = wall.AddComponent<BoxCollider>();
                 box.center = centre;
                 box.size = size;
+            }
+        }
+
+        /// <summary>The pools of the mansion that are deep enough, from "pools" in its two data files.</summary>
+        static List<Waters.Pool> Pools()
+        {
+            var all = new List<Waters.Pool>();
+            foreach (var kit in new[] { "mansion", "mansion_wing" })
+            {
+                if (Load(kit) == null || !File.Exists(Kit(kit))) continue;
+                foreach (var p in JsonUtility.FromJson<HouseData>(File.ReadAllText(Kit(kit))).pools ?? new Area[0])
+                    if (p.max[1] - p.min[1] > 1.45f) all.Add(new Waters.Pool { name = p.name, water = p.Bounds });
+            }
+            return all;
+        }
+
+        /// <summary>Tells the game where he can swim, and gives the pools their surface.</summary>
+        static void Swimmable()
+        {
+            var waters = new GameObject("Waters").AddComponent<Waters>();
+            waters.transform.SetParent(map, false);
+            waters.pools = Pools().ToArray();
+            waters.drops = Mat("splash drops");
+            waters.rings = Mat("splash rings");
+            foreach (var p in waters.pools)
+            {
+                var b = p.water;
+                // A pool of a room lies inside the walls of the house, so it gets the light of the room
+                bool room = b.center.z < 0;
+                var quad = new Shapes().Quad(new Vector3(b.min.x, b.max.y, b.min.z), new Vector3(b.min.x, b.max.y, b.max.z), new Vector3(b.max.x, b.max.y, b.max.z), new Vector3(b.max.x, b.max.y, b.min.z));
+                Show("Water of " + p.name, quad.Make("water_" + p.name), room ? "pool inside" : "pool deep");
             }
         }
 
@@ -274,7 +309,7 @@ namespace SheruBhai.EditorTools
         [System.Serializable]
         class HouseData
         {
-            public Area[] rooms, doorways;
+            public Area[] rooms, doorways, pools;
             public Opening[] windows;
             public Box[] boxes;
             public Ramp[] ramps;
@@ -845,7 +880,6 @@ namespace SheruBhai.EditorTools
             sun.shadowStrength = .9f;
             world.sun = sun;
             world.sky = Mat("sky");
-            world.water = Mat("water");
             world.sparkMaterial = Mat("spark");
             RenderSettings.sun = sun;
             RenderSettings.skybox = world.sky;
@@ -1314,6 +1348,34 @@ namespace SheruBhai.EditorTools
                 case "water":
                     m = New(name, "Sheru/Water");
                     m.SetFloat("_ShoreZ", 98);
+                    m.SetFloat("_Sea", 1);
+                    m.SetFloat("_Clear", .5f);
+                    m.SetFloat("_Floor", 5);
+                    m.SetFloat("_Bright", .22f);
+                    break;
+                case "pool":                // fountains and other water that is too shallow to swim in
+                case "pool deep":
+                case "pool inside":
+                    m = New(name, "Sheru/Water");
+                    m.SetColor("_Shallow", new Color(.1f, .56f, .62f));
+                    m.SetFloat("_Clear", name == "pool" ? .72f : .3f);
+                    m.SetFloat("_FarFrom", name == "pool" ? 60 : 110);
+                    m.SetFloat("_Ripple", .07f);
+                    m.SetFloat("_Size", 2.6f);
+                    m.SetFloat("_Floor", name == "pool" ? .3f : 1.9f);
+                    m.SetFloat("_Bright", name == "pool" ? .12f : .4f);
+                    m.SetFloat("_Indoor", name == "pool inside" ? 1 : 0);
+                    break;
+                case "splash drops": m = New(name, "Sheru/Splash"); break;
+                case "splash rings":
+                    m = New(name, "Sheru/Splash");
+                    m.SetFloat("_Ring", 1);
+                    break;
+                case "sea bed":
+                    // Sand that sinks into blue: the water above it only needs one thin layer
+                    m = New(name, "Sheru/SeaBed");
+                    m.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/Textures/tex_sand_basecolor.png"));
+                    m.SetFloat("_Level", World.SeaLevel);
                     break;
                 // Colours are in the mesh for these. Numbers are from ChatGPT's files.
                 case "brushed alloy": m = Finish(name, .85f, .84f); break;
@@ -1345,7 +1407,6 @@ namespace SheruBhai.EditorTools
                         "black" => ("#17171C", .3f, .55f),
                         "glass" => ("#23384A", .2f, .94f),
                         "hedge" => ("#3F6A28", 0f, .1f),
-                        "pool" => ("#2FA7B8", 0f, .93f),
                         "leaf" => ("#4F8A35", 0f, .3f),
                         "bark" => ("#8D745A", 0f, .1f),
                         "grass" => ("#6E9A45", 0f, .05f),

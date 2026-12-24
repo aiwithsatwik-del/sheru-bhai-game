@@ -11,7 +11,7 @@ namespace SheruBhai
         // Written by the touch controls
         public static Vector2 TouchMove;
         public static Vector2 TouchLook;
-        public static bool TouchRun, TouchGas, TouchBrake, TouchHandbrake, TouchLeft, TouchRight, TouchWheelie, TouchLeanForward, TouchBoost, TouchBlock;
+        public static bool TouchRun, TouchGas, TouchBrake, TouchHandbrake, TouchLeft, TouchRight, TouchWheelie, TouchLeanForward, TouchBoost, TouchBlock, TouchDown, TouchUp;
         static bool jump, use, dance, talk, roar, punch, kick, dodge, phone, view;
         public static float LookSpeed = 1;          // camera speed from Settings
 
@@ -34,6 +34,10 @@ namespace SheruBhai
         public static bool TakeDodge() => Take(ref dodge);
         public static bool Block => TouchBlock || Held(K.Q) || Pad.Brake > .5f;
 
+        /// <summary>In the water: go down, and come up.</summary>
+        public static bool SwimDown => TouchDown || Held(K.C) || Pad.Down;
+        public static bool SwimUp => TouchUp || Held(K.Space) || Pad.Handbrake;
+
         public static bool TakePhone() => Take(ref phone);
         public static bool TakeView() => Take(ref view);
 
@@ -50,7 +54,7 @@ namespace SheruBhai
             TouchMove = TouchLook = Vector2.zero;
             TouchRun = TouchGas = TouchBrake = TouchHandbrake = TouchLeft = TouchRight = false;
             TouchWheelie = TouchLeanForward = TouchBoost = false;
-            TouchBlock = false;
+            TouchBlock = TouchDown = TouchUp = false;
             jump = use = talk = dance = roar = punch = kick = dodge = false;
         }
 
@@ -121,6 +125,7 @@ namespace SheruBhai
             public static float Gas => G == null ? 0 : G.rightTrigger.ReadValue();
             public static float Brake => G == null ? 0 : G.leftTrigger.ReadValue();
             public static bool Handbrake => G != null && G.buttonSouth.isPressed;
+            public static bool Down => G != null && G.buttonWest.isPressed;
             public static bool Wheelie => G != null && G.leftShoulder.isPressed;
             public static bool Kick => G != null && G.rightShoulder.wasPressedThisFrame;
             public static bool Dodge => G != null && G.dpad.down.wasPressedThisFrame;
@@ -153,6 +158,7 @@ namespace SheruBhai
             public static float Gas => 0;
             public static float Brake => 0;
             public static bool Handbrake => false;
+            public static bool Down => false;
             public static bool Wheelie => false;
             public static bool Boost => false;
             public static bool Kick => false;

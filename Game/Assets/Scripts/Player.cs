@@ -55,6 +55,8 @@ namespace SheruBhai
             hands = model.GetComponent<HandHold>();
             Fight = gameObject.AddComponent<PlayerFight>();
             Fight.Begin(this);
+            Swim = gameObject.AddComponent<Swimming>();
+            Swim.Begin(this);
         }
 
         void Start() => follow.Follow(transform, this);
@@ -67,6 +69,9 @@ namespace SheruBhai
         }
 
         public PlayerFight Fight { get; private set; }
+        public Swimming Swim { get; private set; }
+        /// <summary>The last place where he stood on dry land.</summary>
+        public Vector3 LastDry => safePlace;
         public void Heal() => Health = 100;
         public void Heal(float amount) => Health = Mathf.Min(100, Health + amount);
         public float Hurt(float amount) => Health = Mathf.Max(0, Health - amount);
@@ -78,6 +83,7 @@ namespace SheruBhai
         public void Teleport(Vector3 position, Quaternion rotation)
         {
             StopBoarding();
+            Swim.Leave();
             body.enabled = false;
             transform.SetPositionAndRotation(position, rotation);
             body.enabled = vehicle == null;
@@ -87,7 +93,7 @@ namespace SheruBhai
         /// <summary>The phone while it is open, or the keys when he stands next to something he can drive.</summary>
         HandHold.Item InHand()
         {
-            if (vehicle != null || boarding != null || closing != null || Time.time < doorUntil || Time.time < pushedUntil || Fight.Target != null || Fight.Busy || Fight.Blocking || Time.time < actionUntil || !body.isGrounded) return HandHold.Item.None;
+            if (Swim.InWater || vehicle != null || boarding != null || closing != null || Time.time < doorUntil || Time.time < pushedUntil || Fight.Target != null || Fight.Busy || Fight.Blocking || Time.time < actionUntil || !body.isGrounded) return HandHold.Item.None;
             return PhoneOut ? HandHold.Item.Phone : Nearby != null && pace < 3 ? HandHold.Item.Keys : HandHold.Item.None;
         }
 
@@ -117,6 +123,17 @@ namespace SheruBhai
                 Nearby = null;
                 NearDoor = null;
                 Board();
+                return;
+            }
+            if (Swim.Tick(velocity.y, body.enabled && body.isGrounded))
+            {
+                Nearby = null;
+                NearDoor = null;
+                closing = null;
+                velocity = Vector3.zero;
+                speed = pace = turnSpeed = leanSide = leanForward = 0;
+                actionUntil = standUp = 0;
+                wasGrounded = true;
                 return;
             }
             Nearby = Vehicle.Closest(transform.position, 3.2f + Size);
@@ -154,6 +171,7 @@ namespace SheruBhai
             bool guard = Fight.Target != null && !GameInput.Run;
             if (Fight.Busy || Fight.Blocking) want = 0;
             else if (guard && want > 0) want = 2;
+            want *= Swim.WadeSpeed;
             speed = Mathf.MoveTowards(speed, want, (want > speed ? 11 : 16) * runBoost * dt);
             float before = pace;
 
@@ -409,6 +427,7 @@ namespace SheruBhai
                 return;
             }
             if (moving) actionUntil = standUp = 0;
+            if (Swim.WantsToShake(!moving && pace < .2f && Time.time > actionUntil)) Act(1.6f, "shake_dry");
             if (Time.time < actionUntil || Time.time < standUp) return;
             if ((moving || pace > .4f) && clips.Move(pace / Size, .14f))
             {
@@ -505,7 +524,7 @@ namespace SheruBhai
         void StayInWorld()
         {
             if (body.isGrounded && transform.position.y > .02f && Time.frameCount % 30 == 0) safePlace = transform.position;
-            if (transform.position.y < World.SeaLevel - .9f || transform.position.y < -20) Teleport(safePlace + Vector3.up * .3f, transform.rotation);
+            if (!Swim.Ready && transform.position.y < World.SeaLevel - .9f || transform.position.y < -20) Teleport(safePlace + Vector3.up * .3f, transform.rotation);
         }
     }
 
