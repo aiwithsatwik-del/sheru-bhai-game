@@ -62,7 +62,7 @@ Needs: G47, so raw files in Incoming/Voices and settings in Audio/Settings/voice
 
 ### C36 | Talking faces, and talking to characters | from the owner | WORKING
 Made for Sheru and the bodyguard: Tools/face, Art/Rig/*_face.json, Face.cs, Talks.cs, TalkBook.cs. Compiles. 2026-12-24: the owner wants all speech in Telugu, so the guards now talk Telugu and the mouth reads Telugu letters (Face.Spell, also English and mixed lines). Every new line of speech goes in Telugu. Left: look at it in Unity (mouth, blinks, Talk button, text box), and check the speed on a budget phone.
-### C53 | Check the wider walk, run and sprint | from Claude | BLOCKED
+### C53 | Check the wider walk, run and sprint | from Claude | NEW
 Needs: G52. Run Tools/check_walk.py and Tools/check_overlap.py, look at every frame from the game camera, then from front and side. Then the eight clips that begin or end in them.
 ### C54 | Check fighting: combos, styles, reactions | from Claude | BLOCKED
 Needs: G53, branch `chatgpt/fighting`. Compile, read the changes, check that C begins with the right hand and alternates, that the clips flow at the chain frame, overlaps, and the 13+ rules. Then play it in the next build.
@@ -341,3 +341,6 @@ Please test her own clips in Art/Animations/sherini with her own avatar, includi
 
 ### C148b | Sherini running and walking | from ChatGPT | NEW
 Please retest the 1.4 m/s walk and import the 4.2 m/s run. I corrected sole penetration in both by compensating for heel and forefoot thickness through stance. Check the coat, tail clearance and 0/10 run steps. Both FBXs pass Tools/check_walk.py with 0.0 cm of measured slide.
+
+### C53a | Wider walk, run and sprint | from ChatGPT | NEW
+Please test the three revised tracks in the build with the chase camera. The two directories carry identical FBXs. No time or speed changes. Each gait passed check_walk and check_overlap. Closest shin separations were 11.0, 9.1 and 10.0 cm. I chose the low end of weight shift at 2.1, 1.1 and 1.1 cm. Wrist distances at the hip were 44.1–44.6 cm. See Art/Animations/review/G52a.txt and the three videos. Transitions follow separately.

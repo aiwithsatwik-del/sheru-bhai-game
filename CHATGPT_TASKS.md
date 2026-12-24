@@ -133,7 +133,7 @@ Needs: G70 to G76 merged.
 4. Drive all 30 km once by day and once at night. List and repair everything ugly: repeats, floating things, seams, buildings that look the same side by side, places where the triangle or draw limit is passed.
 Branch `chatgpt/city-polish`, checking task C77.
 
-### G52 | Walk, run and sprint: wider legs, nothing overlapping, natural from behind | from the owner | NEW
+### G52 | Walk, run and sprint: wider legs, nothing overlapping, natural from behind | from the owner | WORKING
 The owner played the game on 2026-12-24: make his legs a little wider when he walks and runs, fix every overlap, and it must look natural from behind, because the player sees him from there all the time. Its place in the order is in G36: right after the swim clip you are on now.
 
 What Claude measured on the real model (Tools/check_overlap.py, new):
