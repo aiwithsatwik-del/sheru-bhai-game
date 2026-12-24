@@ -214,6 +214,13 @@ namespace SheruBhai
         public void BringWhiteCar() => Call(whiteCarPrefab);
         public void BringBlueCar() => Call(blueCarPrefab);
 
+        /// <summary>Any other vehicle, such as a car he won. It stands next to him.</summary>
+        public Vehicle Bring(GameObject prefab)
+        {
+            Call(prefab);
+            return called.Count > 0 ? called[called.Count - 1].GetComponent<Vehicle>() : null;
+        }
+
         void Call(GameObject prefab)
         {
             if (prefab == null) return;
