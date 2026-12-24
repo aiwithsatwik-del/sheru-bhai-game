@@ -20,7 +20,8 @@ Places: `Game/Assets/Scripts/Street/`, `Game/Assets/Editor/Street/`, `Game/Asset
 | `Walker.cs` | One person: walks, waits, steps aside, flies, sits dizzy, gets up, shouts, runs away. |
 | `TrafficCar.cs` | One car or bike of the town that follows a lane. |
 | `Wanted.cs` | Heat, stars, who sees Sheru, getting away, being caught. |
-| `PoliceCar.cs` | Drives a `Car` through its pilot. |
+| `RoadDriver.cs` | Drives any `Vehicle` through its pilot. Police and the bodyguards' car share it. |
+| `PoliceCar.cs` | Decides where a police car goes and how fast. |
 | `Officer.cs` | A policeman on foot. |
 | `StreetHud.cs` | Stars, the caught ring, police marks on the small map, short speech over heads. |
 | `StreetTest.cs` | The automatic test, see "Test". |
@@ -75,6 +76,8 @@ By Sheru's punch or kick: he staggers one metre back, sits down dizzy, and the r
 ## Heat and stars
 
 `Wanted` counts heat from 0 to 520.
+
+Only what Sheru does himself counts: his punches and kicks, and the vehicle he drives (`Game.Instance.player.Vehicle`). The bodyguards and their car never give him heat. Police and officers ignore the bodyguards, and the bodyguards never touch, block or point anything at police or people.
 
 | What Sheru did | Heat |
 |---|---|
