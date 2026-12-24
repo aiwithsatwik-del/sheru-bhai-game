@@ -74,7 +74,7 @@ namespace SheruBhai
             var swim = player != null && vehicle == null && player.Swim.InWater ? player.Swim : null;
             float want = (vehicle != null ? vehicle.cameraDistance + speed * .035f : (swim != null ? 5 : 4.4f) * size) * near;
             distance = Mathf.Lerp(distance, want, 1 - Mathf.Exp(-5 * dt));
-            float height = vehicle != null ? vehicle.cameraHeight : (swim == null ? 1.55f : swim.Under ? 1.45f : 1.95f) * size;
+            float height = vehicle != null ? vehicle.cameraHeight : (swim == null ? 1.55f : swim.Under ? 1.1f : 1.95f) * size;
             var at = target.position + (swim != null ? swim.CameraShift : Vector3.zero);
 
             // The height is smoothed more than the ground position, so bumps feel soft

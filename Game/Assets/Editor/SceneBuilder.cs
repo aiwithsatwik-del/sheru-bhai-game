@@ -150,7 +150,7 @@ namespace SheruBhai.EditorTools
 
         static void Land(List<Vector3> road)
         {
-            var holes = Pools().Select(p => Rect.MinMaxRect(p.water.min.x - .15f, p.water.min.z - .15f, p.water.max.x + .15f, p.water.max.z + .15f)).ToArray();
+            var holes = Pools().Select(p => Rect.MinMaxRect(p.water.min.x - .33f, p.water.min.z - .33f, p.water.max.x + .33f, p.water.max.z + .33f)).ToArray();       // the rim covers the cut
             Solid("Grass", new Shapes().Grid(new Rect(-380, -330, 760, 422), 76, 42, Height, 3).Cut(holes).Make("grass"), "grass");
             Solid("Beach", new Shapes().Grid(new Rect(-380, 92, 760, 10), 38, 2, Height, 1.8f).Make("beach"), "sand");
             Solid("Sea bed", new Shapes().Grid(new Rect(-380, 102, 760, 160), 19, 16, Height, 1.8f).Make("sea_bed"), "sea bed");

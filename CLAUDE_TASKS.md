@@ -9,9 +9,9 @@ Written, compiles, not yet seen in Unity. House doors: the door button (F) near 
 Look at: hands on the handles from both sides, the way round the car, a car parked against a wall, and that nothing gets stuck when the stick is moved.
 
 ### C46 | Swimming | from the owner | WORKING
-Written, compiles, not yet seen in Unity. swim_idle, swim and swim_slow (G46) are in the game folder, so it is on. The others join when they are reviewed. Until then dives and climbing out move without their own clip. Run Tools/to_unity.py and "Sheru" 1 again after new clips come in, because ArtImport.cs decides which clips loop.
+Written, compiles, not yet seen in Unity. swim_idle, swim, swim_slow, swim_fast and swim_under (G46) are in the game folder, so it is on. The others join when they are reviewed. Until then dives and climbing out move without their own clip. Run Tools/to_unity.py and "Sheru" 1 again after new clips come in, because ArtImport.cs decides which clips loop.
 Code: Swimming.cs (floating, slow and fast swimming, diving, climbing out, wet clothes), Waters.cs (where the water is), Splash.cs, Water.shader and SeaBed.shader (clear water without a depth picture), ClipPlayer.Stroke, SceneBuilder.Pools and Swimmable. The clips keep the surface 1.50 m above his origin.
-Pools: "pools" in mansion.json and mansion_wing.json, from the thread that owns the villa. The ground under them is cut open. Without that list only the sea can be swum in.
+Pools: two in front of the villa and one indoors, 1.9 m deep with steps, from "pools" in mansion.json and mansion_wing.json. The ground under them is cut open. Walk in and out over the steps too.
 Buttons: in the water Jump becomes up or climb out, Punch becomes down, Run is fast swimming, Dance is floating on his back. Keys: Space, C, Shift, G. The yellow line is his breath, and nobody drowns.
 Look at in Unity, also with SheruBhai.exe -motiontest FOLDER, which now makes swim pictures too:
 1. Walk from the beach into the sea and back out: no jump in height where he starts to swim and where he stands up.
