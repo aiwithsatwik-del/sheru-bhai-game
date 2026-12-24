@@ -386,7 +386,7 @@ namespace SheruBhai.Tuning
             if (spark == null) return;
             var size = Size();
             var glow = Keep(new Material(spark));
-            glow.SetColor("_Color", new Color(color.r, color.g, color.b, .85f));
+            glow.SetColor("_Color", new Color(color.r, color.g, color.b, size.extents.x < .6f ? .55f : .85f));
             // One soft patch of light on the road, larger than the car
             var road = Keep(new Mesh { name = "Neon on the road" });
             float x = size.extents.x * 1.95f, z = size.extents.z * 1.42f, y = .06f;
