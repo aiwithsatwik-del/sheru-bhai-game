@@ -125,7 +125,8 @@ Files: `Art/Kits/car_black_blue` (`_lod0.glb`, `_lod1.glb`, `_lod2.glb`), then `
 Whole car close up stays at or under 20,000 triangles. Keep part names, origins and material names.
 Done when: pictures from above, front, side and through the open door are in `Docs/Art/G125/`, there is no hole from any side, and there is a checking task C192 for Claude.
 
-### G141 | Tyres come out through the car's body | from the owner | FIX
+### G141 | Tyres come out through the car's body | from the owner | CHECK
+Code pushed on chatgpt/wheels (17a55be, 5e3d290). Unity batch compile succeeded. Runtime WheelTest.cs scenarios were not run. Missing for all three cars: standing 5 s; full steering left/right standing and at 10 m/s; full braking from top speed; kerbs at 5/15/30 m/s; ramp falls of 1/3/6 m; speed and low gravity cheats; estate wall crash then drive on; two cars pushed together. No per-wheel gap logs or worst-moment pictures were produced. Claude must run the runtime suite and verify tyre-to-paint and tyre-to-road gaps before merge.
 The owner, 2026-12-24, with a picture from the game: "the tires are coming out, add collision between them". Picture: `Docs/Art/G141/fault.jpg`. 1 is the game. 2, 3, 4 and 6 are our models in Blender with the wheels raised as far as the code allows, tyres in red: the same two patches beside the windscreen. 5 is how it must look.
 **What must be true:** a wheel never goes through the body, and never into the road, in every situation: standing, bumps, kerbs, landing, hard braking, a crash, full steering. For all three cars and every later one, such as the police car (G84, G86) and the bodyguards' car (G102).
 
