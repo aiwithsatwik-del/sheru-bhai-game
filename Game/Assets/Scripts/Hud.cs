@@ -54,6 +54,12 @@ namespace SheruBhai
         public event System.Action<VisualElement> Built;
         public VisualElement Extra { get; private set; }
 
+        /// <summary>The picture of the small map. Things added to it, such as a route, move and turn with it. MapPoint gives their place.</summary>
+        public VisualElement MapSheet => map;
+        public Vector2 MapPoint(Vector3 place) => new Vector2(place.x - mapArea.xMin, mapArea.yMax - place.z) * MapZoom;
+        /// <summary>1 is close, smaller shows more of the city.</summary>
+        public float MapScale = 1;
+
         /// <summary>Hides the buttons for walking and fighting, but not the joystick. Used while he sits.</summary>
         public bool HideWalk { get; set; }
         bool wasHidden;
@@ -406,13 +412,14 @@ namespace SheruBhai
             float x = (here.x - mapArea.xMin) * MapZoom, y = (mapArea.yMax - here.z) * MapZoom, yaw = game.follow.Yaw;
             map.style.transformOrigin = new TransformOrigin(x, y, 0);
             map.style.translate = new Translate(halfWidth - x, halfHeight - y, 0);
+            map.style.scale = new Scale(new Vector3(MapScale, MapScale, 1));
             map.style.rotate = new Rotate(new Angle(-yaw, AngleUnit.Degree));
             arrow.style.rotate = new Rotate(new Angle(from.eulerAngles.y - yaw, AngleUnit.Degree));
 
             float a = -yaw * Mathf.Deg2Rad, cos = Mathf.Cos(a), sin = Mathf.Sin(a);
             void Put(VisualElement e, Vector3 place, float inside = 0)
             {
-                var d = new Vector2(place.x - here.x, here.z - place.z) * MapZoom;
+                var d = new Vector2(place.x - here.x, here.z - place.z) * MapZoom * MapScale;
                 d = new Vector2(d.x * cos - d.y * sin, d.x * sin + d.y * cos);
                 // A place outside the picture waits at the edge, in its own direction
                 d /= Mathf.Max(1, Mathf.Abs(d.x) / (halfWidth - inside), Mathf.Abs(d.y) / (halfHeight - inside));

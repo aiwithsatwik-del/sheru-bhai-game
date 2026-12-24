@@ -4,9 +4,9 @@ Status: NEW, WORKING, CHECK, FIX, DONE or BLOCKED. Claude does rigging, the UV g
 
 ## Do these next
 
-### C70 to C77 | Check each step of the city | from the owner | BLOCKED
-Needs: G70 to G77. Plan, map and limits: `Docs/city/README.md`. ChatGPT builds the city, code included, on branches `chatgpt/city-...`. Claude's thread "Build the city and roads" compiles, reads and merges each step, compares the numbers with the limits, looks at the ten pictures and then says that it can go into a build.
-Ready for it: `World.Sight` (how far one sees) moves the fog and the camera's far end. Compiles, not yet seen in Unity.
+### C70 to C78 | Check each step of the city | from the owner | BLOCKED
+Needs: G70 to G78. Plan, map and limits: `Docs/city/README.md`. ChatGPT builds the city, code included, on branches `chatgpt/city-...`. Claude's thread "Build the city and roads" compiles, reads and merges each step, compares the numbers with the limits, looks at the ten pictures and then says that it can go into a build.
+Ready for it: `World.Sight` (how far one sees) moves the fog and the camera's far end; `MapPart.DrawnMap`, `Hud.MapSheet`, `MapPoint`, `MapScale` and `PhoneScreen.BigMap` are for the maps. Compiles, not yet seen in Unity.
 ### C73a | Lit windows in the city | from Claude | BLOCKED
 Needs: G73. Add the `glow` picture of `city_facade` to Finish.shader (the free blue channel of the mask, used by the building version), switched on by the time of day in World.cs, and let mesh colours tint city buildings. Tools/to_unity.py must bring in `Art/Kits/city_*` and `Art/Textures/city`.
 
@@ -60,6 +60,18 @@ Needs: the villa and building updates. Beds with a flat place 2.05 m long, a pil
 Needs: G106. Every frame from three sides with a basin block. Hands and mane, planted feet, events. Then Tools/to_unity.py, props into Game/Assets/Art.
 ### C99 | The bathroom: code and test | from Claude | BLOCKED
 Needs: G107 on the branch `chatgpt/bath`, `Swimming.Soak` and `Dry`. Compile, read, merge. He keeps his suit on, the camera never goes into the shower or toilet room, he is never locked in, Bath.Private is right on every way out.
+
+### C54 | The new estate wall | from the owner | BLOCKED
+Needs: G54. Run Tools/check_wall.py, compile, look at all four corners and both gate ends in Unity from outside and inside, drive a car against each corner, compare the triangles with today, merge.
+
+### C90 | The villa's richer rooms | from the owner | BLOCKED
+Needs: G90 first, then G91 to G94, one after the other.
+1. G90: Tools/check_surface.py for each set, Tools/to_unity.py, materials `villa_pictures` and `villa_rugs` in SceneBuilder, look at living, bedroom, kitchen, pool.
+2. New objects `detail_ROOM` come with G91 to G94. Before the first one is ready: Rooms.cs draws them only when Sheru is in that room or closer than 12 m to it, never on Low from outside; Tools/bake_inside_light.py makes their light as light_detail_ROOM.png, 512 pixels; Tools/to_unity.py takes them along.
+3. For each finished room: build both kits, walk test, UVLight and light with at least 50 samples, export, Unity. Beds: 2.1 x 0.9 m flat. Chairs: 0.80 m free in front, as listed in G91. `places` keep their names.
+4. The new bathroom: material `bath_frost`, the leaves `door_bath_main`, `door_bath_toilet` and `door_bath_shower` as SwingDoor (own objects, to_unity.py must keep them), dressing and bathroom windows in build_villa.py still fit, bodyguards stop at `bath_guard_left` and `bath_guard_right`.
+5. Triangles in the whole view stay under 600,000 on High and 300,000 on Low. Build 6 had 562,141 at most.
+
 ### C44 | Put the recorded voices in the game | from the owner | BLOCKED
 Needs: G47, so raw files in Incoming/Voices and settings in Audio/Settings/voices.json. Run Tools/voices.py. It writes Audio/Final and Game/Assets/Resources/Voices, where Talks.cs already looks for each line by its name. Then check in Unity that the mouth follows the sound and the text stays as long as the voice. Lines used outside conversations (title screen, quests, falling off) still need a place in the code where they are played.
 
