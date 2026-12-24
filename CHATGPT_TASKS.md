@@ -52,6 +52,7 @@ You may change ViewKeeper.cs, DetailKeeper.cs and the quality numbers in Project
 ### G123 | Faults in the newest build | from Claude | FIX
 Claude tests every new build and writes the faults here, each with place, picture and what should be there. When the status is FIX, repair them before anything else, one push or branch for each, and delete the line when Claude has seen it repaired. Open now:
 - **Sheru's mouth hangs open all the time**, everywhere in the game, also when he does not talk. It must be closed at rest. Cause, picture and exact repair: **G140**.
+- **The tyres come up through the bodywork** of the cars, beside the windscreen. A wheel must never pass through the body, in any situation. Cause, picture, repair and test: **G141**. Do it right after G140.
 
 ### G140 | Sheru's mouth hangs open | from the owner | FIX
 The owner, 2026-12-24, with a picture from the game: "why sheru bhai mouth, fix that". Picture: `Docs/Art/G140/fault.jpg`. 1 is the game, 2 is our model with all face shapes switched on, 3 and 4 are how he must look when he does not talk. The fault is Claude's.
@@ -104,6 +105,30 @@ Files: `Art/Kits/car_black_blue` (`_lod0.glb`, `_lod1.glb`, `_lod2.glb`), then `
 2. **The car inside pictures** of all three cars (`*_inside_basecolor.png`, `_normal`, `_orm`, `_emission`) are baked from the shape and plain. Paint real leather, stitching, carbon, brushed metal and clear small signs into them, on the same UV map and in the same colours. Never a maker's name or badge. The torn spots around the buttons on the middle console of `car_roadster` need clean shapes.
 Whole car close up stays at or under 20,000 triangles. Keep part names, origins and material names.
 Done when: pictures from above, front, side and through the open door are in `Docs/Art/G125/`, there is no hole from any side, and there is a checking task C192 for Claude.
+
+### G141 | Tyres come out through the car's body | from the owner | FIX
+The owner, 2026-12-24, with a picture from the game: "the tires are coming out, add collision between them". Picture: `Docs/Art/G141/fault.jpg`. 1 is the game. 2, 3, 4 and 6 are our models in Blender with the wheels raised as far as the code allows, tyres in red: the same two patches beside the windscreen. 5 is how it must look.
+**What must be true:** a wheel never goes through the body, and never into the road, in every situation: standing, bumps, kerbs, landing, hard braking, a crash, full steering. For all three cars and every later one, such as the police car (G84, G86) and the bodyguards' car (G102).
+
+**Cause**, read in the code and measured on the models, not yet watched in Unity:
+1. `Car.PlaceWheel` lets a wheel rise by `springLength * .4` = 14 cm for every car. The wheel arches have far less room. Measured from the model's own wheel place to the first tyre edge through the paint, close version: front `car_white_gold` 1 to 3 cm, `car_roadster` 4.5 cm, `car_black_blue` 12 cm; rear 7, 7 and 13.5 cm. The dark lining inside the arch is reached earlier still.
+2. The height is also wrong by 3.75 cm. `SceneBuilder.Fit` puts the start of the ray at `wheelRadius + .12`, so the middle of a wheel that touches the ground is at `up - .23` from its place, but `PlaceWheel` uses `up - springLength * .55` = `up - .1925`. So all wheels stand 3.75 cm too high in the arch and above the road.
+3. Nothing stops the body at the end of the spring. The spring only grows evenly (`press * spring`), so in a landing or hard braking the body sinks onto the wheels. If one only limits the picture of the wheel, the tyre goes into the road instead. Both must be solved.
+4. `Fit` keeps one `wheelRadius` for all four wheels, the one it finds last. Front and rear differ in two cars (.323 and .342).
+
+**Repair.** Files: `Car.cs`, the car parts of `SceneBuilder.cs` (`Fit`, `CarPrefab`), and only if needed the models in `Art/Kits/car_*`.
+1. Place the wheel from the real contact: its middle is the hit point plus its own radius along the car's up direction. No guessed number.
+2. Give each car its own room upwards for front and rear (`roomFront`, `roomRear`), with at least 1 cm of air left between tyre and paint at every steering angle. Measure it when the prefab is made, from the meshes, and stop with a clear message for a car without any room. A number typed by hand gets forgotten with the next car.
+3. A bump stop: over the last third of that room the spring force rises steeply, and at the end the body cannot sink further, whatever the speed. No kick back into the air, no shaking, and the car still feels soft on the road. Hard landings may tip and bounce a little.
+4. If a car has too little room to look alive, mainly the white and gold one, raise the visible body with its colliders, seat, doors and inside together by at most 3 cm, or open the arch lining. Do not make the wheels smaller, and do not change the look of the body. Sheru's hands, feet and head must still fit (`Tools/driver_fit.py`).
+5. Steering: at the full 28 degrees the front tyre must not cut through arch edge, bumper or door. If it does, lower the angle for that car, not below 24, and check that it still turns well.
+6. The dents (`Vehicle.Dent`) push metal in. Around the wheels the metal must stop before the tyre.
+7. Medium and far versions of body and wheels must obey the same, so check all three.
+Do not add a collider to the wheels: the springs are rays, and wheel colliders inside the body colliders would push the car around.
+
+**Test, for each car, with numbers and pictures.** Make a test that can be started again for every new car (`Game/Assets/Editor/WheelTest.cs`). In each physics step it writes, for all four wheels, the smallest distance from tyre to paint and from tyre to road:
+standing 5 s; full steering left and right, standing and at 10 m/s; full braking from top speed; over a kerb at 5, 15 and 30 m/s; off the hill or a ramp with a fall of 1, 3 and 6 m; the cheats for speed and low gravity; a head-on crash into the estate wall and then driving on; two cars pushed into each other.
+Done when: tyre to paint is never under 0 (aim 1 cm), a tyre that carries weight is never more than 1 cm in or above the road, both in every row of the table for all three cars; pictures from the owner's view in picture 1, from the side and from low at the front, standing and at the worst moment of each test, are in `Docs/Art/G141/`; driving feels no worse; it compiles without errors; and there is a checking task C211 for Claude. Branch `chatgpt/wheels`. Push it alone, so it reaches the next build.
 
 ### Rules for game code | from Claude | READ FIRST
 You may write C# now. Several people work in the game at once, so this keeps anyone from overwriting the others.
