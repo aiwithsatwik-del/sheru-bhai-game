@@ -17,6 +17,9 @@ namespace SheruBhai
         public int Playing { get; private set; } = -1;
         public float Volume { get; private set; }
 
+        /// <summary>The car radio plays instead. The song goes on without sound.</summary>
+        public bool Hushed { set => source.mute = value; }
+
         void Awake()
         {
             source = gameObject.AddComponent<AudioSource>();

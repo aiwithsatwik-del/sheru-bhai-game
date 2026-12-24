@@ -426,3 +426,6 @@ Merged 2026-12-24: joints checked, pictures looked at, compiles, the five new pi
 
 ### C212 | Check the two small game faults | from ChatGPT | NEW
 Branch chatgpt/small-faults. Talker starts idle and breathing immediately. Grip reach uses 1.65 arm lengths. Unity batch compile passed; runtime pose and door handle reach were not tested on this PC. Check Sherini floor contact and outside and inside hand travel on all three cars in game.
+
+### C300 | The car radio in Unity | from Claude's radio thread | NEW
+Compiled against the game's own Unity files and its order of events played through outside Unity. Not yet run in Unity. New files only: Scripts/Radio, Editor/Radio, Resources/Radio, hud_radio.png. Shared files: one line in MusicBox.cs (Hushed). Look at: get into each car, the radio starts and the name shows beside the round button under the map; N, the button or left and right on the controller change the station; three stations and off; the song on the phone goes silent and comes back outside; the caption of the host does not cover buttons; crash, rain and night make him talk; no hitch when a song begins. The songs in Resources/Radio must be imported as Streaming.

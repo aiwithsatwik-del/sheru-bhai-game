@@ -12,6 +12,7 @@ Sheru Bhai: Deep, calm, proud and warm. Never angry.
 Sherini: Clear, confident and warm, with a smile.
 Chhota Sheru: Fast, cheeky and full of energy. Use a light adult voice. It will be made higher afterwards.
 Bodyguard: Big, rough, very serious voice that says funny things. Polite to Sheru.
+RJ Kiraak Kaaki (folder 05_radio_kaaki, list radio_lines.csv): A crow who is the host on the car radio. Fast, loud, scratchy and very sure of himself. Say "కావ్" like a crow.
 
 Do not copy the voice of a real person, such as a film star, without permission.
 all_lines.csv has every line with its English meaning and where it is used.

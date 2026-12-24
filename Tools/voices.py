@@ -46,8 +46,10 @@ def chain(s):
 
 def main():
     settings = json.loads((ROOT / "Audio/Settings/voices.json").read_text(encoding="utf-8"))
-    with open(ROOT / "Dialogue/Telugu/all_lines.csv", encoding="utf-8-sig") as f:
-        wanted = [row["file"] for row in csv.DictReader(f)]
+    wanted = []
+    for lines in ("all_lines.csv", "radio_lines.csv"):
+        with open(ROOT / "Dialogue/Telugu" / lines, encoding="utf-8-sig") as f:
+            wanted += [row["file"] for row in csv.DictReader(f)]
     raw = {p.stem.lower(): p for p in sorted(RAW.iterdir()) if p.suffix.lower() in (".wav", ".mp3", ".m4a", ".ogg")}
     only = sys.argv[1:]
     made, missing = 0, []
