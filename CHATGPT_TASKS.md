@@ -480,21 +480,24 @@ python Tools/look_town.py DIR garage OUT_DIR front dusk corner side workshop
 - Sheru will sit on chairs and sleep in beds (G95 to G99), so he needs room. `spot(...)` marks a seat: the point on top of it, and yaw as the way he looks. Keep every one, and add one for each new seat.
   - Chairs with arms (`r.chair`) at a desk or table: 0.80 m free in front of the seat point, as if somebody just got up. They may be turned up to 40 degrees. The boss chair in the garage lounge has only 0.42 m today.
   - Chairs without arms, stools, benches and café booths may stay at their tables, but one side of each needs a free place 0.6 m wide beside the seat. The open end of a booth is fine. Where chairs stand in a row, the outer ones are enough.
-- Stay on the flat land, in the script's own metres (x, y): garage x -13 to 13, y -12 to 15.5. Café x -11.5 to 12.5, y -12 to 13.5. House inside its garden wall. The road is in front of y -12.
+- Stay on the flat land, in the script's own metres (x, y). Garage: x -13 to 13, y -6.8 to 15.5. Café: x -21 to 21, y -6.8 to 19. House: inside its garden wall. The pavement of the road begins at y -6.8.
 - Two faces never lie in the same plane: put a flat thing at least 4 mm in front of the wall. No glass in front of glass.
 - Signs and prices in English, no real brands, no real people. No weapons, alcohol or cigarettes: the bar in the garage has soft drinks and juice, so make its bottles look like that.
 - Every lamp you can see also needs `lamp(...)`, or the room light does not know it. At most 6 new lamps in a room.
 
 **Most triangles, everything included**
 
+The owner's counter read 563,797 triangles at most in one frame in front of the garage, and the limit is 600,000. So the garage and the house may get richer, but not heavier than this:
+
 | Part | Now | At most |
 |---|---|---|
-| Outside close / medium / far, each building | 14,700 to 20,000 / 6,200 to 7,500 / 1,400 to 2,400 | 30,000 / 10,000 / 2,500 |
-| Garage: workshop, reception, store, lounge | 36,500, 14,000, 30,000, 18,900 | 50,000, 25,000, 35,000, 32,000 |
-| Café: tea room, kitchen | 64,700, 14,600 | 72,000, 25,000 |
-| House: hall, living, kitchen, bedroom, children | 16,200, 19,000, 15,800, 10,900, 8,200 | 24,000 each |
+| Garage outside, close / medium / far | 14,700 / 6,200 / 2,400 | 24,000 / 8,000 / 2,500 |
+| Garage: workshop, reception, store, lounge | 36,500, 14,000, 30,000, 18,900 | 36,000, 14,000, 16,000, 20,000 |
+| Café | | see G62 |
+| House outside, close / medium / far | 20,000 / 6,400 / 1,400 | 30,000 / 10,000 / 2,500 |
+| House: hall, living, kitchen, bedroom, children | 16,200, 19,000, 15,800, 10,900, 8,200 | 80,000 together, none over 20,000 |
 
-Spend them on what is seen from eye height. Make a small thing once and use it often. The finished script prints the counts.
+In the store, 45 tyres and many boxes use the triangles: give tyres in the rack 12 sides and no inside. Spend them on what is seen from eye height. Make a small thing once and use it often. The finished script prints the counts.
 
 **What "really good" means, in every room and on every side of a building**
 1. No plain wall wider than 2 m from floor to ceiling. Break it with trim, a niche, a shelf, a sign, a lamp, a pipe or pictures. But leave some calm places, so the eye finds the important thing in the room.
@@ -524,15 +527,75 @@ Needs: G60. What looks plain today, in the order it matters:
 8. Lounge: a very large bare floor behind the sofa, and the desk stands alone. Add a second rug and a pool table or table football between bar and sofa (a `block`, 1.2 m free around it), a helmet and race suit in a glass case, wood panels behind the desk, a book shelf, curtains or blinds at the front window, wall lamps, a ceiling with panels or beams between the light frames. The bar needs sink, tap, glasses, a menu board and fruit.
 Mood: a rich, clean, proud race workshop. Black, orange, brass, warm wood.
 
-### G62 | Coast Cafe | from the owner | NEW
-Needs: G60. What looks plain today:
-1. Front: a white wall with openings. Add a plinth of patterned tiles, corner stones, a moulding over each arch, tile pictures between the windows, a hanging cup sign at the corner, a chalk board on a stand by the steps, a lit menu box at the door, bulbs along the awnings, a flower basket on each lamp.
-2. Ground: a flat sheet. Make a paved garden with a low white wall or a rope fence towards the road, two or three umbrella tables on it, planted beds, a bicycle stand with a bicycle, a surfboard, a small fountain or a shell-shaped bird bath, path lamps, sand at the edges. Keep the way to the steps 2.5 m wide.
-3. Left, right and back: blind arches in teal, all empty. Fill some with tile murals (wave, fish, boat, coconut palm), some with a window with shutters and a flower box. Back: a delivery door (closed), crates, gas cage, extractor pipe, bins behind a wooden screen.
-4. Roof terrace: large empty floor behind the pergola and a long low wall. Add a wooden deck under the pergola, a bar cart or tea counter with a small roof, planters along the wall, lanterns, floor cushions, a telescope towards the sea, a second string of lights. The back of the big name board is visible from here, so give it a frame and struts.
-5. Tea room: rich already. Improve the white wall over the wood panels: a painted band with waves under the beams, wall lamps between the booths, one feature wall with a mural or a shelf of old radios and shells, a coat stand, a small stage corner with a guitar on a stand, cushions in the booths, sugar and napkins on every table, curtains halfway up the windows. The ceiling needs boards between the beams. Stay under 72,000: make the sweets lighter first (they use most of the triangles and are small).
-6. Kitchen: walls over the tiles and the floor in the middle. Add order slips on a rail over the hatch, hanging pots, a clock, a wall fan, an apron on a hook, vegetable crates, a rolling pan rack, floor mat, drains, a dough machine, a hand basin, jars with labels.
-Mood: sunny, hand painted, sea air. Teal, coral, cream, brass.
+### G62 | Coast Cafe: 100 times better, chairs first | from the owner | NEW
+The owner, 2026-12-24, after seeing it in the real game: "make the coffee place very good ... they're bad, the chairs are bad, all of that stuff ... make it 100 times better". This is your first job. You need only the parts of G60 that the café uses: tex_plaster, tex_paint, and the pictures and decals for it. Read the rules above G60 first ("How you work on them" and "What really good means").
+
+**What the player sees today.** Look at `Docs/reference/cafe_in_game_2026-12-24.jpg`, the owner's own picture, and at the nine pictures in `Docs/Art/town/cafe/before/`:
+- From the side: one flat cream wall, three flat green shapes that should be windows, a stair as thin as paper with a wire for a rail, one lonely post, and the house stands on bare lawn like a box somebody put down.
+- The chairs: a slab, a slab and four sticks. The indoor chairs are bent wire. The tables are discs on a pole.
+- The back is worse than the side. The roof is a large empty floor.
+- Inside it is the best part, but the tables stand far apart on a very loud floor, and the walls above the wood are empty.
+
+**Step 1. Paint the goal.** With your image tool, paint over game_side, game_right, game_door, game_chairs and game_in: the same camera and the same building, as a beach café people drive an hour for. Save them in `Docs/Art/town/cafe/goal/`. Build what you painted. No people in them.
+
+**Step 2. Furniture, one piece at a time.** Make each piece alone, look at it from 1.5 m, from all sides and from a sitting height, compare it with photos of real café furniture, and only then put it in the café. Real furniture has thickness that changes, curves that flow, joints, soft cushions with a seam and a dent, and feet that touch the floor.
+
+| Piece | How it looks | Most triangles |
+|---|---|---|
+| Indoor chair | Steam-bent dark wood, one flowing hoop for back and back legs, a smaller hoop inside it, round seat with woven cane, ring between the legs. Seat 0.46 high, back 0.88. Round bars with 8 sides, curves with at least 12 steps, no corners you can count | 1,100 |
+| Veranda chair | Rattan armchair, round back, woven sides, thick cushion with piping in teal or coral, wooden feet with brass tips | 1,300 |
+| Terrace chair | Folding wooden slats, painted, slightly worn at the edges, thin cushion with ties | 700 |
+| Bar stool | Turned legs, foot ring in brass, round padded seat with buttons | 600 |
+| Round table | Marble or patterned tile top with a rounded brass edge, cast iron foot with three curved legs and a turned column | 700 |
+| Booth sofa | Deep buttoned back, rolled top, piping, plinth, small brass nails. It looks soft | 1,500 a side |
+| Sofa corner, new | Two-seat sofa and an armchair with a low table and a lamp, in the corner by the window | 2,500 together |
+| Lounger | Curved wooden frame, thick mattress with folds, head roll, small side table | 900 |
+| Umbrella | Eight curved cloth fields, ribs and struts under it, a scalloped edge, a heavy foot | 700 |
+
+Chairs do not stand like soldiers: turn each one a little, pull one out, put a cushion askew. Every table has something different on it. Keep the free places for sitting down from the rules above.
+
+**Step 3. The outside, all four sides.** Every side must look like somebody designed it, because the road, the beach and the lawn show all of them.
+1. Walls: thick, soft-cornered, hand-smoothed plaster (tex_plaster) with a stone foot, corner stones, a moulding at the roof, and a warm colour below with a painted border. Rain streaks and salt marks, very light.
+2. The green shapes become real windows or real art. Left: two windows 25 cm deep with shutters, sill, flower box and dark glass (material `shade`, no new way in), and one large tile picture of waves and a fishing boat. Right: the same, fitted around the stair. Back: closed delivery door with a lamp, one tile picture, extractor pipe, gas cage, crates, a wooden screen with bins behind it.
+3. The stair on the right becomes a proper one: solid wall under it with an arch and a bench or plants inside, patterned tiles on the risers, a plastered side wall 0.9 m high with a rounded top instead of the wire, lanterns, pots on every third step at the wall side. Keep the steps, the width of 1.25 m and the ramp where they are. The lonely post becomes an arch.
+4. Front: tile foot, deep mouldings over the arches, a hanging cup sign on an iron arm, a lit menu box, a chalk board by the steps, bulbs under the awnings, cloth that sags a little. Bigger, better plants. The awning gets a frame you can see from below.
+5. Roof line: it is a straight box today. Add a curved gable behind the name board, small tiled roofs over the windows, a tall pergola with bougainvillea that hangs over the edge, and a chimney.
+6. Roof terrace: wooden deck under the pergola, tea counter with a small tiled roof, planters along the wall, lanterns, floor cushions round a low table, telescope towards the sea, strings of lights. The back of the name board gets a frame and struts.
+
+**Step 4. A garden, so it no longer stands on bare lawn.** Your ground is x -21 to 21 and y -6.8 to 19 in the script's metres. The pavement of the road begins at y -6.8. Claude keeps this land flat and free of palms. Make it part of the outside model:
+- Paved court in front, with an edge of stones and sand between them, a low white wall with a wavy top and two gate posts with lamps at the road. The way to the steps stays 3 m wide.
+- Left garden: umbrella tables, a swing seat, a round fountain with tiles, beds.
+- Right garden, in front of the stair, which is what the owner saw: an outdoor sitting place under a cloth sail with sofas and a low table, a surfboard rack, a bicycle, a small food cart.
+- Back: yard with paving, herb bed, washing line with tea towels, delivery bay.
+- Three to five trees and tall plants of your own at the corners (at most 900 triangles each), hedges, big pots in groups of three, path lamps, stepping stones. The outer edge fades into the lawn: grass tufts, sand and stones, never a straight cut.
+- Flat ground costs almost nothing in triangles, so spend the shapes on edges and plants. All ground lies between 0 and 0.12 m above the lawn. Everything Sheru can bump into gets a `block(...)`.
+
+**Step 5. Inside, the same care.** Calm the floor: the star pattern becomes a border and a carpet in the middle, with plain warm tiles around it. Painted band with waves and boards between the beams, wall lamps, one large mural behind the booths, curtains halfway up the windows, shelves with old radios, shells and books, a small stage corner with a guitar, coat stand, things on every table. The counter gets a rounded front, a cake stand, a tip jar, a tea machine with steam pipes. Kitchen: order slips on a rail over the hatch, hanging pots, a clock, a wall fan, an apron on a hook, crates with vegetables, a floor mat, labelled jars.
+
+**Most triangles.** The game already draws up to 564,000 in one frame at the garage, and the limit is 600,000. So everything together stays as follows:
+
+| Part | Now | At most |
+|---|---|---|
+| Outside with garden, close / medium / far | 17,500 / 7,500 / 1,500 | 45,000 / 14,000 / 3,500 |
+| Tea room | 64,700 | 50,000 |
+| Kitchen | 14,600 | 15,000 |
+
+The tea room must become lighter while it looks better: the 700 sweets in the counter use more than all the furniture. Make each with 5 to 8 sides, no faces at the bottom, and hide nothing under them. The medium version is what the owner sees from about 35 m, so it needs the real outline: windows with depth, stair wall, gable, pergola, umbrellas, garden wall, trees. Check it with `VERSION=1`.
+
+**How you judge it.** These views have the camera height and angle of the game (60 degrees):
+```
+python Tools/look_town.py DIR cafe OUT_DIR game_side game_left game_right game_back game_door game_chairs game_terrace game_in game_table
+VERSION=1 python Tools/look_town.py DIR cafe OUT_DIR_MEDIUM game_side game_left game_right game_back
+```
+Put each picture next to the one in before/ and the one in goal/ and ask:
+1. Would somebody who does not know the game stop and look at it?
+2. Is there any wall, floor or lawn larger than 2 x 2 m in the front half of the picture with nothing on it?
+3. Can you see a box, a stick or a disc where there should be furniture?
+4. Does it look built into its place, or put down on the grass?
+5. Does it still read as the same café: teal, coral, cream, brass, big name, cup?
+If one answer is wrong, it is not finished. Do at least three rounds, and write in the task what you changed in each.
+
+Done when: all nine views pass these questions, the counts are kept, check_inside_walk.py prints PASS, and the points under "Done when, for each of G61, G62 and G63" are true. Push after step 2, after steps 3 and 4 together, and after step 5, each time with pictures in `Docs/Art/town/cafe/`. Set it to CHECK after each push and go on without waiting.
 
 ### G63 | The neighbour's house | from the owner | NEW
 Needs: G60. What looks plain today:
