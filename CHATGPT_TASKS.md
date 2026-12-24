@@ -58,7 +58,7 @@ You may change ViewKeeper.cs, DetailKeeper.cs and the quality numbers in Project
 
 ### G123 | Faults in the newest build | from Claude | FIX
 You and Claude write the faults of new builds here, each with place, picture and what should be there. When the status is FIX, repair them before anything else, one push or branch for each, and delete the line when Claude has seen it repaired. Open now:
-- **Sheru's mouth hangs open all the time**, everywhere in the game, also when he does not talk. It must be closed at rest. Cause, picture and exact repair: **G140**.
+- **Sheru's mouth hangs open all the time**, everywhere in the game, also when he does not talk. It must be closed at rest. Cause, picture and exact repair: **G140**. Part 1 is merged with the Unity export; Claude looks at it in the next build. Left for you: point 4 of part 1, and part 2.
 - **The tyres come up through the bodywork** of the cars, beside the windscreen. A wheel must never pass through the body, in any situation. Cause, picture, repair and test: **G141**. Do it right after G140.
 - **Sherini is sunk to her waist in the floor** beside the front door until Sheru talks to her (build 8, seen in Unity: no clip is playing, lowest point -0.51, floor 0.45). Cause: nothing starts a clip for her before the first talk; `Talks.Close` plays "idle" only afterwards. Repair: in `Talker.cs`, `Start()` plays `"idle", "breathing"` at once. Check that she stands with both soles on the floor and moves a little in the first second after the start, and that the bodyguards, who are Talkers too, stand and dance as before. Branch `chatgpt/small-faults`, checking task C212.
 - **Sheru's hand hangs at his side while the car door opens**, so the door seems to open alone (build 8: the right wrist never gets nearer to the handle than 0.82 m on `car_roadster`, 0.59 m on `car_white_gold`, 0.73 m on `car_black_blue`). Likely cause, not proven: `HandHold.LateUpdate` lets a place go when it is 1.35 arm lengths away or more, and the handles are low while he stands at `Car.DoorStep`. Find out first which it is. What should be there: he bends his knees and back a little, takes the handle, and his hand goes up with the door until it is open. The body does not go through the car. If he cannot follow the handle to the top, he lets go in a natural way. The same when he shuts the door from outside. House doors stay as they are. You may change `HandHold.cs`, `Car.cs` (`DoorStep`, `Handle`), `Player.Board` and the closing part of `Player.cs`, and make a better `car_door_open` clip. Pictures of all three cars at shut, half and open. Same branch and checking task, its own commit.
@@ -78,8 +78,8 @@ Not looked at on a screen yet:
 10. **Feet**: SheruBhai.exe -motiontest FOLDER for walk, run and sprint, no sliding.
 Done when: a table with good or faulty for each point, with a picture, is in `Docs/Art/G142/`, and there is a short checking task C213 for Claude. Do this list again, in short, after each large step of G36.
 
-### G140 | Sheru's mouth hangs open | from the owner | CHECK
-Part 1 source and rig exports updated. shape weights not verified, Unity export not done. Blender binary unavailable; only blender-launcher.exe is installed.
+### G140 | Sheru's mouth hangs open | from the owner | FIX
+Part 1, points 1 to 3: done (204186d). Claude checked it and made the Unity export: all 20 stored weights are 0 in the three characters, points, bones, UVs and triangles unchanged. Not yet seen in Unity. **Still to do:** part 1 point 4 (the stop in to_unity.py) and all of part 2.
 The owner, 2026-12-24, with a picture from the game: "why sheru bhai mouth, fix that". Picture: `Docs/Art/G140/fault.jpg`. 1 is the game, 2 is our model with all face shapes switched on, 3 and 4 are how he must look when he does not talk. The fault is Claude's.
 
 **Cause.** The mouth in the model is closed. But all ten face shapes are stored in the files at full strength (100) instead of 0:
