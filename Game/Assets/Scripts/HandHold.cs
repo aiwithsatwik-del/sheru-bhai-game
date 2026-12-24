@@ -40,12 +40,15 @@ namespace SheruBhai
         Item item, wanted;
         float amount;
         bool fingersChanged, usable;
+        ClipPlayer clips;
 
         protected override void Awake()
         {
             base.Awake();
             if (!Ready || bones[UpperChest] == null) return;
             var animator = GetComponent<Animator>();
+            clips = GetComponent<ClipPlayer>();
+            leftKnuckle = animator.GetBoneTransform(HumanBodyBones.LeftMiddleProximal);
             var hand = Quaternion.Inverse(bones[Right + Hand].rotation);
             for (int i = 0; i < fingers.Length; i++)
             {
@@ -210,11 +213,14 @@ namespace SheruBhai
             for (int i = 0; i < fingers.Length; i++) fingerBefore[i] = fingers[i].localRotation;
             fingersChanged = true;
             Pose(g);
-            float w = Mathf.SmoothStep(0, 1, amount);
+            // In the phone clips both hands already hold it
+            float inClip = item == Item.Phone && clips != null ? Mathf.SmoothStep(0, 1, clips.PhoneWeight) : 0;
+            float w = Mathf.SmoothStep(0, 1, amount) * (1 - inClip);
             Mix(w);
             for (int i = 0; i < fingers.Length; i++) fingers[i].localRotation = Quaternion.Slerp(fingerBefore[i], fingers[i].localRotation, w);
             for (int h = 0; h < 2; h++) if (reach[h] > 0) ReachOut(h);
             Place(g);
+            if (inClip > 0) BetweenHands(g, inClip);
             if (g.thing.gameObject.activeSelf != amount > .45f) g.thing.gameObject.SetActive(amount > .45f);
         }
 
@@ -279,6 +285,27 @@ namespace SheruBhai
             g.thing.SetPositionAndRotation(bones[Right + Hand].position + at * size, Quaternion.LookRotation(face, up));
             g.thing.localScale = Vector3.one * size;
         }
+
+        Transform leftKnuckle;
+
+        /// <summary>The phone clips hold it with both hands. The same rule as in Tools/retarget_walk.py: a little ahead of the wrists.</summary>
+        void BetweenHands(Grip g, float w)
+        {
+            if (leftKnuckle == null) return;
+            Vector3 l = bones[Left + Hand].position, r = bones[Right + Hand].position;
+            var across = (r - l).normalized;
+            var up = Vector3.ProjectOnPlane((leftKnuckle.position - l).normalized + (fingers[Middle].position - r).normalized, across).normalized;
+            var face = Vector3.Cross(across, up);
+            if (face.y < 0) face = -face;
+            float size = transform.lossyScale.y;
+            var at = (l + r) / 2 + (up * PhoneAhead + face * PhoneAbove) * size;
+            g.thing.SetPositionAndRotation(Vector3.Lerp(g.thing.position, at, w), Quaternion.Slerp(g.thing.rotation, Quaternion.LookRotation(face, up), w));
+        }
+
+        const float PhoneAhead = .098f, PhoneAbove = .02f;
+
+        /// <summary>The phone itself, for a driver who holds it in his left hand.</summary>
+        public Transform PhoneThing => grips.TryGetValue(Item.Phone, out var g) ? g.thing : null;
 
         /// <summary>Makes one small mesh out of coloured boxes.</summary>
         class Boxes

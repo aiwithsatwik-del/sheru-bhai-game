@@ -1,6 +1,6 @@
 clip,last_frame,seconds,loop,speed_mps,events,bake_check
 idle,84,2.8,yes,0,,loop gap 0.00 mm at Chest | lowest toe bone: 0.030 m at frame 21 (standing is about 0.030 m) | bake error 0.01 mm
-walk,34,1.1333,yes,1.5,L0 R17,loop gap 0.00 mm at RightToes | lowest toe bone: 0.028 m at frame 12 (standing is about 0.030 m) | bake error 0.00 mm
+walk,31,1.0333,yes,1.66,L0 R16,Tools/retarget_walk.py | bake error 0.00 mm
 sprint,16,0.5333,yes,7.5,L0 R8,loop gap 0.00 mm at UpperChest | lowest toe bone: 0.030 m at frame 0 (standing is about 0.030 m) | bake error 0.00 mm
 idle_look_around,148,4.9333,yes,0,,loop gap 0.00 mm at Chest | lowest toe bone: 0.030 m at frame 35 (standing is about 0.030 m) | bake error 0.01 mm
 run,20,0.6667,yes,4.9,L0 R10,loop gap 0.00 mm at UpperChest | lowest toe bone: 0.029 m at frame 4 (standing is about 0.030 m) | bake error 0.00 mm
@@ -21,7 +21,7 @@ bike_lean_left,48,1.6,yes,0,seat anchor 0.19 m aft,loop gap 0.00 mm at UpperChes
 bike_lean_right,48,1.6,yes,0,seat anchor 0.19 m aft,loop gap 0.00 mm at UpperChest | lowest toe bone: 0.443 m at frame 32 (standing is about 0.030 m) | bake error 0.00 mm
 bike_wheelie,42,1.4,yes,0,seat anchor 0.19 m aft,loop gap 0.00 mm at UpperChest | lowest toe bone: 0.443 m at frame 37 (standing is about 0.030 m) | bake error 0.00 mm
 walk_start,24,0.8,no,0,R10 L24,lowest toe bone: 0.028 m at frame 7 (standing is about 0.030 m) | bake error 0.00 mm
-walk_stop,24,0.8,no,0,R12 L22,lowest toe bone: 0.029 m at frame 12 (standing is about 0.030 m) | bake error 0.00 mm
+walk_stop,26,0.8667,no,0,path in StepPath.cs,Tools/retarget_walk.py | bake error 0.00 mm
 run_start,16,0.5333,no,0,R6 L16,lowest toe bone: 0.028 m at frame 2 (standing is about 0.030 m) | bake error 0.00 mm
 run_stop,16,0.5333,no,0,R8 L15,lowest toe bone: 0.029 m at frame 2 (standing is about 0.030 m) | bake error 0.00 mm
 walk_to_run,24,0.8,no,0,L0 R13 L24,lowest toe bone: 0.029 m at frame 4 (standing is about 0.030 m) | bake error 0.00 mm
@@ -63,3 +63,18 @@ swim_splash_in,21,0.7,no,0,splash 5,lowest toe bone: -0.231 m at frame 12 (stand
 swim_relax,120,4.0,yes,0,,loop gap 0.00 mm at UpperChest | lowest toe bone: 1.499 m at frame 46 (standing is about 0.030 m) | bake error 0.00 mm
 shake_dry,48,1.6,no,0,,lowest toe bone: 0.030 m at frame 41 (standing is about 0.030 m) | bake error 0.00 mm
 swim_climb_out,45,1.5,no,0,hands 8 up 36,lowest toe bone: 0.042 m at frame 0 (standing is about 0.030 m) | bake error 0.00 mm
+walk_phone,31,1.0333,yes,1.66,L0 R16,Tools/retarget_walk.py | bake error 0.00 mm
+walk_left,36,1.2,yes,1.32,L0 R17 turns 30 degrees a second,Tools/retarget_walk.py | bake error 0.00 mm
+walk_left_phone,36,1.2,yes,1.32,L0 R17 turns 30 degrees a second,Tools/retarget_walk.py | bake error 0.00 mm
+walk_right,36,1.2,yes,1.32,L0 R19 turns 30 degrees a second,Tools/retarget_walk.py | bake error 0.00 mm
+walk_right_phone,36,1.2,yes,1.32,L0 R19 turns 30 degrees a second,Tools/retarget_walk.py | bake error 0.00 mm
+walk_back,36,1.2,yes,1.05,backwards,Tools/retarget_walk.py | bake error 0.00 mm
+walk_back_phone,36,1.2,yes,1.05,backwards,Tools/retarget_walk.py | bake error 0.00 mm
+walk_turn_left,30,1.0,no,0,path in StepPath.cs,Tools/retarget_walk.py | bake error 0.00 mm
+walk_turn_left_phone,30,1.0,no,0,path in StepPath.cs,Tools/retarget_walk.py | bake error 0.00 mm
+walk_turn_right,30,1.0,no,0,path in StepPath.cs,Tools/retarget_walk.py | bake error 0.00 mm
+walk_turn_right_phone,30,1.0,no,0,path in StepPath.cs,Tools/retarget_walk.py | bake error 0.00 mm
+walk_stop_phone,26,0.8667,no,0,path in StepPath.cs,Tools/retarget_walk.py | bake error 0.00 mm
+walk_stop_right,26,0.8667,no,0,path in StepPath.cs,Tools/retarget_walk.py | bake error 0.00 mm
+walk_stop_right_phone,26,0.8667,no,0,path in StepPath.cs,Tools/retarget_walk.py | bake error 0.00 mm
+idle_phone,84,2.8,yes,0,both hands on the phone,Tools/retarget_walk.py | bake error 0.00 mm

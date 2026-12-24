@@ -13,6 +13,8 @@ namespace SheruBhai
         public static Vector2 TouchLook;
         public static bool TouchRun, TouchGas, TouchBrake, TouchHandbrake, TouchLeft, TouchRight, TouchWheelie, TouchLeanForward, TouchBoost, TouchBlock, TouchDown, TouchUp;
         static bool jump, use, dance, talk, roar, punch, kick, dodge, phone, view;
+        /// <summary>He types in a text field of the phone, so letters are not for the game.</summary>
+        public static bool Writing;
         public static float LookSpeed = 1;          // camera speed from Settings
 
         public static void PressJump() => jump = true;
@@ -176,8 +178,8 @@ namespace SheruBhai
         {
             Key.W, Key.A, Key.S, Key.D, Key.E, Key.Q, Key.F, Key.G, Key.R, Key.C, Key.V, Key.X, Key.T, Key.Tab, Key.Space, Key.LeftShift
         };
-        static bool Held(K k) => Keyboard.current != null && Keyboard.current[keys[(int)k]].isPressed;
-        static bool Pressed(K k) => Keyboard.current != null && Keyboard.current[keys[(int)k]].wasPressedThisFrame;
+        static bool Held(K k) => !Writing && Keyboard.current != null && Keyboard.current[keys[(int)k]].isPressed;
+        static bool Pressed(K k) => (!Writing || k == K.Tab) && Keyboard.current != null && Keyboard.current[keys[(int)k]].wasPressedThisFrame;
 #else
         static bool Held(K k) => false;
         static bool Pressed(K k) => false;

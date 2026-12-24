@@ -1,0 +1,1 @@
+Sheru's walk and stop before the owner's own recordings took their place. To go back, copy them over the ones in Art/Animations and Game/Assets/Art/Animations, and set the walk speed in clips.csv to 1.5.

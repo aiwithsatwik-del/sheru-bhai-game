@@ -30,6 +30,19 @@ namespace SheruBhai
         float fade = .2f, stride, beat;
         bool moving;
         Track walk, run, sprint;
+        readonly HashSet<Track> withPhone = new HashSet<Track>();
+        const string PhoneEnd = "_phone";
+        const float CurveStride = 1.32f * 1.2f;         // metres for two steps in walk_left and walk_right
+
+        /// <summary>While this is on, every clip that also exists as "name_phone" plays that way.</summary>
+        public bool Phone { get; set; }
+        /// <summary>How much of what can be seen now comes from phone clips, 0 to 1.</summary>
+        public float PhoneWeight { get; private set; }
+        /// <summary>Where he is in his walk: 0 is the left heel coming down, 1 the next time.</summary>
+        public float Stride { get => stride; set => stride = Mathf.Repeat(value, 1); }
+
+        /// <summary>The clip with this name, or its phone version while he holds the phone.</summary>
+        bool Find(string clip, out Track t) => Phone && tracks.TryGetValue(clip + PhoneEnd, out t) || tracks.TryGetValue(clip, out t);
 
         /// <summary>Clips with a beginning that plays once. After it the rest goes round, from this second on.</summary>
         static readonly Dictionary<string, float> LoopFrom = new Dictionary<string, float> { ["dizzy_sit"] = .8f, ["jump_air"] = 16 / 30f };
@@ -51,7 +64,9 @@ namespace SheruBhai
                 if (clips[i] == null) continue;
                 var p = AnimationClipPlayable.Create(graph, clips[i]);
                 graph.Connect(p, 0, mixer, i);
-                tracks[ShortName(clips[i].name)] = new Track { clip = clips[i], playable = p, input = i };
+                var track = new Track { clip = clips[i], playable = p, input = i };
+                tracks[ShortName(clips[i].name)] = track;
+                if (clips[i].name.EndsWith(PhoneEnd)) withPhone.Add(track);
             }
             tracks.TryGetValue("walk", out walk);
             tracks.TryGetValue("run", out run);
@@ -79,10 +94,12 @@ namespace SheruBhai
         {
             foreach (var n in names)
             {
-                if (!tracks.TryGetValue(n, out var t)) continue;
+                if (!Find(n, out var t)) continue;
+                bool same = n == Playing && !moving && current != null;             // only the phone came or went
                 Playing = n;
                 if (t == current && !moving) return true;
-                if (t.weight < .01f || !t.clip.isLooping) t.playable.SetTime(0);
+                if (same) t.playable.SetTime(current.playable.GetTime());
+                else if (t.weight < .01f || !t.clip.isLooping) t.playable.SetTime(0);
                 t.playable.SetSpeed(1);
                 foreach (var other in tracks.Values) other.goal = other == t ? 1 : 0;
                 moving = false;
@@ -97,28 +114,44 @@ namespace SheruBhai
         /// Walks, runs or sprints at any pace in metres per second. Two clips are mixed in step with each other,
         /// left foot with left foot, and one step always covers as much ground as the character does, so feet do not slide.
         /// </summary>
-        public bool Move(float pace, float fadeTime)
+        public bool Move(float pace, float fadeTime, float turn = 0)
         {
             if (walk == null) return false;
+            var straight = Find("walk", out var w) ? w : walk;
+            // In a gentle curve some of the walk becomes the clip that turns. turn goes from -1, left, to 1, right.
+            Track curve = null;
+            float bend = Mathf.Clamp01(Mathf.Abs(turn));
+            if (bend < .02f || !Find(turn < 0 ? "walk_left" : "walk_right", out curve)) bend = 0;
             float toRun = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(Mathf.Lerp(speeds.walk, speeds.run, .3f), Mathf.Lerp(speeds.walk, speeds.run, .9f), pace));
             float toSprint = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(Mathf.Lerp(speeds.run, speeds.sprint, .2f), Mathf.Lerp(speeds.run, speeds.sprint, .93f), pace));
             foreach (var t in tracks.Values) t.goal = 0;
-            walk.goal += 1 - toRun;
+            straight.goal += (1 - toRun) * (1 - bend);
+            if (bend > 0) curve.goal += (1 - toRun) * bend;
             run.goal += toRun * (1 - toSprint);
             sprint.goal += toRun * toSprint;
-            float length = (1 - toRun) * speeds.walk * walk.clip.length
+            float length = (1 - toRun) * Mathf.Lerp(speeds.walk * straight.clip.length, CurveStride, bend)
                 + toRun * (1 - toSprint) * speeds.run * run.clip.length
                 + toRun * toSprint * speeds.sprint * sprint.clip.length;
-            if (!moving && walk.weight + run.weight + sprint.weight < .05f) stride = 0;                                 // the first step is always the same foot
+            if (!moving && !keepStride && straight.weight + run.weight + sprint.weight < .05f) stride = 0;                                 // the first step is always the same foot
             stride = Mathf.Repeat(stride + Mathf.Clamp(pace / Mathf.Max(length, .1f), .35f, 3.4f) * Time.deltaTime, 1);
-            Step(walk);
+            keepStride = false;
+            Step(straight);
+            if (bend > 0) Step(curve);
             Step(run);
             Step(sprint);
             moving = true;
             fade = Mathf.Max(.01f, fadeTime);
-            current = toRun < .5f ? walk : toSprint < .5f ? run : sprint;
-            Playing = current == walk ? "walk" : current == run ? "run" : "sprint";
+            current = toRun < .5f ? straight : toSprint < .5f ? run : sprint;
+            Playing = current == straight ? "walk" : current == run ? "run" : "sprint";
             return true;
+        }
+
+        bool keepStride;
+        /// <summary>The next Move goes on from here instead of from the first step.</summary>
+        public void GoOnFrom(float place)
+        {
+            Stride = place;
+            keepStride = true;
         }
 
         /// <summary>Crawl at any speed. Both clips have the same hand in the water at the same moment, so they mix like walk and run.</summary>
@@ -219,7 +252,13 @@ namespace SheruBhai
                 t.weight = Mathf.MoveTowards(t.weight, t.goal, Time.deltaTime / fade);
                 sum += t.weight;
             }
-            foreach (var t in tracks.Values) mixer.SetInputWeight(t.input, t.weight / Mathf.Max(sum, .0001f));
+            float phone = 0;
+            foreach (var t in tracks.Values)
+            {
+                mixer.SetInputWeight(t.input, t.weight / Mathf.Max(sum, .0001f));
+                if (withPhone.Contains(t)) phone += t.weight;
+            }
+            PhoneWeight = phone / Mathf.Max(sum, .0001f);
         }
     }
 
