@@ -69,6 +69,17 @@ Needs: G85, then G86, one model at a time. Joints file, Tools/rig_biped.py, medi
 ### C87 | Check the clips of G87 | from the owner | BLOCKED
 Needs: G87. Every frame from three sides, on all bodies, foot sliding, cloth against legs.
 
+### C160 | Check ChatGPT's two bodyguards, step by step | from the owner | NEW
+Needs: G100 to G104, each when it is on CHECK. The thread "Add two following bodyguards" does this. Work comes on the branch chatgpt/guards. Read the diff against Docs/guards.md: only allowed files changed, no memory for each frame, one component for each file, nothing in Awake that needs the player, collisions with Sheru ignored again after he gets off a vehicle, no shot or aim anywhere. Compile, look at the pictures, video and report.txt. Answer DONE or FIX with the reason in the G task, merge, and tell the planning thread that the step can go into a build.
+### C161 | The gun in the game folder | from the owner | BLOCKED
+Needs: the model from G101. Look at it from all sides: no real maker or model. Medium and far versions if they are missing, Tools/to_unity.py, material, a prefab that GuardsPart can load.
+### C162 | Security clips and their car in the game | from the owner | BLOCKED
+Needs: G103, then the car of G104. ArtImport: clips in Animations/guards use the avatar of gorilla_bodyguard, and idle, walk, run, sprint, listen, talk and car_sit go round. Only the two followers get them, never the fighters, who need Sheru's fight clips. Then car_guard: CarPrefab numbers, seats, doors.
+### C163 | A switch for the bodyguards | from Claude | BLOCKED
+Needs: G100 merged. "Bodyguards" on and off in the phone's Settings, connected to Guards.Now.On. Then cheat 74378020 "Gold convoy with bodyguards": their car and Sheru's in gold.
+### C164 | Talking with the two bodyguards | from Claude | BLOCKED
+Needs: G100 merged. Two conversations for `guard_escort` in TalkBook from Dialogue/Telugu/guard_lines.csv, and the lines in the list for the voice recordings.
+
 ### C5 | Shared skeleton, put on Sheru | from Claude | DONE
 Make: Art/Rig, with a README.md and a test file for ChatGPT. Unity Humanoid bone names. ChatGPT makes the animations (G21).
 ### C14 | UV guide and UV checker | from Claude | DONE

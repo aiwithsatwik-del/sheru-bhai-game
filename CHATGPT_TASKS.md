@@ -503,6 +503,68 @@ Needs: G84, and C85 and C87 done, so that the finished models and clips are in t
 Take out the stand-ins (keep them only for a missing model), look at every state again with the real people, tune the speeds so feet do not slide, run all six tests on Low, Medium and High, and make one video of a full story: people walk, one is hit, stars come, chase, escape, and a second one with being caught.
 Done when: all tests PASS and the owner can play it.
 
+### Rules for G100 to G104 | two bodyguards who follow Sheru | from the owner | NEW
+Read `Docs/guards.md` first. All rules, distances and numbers are there. Branch: `chatgpt/guards`. After each step: push, set it to CHECK, add your video or pictures and report.txt under `Docs/reference/guards/`, write triangles, frame time and open questions in C160 of CLAUDE_TASKS.md, and go on without waiting. Your place in the order is in G36.
+Three things matter most: they are never in the way, they never appear or disappear in the picture, and nobody ever shoots.
+
+### G100 | They follow on foot | from the owner | NEW
+Needs: nothing new. If its turn comes before the city or the police are ready, do it anyway.
+1. `Editor/Guards/GuardsPart.cs`: a `MapPart`. `Build` does nothing. `Connect(game)` puts one object "Guards" at the top of the scene, not under the map, because everything under the map stands still. Under it are both guards, at (-1.6, 0, 23.4) and (1.6, 0, 23.4), behind Sheru's first place.
+2. Each guard: root on layer 2 with `CharacterController` (height 1.8, radius 0.38, centre 0.92, as in SceneBuilder.FighterPrefab), `Guard`, and `SceneBuilder.Character("gorilla_bodyguard", ...)`. One of them 4% smaller and with a slightly greyer suit, so they are two people and not a copy. Put both ClipPlayers into `game.crowd`.
+3. Give the ClipPlayer only the clips he needs, because each one costs time: idle, idle_look_around, walk, run, sprint, jump_start, jump_air, jump_land, dodge, hit_light, dizzy_sit, get_up, talk_1, dance_1.
+4. `Guards.cs` and `Guard.cs`: the track, following, standing, stepping aside, doors, houses, water, fights, being far behind. See "Sheru's track", "On foot" and the table.
+5. `GuardTest.cs` with tests 1 and 2.
+Done when: tests 1 and 2 are all PASS, and a 60 second video from the player's camera (plaza, villa, stairs, gate, beach) looks like a boss with his security. Then play 10 minutes yourself and try to get annoyed by them: narrow doors, stairs, turning on the spot, running in circles, jumping on furniture.
+
+### G101 | Their gun, and how they hold it | from the owner | NEW
+Needs: G100.
+1. Model `guard_gun` in Art/Models: a small compact security gun of your own design, about 45 cm long, matt black with one thin gold line, short straight magazine, short barrel, folded stock. No real maker, model, logo, number or writing, and not so close to a real one that somebody would name it. At most 1,500 / 500 / 120 triangles. One 512 texture set. The strap is its own object `guard_strap`, a flat band, 200 triangles, that lies on his suit over the right shoulder. Origin of the gun at the grip, barrel along +Z, up +Y.
+2. Two empty points in the model: `grip_right` and `grip_left`, where the palms go.
+3. `GunHold.cs`, made from `BodyFit` like HandHold.cs: right palm on grip_right with the finger straight along the side, left palm under the front, elbows a little out. It blends over whatever clip plays and lets go as described in "How they carry the gun". The gun moves 1 to 2 cm with his steps, a little late, so it has weight. Put `GunHold` on the model before the game starts, because `BodyFit.Awake` reads his standing pose.
+4. Until Claude has put the model into the game folder (C161), use a box of the same size.
+Done when: test 3 is all PASS and you looked at every picture yourself, at the wrists above all.
+
+### G102 | Their car follows his car | from the owner | NEW
+Needs: G100, and `Street/RoadDriver.cs` from G84. If G84 is not done yet, write RoadDriver first, by the description in "RoadDriver" below, and use it for the police later.
+1. **RoadDriver**, one component for any `Vehicle`, that only fills `Vehicle.pilot` (gas, brake, steer, handbrake). `Follow(way, speed)` drives along a list of points, `DriveAt(place, speed)` straight to a place, `Stop()`, `Stuck` counts the seconds without getting on, and `PutOnLane(near, least, most)` puts it on a free lane out of sight. It aims at a point `clamp(speed x 0.5, 4, 18)` metres ahead, slows down for corners by how sharp they are, brakes for people and for a car in front, and backs out when it is against a wall. It knows nothing of police, stars, guards or Sheru.
+2. Stand-in car: a copy of `game.whiteCarPrefab` with black paint and black windows that you can still see through. `locked = true`.
+3. `GuardCar.cs` and the getting in and out in `Guard.cs`. Everything in "Their car".
+4. The driver sits with the finished `DriverFit.Mount(car)`, in the size that `car.seat` has, as in Player.SitDown. The passenger sits with your `SeatFit`: the same cabin numbers on the other side, hands on his knees or on the gun, looks around, leans in corners. Nobody's head goes through the roof.
+5. Getting in: walk to the door, open it if the car has one, slide in, 0.9 seconds. Stand-in without doors: fade nothing, let him hop in as Sheru does.
+6. Tests 4 and 5.
+Done when: tests 4 and 5 are all PASS, and a 90 second video from behind Sheru's car shows them in the mirror position, through the gate, around corners, turning around and parking behind him.
+
+### G103 | Security clips | from the owner | NEW
+Needs: G101. Rules as in "Rules for every clip in G48 and G49". Look at every frame from three sides.
+In `Art/Animations/guards`, named `guards_<clip>.fbx`, with its own clips.csv, made on `Art/Rig/gorilla_bodyguard_rigged.blend`, with the gun and the strap in the scene but not in the export:
+| Clip | Length | Loop | What |
+|---|---|---|---|
+| idle | 5 s | yes | Feet apart, both hands on the gun at his chest, slow breathing, only the head moves |
+| idle_look_around | 5 s | no | Looks left, right, over the roofs, a finger to his ear |
+| idle_watch | 3 s | no | Left hand lets go, looks at his watch, back on the gun |
+| walk | 32 frames | yes | 1.5 m/s. Heavy, wide, quiet shoulders, eyes ahead. Not Sheru's walk: he works, he does not show off |
+| run | 20 frames | yes | 4.9 m/s. Gun close to the chest, body low, elbows still |
+| sprint | 16 frames | yes | 7.5 m/s |
+| step_left, step_right | 0.5 s | no | One step of 0.7 m aside, eyes stay outside. The game moves him |
+| open_door | 0.8 s | no | Left hand on a handle at 1.0 m height, 0.6 m in front. Contact in events as `touch N` |
+| car_in_right, car_in_left | 0.9 s | no | Gets in on the driver's side and on the passenger's side, holding the gun close |
+| car_out_right, car_out_left | 0.9 s | no | The way back. He looks around before he stands up |
+| car_sit | 4 s | yes | Passenger, gun flat on his lap |
+| talk_1, listen | 4 s | yes | Right hand stays on the gun, the left one speaks |
+| hit_light, dizzy_sit, get_up | as in G42 | | The gun hangs on the strap |
+The gun points down in every frame, and the finger is never on the trigger.
+Push idle, walk and run first. Clips that are not there yet: the game goes on with Sheru's and GunHold.
+Done when: check_walk.py is used for walk, run and sprint, there is a frame sheet from three sides for each clip, and next to Sheru you see at once who is the boss and who works.
+
+### G104 | Their own car, and everything together | from the owner | NEW
+Needs: G102 and G103, and Claude's C161 and C162.
+1. `car_guard`: your own design of a big, long, black luxury SUV, no real brand and not the shape of one. Glossy black, thin gold line along the side, gold wheel rims with black spokes, a small lion head in gold on the nose. Clear light blue-grey glass, four seats, dashboard, wheels, steering wheel and four doors as separate objects: `door_right`, `door_left`, `door_right_back`, `door_left_back`, origin on the hinge, as in G45. No engine. At most 12,000 / 5,000 / 1,400 triangles. UVs by Docs/uv-guide.md. It must not look like the police car of G86.
+2. When Claude has put it into the game: take out the stand-ins, doors open for getting in and out, wheels, seats and hands fit.
+3. Speaking over their heads, from guard_lines.csv.
+4. Tests 6 and 7, then all seven tests on Low, Medium and High.
+5. One video of a full story: they walk out of the villa behind him, he takes the car, they follow, he stops at the beach and swims, they wait, he drives home.
+Done when: all tests PASS, the triangle limit holds, and the owner can play it.
+
 ### G42 | Real fighting moves | from the owner | CHECK
 The owner wants fights like real human fighting, and interactive. The game already has the fight system and waits for these clips. It uses these exact names. Missing ones fall back to punch_1.
 - fight_idle: guard up, weight on both feet, small bounce. Loops. Every attack starts and ends in this pose.
