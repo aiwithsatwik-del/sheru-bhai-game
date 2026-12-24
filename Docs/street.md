@@ -89,11 +89,12 @@ They notice things:
 
 ## When the bodyguards help
 
-The bodyguards are the task of G100 and up. They hold the police up. They never hurt anybody, and their gun stays down on the strap and is never pointed at police or people.
-- `Officer.HoldBack(by, seconds)`: a guard stands in the officer's way with open arms. The officer stops, argues with him and can neither run nor catch. At most 5 seconds, then he slips past, and the same officer cannot be held again for 15 seconds. It returns false when that is not possible.
-- `PoliceCar.Block(seconds)`: the guards' car stands across in front of it. The police car brakes, honks and finds a way around. At most 6 seconds, and not again for 20 seconds.
-- Being held stops the caught ring, and it runs back. So the guards win Sheru time, but he has to get away himself.
-- It gives no heat, and the police never catch or chase the guards.
+What the guards do is in G105 (Scripts/Guards). They hold the police up. They never hurt anybody, and their gun stays down on the strap and is never pointed at police or people.
+- `Officer.Hold(by, seconds)`: a guard stands in the officer's way with open arms. The officer stands, struggles and scolds, and can neither run nor catch. At most 5 seconds, then he slips past and cannot be held again for 10 seconds. It returns false when it is not possible. A held officer still sees Sheru.
+- The guards' car may stand across in front of a police car. The police car brakes, honks and drives around it (RoadDriver). For the first 6 seconds that does not count as stuck.
+- At most one officer for each guard and one blocked place at a time, so from 3 stars on some police always get through.
+- A held officer does not count for being caught, so the ring runs back. The time for getting away does not change. The guards win Sheru time, but he has to get away himself.
+- None of it gives heat, also not when the guards' car touches a police car. The police never catch or chase the guards.
 
 ## Swapping models
 
@@ -166,7 +167,7 @@ Follow the owner's look: plain, white icons, no gold frames, middle of the scree
 3. Heat and stars after each deed in the table, blinking, and stars out after the right time.
 4. A chase of 3 minutes at each star level: police never more than 8 seconds stuck, never in the sea, never on the estate.
 5. Caught on foot, on the bike and in the car: place, fine, health, controls work again.
-6. The bodyguards' two doors: held officers and blocked cars go on after the right time, and Sheru can still be caught when he just stands there.
+6. The bodyguards' help: held officers and blocked cars go on after the right time, and Sheru can still be caught when he just stands there.
 7. Traffic for 10 minutes: no car inside another one, on a pavement or on the wrong side, gaps kept, nobody stands longer than 20 seconds without a reason, and a car that Sheru leaves standing in the lane is driven around.
 8. The five busiest junctions for 10 minutes: no two cars with crossing paths inside together, nobody drives at red, every arm empties, and no person is touched by traffic.
 9. FPS, triangles of the street, memory allocated for each frame (must be 0) and the time of the street code.

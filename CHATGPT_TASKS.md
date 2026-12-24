@@ -49,7 +49,7 @@ You may write C# now. Several people work in the game at once, so this keeps any
 The owner, 2026-12-24: "add skyscrapers ... so many buildings and make the road very good, and like so many different routes". You build all of it, models and code. Read `Docs/city/README.md` first: it has the map, all measurements, the districts, the limits and how it stays fast. The road plan is ready in `Game/Assets/Resources/City/city.json` (185 pieces, 30 km). "Rules for game code" above count for every step from G70 to G77.
 
 This step: the whole road network, solid and smooth, with the materials the game has now (`Mat("road")`, `"paving"`, `"paint"`, `"grass"`, `"sand"`). No buildings yet.
-1. **`Scripts/City/CityMap.cs`**: the only reader of city.json, also used by the people and police (G80 to G88). `CityMap.Now` loads it once. Other tasks rely on exactly these:
+1. **`Scripts/City/CityMap.cs`**: the only reader of city.json, also used by the people and police (G80 to G89). `CityMap.Now` loads it once. Other tasks rely on exactly these:
    - `float Length(int road)`
    - `Vector3 Lane(int road, bool forward, int lane, float along, out Vector3 way)`: middle of a lane, on the left side for that direction, forward is from a to b. Lane 0 is the outer one. `along` is always measured in the direction of driving. The table "Lane middles" in the plan has the distances.
    - `bool Nearest(Vector3 at, out int road, out float along, out bool leftSide)`: `along` from a, leftSide seen from a to b. It must tell the flyover from the street below by height.
@@ -622,7 +622,7 @@ Needs: G82 and G83.
 3. `Officer.cs`: gets out when the car is within 12 m and Sheru is on foot or slower than 2 m/s, runs around walls and cars (short feelers to both sides are enough), runs out of breath after 20 seconds for 3 seconds with police_004, gets back in when Sheru drives off. A hit or punch makes him dizzy like everybody else, and costs heat.
 4. Being caught and getting away, with the ring, the officer's line, the fine and the place, as in "Being caught".
 5. Stand-ins: `car_white_gold` in white with a dark blue band and two small lights that blink red and blue (unlit boxes, no real lamps), and the gorilla in khaki tint.
-6. The owner: "the bodyguards will try to save us, and we have to escape". Give the bodyguards (G100 and up) two doors into your code, and nothing else: `Officer.HoldBack(Transform by, float seconds)` and `PoliceCar.Block(float seconds)`, as in "When the bodyguards help" in Docs/street.md. Try them with a test key until the guards use them.
+6. The owner: "the bodyguards will try to save us, and we have to escape". What the guards do is written in G105 and lives in Scripts/Guards. This step gives them: `Officer.All` (a list), `bool Officer.Hold(Transform by, float seconds)`, `Wanted.Now.Stars`, and police cars that brake for a car standing across their way and drive around it, which does not count as stuck for the first 6 seconds. See "When the bodyguards help" in Docs/street.md. Try them with a test key until G105 uses them.
 Done when: tests 3 to 6 are all PASS. Then play 15 minutes yourself: on foot, bike and car, escape at least five times and get caught at least five times. Write down what was unfair or boring, and tune the numbers in one table at the top of `Wanted.cs`.
 
 ### G85 | Four people of the town: pictures, models, textures | from the owner | NEW
