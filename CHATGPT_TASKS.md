@@ -20,7 +20,7 @@ The owner, 2026-12-24: animations "very very good", rooms "very very good instea
 ### G36 | The order now | from Claude | NEW
 The owner, 2026-12-24, wants you to build the new features yourself, game code included. Claude writes the tasks, checks your work and makes the builds. This list replaces every older order. A step whose task is not written yet, or is BLOCKED, is skipped until it is there.
 0. **G62** the Coast Cafe, 100 times better, with the parts of **G60** it needs. The owner is unhappy with it: "the chairs are bad". Finish only the clip you are working on now, then do this before everything else. **G47** voices come in between as soon as there are files in Incoming/Voices, but nothing waits for them.
-1. **G54** the estate wall with its broken corners, then **G52** wider legs in Sheru's walk and run, nothing overlapping. Then **G90** surfaces, pictures and rugs, which make every building look less plain.
+1. **G54** the estate wall with its broken corners, then **G52** wider legs in Sheru's walk and run, nothing overlapping. Then **G51** the owner's super bike, which the owner asked for again. Then **G90** surfaces, pictures and rugs, which make every building look less plain.
    After that the talking missions and the short beginning of the game, as soon as their tasks are here (G110 and up).
 2. The city: **G70** roads with many routes, then at once **G72**, road surfaces ten times better than today. Then **G71** a thousand simple buildings, **G78** the small and the big map with the route line (G110 and up), and **G73** skyscrapers.
 3. The rest of **G60**, then **G61** and **G63**: the garage and the neighbour's house, really good. Then the damage on cars, as soon as its task is here, and **G100**: two bodyguards follow Sheru on foot.
@@ -29,9 +29,8 @@ The owner, 2026-12-24, wants you to build the new features yourself, game code i
 6. **G101 to G105** the rest of the bodyguards. Their car uses the same driving code as the police cars, so this comes after the police.
 7. **G95 to G99** sitting and sleeping, then **G106 to G108** the bathroom.
 8. **G53** more fighting styles.
-9. **G51** the owner's super bike.
-10. **G25** Chhota Sheru, then **G48** Sherini's animations, then **G49** his.
-11. The rest of **G46** and G46b, **G45** doors, **G43** bike engine, G50 part B with G40 and G41, G35, G23, G33, and then all others.
+9. **G25** Chhota Sheru, then **G48** Sherini's animations, then **G49** his.
+10. The rest of **G46** and G46b, **G45** doors, **G43** bike engine, G50 part B with G40 and G41, G35, G23, G33, and then all others.
 Push each finished part separately, so it reaches the next game build. Before each new step, pull and read this list again.
 
 ### Rules for game code | from Claude | READ FIRST
