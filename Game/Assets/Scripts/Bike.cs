@@ -8,6 +8,17 @@ namespace SheruBhai
     /// </summary>
     public class Bike : Vehicle
     {
+        /// <summary>Where Sheru sits on this bike, in metres from its middle on the ground: x right, y up, z forward.</summary>
+        [System.Serializable]
+        public class Places
+        {
+            public Vector3 hips = new Vector3(0, .93f, -.25f);
+            public Vector3 wrist = new Vector3(.305f, 1.005f, .365f);       // right side, the left is mirrored
+            public Vector3 ankle = new Vector3(.275f, .525f, -.30f);
+            public Vector3 ankleDown = new Vector3(.37f, .135f, -.13f);     // the left foot, when the bike stands still
+        }
+
+        public Places rider = new Places();
         public Transform visible;            // everything that leans
         public float wheelBase = 1.4f;
         public LayerMask ground = ~0;

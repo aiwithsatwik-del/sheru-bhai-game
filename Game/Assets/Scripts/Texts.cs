@@ -58,6 +58,7 @@ namespace SheruBhai
             ["normal"] = "Normal",
             ["fast"] = "Fast",
             ["bike"] = "Sports bike",
+            ["superbike"] = "Super bike",
             ["whitecar"] = "Vajra",
             ["bring"] = "Bring it",
             ["go"] = "Show the way",

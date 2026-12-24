@@ -56,11 +56,13 @@ namespace SheruBhai.EditorTools
             var lamps = Lamps();
             world.lamps = lamps;
 
-            var bike = BikePrefab();
+            var bike = BikePrefab("bike_sport");
+            var superBike = Load("bike_super") != null ? BikePrefab("bike_super") : null;
             var whiteCar = CarPrefab("car_white_gold");
             bool special = Load(MainCar) != null;
             var car = special ? CarPrefab(MainCar) : whiteCar;
             Place(bike, new Vector3(9, .02f, 22), 0);
+            if (superBike != null) Place(superBike, new Vector3(-9, .02f, 22), 0);
             Place(car, new Vector3(13, .02f, 16.5f), 60);       // the two car places in mansion.json
             Place(special ? whiteCar : car, new Vector3(-13, .02f, 16.5f), -60);
             if (special) Place(car, new Vector3(21, .02f, 21), 60);
@@ -77,6 +79,8 @@ namespace SheruBhai.EditorTools
             game.follow = camera;
             game.crowd = crowd.Where(c => c != null).ToArray();
             game.bikePrefab = bike;
+            game.superBikePrefab = superBike;
+            if (superBike != null && File.Exists(SuperBike + "license.txt")) game.superBikeCredit = File.ReadAllText(SuperBike + "license.txt").Trim();
             game.carPrefab = car;
             game.carName = special ? MainCarName : "Vajra";
             game.carPicture = special ? MainCar : "car_white_gold";
@@ -1443,9 +1447,50 @@ namespace SheruBhai.EditorTools
 
         // ---------------------------------------------------------------- vehicles
 
-        static GameObject BikePrefab()
+        /// <summary>
+        /// The owner's super bike, made light by ChatGPT (G51). TEST VERSION ONLY: its parts seem to come from another game, so its
+        /// files are never in the repository. Without this folder the game has one bike, as before.
+        /// </summary>
+        const string SuperBike = "Assets/Art/bike_super/";
+
+#pragma warning disable 0649
+        /// <summary>bike_super.json: metres from the middle of the bike on the ground, x right, y up, z forward.</summary>
+        [System.Serializable]
+        class BikeData
         {
-            var o = new GameObject("bike_sport") { layer = 2 };
+            public float[] seat, grip, peg, steer_low, steer_high;
+        }
+#pragma warning restore 0649
+
+        /// <summary>His places on a bike, from the points of the bike itself. The steps between them were measured on bike_sport.</summary>
+        static void Seating(Bike bike, string file)
+        {
+            var d = JsonUtility.FromJson<BikeData>(File.ReadAllText(file));
+            Vector3 Point(float[] a) => new Vector3(Mathf.Abs(a[0]), a[1], a[2]);
+            if (d.seat?.Length == 3) bike.rider.hips = new Vector3(0, d.seat[1], d.seat[2]);
+            if (d.grip?.Length == 3) bike.rider.wrist = Point(d.grip) + new Vector3(-.065f, .075f, -.075f);          // the palm lies on the grip
+            if (d.peg?.Length == 3)
+            {
+                bike.rider.ankle = Point(d.peg) + new Vector3(0, .1f, -.06f);                                       // the ball of the foot stands on it
+                bike.rider.ankleDown = new Vector3(bike.rider.ankle.x + .095f, .135f, bike.rider.hips.z + .12f);
+            }
+            if (d.steer_low?.Length == 3 && d.steer_high?.Length == 3) bike.forkAxis = (V(d.steer_high) - V(d.steer_low)).normalized;
+        }
+
+        static Material SuperBikeMaterial(string material)
+        {
+            string own = "bike_super " + (material.ToLowerInvariant().Contains("glass") ? "glass" : "paint");
+            if (materials.TryGetValue(own, out var found)) return found;
+            if (own.EndsWith("glass")) return materials[own] = SeeThrough(own, new Color(.55f, .66f, .74f, .35f), .95f);
+            var made = New(own, "Universal Render Pipeline/Lit");
+            made.SetColor("_BaseColor", Pictures(made, SuperBike + "bike_super_") ? Color.white : new Color(.05f, .05f, .06f));
+            return materials[own] = made;
+        }
+
+        static GameObject BikePrefab(string name)
+        {
+            bool strong = name == "bike_super";
+            var o = new GameObject(name) { layer = 2 };
             var bike = o.AddComponent<Bike>();
             bike.ground = ~(1 << 2);
             var visible = new GameObject("Visible").transform;
@@ -1453,11 +1498,12 @@ namespace SheruBhai.EditorTools
             bike.visible = visible;
             bike.wheelRadius = .32f;
             bike.cameraDistance = 4.6f;
-            bike.topSpeed = 50;
-            bike.power = 13;
+            bike.topSpeed = strong ? 64 : 50;
+            bike.power = strong ? 17 : 13;
+            if (strong && File.Exists(SuperBike + "bike_super.json")) Seating(bike, SuperBike + "bike_super.json");
             bike.rideClips = new[] { "bike_ride" };
-            var asset = Load("bike_sport");
-            if (asset != null) Fit((GameObject)PrefabUtility.InstantiatePrefab(asset, visible), "bike_sport", bike);
+            var asset = Load(name);
+            if (asset != null) Fit((GameObject)PrefabUtility.InstantiatePrefab(asset, visible), name, bike, strong ? SuperBikeMaterial : null);
             else
             {
                 Part(visible, "body", new Shapes().Box(new Vector3(0, .62f, .1f), new Vector3(.3f, .4f, 1.05f)).Box(new Vector3(0, .86f, -.45f), new Vector3(.24f, .1f, .7f))
@@ -1535,10 +1581,10 @@ namespace SheruBhai.EditorTools
         }
 
         /// <summary>Finds the wheels, handlebar and size of a finished model by name and place.</summary>
-        static void Fit(GameObject model, string name, Vehicle v)
+        static void Fit(GameObject model, string name, Vehicle v, System.Func<string, Material> own = null)
         {
             PrefabUtility.UnpackPrefabInstance(model, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
-            Dress(model, name);
+            Dress(model, name, own);
             var wheels = model.GetComponentsInChildren<MeshFilter>().Where(f => f.name.ToLowerInvariant().Contains("wheel") && !f.name.ToLowerInvariant().Contains("steer"))
                 .Where(f => !f.name.Contains("_LOD1") && !f.name.Contains("_LOD2")).ToArray();
             var pivots = new List<Transform>();

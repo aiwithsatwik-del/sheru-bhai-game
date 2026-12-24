@@ -34,6 +34,7 @@
 | 74378019 | Rocket bike | later |
 | 74378020 | Gold convoy with bodyguards | later |
 | 74378021 | White and gold supercar | first |
+| 74378022 | Super bike | later |
 
 ## Vehicle powers
 

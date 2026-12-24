@@ -32,6 +32,7 @@ STATIC = {  # name: folder, and parts that must stay separate because they move
     "fountain": ("Art/Models", ()),
     "palm": ("Art/Models", ()),
     "bike_sport": ("Art/Models", ("wheel", "fork", "handle")),
+    "bike_super": ("Art/Private/bike_super", ("wheel", "fork")),        # test version only, on the owner's PC, never in the repository
     "car_gold_sport": ("Art/Models", ("wheel", "door", "steer")),
     "car_white_gold": ("Art/Kits/car_white_gold", ("steer", "wheel")),
     "car_roadster": ("Art/Kits/car_roadster", ("steer", "wheel")),      # test version only, see its README
@@ -233,9 +234,22 @@ def character(name, fbx, maps, files):
     print(name, "copied")
 
 
-def details(name):
+def private(name):
+    """The super bike's own pictures, places, credit text and picture for the phone."""
+    folder = os.path.join(ROOT, "Art/Private", name)
+    if not os.path.isdir(os.path.join(OUT, name)):
+        return
+    details(name, os.path.join(folder, name))
+    for f in (name + ".json", "license.txt", "preview.png"):
+        if os.path.exists(os.path.join(folder, f)):
+            shutil.copy2(os.path.join(folder, f), os.path.join(OUT, name, f))
+        else:
+            print(name, "has no", f)
+
+
+def details(name, start=None):
     """Detail pictures for models whose colours are in the mesh."""
-    start = os.path.join(ROOT, "Art/Textures", name, name)
+    start = start or os.path.join(ROOT, "Art/Textures", name, name)
     if not all(os.path.exists(f"{start}_{k}.png") for k in ("basecolor", "normal", "orm")):
         return
     for kind in ("basecolor", "normal"):
@@ -252,6 +266,8 @@ def main():
             static(n, *STATIC[n])
             if n in ("bike_sport", "car_gold_sport", "fountain"):
                 details(n)
+            if n == "bike_super":
+                private(n)
         else:
             character(n, *CHARACTERS[n])
     if not sys.argv[1:]:

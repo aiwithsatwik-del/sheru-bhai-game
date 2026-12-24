@@ -208,6 +208,7 @@ namespace SheruBhai
                 row.Add(repair);
             }
             var choices = new List<(string, string, System.Action)> { (Texts.Get("bike"), "bike_sport", game.BringBike), (game.carName, game.carPicture, game.BringCar) };
+            if (game.superBikePrefab != null) choices.Insert(1, (Texts.Get("superbike"), "bike_super", game.BringSuperBike));
             if (game.whiteCarPrefab != game.carPrefab) choices.Add((Texts.Get("whitecar"), "car_white_gold", game.BringWhiteCar));
             foreach (var (name, picture, bring) in choices)
             {
@@ -393,6 +394,8 @@ namespace SheruBhai
             // The licence asks for this line as long as the car is in the game. The car itself is for test versions only.
             if (game.carPicture == "car_roadster")
                 credits.Insert(2, "Gold roadster (test version only)\nThis work is based on \"Lamborghini Aventador Roadster | www.vecarz.com\" by vecarz, licensed under CC-BY-NC-4.0.\nsketchfab.com/3d-models/lamborghini-aventador-roadster-wwwvecarzcom-f2d7da886a6840b6a1e9ccc6e09675f4\ncreativecommons.org/licenses/by-nc/4.0\nChanged: hidden parts, badges and plate text removed, simplified, recoloured gold, wheels and steering wheel separated.");
+            if (game.superBikePrefab != null)
+                credits.Insert(2, "Super bike (test version only)\n" + game.superBikeCredit);
             foreach (var words in credits) Hud.Words(words, "credit", list).Wear(Skin.Tile);
         }
 
