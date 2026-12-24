@@ -56,11 +56,9 @@ def surfaces():
             print("not ready:", name)
             continue
         def grey(kind):
-            return np.asarray(Image.open(f"{start}_{kind}.png").convert("L").resize((512, 512), Image.BOX))
+            return np.asarray(Image.open(f"{start}_{kind}.png").convert("L"))
         shutil.copy2(start + "_basecolor.png", os.path.join(OUT, "Textures", name + "_basecolor.png"))
         normal = Image.open(start + "_normal.png").convert("RGB")
-        if "stone" not in name:
-            normal = normal.resize((512, 512), Image.BOX)
         normal.save(os.path.join(OUT, "Textures", name + "_normal.png"))
         mask(os.path.join(OUT, "Textures", name + "_mask.png"), grey("metallic"), grey("ao"), grey("roughness"))
         print("surface", name)

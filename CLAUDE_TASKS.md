@@ -16,6 +16,13 @@ Needs: the PC with Unity. Nothing here has been seen in Unity yet. First the sho
 4. Talking: mouth, blinks, roar, and Sheru still walks afterwards. Phone and keys sit in his hand, hands on the steering wheel, the old gold car is gone.
 5. Fights: kick, block, dodge, both fight quests. Crash: slower, repair in the garage works. The first song plays from the start.
 
+### C50 | Real surfaces in the game | from the owner | WORKING
+The owner asked on 2026-12-24 for roughness and really good surfaces. Written and compiled. The shader was run outside Unity on test objects with stand-in lighting, not in Unity itself.
+Finish.shader now covers ground, stone, gold, marble, wood, metal, cars and characters (URP Lit is left for glass, mirrors, screens, lamps and models with their own pictures). New: a wear picture in metres over every surface, weak maps stretched to a goal when the map is built (Feel table in SceneBuilder.cs), lacquer on cars, soft light on cloth and fur, wet ground and puddles in the rain (Surfaces.cs), `_Wet` on characters for swimming, and a DepthOnly pass. Low graphics skips the wear picture.
+Look at in Unity: nothing pink on Windows and Android. Sheru and the guards look as before, but less like plastic, also while talking. Gold, marble and the cars mirror the plaza. The floor changes its shine as the camera moves. Rooms with baked light keep their colours. Rain: ground gets dark and shiny within 6 seconds and dries in 40. FPS on High and on Low before and after.
+Numbers to change if something is too much: FeelOf() in SceneBuilder.cs, then "Sheru" 1 again.
+Waiting for: better maps from ChatGPT (G50). Check them with Tools/check_surface.py, run Tools/to_unity.py, build the map again.
+
 ### C43 | The villa in the game | from the owner | WORKING
 Written, compiles, not yet seen in Unity. Walls come from mansion.json, the 19 rooms from mansion_inside and mansion_wing (SceneBuilder.Inside). Within 45 m on High and 28 m on Medium the window glass turns see-through and the rooms behind it are drawn, on Low it stays a mirror (Rooms.cs). The estate's back wall moved to z -49 and the cars stand on the villa's own places. Rooms get light_ROOM.png when the pictures arrive.
 Look at: walk through all 19 rooms and both stairs, glass changing at the border, no room missing behind a window or doorway, the pools, the front, balcony and courtyard doors, and the triangle count on the plaza (a rough sum says up to 270,000 for the rooms).

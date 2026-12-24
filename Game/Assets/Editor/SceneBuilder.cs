@@ -549,23 +549,38 @@ namespace SheruBhai.EditorTools
             if (name == "crystal" || name == "mirror" || name == "screen" || name == "light") return plain;
             string own = "room " + room + " " + name;
             if (materials.TryGetValue(own, out var found)) return found;
-            bool finish = plain.shader.name == "Sheru/Finish";
+            bool finish = plain.shader.name == "Sheru/Finish", tinted = plain.IsKeywordEnabled("_BUILDING");
             var m = New(own, "Sheru/Finish");
-            Texture Get(string finished, string simple) => plain.GetTexture(finish ? finished : simple);
-            var normal = Get("_BumpMap", "_BumpMap");
-            var mask = Get("_MaskMap", "_MetallicGlossMap");
+            Texture mask;
+            if (finish)
+            {
+                m.CopyPropertiesFromMaterial(plain);
+                mask = plain.IsKeywordEnabled("_DETAIL") ? plain.GetTexture("_MaskMap") : null;
+                m.SetTextureScale("_BaseMap", Vector2.one);
+            }
+            else
+            {
+                mask = plain.GetTexture("_MetallicGlossMap");
+                m.SetTexture("_DetailMap", plain.GetTexture("_BaseMap"));
+                m.SetTexture("_BumpMap", plain.GetTexture("_BumpMap"));
+                m.SetTexture("_MaskMap", mask);
+                m.SetFloat("_Metallic", plain.GetFloat("_Metallic"));
+                m.SetFloat("_Smoothness", plain.GetFloat("_Smoothness"));
+                m.SetColor("_Tint", plain.GetColor("_BaseColor"));
+            }
+            if (mask == null)                       // one smoothness for all of it, so there is no picture to stretch
+            {
+                m.SetFloat("_Contrast", 1);
+                m.SetFloat("_Goal", m.GetFloat("_Middle"));
+            }
             m.SetTexture("_BaseMap", light);
-            m.SetTexture("_DetailMap", Get("_DetailMap", "_BaseMap"));
-            m.SetTexture("_BumpMap", normal);
-            m.SetTexture("_MaskMap", mask);
             m.SetFloat("_UseMask", mask != null ? 1 : 0);
-            m.SetFloat("_Metallic", plain.GetFloat("_Metallic"));
-            m.SetFloat("_Smoothness", plain.GetFloat("_Smoothness"));
-            m.SetFloat("_Cull", name == "leaf" || name == "cloth" ? 0 : 2);
-            m.SetFloat("_MeshPaint", finish ? 1 : 0);
-            m.SetColor("_Tint", finish ? Color.white : plain.GetColor("_BaseColor"));
+            m.SetFloat("_MeshPaint", finish && !tinted ? 1 : 0);
             m.SetFloat("_UseDetail", 1);
+            m.SetFloat("_UseBake", 0);
             m.SetFloat("_UseRoom", 1);
+            m.SetFloat("_Outdoor", 0);
+            m.DisableKeyword("_BUILDING");
             m.EnableKeyword("_DETAIL");
             m.EnableKeyword("_ROOM");
             return materials[own] = m;
@@ -627,17 +642,9 @@ namespace SheruBhai.EditorTools
             if (bake == null || name == "glass" || name == "light" || name == "leaf" || Get("basecolor") == null || Get("normal") == null || Get("mask") == null) return Mat(name, model);
             string own = model + " " + name;
             if (materials.TryGetValue(own, out var found)) return found;
-            var m = New(own, "Sheru/Finish");
+            var m = Tiled(own, name, $"Assets/Art/Textures/tex_{(name == "black" ? "black_metal" : name)}_");
             m.SetTexture("_BaseMap", bake);
-            m.SetTexture("_DetailMap", Get("basecolor"));
-            m.SetTexture("_BumpMap", Get("normal"));
-            m.SetTexture("_MaskMap", Get("mask"));
-            m.SetFloat("_UseDetail", 1);
-            m.SetFloat("_UseBake", 1);
-            m.SetFloat("_BumpPower", name == "trim" ? 1.8f : name == "stone" ? 1.4f : 1);        // the chisel marks should be seen from the plaza
-            m.SetFloat("_Polish", name == "marble" ? .9f : 0);
-            m.EnableKeyword("_DETAIL");
-            m.EnableKeyword("_BUILDING");
+            m.SetFloat("_Baked", 1);
             return materials[own] = m;
         }
 
@@ -765,6 +772,7 @@ namespace SheruBhai.EditorTools
                 color.a = info.alpha;
                 return materials[own] = SeeThrough(own, color, Mathf.Max(.85f, info.smoothness));
             }
+            if (!info.pictures && !info.cutout) return materials[own] = Plain(own, "bought", color, info.metallic, info.smoothness);
             var made = New(own, "Universal Render Pipeline/Lit");
             made.SetFloat("_Metallic", info.metallic);
             made.SetFloat("_Smoothness", info.smoothness);
@@ -1273,12 +1281,207 @@ namespace SheruBhai.EditorTools
         static Material Skin(string name)
         {
             if (materials.TryGetValue(name, out var m)) return m;
-            m = New(name, "Universal Render Pipeline/Lit");
-            var folder = $"Assets/Art/{name}/{name}_";
-            m.SetColor("_BaseColor", Color.white);
-            Pictures(m, folder);
+            m = Tiled(name, "skin", $"Assets/Art/{name}/{name}_");
+            if (m == null)
+            {
+                m = New(name, "Universal Render Pipeline/Lit");
+                Pictures(m, $"Assets/Art/{name}/{name}_");
+            }
             return materials[name] = m;
         }
+
+        /// <summary>
+        /// How each surface should feel. The pictures are measured when the map is built and stretched to these numbers, never
+        /// more than three times, so a picture that is nearly the same everywhere still gets rough and smooth places. Better
+        /// pictures need less stretching, and nothing has to be changed here for them.
+        /// shine: average smoothness. spread: how far it varies. bump: average slope. The rest is explained in Finish.shader.
+        /// </summary>
+        struct Feel
+        {
+            public float shine, spread, bump, size, wear, grime, grain, fuzz, coat, outdoor;
+            public Feel(float shine, float spread, float bump, float size, float wear, float grime, float grain, float fuzz = 0, float coat = 0, float outdoor = 0)
+            {
+                this.shine = shine; this.spread = spread; this.bump = bump; this.size = size; this.wear = wear;
+                this.grime = grime; this.grain = grain; this.fuzz = fuzz; this.coat = coat; this.outdoor = outdoor;
+            }
+        }
+
+        static Feel FeelOf(string name)
+        {
+            if (name.StartsWith("gold_lion")) name = "gold";
+            switch (name)
+            {
+                case "stone": return new Feel(.34f, .12f, .1f, 2.2f, .24f, .24f, .06f, outdoor: 1);
+                case "trim": case "cream limestone": return new Feel(.4f, .12f, .1f, 1.6f, .22f, .2f, .06f, outdoor: 1);
+                case "paving": return new Feel(.56f, .12f, .07f, 1.8f, .36f, .24f, .03f, outdoor: 1);
+                case "road": return new Feel(.22f, .07f, .16f, 3, .16f, .24f, .07f, outdoor: 1);
+                case "sand": return new Feel(.12f, .05f, .1f, 3, .08f, .14f, .08f, outdoor: 1);
+                case "grass": return new Feel(.12f, .05f, .16f, 4, .06f, .3f, .08f);
+                case "hedge": return new Feel(.16f, .06f, .16f, 1.6f, .1f, .3f, .1f);
+                case "leaf": case "palm fronds": return new Feel(.42f, .08f, .06f, 1.1f, .14f, .2f, .04f);
+                case "bark": case "ringed bark": return new Feel(.15f, .06f, .1f, .8f, .08f, .25f, .1f);
+                case "marble": case "floor": return new Feel(.9f, .03f, 0, 1.4f, .12f, 0, .008f);
+                case "parquet": return new Feel(.58f, .07f, .05f, 1.1f, .18f, .12f, .02f);
+                case "wood": return new Feel(.56f, 0, 0, 1.1f, .24f, .14f, .015f);          // not stretched: its pictures have round emblems in them (G46)
+                case "gold": case "gilt bronze": return new Feel(.8f, .06f, .02f, .7f, .18f, .05f, .012f);
+                case "silver": case "steel": return new Feel(.7f, .06f, .02f, .7f, .2f, .05f, .012f);
+                case "black": return new Feel(.6f, .08f, .02f, .8f, .22f, .12f, .02f, outdoor: 1);
+                case "gold_paint": return new Feel(.5f, 0, 0, 1, .25f, .15f, .02f, outdoor: 1);
+                case "cloth": return new Feel(.2f, .05f, .1f, .5f, .08f, .08f, .06f, .7f);
+                case "paint": case "plaster": return new Feel(.28f, .06f, .04f, 1.6f, .12f, .05f, .025f);
+                case "skin": return new Feel(0, 0, 0, .3f, .07f, .05f, .015f, .5f);         // ChatGPT painted these for him: only a touch
+                case "car gold": return new Feel(.68f, 0, 0, .22f, .08f, .04f, .012f, coat: 1);
+                case "car gloss": return new Feel(.8f, 0, 0, .9f, .06f, .02f, 0, coat: 1);
+                case "car rubber": case "rubber": case "tyre": case "rubber and leather": case "rubber and graphite": return new Feel(.3f, .1f, 0, .35f, .14f, .12f, .05f);
+                case "brushed alloy": case "gold paint and alloy": return new Feel(.84f, .1f, 0, .45f, .14f, .05f, .012f);
+                default: return new Feel(.3f, .06f, .04f, 1.2f, .14f, .1f, .03f);
+            }
+        }
+
+        /// <summary>A material with repeating pictures, or a character's own. Null when the pictures are not there yet.</summary>
+        static Material Tiled(string own, string name, string start)
+        {
+            Texture2D Get(string kind) => AssetDatabase.LoadAssetAtPath<Texture2D>(start + kind + ".png");
+            if (Get("basecolor") == null || Get("normal") == null || Get("mask") == null) return null;
+            var m = New(own, "Sheru/Finish");
+            m.SetTexture("_DetailMap", Get("basecolor"));
+            m.SetTexture("_BumpMap", Get("normal"));
+            m.SetTexture("_MaskMap", Get("mask"));
+            m.SetFloat("_UseDetail", 1);
+            m.SetFloat("_UseBake", 1);
+            m.SetFloat("_Baked", 0);
+            m.EnableKeyword("_DETAIL");
+            m.EnableKeyword("_BUILDING");
+            var feel = FeelOf(name);
+            Wear(m, feel);
+            if (name == "skin") return m;
+            Stretch(m, feel, start);
+            return m;
+        }
+
+        /// <summary>One colour from the table below, with wear but without pictures.</summary>
+        static Material Plain(string own, string name, Color color, float metal, float smooth)
+        {
+            var m = New(own, "Sheru/Finish");
+            m.SetColor("_Tint", color);
+            m.SetFloat("_Metallic", metal);
+            m.SetFloat("_Smoothness", smooth);
+            m.SetFloat("_UseBake", 1);
+            m.SetFloat("_Baked", 0);
+            m.EnableKeyword("_BUILDING");
+            Wear(m, FeelOf(name));
+            return m;
+        }
+
+        static void Wear(Material m, Feel feel)
+        {
+            m.SetTexture("_WearMap", WearPicture());
+            m.SetFloat("_WearSize", feel.size);
+            m.SetFloat("_Wear", feel.wear);
+            m.SetFloat("_Grime", feel.grime);
+            m.SetFloat("_Grain", feel.grain);
+            m.SetFloat("_Fuzz", feel.fuzz);
+            m.SetFloat("_Coat", feel.coat);
+            m.SetFloat("_Outdoor", feel.outdoor);
+        }
+
+        static void Stretch(Material m, Feel feel, string start)
+        {
+            var (middle, spread) = Measure(start + "mask.png", false);
+            var (_, slope) = Measure(start + "normal.png", true);
+            m.SetFloat("_Middle", middle);
+            m.SetFloat("_Goal", feel.shine);
+            m.SetFloat("_Contrast", Mathf.Clamp(feel.spread / Mathf.Max(spread, .001f), 1, 3));
+            m.SetFloat("_BumpPower", Mathf.Clamp(feel.bump / Mathf.Max(slope, .001f), 1, 3));
+        }
+
+        /// <summary>Average and spread of a smoothness picture, or the average slope of a normal picture. Reads the file, because Unity's copy is packed.</summary>
+        static (float, float) Measure(string path, bool normal)
+        {
+            var t = new Texture2D(2, 2, TextureFormat.RGBA32, false, true);
+            t.LoadImage(File.ReadAllBytes(path));
+            var all = t.GetPixels32();
+            Object.DestroyImmediate(t);
+            double sum = 0, squares = 0;
+            int count = 0;
+            for (int i = 0; i < all.Length; i += 7)
+            {
+                float x = all[i].r / 127.5f - 1, y = all[i].g / 127.5f - 1;
+                float v = normal ? Mathf.Sqrt(x * x + y * y) : all[i].a / 255f;
+                sum += v;
+                squares += v * v;
+                count++;
+            }
+            double average = sum / count;
+            return normal ? (0, (float)average) : ((float)average, (float)System.Math.Sqrt(System.Math.Max(0, squares / count - average * average)));
+        }
+
+        /// <summary>
+        /// The wear picture for Finish.shader, worked out here: 256 x 256, repeats without a seam. Red is large soft spots,
+        /// green is fine smudges, blue and alpha are the slope of a fine grain.
+        /// </summary>
+        static Texture2D WearPicture()
+        {
+            const string path = Made + "wear.asset";
+            if (wear != null) return wear;
+            const int n = 256;
+            float Dot(int x, int y, int seed)
+            {
+                unchecked
+                {
+                    uint h = (uint)(x * 374761393 + y * 668265263 + seed * 1274126177);
+                    h = (h ^ (h >> 13)) * 1274126177;
+                    return ((h ^ (h >> 16)) & 0xffff) / 65535f;
+                }
+            }
+            float Noise(float u, float v, int cells, int seed)              // u and v from 0 to 1, repeats
+            {
+                float x = u * cells, y = v * cells;
+                int i = Mathf.FloorToInt(x), j = Mathf.FloorToInt(y);
+                float a = x - i, b = y - j;
+                a = a * a * (3 - 2 * a);
+                b = b * b * (3 - 2 * b);
+                int W(int k) => (k % cells + cells) % cells;
+                return Mathf.Lerp(Mathf.Lerp(Dot(W(i), W(j), seed), Dot(W(i + 1), W(j), seed), a), Mathf.Lerp(Dot(W(i), W(j + 1), seed), Dot(W(i + 1), W(j + 1), seed), a), b);
+            }
+            float Many(float u, float v, int cells, int octaves, int seed)
+            {
+                float sum = 0, part = .5f, total = 0;
+                for (int o = 0; o < octaves; o++, cells *= 2, part *= .55f)
+                {
+                    sum += Noise(u, v, cells, seed + o) * part;
+                    total += part;
+                }
+                return sum / total;
+            }
+            var fine = new float[n * n];
+            var pixels = new Color[n * n];
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float u = x / (float)n, v = y / (float)n;
+                    fine[y * n + x] = Many(u, v, 32, 3, 40);
+                    float bend = (Many(u, v, 4, 2, 70) - .5f) * .3f;
+                    float wiped = Many(u + bend, v, 6, 5, 20);                     // bent, so it looks wiped by a hand
+                    pixels[y * n + x].r = Mathf.Clamp01((Many(u, v, 4, 5, 1) - .5f) * 2 + .5f);
+                    pixels[y * n + x].g = Mathf.Clamp01((wiped - .5f) * 2.2f + .5f);
+                }
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float At(int a, int b) => fine[(b + n) % n * n + (a + n) % n];
+                    pixels[y * n + x].b = Mathf.Clamp01((At(x - 1, y) - At(x + 1, y)) * 2 + .5f);
+                    pixels[y * n + x].a = Mathf.Clamp01((At(x, y - 1) - At(x, y + 1)) * 2 + .5f);
+                }
+            var made = new Texture2D(n, n, TextureFormat.RGBA32, true, true) { name = "wear", wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Bilinear };
+            made.SetPixels(pixels);
+            made.Apply(true);
+            AssetDatabase.DeleteAsset(path);
+            AssetDatabase.CreateAsset(made, path);
+            return wear = made;
+        }
+
+        static Texture2D wear;
 
         /// <summary>Uses ChatGPT's pictures when they exist, and a plain colour until then.</summary>
         static bool Pictures(Material m, string start)
@@ -1320,8 +1523,8 @@ namespace SheruBhai.EditorTools
                 case "rubber and graphite": m = Finish(name, .01f, .36f); break;
                 case "gold paint and alloy": m = Finish(name, .92f, .88f); break;
                 case "rubber and leather": m = Finish(name, .03f, .39f); break;
-                case "car gloss": m = Finish(name, 0, .92f); break;
-                case "car gold": m = Finish(name, 1, .8f); break;
+                case "car gloss": m = Finish(name, 0, .8f); break;
+                case "car gold": m = Finish(name, 1, .68f); break;
                 case "car rubber": m = Finish(name, 0, .3f); break;
                 case "car glass": m = SeeThrough(name, new Color(.03f, .035f, .042f, .45f), .95f); break;
                 case "cream limestone": m = Finish(name, .02f, .49f, "fountain/lotus_inlay"); break;
@@ -1330,7 +1533,6 @@ namespace SheruBhai.EditorTools
                 case "palm fronds": m = Finish(name, 0, .28f, "palm/feather_leaf", true); break;
                 case "spark": m = New(name, "Sheru/Spark"); break;
                 default:
-                    m = New(name, "Universal Render Pipeline/Lit");
                     // colour, metallic, smoothness
                     var (color, metal, smooth) = name switch
                     {
@@ -1360,31 +1562,23 @@ namespace SheruBhai.EditorTools
                         _ => ("#B0A99F", 0f, .3f)
                     };
                     ColorUtility.TryParseHtmlString(color, out var c);
-                    m.SetColor("_BaseColor", c);
-                    m.SetFloat("_Metallic", metal);
-                    m.SetFloat("_Smoothness", smooth);
-                    var folder = $"Assets/Art/Textures/tex_{(name == "black" ? "black_metal" : name == "paving" ? AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/Textures/tex_paving_basecolor.png") != null ? "paving" : "stone" : name)}_";
-                    if (Pictures(m, folder)) m.SetColor("_BaseColor", Color.white);
-                    else if (model != null && Pictures(m, $"Assets/Art/{model}/{model}_")) m.SetColor("_BaseColor", Color.white);
-                    if (name == "glass" || name == "marble")
+                    bool slabs = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/Textures/tex_paving_basecolor.png") != null;
+                    bool lion = name.StartsWith("gold_lion");
+                    if (name == "light" || name == "glass")
                     {
-                        // Polished: these mirror the sky and the garden. The smoothness picture would dull them.
-                        m.DisableKeyword("_METALLICSPECGLOSSMAP");
-                        m.SetTexture("_MetallicGlossMap", null);
-                        m.SetFloat("_Metallic", name == "glass" ? .75f : .12f);
-                        m.SetFloat("_Smoothness", name == "glass" ? .95f : .92f);
-                        if (name == "glass")
-                        {
-                            m.SetTexture("_BaseMap", null);
-                            m.SetColor("_BaseColor", new Color(.58f, .68f, .76f));
-                        }
+                        // Glass mirrors the sky and the garden. The game finds the window panes by this material.
+                        m = New(name, "Universal Render Pipeline/Lit");
+                        m.SetColor("_BaseColor", name == "glass" ? new Color(.58f, .68f, .76f) : c);
+                        m.SetFloat("_Metallic", name == "glass" ? .75f : metal);
+                        m.SetFloat("_Smoothness", name == "glass" ? .95f : smooth);
                     }
-                    if (name == "paving") m.SetTextureScale("_BaseMap", new Vector2(2 / 3.6f, 2 / 4.8f));         // slabs of 1.2 x 0.8 m
-                    if (name == "paving" && !folder.Contains("paving"))
+                    else
                     {
-                        // Until ChatGPT's own floor picture is here: the wall stone as big, darker slabs
-                        m.SetColor("_BaseColor", new Color(.66f, .67f, .71f));
+                        string set = lion ? "gold" : name == "black" ? "black_metal" : name == "paving" && !slabs ? "stone" : name;
+                        m = Tiled(name, name, $"Assets/Art/Textures/tex_{set}_") ?? (model == null ? null : Tiled(name, name, $"Assets/Art/{model}/{model}_")) ?? Plain(name, name, c, metal, smooth);
                     }
+                    if (name == "paving") m.SetTextureScale("_DetailMap", new Vector2(2 / 3.6f, 2 / 4.8f));       // slabs of 1.2 x 0.8 m
+                    if (name == "paving" && !slabs) m.SetColor("_Tint", new Color(.66f, .67f, .71f));               // until ChatGPT's floor is here: the wall stone, darker
                     if (name == "leaf") m.SetFloat("_Cull", 0);          // thin leaves are seen from both sides
                     if (name == "light")
                     {
@@ -1392,13 +1586,13 @@ namespace SheruBhai.EditorTools
                         m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeIndirectEmission;
                         m.SetColor("_EmissionColor", new Color(1, .72f, .38f) * 1.6f);
                     }
-                    if (name.StartsWith("gold_lion"))
+                    if (lion)
                     {
                         var bump = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/mansion/" + name.Substring(5) + "_normal.png");
                         if (bump != null)
                         {
                             m.SetTexture("_BumpMap", bump);
-                            m.EnableKeyword("_NORMALMAP");
+                            m.SetFloat("_BumpPower", 1);
                         }
                     }
                     break;
@@ -1434,6 +1628,9 @@ namespace SheruBhai.EditorTools
             var m = New(name, "Sheru/Finish");
             m.SetFloat("_Metallic", metallic);
             m.SetFloat("_Smoothness", smoothness);
+            m.SetFloat("_Middle", .5f);
+            m.SetFloat("_Goal", .5f);
+            Wear(m, FeelOf(name.Replace("inside ", "")));
             if (picture != null) m.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Art/{picture}_basecolor.png"));
             foreach (var model in new[] { "bike_sport", "car_gold_sport", "fountain" })
             {
@@ -1465,6 +1662,7 @@ namespace SheruBhai.EditorTools
                 AssetDatabase.CreateAsset(m, path);
             }
             m.shader = s;
+            m.CopyPropertiesFromMaterial(new Material(s));           // nothing left over from the last time the map was built
             m.enableInstancing = true;
             EditorUtility.SetDirty(m);
             return m;
