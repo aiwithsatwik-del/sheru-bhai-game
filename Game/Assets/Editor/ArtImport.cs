@@ -140,14 +140,17 @@ namespace SheruBhai.EditorTools
             t.sRGBTexture = !normal && !data;
             t.mipmapEnabled = true;
             t.streamingMipmaps = true;
-            t.anisoLevel = assetPath.Contains("/tex_") ? 4 : 1;
-            t.maxTextureSize = 2048;
+            // The road lies right in front of the camera, and the whole city shares one facade picture
+            bool road = assetPath.Contains("/tex_asphalt") || assetPath.Contains("/tex_concrete") || assetPath.Contains("/tex_lane_paving") || assetPath.Contains("/city_street");
+            bool facade = assetPath.Contains("/city_facade");
+            t.anisoLevel = road ? 8 : assetPath.Contains("/tex_") || facade ? 4 : 1;
+            t.maxTextureSize = facade ? 4096 : 2048;
             // ASTC works on every phone the game supports. Colour gets more detail than the other maps.
             t.SetPlatformTextureSettings(new TextureImporterPlatformSettings
             {
                 name = "Android",
                 overridden = true,
-                maxTextureSize = assetPath.Contains("/sheru/") || assetPath.EndsWith("_bake.png") || assetPath.EndsWith("/light_hall.png") || assetPath.EndsWith("/light_workshop.png") ? 2048 : 1024,
+                maxTextureSize = facade ? 4096 : road || assetPath.Contains("/sheru/") || assetPath.EndsWith("_bake.png") || assetPath.EndsWith("/light_hall.png") || assetPath.EndsWith("/light_workshop.png") ? 2048 : 1024,
                 format = normal ? TextureImporterFormat.ASTC_5x5 : TextureImporterFormat.ASTC_6x6
             });
         }
