@@ -25,3 +25,7 @@ Art/Private/
 Game/Assets/Art/bike_super/
 Game/Assets/Art/bike_super.meta
 Game/Assets/Resources/Garage/bike_super.png*
+
+# Made again by Tools/paint_kit.py
+Art/Kits/*/texels.npz
+!Art/Kits/sheru/texels.npz

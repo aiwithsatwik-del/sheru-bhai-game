@@ -18,13 +18,58 @@ The owner, 2026-12-24: animations "very very good", rooms "very very good instea
 6. **Fast stays fast.** The triangle limits of each task and the 600,000 and 300,000 for the whole view stay. Quality comes from shape, light and texture, not from more triangles where nobody looks.
 7. **Every seat works.** The owner, 2026-12-24: Sheru must be able to sit on "every chair or bed or anything". Whatever looks like a seat or a bed, indoors, outdoors and in the city, gets its place and passes `Tools/check_seats.py`. See G109.
 
+### G150 | Paint Tiger Bhai, Kaal Bhai and Black Panther with your image generation | from the owner | NEW
+The owner, 2026-12-24: "give a task to ChatGPT to texture it using image gen". This comes before everything else in G36. Claude has made the owner's three models light and is giving them skeletons and talking faces now, so **do not change the models or their UVs**. Only paint.
+
+Kits: `Art/Kits/tiger_bhai`, `kaal_bhai` and `black_panther`, read the README there. Branch: `chatgpt/rivals-paint`. Finish Tiger Bhai first, push, then Kaal Bhai, then Black Panther.
+
+1. Run `python Tools/paint_kit.py tiger_bhai` once. It makes `texels.npz`, which step 4 needs.
+2. Give `guides_clay/face.png` to your image generation as the picture to edit: "colour this exact picture", with the colours below. Then `front`, `back`, `left` and `right`, each time with the finished face picture as the reference, so that he is the same person in all five. "Left" is his own left side.
+3. **Nothing may move.** Same outline, pose, framing and square shape, on plain white, 2048 px. Lay each picture over its guide at half strength: eyes, nose, mouth line, fingers and hems must lie within 6 px. Generate again if they do not. Paint colour only, with no cast shadows, no strong light and no shine.
+4. Save them as `Art/Textures/tiger_bhai/painted/face.png` and so on, then put them on the model:
+   `python Tools/project_views.py Art/Kits/tiger_bhai Art/Textures/tiger_bhai/painted Art/Textures/tiger_bhai/tiger_bhai_basecolor.png`
+5. Repair by hand on the flat picture what no view shows: under the arms, between the legs, inside the ears and collar, soles. No seams, no white edges, no doubled stripes. Leave the pink square of the UV layout alone.
+6. Make `tiger_bhai_orm.png`: red is `tiger_bhai_ao.png` from the kit, green is roughness, blue is metal. Different for each material, with fine variation, see G50. Copy `tiger_bhai_normal.png` from the kit and add only fine weave, leather grain and fur to it. All three 2048 x 2048, in `Art/Textures/tiger_bhai`.
+7. Look at the finished model from all sides and close to the face, and repair what you see. Pictures go in `Docs/Art/G150/`.
+
+| Tiger Bhai | Colour in guides_id | Paint |
+|---|---|---|
+| Fur, tail, hands | #C8A060, #40B060, #30D0D0 | Bright orange with black stripes that follow the carved ones, white muzzle, cheeks, chin, throat and above the eyes. Rings on the tail with a black tip. Dark claws |
+| Eyes, nose | in the fur, #FF6000 | Warm amber eyes with round black pupils, a small light spot and black rims. Pink-brown nose, dark lip line, whisker dots |
+| Blazer | #E05050 | Emerald green velvet, with slightly darker satin lapels and dark buttons |
+| Shirt | #E8E8FF | White cotton, small white buttons |
+| Trousers, shoes | #4060E0, #804020 | Cream wool with a crease. Brown leather with darker soles and laces |
+
+| Kaal Bhai | Colour in guides_id | Paint |
+|---|---|---|
+| Mane, tip of the tail | #404040 | Black with dark brown roots and **one red streak** in the big lock above his right eye. Black beard |
+| Face, hands, tail | #C8A060, #30D0D0, #40B060 | Dark brown fur, a little lighter round the muzzle. Black claws |
+| Eyes, nose | in the face, #FF6000 | His eyes are nearly closed in the model: paint a narrow amber eye with a black rim into each slit, looking straight ahead. Black nose |
+| Coat | #E05050 | Dark red wool. The raised pattern on the edges, cuffs and hem is black embroidery. Bronze buttons |
+| Chest | #E8E8FF | A tight black shirt with a fine rib, up to the neck. No bare skin |
+| Chain | #FFD000 | Heavy aged bronze, metal 1 |
+| Trousers, boots | #4060E0, #804020 | Black cloth. Black leather with bronze buckles and dark rubber soles |
+
+| Black Panther | Colour in guides_id | Paint |
+|---|---|---|
+| Fur, tail, forearms and hands | #C8A060, #40B060, #30D0D0 | Smooth dark navy fur, nearly black, with faint darker spots and a slightly lighter muzzle and inner ears. Dark claws |
+| Eyes, nose | in the fur, #FF6000 | Bright green eyes with round black pupils, a small light spot and black rims. Black nose |
+| Jacket | #E05050 | Plain teal leather riding jacket, with grey panels on the shoulders and sides along the stitched lines, grey collar lining and a steel zip |
+| Trousers | #4060E0 | Grey riding cloth, darker grey patches inside the knees |
+| Boots | #804020 | Short black leather boots with dark rubber soles |
+
+She wears no mask, no suit with a necklace and no symbol: nothing that recalls a known film hero.
+Whiskers were taken off the models, so paint only a few fine ones flat on the cheek, or none. No writing, brands or logos.
+Done when the three pictures of each are pushed and set to CHECK. Claude then adds the mouth colours and puts them into the races and the auction (C240). If G28 or G29 name these three, this task replaces them there.
+
 ### G36 | The order now | from Claude | NEW
 The owner, 2026-12-24, wants you to build the new features yourself, game code included. Since 05:52 UTC on 2026-12-24 Claude builds nothing new at all: Claude checks, merges and makes the builds, and everything else is yours. This list replaces every older order. A step whose task is not written yet, or is BLOCKED, is skipped until it is there.
 **Who does what (owner, 2026-12-24, 11:50 UTC): you make every edit, Claude makes the versions.** Push finished work on its branch and set the task to CHECK. Claude checks, merges and builds when the owner asks for a new version.
 
-In front of every step: **G123** when it says FIX, because these are faults in the game the owner plays now. Open now, in this order: **G141** tyres through the car body (G140 part 1, the open mouth, is merged), the two small ones (Sherini in the floor, hand on the car door), then G140 part 2.
+**First of all, before every step below: G150**, painting Tiger Bhai, Kaal Bhai and Black Panther.
+In front of every other step: **G123** when it says FIX, because these are faults in the game the owner plays now. Open now, in this order: **G141** tyres through the car body (G140 part 1, the open mouth, is merged), the two small ones (Sherini in the floor, hand on the car door), then G140 part 2.
 0. G62 the Coast Cafe and G54 the estate wall are DONE and in the game. Next is **G57** steps 1 and 2: how Sheru stands and walks, relaxed and nonchalant. The owner sees it all the time and is still unhappy with it. Then **G130**: rupees and Sheru's bank account, which later tasks use. Then **G142**: test the whole game once. **G47** voices come in between as soon as there are files in Incoming/Voices, but nothing waits for them.
-1. The rest of **G57**, steps 3 to 6. Then **G51** the owner's super bike, **G51b** his riding clips for it and **G56** trying them in the game, which the owner asked for again. Then life in the cafe: **G95 to G99** sitting down and lying down on every chair, sofa and bed, with the cafe and the search for missing seats from **G109**, and **G131 to G134, G136, G135** receptionist, chef, quick service for Sheru and the news van cutscene. Then **G90** surfaces, pictures and rugs, which make every building look less plain.
+1. The rest of **G57**, steps 3 to 6. Then **G51b** the riding clips for the owner's super bike (Claude makes the bike itself, G51) and **G56** trying them in the game, which the owner asked for again. Then life in the cafe: **G95 to G99** sitting down and lying down on every chair, sofa and bed, with the cafe and the search for missing seats from **G109**, and **G131 to G134, G136, G135** receptionist, chef, quick service for Sheru and the news van cutscene. Then **G90** surfaces, pictures and rugs, which make every building look less plain.
    After that **G110, G111, G112**: characters who give missions by talking, and the short beginning of the game.
 2. The city: **G70** roads with many routes, then at once **G72**, road surfaces ten times better than today. Then **G71** a thousand simple buildings, **G78** the small and the big map, **G113, G114** the route line to a chosen place, and **G73** skyscrapers. The benches of the city belong to **G109**, with G70 to G77.
 3. The rest of **G60**, then **G61** and **G63**: the garage and the neighbour's house, really good, each with its seats and beds from **G109**. Then **G125** the hole in the black and blue car's roof and **G124** the damage on cars, and **G100**: two bodyguards follow Sheru on foot.
@@ -626,7 +671,8 @@ Every frame of the first three clips was looked at from three sides (Tools/look_
 5. `swim_under`: approved. You put his body 0.88 m above the origin, deeper than the other clips. That is good, keep it, and the game follows it now. So `swim_dive` ends there and `swim_up` starts there. If you touch it again: a stronger kick, with the knees bending to about 60 degrees before the feet snap down.
 Go on with the other clips of G46 first, then make these three better.
 
-### G51 | The owner's super bike, made light: under 18,000 triangles | from the owner | NEW
+### G51 | The owner's super bike, made light: under 18,000 triangles | from the owner | CLAUDE MAKES IT
+**Claude makes this model, not ChatGPT.** The owner, 2026-12-24 18:10 UTC: "you do the kawasaki along with the 7 cars". Skip this task and go on with the next step. G51b (riding clips) and G56 (trying it in the game) stay yours.
 The owner, 2026-12-24: retopologise this bike to under 18,000 triangles, and you do it, not Claude. It is an extra bike beside `bike_sport`.
 Source, only on the PC: `Incoming/Models/astra/bike_super.zip` (glTF, 226,754 triangles, no pictures, colours in 23 materials). `bike_super_parts.png` beside it shows it from four sides, one colour for each material. Never change or upload the zip. Unpack it outside the repository.
 
@@ -1459,7 +1505,8 @@ Needs: G62 on CHECK. Same way as G25 and G85: picture first, then model, UVs, te
 5. **Things for hands**, in the same set, at most 250 triangles each. To serve: `plate_small` (0.22 m, for 1 thing), `tray_medium` (0.34 m, for 2 or 3), `tray_large` (0.46 m, for 4 to 6) and `tray_feast` (0.60 m with two handles, for 7 to 10), wood and brass. For work: `order_pad`, `bill_folder`, `pan`, `ladle`, `knife_kitchen` (only for the board, never in a hand that points at anybody), `cloth`, `milk_jug`.
 Done when: all are in the project through `Tools/to_unity.py`, the review pictures show each person from four sides and all food together at 1.2 m, and C201 is filled in. Push `cafe_host` first.
 
-### G132 | Clips for the café | from the owner | NEW
+### G132 | Clips for the café | from the owner | WORKING
+First six clips on stand-ins. [Timing and events](Art/Animations/cafe/clips.csv) and [three views per frame](Art/Animations/cafe/review). See C202 for checks and outstanding work.
 Needs: G131's host on the skeleton, and G95. "Rules for every clip in G48 and G49" count here. Look at every frame.
 **Café people**, `Art/Animations/cafe/cafe_<clip>.fbx` with its own clips.csv. The first part made on `cafe_host`, the second on `cafe_chef`, both checked on both. Blocks in Blender: worktop 0.90 m high, its edge 0.25 m in front of the origin. Table 0.75 m high.
 | Clip, host | Length | Loop | What |
@@ -1513,6 +1560,7 @@ Needs: G130 merged, G62 merged and exported. Read `Docs/cafe.md` first, all of i
 Done when: tests 1 to 3 are all PASS, and a 60 second video, half from a table and half in the kitchen, looks like a busy café. Watch it without sound: can you say at each moment what each person is doing? If not, go on.
 
 ### G134 | Sheru orders, and she runs | from the owner | NEW
+Seated menu art and interactive preview are in [Art/UI/cafe/selection](Art/UI/cafe/selection). [Screens and controls](Docs/Art/cafe_life/selection/README.md). The owner wants all ten choices visibly numbered 1 through 10. Keep the seat and order integration in G134.
 Needs: G133, and G96 and G98 merged.
 1. He sits down with E. The receptionist runs to him, asks what he needs, the player picks from 10 things, she runs to the kitchen, shouts, the chef cooks, she runs back with a plate or tray of the right size. It stands on his table **at most 30 seconds after ORDER**. Every step with its times is in "Sheru's order" in Docs/cafe.md.
 2. `CafeMenu.cs`: the big menu. Paint it first with your image tool, three different ideas, take the best, then build it. Save the ideas in `Docs/Art/cafe_life/menu/`.
@@ -1524,7 +1572,8 @@ Done when: tests 4 to 7 are all PASS, and a video of the whole visit at a booth,
 Needs: G131 to G134 and G136. All stand-ins out. Run all tests on Low, Medium and High. Then play 15 minutes: order ten times on ten seats, walk away in the middle, open the phone, stand in the way, bring the bodyguards if G100 is in, hit the receptionist, drive a bike to the door, come at night and in rain. Write down everything that looked wrong or took too long, and repair it. Give triangles, draw calls, memory and time.
 Done when: every line of the list in Docs/cafe.md is true, one video of a full visit is in `Docs/Art/cafe_life/`, and C205 is filled in.
 
-### G136 | Cutscene: ten news vans | from the owner | NEW
+### G136 | Cutscene: ten news vans | from the owner | WORKING
+[Eight Tripo rigs and motion checks](Docs/Art/cafe_news/README.md). Fourteen press clips and six pieces of field equipment are ready for review. Shot assembly and game tests remain.
 Needs: G134. Do it before G135. The owner, 2026-12-24: 10 vans "really cool fastly drifts and come", 3 people in each, one of them with a camera, "crowded", "like in movies", they set up, Sheru goes outside, they praise the 1 crore tip and ask questions, and he is nonchalant and has aura. "I need the cutscene need to be very good." The whole scene with every shot is in **Docs/cafe_news.md**. Read it first.
 1. **Draw it first:** a storyboard with one picture for each shot in `Docs/Art/cafe_news/board/`, painted over real pictures of the café and the road from the game. Change what does not work there, before you build.
 2. **Models:** `news_van` (6,000 / 1,500 / 300 triangles, own design, dish on the roof, sliding door as its own object, `NEWS` and a sign that you invent, never a real station; dye picture for five colours), `news_reporter` (hornbill woman, 35, blazer, 1.68 m), `news_camera` (buffalo calf man, 30, headphones, vest, 1.80 m), `news_sound` (heron man, 40, long and thin, cap, 1.85 m), each 7,000 / 2,500 / 500 and with a head that can talk and a dye picture, so 30 people do not look like three, and camera, tripod, microphone, sound pole, lamp on a stand, cable roll (one set, at most 400 each).

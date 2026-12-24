@@ -1,0 +1,15 @@
+clip,rig,last_frame,seconds,loop,events,max_foot_drift_mm
+reporter_ask,news_reporter,90,3.0,yes,offer 25 | return 61,0.00049
+reporter_ask_tigress,news_tigress,90,3.0,yes,offer 25 | return 61,0.0013
+reporter_ask_bear,news_bear,90,3.0,yes,offer 25 | return 61,0.00048
+reporter_ask_jackal,news_jackal,90,3.0,yes,offer 25 | return 61,0.00179
+reporter_wow,news_reporter,45,1.5,no,surprise 10,0.00049
+reporter_wow_tigress,news_tigress,45,1.5,no,surprise 10,0.00075
+reporter_wow_bear,news_bear,45,1.5,no,surprise 10,0.00041
+reporter_wow_jackal,news_jackal,45,1.5,no,surprise 10,0.00073
+reporter_hair,news_reporter,36,1.2,no,sweep 15,0.00046
+reporter_hair_tigress,news_tigress,36,1.2,no,sweep 15,0.00091
+reporter_hair_bear,news_bear,36,1.2,no,sweep 15,0.00045
+reporter_hair_jackal,news_jackal,36,1.2,no,sweep 15,0.00097
+camera_film,news_camera,96,3.2,yes,pan 10 | settle 75,0.00041
+camera_film_leopard,news_leopard,96,3.2,yes,pan 10 | settle 75,0.00068

@@ -1,0 +1,90 @@
+@font-face{font-family:Coast;src:url(../../../../Game/Assets/UI/Fonts/BarlowCondensed-SemiBold.ttf)}
+@font-face{font-family:Rupee;src:url(../../../../Game/Assets/UI/Fonts/AnekTelugu-SemiBold.ttf);unicode-range:U+20B9}
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#ffcf58;--ice:#5cf3db;--ink:#160f25;--ivory:#fff1cf;--coral:#ff647a}
+body{margin:0;background:#160d21;color:var(--ivory);font-family:Rupee,Coast,"Arial Narrow",sans-serif;overflow:hidden;user-select:none;touch-action:manipulation}
+button{font:inherit;color:inherit;border:none;background:none;cursor:pointer;padding:0}
+button:focus-visible{outline:2px solid var(--ice);outline-offset:3px}
+button:disabled{cursor:default}
+main{width:100vw;height:100dvh;position:relative;isolation:isolate;overflow:hidden;background:#190c23}
+main:before,main:after{content:'';position:absolute;inset:0;z-index:-2}
+main:before{background:url(sunset.webp) left top/cover no-repeat;transform-origin:16% 32%;animation:glide .4s ease-out both}
+main:after{background:linear-gradient(0deg,#0e0a1b 0%,#180e22f7 14%,#25112a00 50%),linear-gradient(90deg,transparent 25%,#220e2582 48%,#140c21ab),radial-gradient(ellipse at 0 0,#0006,transparent 26%);z-index:-1}
+@keyframes glide{from{transform:scale(1.03)}to{transform:scale(1)}}
+header{display:flex;align-items:center;gap:.5vw;position:absolute;top:2.3%;left:2.5%;font-size:3.3vh;letter-spacing:.03em;text-transform:uppercase;font-style:italic;filter:drop-shadow(0 2px 4px #301024)}
+header svg{height:3.5vh;fill:var(--gold)}
+
+main:after{background:linear-gradient(90deg,transparent 25%,#1a0a2040 38%,#100e20c9 65%,#100c1aee),linear-gradient(0deg,#130a1de8,transparent 33%)}
+#stage{position:absolute;left:32%;width:29%;top:14%;height:62%;text-align:center;display:flex;align-items:center;flex-direction:column}
+#glow{position:absolute;inset:4% -20% 0;background:radial-gradient(ellipse,#ffab5799,#ff653223 48%,transparent 70%);z-index:-1}
+.kicker{color:var(--gold);text-transform:uppercase;letter-spacing:.14em;font-size:2.3vh;text-shadow:0 .1em .3em #26071d}
+h1{font-size:9vh;line-height:1.03;letter-spacing:-.015em;font-weight:normal;white-space:nowrap;margin:1vh 0;transform:scaleX(var(--fit,1)) skew(-7deg);color:#fff7e4;text-shadow:0 .04em #d74556,0 .08em .1em #271127;text-transform:uppercase;-webkit-text-stroke:.018em}
+.art{display:block;aspect-ratio:1;background:no-repeat;background-size:300% 200%;background-position:var(--u) var(--v);pointer-events:none}
+#hero{width:min(92%,42vh);filter:drop-shadow(0 1.6vh 1.6vh #130c1c88)}
+#hero.tall{width:min(80%,37vh)}
+#detail{font-size:2.4vh;max-width:90%;text-shadow:0 2px 4px #190714;text-wrap:balance}
+#price,.card .art,#board,#empty{display:none}
+#row{position:absolute;right:3.5%;top:12%;width:32%;height:64%;display:grid;grid-template-columns:1fr;grid-template-rows:repeat(10,minmax(0,1fr))}
+.slot{min-height:0;animation:arrive .2s both;animation-delay:calc(var(--i)*.025s)}
+@keyframes arrive{from{transform:translateX(5%);opacity:0}}
+.card{display:flex;align-items:center;position:relative;width:100%;height:100%;color:#fffaf0;line-height:1.1;font-size:3.6vh;text-shadow:0 2px 3px #0b0616;transition:transform .12s}
+.card b{font-weight:normal;color:#ffd36c;width:15%;text-align:left;font-size:.85em}
+.card span:before{content:'[ ';color:#ffd694}
+.card span:after{content:' ]';color:#ffd694}
+.card em{margin-left:auto;font-style:normal;color:var(--gold);font-size:.82em;margin-right:4%}
+.card i{display:none}
+.card[aria-pressed=true] i{position:absolute;left:12%;top:43%;display:block;background:var(--ice);font-size:0;width:.85vh;height:.85vh;transform:rotate(45deg)}
+.card[aria-pressed=true] span{color:var(--ice)}
+.card.active,.card:hover{transform:translateX(-.85vw);background:linear-gradient(90deg,#c0464855,transparent);box-shadow:inset .25vh 0 var(--gold)}
+.card.active b,.card:hover b{padding-left:1.1vh}
+.card.active:before{content:'';position:absolute;left:-4%;border:.82vh solid transparent;border-left:1.2vh solid var(--gold)}
+#ticket{position:absolute;right:3.5%;top:0;width:32%;height:100%;pointer-events:none}
+#ticket button{pointer-events:auto}
+.line{display:flex;align-items:center;justify-content:space-between}
+#ticket .line:first-child{height:11%;border-bottom:1px solid #ffdfa74d}
+h2{font-size:3.2vh;font-weight:normal;letter-spacing:.06em;color:var(--gold)}
+#count{font-size:2.5vh}
+#tray{position:fixed;bottom:5%;left:3%;width:52vw;display:flex;gap:.3vw;align-items:center}
+#tray .piece{width:9.6%;filter:drop-shadow(0 .25vh .5vh #160d1e)}
+.total{position:absolute;top:77%;width:100%;height:8%;border-top:1px solid #ffdfa74d;font-size:2.8vh}
+#sum{font-size:3.7vh;color:var(--gold);padding-right:4%}
+#order,#leave,#open{position:absolute;bottom:6%;height:7%;font-size:3.25vh}
+#order,#open{color:#241021;background:var(--gold);transform:skew(-6deg);width:56%;left:0}
+#order:disabled{color:#9e94a6;background:#46364b}
+#order:enabled:hover,#open:hover{background:var(--ice)}
+#leave{width:40%;right:0}
+#leave:hover{color:var(--gold)}
+footer{position:absolute;bottom:1.6%;left:3%;font-size:1.9vh;display:flex;gap:1.5vw}
+footer span:first-child{color:var(--ice)}
+kbd{font:inherit;color:#ffce74;margin-right:.3em}
+#exit{position:absolute;inset:0 0 0 45%;display:flex;justify-content:center;align-items:center}
+#exit strong{font-size:6vh;font-weight:normal}
+#open{bottom:30%;left:25%;width:50%}
+[hidden]{display:none!important}
+@media(max-width:900px),(max-aspect-ratio:1.6){
+ #row,#ticket{width:37%;right:2%}
+ .card{font-size:min(4.1vh,3.6vw)}
+ #stage{left:29%;width:28%;top:22%}
+ #detail{font-size:2.9vh}
+ .kicker{font-size:2.9vh}
+ #count,footer{font-size:2.4vh}
+ footer span:first-child{display:none}
+ #order,#leave{font-size:3.7vh;height:8%}
+}
+@media(max-aspect-ratio:1/1){
+ main:before{background-size:auto 50%}
+ main:after{background:linear-gradient(0deg,#130c1f 48%,transparent 78%)}
+ #stage{top:4%;left:55%;width:42%;height:33%}
+ #hero,#hero.tall{width:min(22vh,41vw)}
+ #row,#ticket{left:6%;width:88%}
+ #ticket{top:34%;height:65%}
+ #row{top:42%;height:41%}
+ .card{font-size:min(3vh,5.6vw)}
+ .kicker{font-size:3.5vw}
+ h1{font-size:10vw}
+ #detail,footer,#tray{display:none}
+ #ticket .total{top:77%}
+ #order,#leave{bottom:3%;height:10%}
+ header{font-size:4vw}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}main:before{animation:none}}

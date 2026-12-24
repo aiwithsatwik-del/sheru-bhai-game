@@ -1,0 +1,51 @@
+{
+  "units": "metres",
+  "forward": "-Y",
+  "triangles": {
+    "0": {
+      "Coachwork": 3476,
+      "SlidingDoor": 104,
+      "Wheel_Front_L": 328,
+      "Wheel_Rear_L": 328,
+      "Wheel_Front_R": 328,
+      "Wheel_Rear_R": 328,
+      "Dish": 284
+    },
+    "1": {
+      "Coachwork": 606,
+      "SlidingDoor": 40,
+      "Wheel_Front_L": 44,
+      "Wheel_Rear_L": 44,
+      "Wheel_Front_R": 44,
+      "Wheel_Rear_R": 44,
+      "Dish": 172
+    },
+    "2": {
+      "Coachwork": 62,
+      "SlidingDoor": 6,
+      "Wheel_Front_L": 28,
+      "Wheel_Rear_L": 28,
+      "Wheel_Front_R": 28,
+      "Wheel_Rear_R": 28,
+      "Dish": 36
+    }
+  },
+  "wheelRadius": 0.38,
+  "slideLocal": [
+    0.168,
+    1.585,
+    0
+  ],
+  "dishPivot": [
+    0,
+    -0.19,
+    2.416
+  ],
+  "dyeSwatches": [
+    "#ee581d",
+    "#147ca6",
+    "#ba254c",
+    "#159178",
+    "#edaa21"
+  ]
+}
