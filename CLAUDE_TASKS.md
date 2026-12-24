@@ -4,6 +4,12 @@ Status: NEW, WORKING, CHECK, FIX, DONE or BLOCKED. Claude does rigging, the UV g
 
 ## Do these next
 
+### C70 to C77 | Check each step of the city | from the owner | BLOCKED
+Needs: G70 to G77. Plan, map and limits: `Docs/city/README.md`. ChatGPT builds the city, code included, on branches `chatgpt/city-...`. Claude's thread "Build the city and roads" compiles, reads and merges each step, compares the numbers with the limits, looks at the ten pictures and then says that it can go into a build.
+Ready for it: `World.Sight` (how far one sees) moves the fog and the camera's far end. Compiles, not yet seen in Unity.
+### C73a | Lit windows in the city | from Claude | BLOCKED
+Needs: G73. Add the `glow` picture of `city_facade` to Finish.shader (the free blue channel of the mask, used by the building version), switched on by the time of day in World.cs, and let mesh colours tint city buildings. Tools/to_unity.py must bring in `Art/Kits/city_*` and `Art/Textures/city`.
+
 ### C42 | Doors opened and closed by hand | from the owner | WORKING
 Written, compiles, not yet seen in Unity. House doors: the door button (F) near a handle opens or closes them, both hands on a double door, and his hand lies on a door he walks against. Car doors: he walks round to the driver's door on the right, opens it, slides in and pulls it shut, and the way back (Player.Board, Player.CarDoor, Car.MoveDoor). Needs a part named door_right in the car, with its origin on the hinge. Until then he hops in as before.
 Look at: hands on the handles from both sides, the way round the car, a car parked against a wall, and that nothing gets stuck when the stick is moved.

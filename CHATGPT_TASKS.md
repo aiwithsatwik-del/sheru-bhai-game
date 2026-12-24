@@ -12,10 +12,10 @@ New triangle limits, 2026-12-23: the owner raised the whole view to 600,000 tria
 The owner, 2026-12-24, wants you to build the new features yourself, game code included. Claude writes the tasks, checks your work and makes the builds. This list replaces every older order. A step whose task is not written yet, or is BLOCKED, is skipped until it is there.
 0. **G47** voices. In front of everything as soon as there are files in Incoming/Voices.
 1. The swim clip you are working on now, then **G52**: wider legs in Sheru's walk and run, nothing overlapping.
-2. **G70 to G79** the city: very good roads with many routes first, then the skyscrapers.
+2. **G70, G71, G72, G73** the city: roads with many routes, then a thousand simple buildings, very good road surfaces, skyscrapers.
 3. **G60**, then **G61, G62, G63**: the garage, the cafe and the neighbour's house, really good.
 4. **G90 to G94** the villa, richer inside.
-5. People beside the road, and police stars when Sheru hits one, in this order: **G80, G81, G83, G82, G84**, then the models and clips **G85, G86, G87**, then **G88**.
+5. People beside the road, and police stars when Sheru hits one, in this order: **G80, G81, G83, G82, G84**, then the models and clips **G85, G86, G87**, then **G88**. Between their steps, take turns with **G74, G75, G76** (bazaar, homes, harbour, village, trees), and then **G77** (last polish).
 6. **G100 to G104** two bodyguards who follow Sheru. Their car uses the same driving code as the police cars, so this comes after the police.
 7. **G95 to G99** sitting and sleeping.
 8. **G53** more fighting styles.
@@ -27,7 +27,7 @@ Push each finished part separately, so it reaches the next game build. Before ea
 ### Rules for game code | from Claude | READ FIRST
 You may write C# now. Several people work in the game at once, so this keeps anyone from overwriting the others.
 1. **New features live in new files, in your own folders:**
-   - City: `Game/Assets/Scripts/City/`, `Game/Assets/Editor/City/`, `Game/Assets/Resources/City/`, `Tools/city/` and `Art/Kits/city_*`.
+   - City: `Game/Assets/Scripts/City/`, `Game/Assets/Editor/City/`, `Game/Assets/Resources/City/`, `Tools/city/`, `Docs/city/` and `Art/Kits/city_*`.
    - People and police: `Game/Assets/Scripts/Street/`, `Game/Assets/Editor/Street/` and `Tools/street/`.
    - Bodyguards: `Game/Assets/Scripts/Guards/` and `Game/Assets/Editor/Guards/`.
    - Fighting styles, sitting and sleeping, the villa: the files that their tasks name. Buildings: the files that G60 to G63 name.
@@ -43,6 +43,94 @@ You may write C# now. Several people work in the game at once, so this keeps any
 7. **Whole view:** at most 600,000 triangles on High and 300,000 on Low. The estate already takes most of that near the villa. So far things need light versions, many equal things share one mesh and one material, and nothing far away may run code every frame. Give each task's numbers in your checking task.
 8. The game is for ages 13 and up. A person who is hit jumps aside or tumbles in a funny way, gets up and complains. Nobody dies or bleeds. Police have no guns: they chase, whistle and stop Sheru, and he pays a fine or gets away. Never real police names or badges.
 9. What people say is Telugu. Menus and signs of the game are English. No real brands on buildings.
+
+### G70 | The city: roads and land you can drive | from the owner | NEW
+The owner, 2026-12-24: "add skyscrapers ... so many buildings and make the road very good, and like so many different routes". You build all of it, models and code. Read `Docs/city/README.md` first: it has the map, all measurements, the districts, the limits and how it stays fast. The road plan is ready in `Game/Assets/Resources/City/city.json` (185 pieces, 30 km). "Rules for game code" above count for every step from G70 to G77.
+
+This step: the whole road network, solid and smooth, with the materials the game has now (`Mat("road")`, `"paving"`, `"paint"`, `"grass"`, `"sand"`). No buildings yet.
+1. **`Scripts/City/CityMap.cs`**: the only reader of city.json, also used by the people and police (G80 to G88). `CityMap.Now` loads it once. Other tasks rely on exactly these:
+   - `float Length(int road)`
+   - `Vector3 Lane(int road, bool forward, int lane, float along, out Vector3 way)`: middle of a lane, on the left side for that direction, forward is from a to b. Lane 0 is the outer one. `along` is always measured in the direction of driving. The table "Lane middles" in the plan has the distances.
+   - `bool Nearest(Vector3 at, out int road, out float along, out bool leftSide)`: `along` from a, leftSide seen from a to b. It must tell the flyover from the street below by height.
+   - `List<int> Exits(int junction)` and `List<int> Route(int fromJunction, int toJunction)`: shortest driving time, junction ids, empty if there is none.
+   - `float WalkLength(int walk)` and `Vector3 Walk(int walk, float along, out Vector3 way)`: on the pavement, y is the real floor, so 0.15 above the road. Loops go round.
+   - The lists junctions, roads, walks, crossings, blocks, stations and places are readable too.
+   No memory is allocated in any of them except Exits and Route. Nearest uses a grid and does not look at all roads.
+2. **`Editor/City/CityPart.cs`**: a class from `MapPart` with `Joined => false` and `World => new Rect(-960, -1210, 1920, 1660)`. It builds everything below in cells of 100 m. A mesh that belongs to a cell is saved with SceneBuilder.Save.
+3. **Roads.** Every junction is one clean surface with round kerb corners (radius 6 m, lanes 3 m, highway links 14 m), and no road mesh lies inside another one. No gaps, no flicker, no step a wheel can feel. Where the Coast Highway becomes the Ring Road at (-180, 80) and (180, 80), it narrows from 19 to 12 m over 40 m. Curves lean at most 3 degrees on the highway and the hill road. Lion Circle at (0, -500) is a real roundabout: island 18 m radius, 11 m of road around it.
+4. **Kerbs and pavements** 0.15 m high, with a sloped kerb face 0.12 m wide, so that bikes and cars roll over it. The kerb goes down to 0.02 m at every crossing and driveway. Also along both sides of the present Ring Road: there it stays low in front of the gate (x -9 to 9), the garage (x 87 to 114), the café (x -133 to -108) and the neighbour's house (z -31 to -9). The present Ring Road surface stays, so build only its pavements, and its junctions with the new roads on top of it.
+5. **Markings** as thin meshes 0.02 m above the road: white dashes between lanes (3 m, gap 6 m), solid edge lines, yellow line in the middle of two-way streets, zebra crossings at `crossings`, stop lines, turn arrows on avenues.
+6. **Bridges.** Flyover and Lighthouse Bridge with a deck 0.9 m thick, railings 1.1 m, and pillars every 32 m. A flyover pillar never stands on a road, a pavement or a crossing. Railings are solid for vehicles. Under the Lighthouse Bridge a ship can pass.
+7. **Land.** Everything between the roads and up to the edge of the world. Blocks are flat, at 0.10 m. The old grass reaches x -268 to 268 and z -208 to 92 at -0.06, so stay above it there. Temple Hill rises to meet its road: the road never floats and is never buried, with slopes of at most 40 degrees beside it. Outside the Coast Highway: 60 m of land, then hills up to 45 m that hide the edge of the world. On the sea side: beach, and sea bed under the bridge down to -7.5 m. The old beach, sea bed and sea end at x -380 and 380 and at x -700 and 700, so go on from there with the same height (`SceneBuilder.Height`) and the same materials.
+8. **`Scripts/City/CityStream.cs`**: shows and hides the cells as the plan says, and sets `World.Sight` (450 m times this number) from the graphics level: 2.9, 2.0 and 1.45.
+
+Test and report, all of it in your checking task C70:
+- `python Tools/city/plan_city.py` prints PASS and changes no file.
+- A small test, `Scripts/City/CityTest.cs`, that starts with `-citytest FOLDER`: a car follows Lane over **every** road in both directions at the road's speed (put it on the lane and cast rays down, no real driving needed). It writes to `city_test.csv` every hole, every step over 3 cm that is not a kerb, every slope over 10 percent and every place where a box as big as a car touches something. The list must be empty.
+- Then really drive bike and car over five routes from the plan, and off the road and back over kerbs.
+- Walk from the gate to Lion Circle. Nothing to get stuck on.
+- Ten pictures at 1600 x 720 in `Art/City/review`, with triangles and draw calls for each: plaza, gate, Palace Avenue, Lion Circle, under the flyover, on it, bazaar lane, top of Temple Hill, Lighthouse Bridge, and the whole city from 400 m above. Compare with the limits.
+- The old quests still work: ring road race, beach race, Golden delivery.
+Branch `chatgpt/city-roads`. Push as soon as CityMap compiles, because the people and police need it, and again when the roads are done.
+
+### G71 | The city: a thousand simple buildings | from the owner | NEW
+Needs: G70 on its branch. Do not wait for the check.
+Now the city gets its real shape, with plain stand-ins, so that the owner can drive through a skyline early.
+1. **`Editor/City/Plots.cs`** cuts every block into plots along its roads. Fixed random number, the same result each time. Plot fronts: towers 28 to 45 m, offices 35 to 60, bazaar 7 to 12, beach 30 to 50, harbour 30 to 60, homes 16 to 26, village 18 to 35 with gaps. Depth at most half of the block. Corners get their own corner plot. Keep the plots in `places` free, 25 m around each police station for the station itself, and 12 m under and beside the flyover for parking and food stalls.
+2. Count and height as in the table "Districts" of the plan. In Lion Heights the height grows towards Lion Circle: 25 to 50 m at the edge, 90 to 180 m around the circle. Neighbours differ by at least 3 m, and the skyline from Sheru's balcony has two or three clear peaks and is not a flat wall.
+3. Every plot asks for a building by district, size and corner or not, from a list `Art/City/buildings.json` (name, district, width, depth, height, corner, weight). Until the real ones exist, a stand-in is made in code: base, middle and set-back top, roof edge, window rows from one simple picture, 8 calm colours for each district. No plain boxes. Same building never within 80 m of itself, unless turned or in another colour.
+4. Near group, far mesh, colliders and shadows as in the plan. The far mesh of one building has 12 to 60 triangles and the same colours as the near one, so nobody sees the change.
+Test: pictures and numbers from the same ten places and from the villa's balcony. No building on a road, a pavement or in another building: the test checks all boxes against all roads. Loading takes at most 6 seconds longer than before on the PC. Write the size of the scene file and of the build.
+Branch `chatgpt/city-buildings`, checking task C71.
+
+### G72 | The city: roads that look very good | from the owner | NEW
+Needs: G70. The owner wants the road "very good", and the road fills half the screen, so this comes before the skyscrapers. First one picture of each road kind as the goal, in `Art/Concepts/city`.
+1. Surfaces, 1024, five files each, following G50 (they must pass `Tools/check_surface.py`): `tex_asphalt` (8 m: dark, fine stones, soft wheel tracks, a few repaired patches, hair cracks), `tex_concrete` (6 m, for the highway and decks), `tex_lane_paving` (3 m, worn stone for the bazaar lanes), `tex_kerb` (4 m, yellow and black painted kerb with chips and dirt), `tex_red_earth` (4 m, roadside and village). The pavement uses tex_paving.
+2. One picture `city_street`, 2048, with normal and orm, for all road things: markings with worn paint, arrows, zebra, manhole covers, drains, oil spots, skid marks, repair patches, road signs, name signs. Markings use it with cut-out edges.
+3. Road furniture in one kit, `Art/Kits/city_street`, close / medium / far: lamp post for the highway with two arms and for the street with one (350 / 90 / 12), traffic light on a mast and on a post (400 / 100 / 12), crash rail 4 m (60 / 20), green direction sign over the road (500 / 80), signs (60 / 12), bollard, manhole, concrete divider with plants 4 m (250 / 60), bus stop (900 / 200 / 30), police barrier, bench, bin, electric pole with cables (300 / 60 / 10), advertising board (300 / 60 / 12).
+4. Place them along the roads from code, with their right distance: lamps every 32 m on both sides of highways and avenues and every 28 m on one side of streets. Posts stand 0.35 m behind the kerb, and the middle of the pavement stays free with 0.5 m on each side, because people walk there. Every road gets its name on a sign at its junctions, and the big signs show the right districts.
+5. Traffic lights change by themselves, all arms of a junction in turn, with one script for the whole city: `CityLights.Green(int junction, int road)`. The police and traffic tasks use it.
+6. At night: lamp heads glow and a soft light circle lies on the road. No real lights except the nearest four.
+7. Wet roads in rain work already through Surfaces.cs. Check that the puddles look right on the new asphalt.
+Branch `chatgpt/city-street`, art to main, checking task C72.
+
+### G73 | The city: skyscrapers | from the owner | NEW
+Needs: G71. First two pictures as the goal: Lion Heights from the ground at Lion Circle, and the skyline behind the villa at sunset. Original designs, no copy of a real tower.
+1. One facade picture for the whole city, `Art/Textures/city/city_facade`, 4096 x 4096, basecolor, normal, orm, and `glow` for windows at night. It is cut into rows that repeat from left to right without a seam: 8 kinds of window rows for towers, 4 for offices, 6 for flats and hotels, 4 for the bazaar, 2 for warehouses, 4 shop fronts, roof edges, stone, plaster, metal strips, gold strip, glass, roof tiles, sheet metal. Every row is 3.5 m high (shops 4.5 m), with 16 pixels free above and below. Write the rows into `Docs/city/facade.md` with their place in the picture. All city buildings use only this picture and one material.
+2. Twelve towers and four office blocks in `Art/Kits/city_towers`, as `.glb` with `_LOD0`, `_LOD1`, `_LOD2`:
+| | Close | Medium | Far |
+|---|---|---|---|
+| Tower, 90 to 180 m | 5,000 | 1,200 | 60 |
+| Tower, 25 to 90 m | 3,000 | 800 | 40 |
+| Office | 2,500 | 700 | 40 |
+   They need different outlines: twisted, stepped, round, with a hole, twin towers with a sky bridge, a crown-shaped top on the tallest (180 m, the landmark at Lion Circle, with a gold lion head in relief like the villa's). Balconies, fins and columns are real shapes on the lowest 15 m and come from the normal map above that. Every tower has a base with an entrance, glass doors, canopy and shops, so that it looks good from two metres away. Roofs have machines, a tank, a helipad or a garden, because one sees them from the flyover and Temple Hill.
+3. The wall colour comes from mesh colours (white means the picture as it is), so each building can have 4 colours. One vertex colour set, two UV sets: UVMap for the rows, UV_bake is not needed.
+4. Glass mirrors the sky. At night 30 to 40 percent of the windows are lit, in warm and cool light, not in a regular pattern. Claude adds the light of `glow` to the shader (C73a).
+Test: the ten pictures again by day, at sunset and at night, and the numbers. Branch `chatgpt/city-towers`, art to main, checking task C73.
+
+### G74 | The city: bazaar and homes | from the owner | NEW
+Needs: G73, because it uses the same facade picture.
+`Art/Kits/city_bazaar`: 10 shop houses of 2 to 4 floors that stand wall to wall (1,800 / 450 / 24), 3 corner houses, a covered market, a clock tower (3,000 / 700 / 60), the bazaar gate over the road, a small cinema, a tea stall, fruit, flower and bangle stalls (500 / 120 / 12), awnings, cables with bulbs, painted shop boards. `Art/Kits/city_homes`: 6 blocks of flats (2,200 / 550 / 32), 6 family houses with compound wall and gate (2,000 / 500 / 28), a school, the stadium (6,000 / 1,500 / 150), a water tower, the police station (3,500 / 800 / 50), a petrol station, a small hospital.
+Signs are in English with invented, funny names, such as "Double Dosa", "Raja Hair Palace" and "No Tension Tyres". Write them as pictures on one sheet of 48 signs. Life is in small things: washing on lines, plants on balconies, tanks and dishes on roofs, stairs outside, old and new paint.
+Branch `chatgpt/city-bazaar`, art to main, checking task C74.
+
+### G75 | The city: beach, harbour, village and temple hill | from the owner | NEW
+Needs: G74.
+`Art/Kits/city_coast`: 5 beach hotels and 4 villas (2,500 / 600 / 32), warehouse in 3 sizes (1,200 / 300 / 20), container in 4 colours and stacks (60 / 12), harbour crane (3,000 / 700 / 80), ferry, 3 fishing boats, pier, lighthouse on its island at (480, 400) (2,500 / 600 / 50), stunt ground at (480, -50) with 6 ramps, one very big jump and containers to ride over. `Art/Kits/city_land`: 5 village houses with tiled roofs (1,500 / 400 / 24), well, windmill, haystack, paddy field in squares with thin water, bullock cart, fence, rocks in 4 shapes, the gate tower on Temple Hill as a grand coloured gopuram with patterns, lions, elephants and flowers and no gods (6,000 / 1,500 / 150), viewpoint with railing and telescope.
+Branch `chatgpt/city-coast`, art to main, checking task C75.
+
+### G76 | The city: trees, parked cars and small life | from the owner | NEW
+Needs: G74.
+Trees with cut-out leaves: neem, rain tree, mango, coconut palm (use your palm), banana, bougainvillea, hedge (close 1,500, medium 350, far 8 as two crossed cards). Lake with lotus, park at Lion Circle with a lion statue and fountain, food carts, scooters and cars at the roadside, using cars that are in the game already (far version only, solid). Birds that fly up in front of a car, kites over Mango Colony, flags with a gold crown along Palace Avenue, sea birds at the harbour. One script moves all of them, and only near ones.
+Branch `chatgpt/city-life`, art to main, checking task C76.
+
+### G77 | The city: last polish | from the owner | NEW
+Needs: G70 to G76 merged.
+1. The map in the phone and the small map: a clean drawn picture made from city.json, 4096, in the colours of the GUI, with names of districts and the big roads. A gold mark set on the phone map shows a **route along the roads**, using CityMap.Route.
+2. When Sheru enters a district or a big road, its name appears for three seconds at the bottom left, small and calm.
+3. Six races, one each on Coast Highway, flyover, bazaar, harbour, Temple Hill and Lighthouse Bridge, as data in `Resources/City/races.json`. Claude connects them to the quests. Thirty gold crowns hidden in the city, on roofs one can reach, under bridges and on Temple Hill.
+4. Drive all 30 km once by day and once at night. List and repair everything ugly: repeats, floating things, seams, buildings that look the same side by side, places where the triangle or draw limit is passed.
+Branch `chatgpt/city-polish`, checking task C77.
 
 ### G52 | Walk, run and sprint: wider legs, nothing overlapping, natural from behind | from the owner | NEW
 The owner played the game on 2026-12-24: make his legs a little wider when he walks and runs, fix every overlap, and it must look natural from behind, because the player sees him from there all the time. Its place in the order is in G36: right after the swim clip you are on now.
