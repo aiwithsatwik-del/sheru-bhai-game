@@ -62,3 +62,4 @@ swim_up,21,0.7,no,0,splash 12,lowest toe bone: 0.035 m at frame 19 (standing is 
 swim_splash_in,21,0.7,no,0,splash 5,lowest toe bone: -0.231 m at frame 12 (standing is about 0.030 m) | bake error 0.00 mm
 swim_relax,120,4.0,yes,0,,loop gap 0.00 mm at UpperChest | lowest toe bone: 1.499 m at frame 46 (standing is about 0.030 m) | bake error 0.00 mm
 shake_dry,48,1.6,no,0,,lowest toe bone: 0.030 m at frame 41 (standing is about 0.030 m) | bake error 0.00 mm
+swim_climb_out,45,1.5,no,0,hands 8 up 36,lowest toe bone: 0.042 m at frame 0 (standing is about 0.030 m) | bake error 0.00 mm
