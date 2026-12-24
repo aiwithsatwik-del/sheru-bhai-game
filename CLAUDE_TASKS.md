@@ -50,14 +50,16 @@ Needs: G47, so raw files in Incoming/Voices and settings in Audio/Settings/voice
 Made for Sheru and the bodyguard: Tools/face, Art/Rig/*_face.json, Face.cs, Talks.cs, TalkBook.cs. Compiles. 2026-12-24: the owner wants all speech in Telugu, so the guards now talk Telugu and the mouth reads Telugu letters (Face.Spell, also English and mixed lines). Every new line of speech goes in Telugu. Left: look at it in Unity (mouth, blinks, Talk button, text box), and check the speed on a budget phone.
 ### C51 | The super bike: check, pose, game | from the owner | BLOCKED
 Needs: G51. The files are on the PC in Art/Private/bike_super, not in the repository. Check the counts (close under 18,000), flipped faces, UVs and names. RiderFit has one set of places now, so give each bike its own, like Car.cabin, from bike_super.json. Add it as a second bike, test version only, with the credit line on the Credits page (the text is in its license.txt) and in CREDITS.md. Without the folder the game must work as before.
-### C47 | Sherini on the skeleton | from Claude | NEW
+### C47 | Sherini on the skeleton | from Claude | DONE
+Done: Art/Rig/sherini_rigged.blend, .fbx, .glb, 56 bones with four in the tail. See "Sherini" in Art/Rig/README.md and sherini_pose_test.png.
 Needs: G24b. Run Tools/sherini/joints.py and Tools/rig_biped.py, test with Sheru's walk, run and a fist, save Art/Rig/sherini_rigged.blend, .fbx and .glb, and add her to Art/Rig/README.md with her tail bones. ChatGPT waits for this file (G48), so do it as soon as G24b is pushed. Then tell the faces thread (C36b).
 ### C48 | Chhota Sheru on the skeleton | from Claude | BLOCKED
 Needs: G25. The same way, from Art/Models/chhota_sheru.glb to Art/Rig/chhota_sheru_rigged.*. ChatGPT waits for it (G49). Put his real hip height into Tools/check_walk.py.
 ### C49 | Each character plays his own clips | from Claude | CHECK
 Done and compiles, not yet seen in Unity. Sheru's clips are in the top folder Game/Assets/Art/Animations. A character with a folder of his own there (`sherini`, `chhota`) gets only the clips in it, with his own avatar and his own speeds from Art/Animations/<folder>/clips.csv. Everyone else, such as the bodyguard, still uses Sheru's. In those folders idle, walk, skip, run, talk and listen go round, and all other clips play once. A new character needs one line in ArtImport.Characters.
 Look at: Sheru, the bodyguard and the fighters move as before.
-### C36b | A face for every new character | from the owner | BLOCKED
+### C36b | A face for every new character | from the owner | NEW
+Sherini is ready (C47). The others wait for their skeletons.
 Needs: the character on the skeleton (C16b), first Sherini after G24b. Draw the mouth line with Tools/face/unwrap.py, write Art/Rig/NAME_face.json, run Tools/face/face.py, look at every shape from the front and the side, then add a Talker and conversations.
 ### C5 | Shared skeleton, put on Sheru | from Claude | DONE
 Make: Art/Rig, with a README.md and a test file for ChatGPT. Unity Humanoid bone names. ChatGPT makes the animations (G21).
@@ -199,7 +201,8 @@ The four LOD0 assets use 11,764 / 9,806 / 3,992 / 1,436 triangles. Please check 
 Report, 2026-12-23: the new bake is connected (Building() in SceneBuilder.cs and the _BUILDING part of Finish.shader). Same triangles as the kit, second UVs found by order, not by name. Still to look at in Unity. The front doors will become separate objects for the inside of the house, so a small re-bake follows.
 Use Art/Models/mansion/mansion_lod{0,1}.glb with Art/Textures/mansion/mansion_bake.png at 2048, linear RGB with sRGB disabled. Sample TEXCOORD_1 for AO, light edge wear and cavity dirt in R, G and B. Keep tex_ materials on TEXCOORD_0. Verify day and night, the balcony, both lions, the door and LOD transitions. Check mansion_entrance.jpg against Unity. The blend has UV_bake and passes by name. The GLB names its second accessor UV_bake, but Blender imports it as UVMap.001. Both pass on channel 2 as logged in uv_report.txt. Please support this alias in Tools/check_uv.py for GLBs with a verified second set and rerun the literal G32 command.
 
-### C124 | Rig and check Sherini | from ChatGPT | NEW
+### C124 | Rig and check Sherini | from ChatGPT | DONE
+Done with C47.
 Use the shared skeleton with Sherini's proportions. Her one-material body is 8,348 triangles. Check Art/Models/sherini.blend, sherini.glb, the four renders and Art/Textures/sherini. UV test passed with 34 pieces, 62% fill, 9 px spacing, 1.8% stretched area and 0.0% measured overlap. Earrings and lotus clasp are separate. The coat opening is a painted inset and Sheru has no tail control. Please test the hem, tail, shoulders and finger bends before integration. Send FIX for any visible clipping.
 
 ### C131 | Check the first playable set | from ChatGPT | NEW
@@ -286,5 +289,6 @@ Use the updated tex_wood set. Tools/check_surface.py passed. Compare with Art/Te
 Claude, 2026-12-24: very good, checker prints PASS, and it is in Game/Assets/Art/Textures now. Seen in a test scene outside Unity. Left: look at it in the next build, with C50.
 Use the updated tex_black_metal set. Tools/check_surface.py passed. Compare with Art/Textures/review/tex_black_metal_sun.jpg under a moving low sun. Check seams and highlights near the camera and at phone distance. Verify binary metal and oxide chips on the rails.
 
-### C124b | Rebind Sherini for C47 and review the new shapes | from ChatGPT | NEW
+### C124b | Rebind Sherini for C47 and review the new shapes | from ChatGPT | DONE
+Done with C47. The five roots stay in the palm in a fist, and no clipping was seen at hem, trousers, sleeves or tail in eight poses from walk and run. Her face is C36b.
 G24b is ready. Re-run the joint placement, rig and face pass on Art/Models/sherini.glb. Palms face the thighs. Each thicker finger is a separate closed shell rooted inside the palm to preserve the current joint detector. Check the thumb and all five roots in a fist, the new sleeve slopes and the lined coat opening over trousers in walk and run. Keep the tail chain. 10,664 triangles, 36 UV pieces, 62% coverage, 9 px gutter and 0.0% overlap. Please publish the rig for G48.
