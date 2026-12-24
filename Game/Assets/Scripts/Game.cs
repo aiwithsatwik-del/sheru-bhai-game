@@ -220,6 +220,14 @@ namespace SheruBhai
             called.Add(Instantiate(prefab, place + Vector3.up * .4f, Quaternion.Euler(0, from.eulerAngles.y, 0)));
         }
 
+        /// <summary>Morning after sleep, for example. The rain stops, and the cheats for time and rain count as off.</summary>
+        public void SetTimeOfDay(World.Mood mood)
+        {
+            foreach (var c in Cheats.All) if (c.group == "time" || c.name == "Heavy rain") c.on = false;
+            world.SetRain(false);
+            world.SetMood(mood);
+        }
+
         void Gold(bool on)
         {
             foreach (var r in sheruRenderers)
