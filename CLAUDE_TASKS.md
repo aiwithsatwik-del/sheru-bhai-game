@@ -90,6 +90,8 @@ Done and compiles, not yet seen in Unity. Sheru's clips are in the top folder Ga
 Look at: Sheru, the bodyguard and the fighters move as before.
 ### C210 | Check Sheru's closed mouth | from the owner | NEW
 Needs: G140 pushed. For sheru, gorilla_bodyguard and sherini: every DeformPercent in the FBX is 0, Face.Awake writes 0 to all shapes, triangles, bones and UVs are unchanged (part 1). Then look at every shape from both sides with faces that point away coloured, as in Docs/Art/G140/fault.jpg (part 2), and at Sheru at rest, talking and roaring in the next build. Part 1 goes into the next build without waiting for part 2.
+### C212 | Check Sherini at the door and the hand on the car door | from Claude | NEW
+Needs: the two small faults in G123, branch `chatgpt/small-faults`. Compile, read, merge. In the next build: Sherini stands on the floor from the first second, guards as before, and the right wrist is within 12 cm of the handle while the door starts to open, on all three cars.
 ### C36b | A face for every new character | from the owner | WORKING
 Sherini is done: Art/Rig/sherini_face.json, five Telugu conversations, and SceneBuilder.Sherini puts her beside the front door as soon as her own clips (G48) are in Game/Assets/Art/Animations/sherini. Left: look at her in Unity. Next is Chhota Sheru after C48. The others wait for their skeletons.
 Needs: the character on the skeleton (C16b), first Sherini after G24b. Draw the mouth line with Tools/face/unwrap.py, write Art/Rig/NAME_face.json, run Tools/face/face.py, look at every shape from the front and the side, then add a Talker and conversations.
