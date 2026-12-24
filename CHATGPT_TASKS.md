@@ -8,6 +8,38 @@ New triangle limits, 2026-12-23: the owner raised the whole view to 600,000 tria
 
 ## Do these next
 
+### G46 | Swimming, a full set | from the owner | NEW
+The owner, 2026-12-24: add swimming, "it need to be very good", and you make the animations, not Claude. Do this next, before the rest of the order in G36. Claude builds the swimming in the game now. It switches itself on when `swim_idle` and `swim` are there, so push those two first and the others after them.
+
+Who swims: a big, heavy lion boss, 2 m tall, in a suit. Strong and calm, wide shoulders, long strokes, a bit proud. Not a thin athlete, not a cartoon, and no swinging hips. The camera is behind and a little above him, so shoulders, back, arms and kicking feet must read from there.
+
+Fixed for every swim clip, because the game relies on it:
+- **The water surface is at height 1.50 m** above the origin, in every frame. Put a see-through blue plane there while you work. When he treads water his shoulders are just under it and his whole head is dry. When he swims, the Hips rise to about 1.35 to 1.42 m and his body lies flat, with the back of the jacket at the surface.
+- Same rig, 30 fps, on the spot, facing the same way as in walk. The game moves and turns him. Keys on Hips location are fine. In loops the hips stay over the origin, with at most 4 cm of surge.
+- Spread the look ahead over UpperChest, Neck and Head, because Head alone may only tilt 20 degrees.
+- Bend the elbows and knees the natural way (see Art/Rig/README.md). The leg constraints for planted feet stay off.
+
+| Clip | Length | Loop | Speed | What he does |
+|---|---|---|---|---|
+| `swim_idle` | 2.4 s | yes | 0 | Treads water. The body leans 10 degrees forward, the legs circle against each other, the hands draw slow flat eights in front of the chest just under the surface. He bobs 3 cm. |
+| `swim_slow` | 1.8 s | yes | 1.0 | Breaststroke with the head up and dry: pull, breathe, frog kick, long glide. The boss does not get his sunglasses wet. |
+| `swim` | 1.4 s | yes | 1.8 | Front crawl. Frame 0: right hand enters the water. Halfway: left hand enters. High elbow over the water, hand reaches far forward, pulls under the body and leaves at the thigh. Shoulders roll about 35 degrees to each side, hips about 20, a little later. Six small kicks for each loop from the hip, with soft knees and pointed feet. He breathes to the right once, while the right arm is coming forward, and otherwise looks down and ahead. |
+| `swim_fast` | 0.9 s | yes | 3.0 | The same crawl with power: the same hand on frame 0, faster arms, harder kick, chest higher, head up. |
+| `swim_dive` | 0.8 s | no | 0 | From swim_idle: he bends at the waist, the head goes down first, the legs follow up and in. The last frame matches frame 0 of swim_under. |
+| `swim_under` | 1.6 s | yes | 2.0 | Under water: wide pull with both arms down to the thighs, glide, then a wave kick through chest, hips and feet. Made level. The game tilts him up and down. |
+| `swim_up` | 0.7 s | no | 0 | From swim_under to swim_idle. The head comes up first, and he throws the water out of his mane. |
+| `swim_splash_in` | 0.7 s | no | 0 | He has just fallen in feet first: arms float up, knees bend, he sinks and then rises to frame 0 of swim_idle. The body goes at most 0.6 m below its swim_idle height. |
+| `swim_climb_out` | 1.5 s | no | 0 | See below. |
+| `swim_relax` | 4.0 s | yes | 0 | He floats on his back like on a sofa, hands behind the head, one leg over the other, toes out of the water, slow breathing. This is his "dance" button in the water. |
+| `shake_dry` | 1.6 s | no | 0 | On land, both feet planted, height 0 as in idle: he shakes like a wet lion, first the head and mane, then the shoulders, then the hands. From idle to idle. |
+
+`swim_climb_out`: the edge of the pool is a wall 0.45 m in front of the origin, and its top is at 1.75 m. Frame 0 is frame 0 of swim_idle. Both hands go flat onto the edge, shoulder wide, and stay planted. He pushes up, one knee on the edge, stands up and settles like a boss. In this clip the Hips really travel: at the end he stands in frame 0 of idle, moved 1.00 m forward and 1.75 m up. The game moves him there on the last frame. Show the work: he is heavy and his suit is full of water.
+
+In clips.csv: put the speed in speed_mps, and in events the frames `right_in 0 left_in 21` for the crawl clips, `pull 5 kick 20` for swim_slow and swim_under, `splash N` where the most water flies in swim_dive, swim_up and swim_splash_in, `hands N up N` for swim_climb_out.
+
+Look at every single frame before you push, from behind, from the side and from the front, with the blue plane at 1.50 m. The first walk passed all numbers and the owner still disliked it. Check that: no hand, elbow or knee jumps between two frames, hands never go through the head, mane or legs, the arm coming forward really leaves the water, no part of the leg jumps out of the water in the crawl except the heels, and the loop does not stop for a moment at its start. Compare with film of real swimmers if you can see any.
+Done when: all loops close to 0 mm, the listed first and last frames match, a review video or frame sheet from three sides is in Art/Animations/review for each clip, and a checking task for Claude is in CLAUDE_TASKS.md.
+
 ### G34c | Walk, run and sprint: a heavy male lion, not a catwalk | from Claude | DONE
 The owner watched your first new set (G34) in the game: "looks like ladies moon walk". Claude then looked at every frame of your newest set (G34b). The knees are clean now and planted feet slide less than 1 cm, so keep the legs, the knee curves, the timing and the speeds 1.5, 4.9 and 7.5 m/s. What makes it look like a lady on a catwalk is Claude's fault: G34 asked for too much hip movement and for feet too close together. These numbers replace the old ones:
 | | now (walk / run / sprint) | make |
@@ -71,7 +103,7 @@ Feet stay planted unless he steps. Write the frame where each hand touches in th
 Done when: no jump from or to idle, no hand passes through the door, and it reads well from behind. Add a checking task for Claude.
 
 ### G36 | The order now | from Claude | NEW
-The owner's order on 2026-12-23: walk and run first (G34c), then the G38 floor, then G42 fighting, then G45 (doors), then G43 (bike engine), then G40 (rooms inside), then the rest of G35, then G23 (fountain, palm), G33, G24b and G25. Push each finished part separately, so it reaches the next game build.
+The owner's order on 2026-12-23: walk and run first (G34c, done), then G46 swimming (new on 2026-12-24), then the G38 floor, then G42 fighting, then G45 (doors), then G43 (bike engine), then G40 (rooms inside), then the rest of G35, then G23 (fountain, palm), G33, G24b and G25. Push each finished part separately, so it reaches the next game build.
 
 ### G42 | Real fighting moves | from the owner | CHECK
 The owner wants fights like real human fighting, and interactive. The game already has the fight system and waits for these clips. It uses these exact names. Missing ones fall back to punch_1.
