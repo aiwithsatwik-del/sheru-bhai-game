@@ -39,6 +39,25 @@ def skin_of(p, cell):
     return points * cell + low, t[:, ::-1]
 
 
+def without_folds(soup, near=.008, eye=(0, .1, .85)):
+    """Where the front and the back of a thin wall swapped places, the back would cover the front. This drops the
+    back, which is the one that looks away from the people in the car."""
+    p, n, m, c = soup.all()
+    face = np.cross(p[:, 1] - p[:, 0], p[:, 2] - p[:, 0])
+    face /= np.maximum(np.linalg.norm(face, axis=1, keepdims=True), 1e-12)
+    tree = tree_of(p)
+    covers = np.zeros(len(p), int)
+    for share in ((1, 1, 1), (4, 1, 1), (1, 4, 1), (1, 1, 4)):
+        at = np.einsum("ijk,j->ik", p, np.array(share) / sum(share))
+        for i, (a, f) in enumerate(zip(at, face)):
+            hit = tree.ray_cast(Vector(a + f * 1e-4), Vector(f), near)
+            covers[i] += hit[0] is not None and np.dot(face[hit[2]], f) < -.3
+    stays = (covers < 2) | (np.einsum("ij,ij->i", face, np.array(eye) - p.mean(1)) > 0)
+    s = Soup()
+    s.p, s.n, s.m, s.c = [p[stays]], [n[stays]], [m[stays]], [c[stays]]
+    return s
+
+
 def simple(parts, target, shell, look, cell=.006, crumb=.05, angle=45):
     """`parts` is a list of (points, normals). Pieces smaller than `crumb` only stay in the pictures."""
     import fast_simplification
@@ -56,7 +75,7 @@ def simple(parts, target, shell, look, cell=.006, crumb=.05, angle=45):
     n = np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0])
     n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12)
     q, n = seen(q, np.repeat(n[:, None], 3, 1), shell or tree_of(q), look, (1,))
-    soup = simplify(smooth(Soup().add(q, n, RUBBER, DARK), 180), target, .01, .0005)
+    soup = without_folds(simplify(smooth(Soup().add(q, n, RUBBER, DARK), 180), target, .01, .0005))
     print("inside part: source", len(kept), "skin", count, "seen", len(q), "simple", soup.count(), "of", target, flush=True)
     return smooth(soup, angle)
 
@@ -470,6 +489,11 @@ def attach(path, low, steering_at):
     for o in new:
         for s in o.material_slots:
             s.material = next(m for m in bpy.data.materials if m.name.split(".")[0] == s.material.name.split(".")[0] and m.get("own"))
+    for m in [m for m in bpy.data.materials if not m.get("own") and m.name.split(".")[0] in MATERIALS]:
+        bpy.data.materials.remove(m)
+    for m in bpy.data.materials:                        # clean names again, the game looks for them
+        if m.get("own"):
+            m.name = m.name.split(".")[0]
     shader(bpy.data.materials[INSIDE]).inputs["Base Color"].default_value = (1, 1, 1, 1)
     for o in low.values():
         c = o.data.color_attributes.new("Color", "FLOAT_COLOR", "CORNER")

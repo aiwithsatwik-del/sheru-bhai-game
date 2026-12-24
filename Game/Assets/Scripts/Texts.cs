@@ -59,6 +59,7 @@ namespace SheruBhai
             ["fast"] = "Fast",
             ["bike"] = "Sports bike",
             ["whitecar"] = "Vajra",
+            ["bluecar"] = "Neelam",
             ["bring"] = "Bring it",
             ["go"] = "Show the way",
             ["clear"] = "Clear",

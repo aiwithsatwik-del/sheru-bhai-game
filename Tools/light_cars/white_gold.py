@@ -112,10 +112,11 @@ def outside():
             shown = seen(*rest, everything, look)
             if len(shown[0]):
                 body.add(*shown, *want)
-            if want[0] != GLASS:                       # the inner side of doors, pillars and roof
-                near = (hp[..., 2].max(1) > .75) & (hp[..., 1].mean(1) > -1.2) & (hp[..., 1].mean(1) < .7)
+            if want[0] != GLASS:                       # the inner side of pillars and roof
+                q, k = rest
+                near = (q[..., 2].max(1) > .75) & (q[..., 1].mean(1) > -1.2) & (q[..., 1].mean(1) < .7) if len(q) else np.zeros(0, bool)
                 if near.any():
-                    lining.add(*seen(hp[near], hn[near], lid, look, (-1,)), RUBBER, (.035, .034, .036))
+                    lining.add(*seen(q[near], k[near], lid, look, (-1,)), RUBBER, (.035, .034, .036))
             if len(shown[0]) and not name.startswith(FAR_SKIPS):
                 far.add(*shown, *want)
         elif g:

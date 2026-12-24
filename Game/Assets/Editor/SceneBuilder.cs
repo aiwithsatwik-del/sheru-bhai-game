@@ -45,10 +45,11 @@ namespace SheruBhai.EditorTools
             var whiteCar = CarPrefab("car_white_gold");
             bool special = Load(MainCar) != null;
             var car = special ? CarPrefab(MainCar) : whiteCar;
+            var blueCar = Load("car_black_blue") != null ? CarPrefab("car_black_blue") : null;
             Place(bike, new Vector3(9, .02f, 22), 0);
             Place(car, new Vector3(13, .02f, 16.5f), 60);       // the two car places in mansion.json
             Place(special ? whiteCar : car, new Vector3(-13, .02f, 16.5f), -60);
-            if (special) Place(car, new Vector3(21, .02f, 21), 60);
+            if (blueCar != null || special) Place(blueCar != null ? blueCar : car, new Vector3(21, .02f, 21), 60);
 
             var player = Sheru(new Vector3(0, .1f, 26));
             var camera = CameraRig();
@@ -64,6 +65,7 @@ namespace SheruBhai.EditorTools
             game.carName = special ? MainCarName : "Vajra";
             game.carPicture = special ? MainCar : "car_white_gold";
             game.whiteCarPrefab = whiteCar;
+            game.blueCarPrefab = blueCar;
             game.fighterPrefab = FighterPrefab();
             game.goldMaterial = Mat("gold");
             game.sheruRenderers = player.GetComponentsInChildren<Renderer>(true);
@@ -672,6 +674,7 @@ namespace SheruBhai.EditorTools
         static Material Building(string model, string name)
         {
             if (name == "water") return Mat("pool");                    // "water" is the sea
+            if (name == "car inside") return CarInside(model);
             var bake = AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Art/{model}/{model}_bake.png");
             Texture2D Get(string kind) => AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Art/Textures/tex_{(name == "black" ? "black_metal" : name)}_{kind}.png");
             if (bake == null || name == "glass" || name == "light" || name == "leaf" || Get("basecolor") == null || Get("normal") == null || Get("mask") == null) return Mat(name, model);
@@ -680,6 +683,26 @@ namespace SheruBhai.EditorTools
             var m = Tiled(own, name, $"Assets/Art/Textures/tex_{(name == "black" ? "black_metal" : name)}_");
             m.SetTexture("_BaseMap", bake);
             m.SetFloat("_Baked", 1);
+            return materials[own] = m;
+        }
+
+        /// <summary>Seats, dashboard and door panels of one car: one set of pictures, and the screens and light strips glow.</summary>
+        static Material CarInside(string model)
+        {
+            string own = model + " inside", start = $"Assets/Art/{model}/{model}_inside_";
+            if (materials.TryGetValue(own, out var found)) return found;
+            var m = New(own, "Universal Render Pipeline/Lit");
+            m.SetColor("_BaseColor", Color.white);
+            m.SetFloat("_Smoothness", .4f);
+            Pictures(m, start);
+            var glow = AssetDatabase.LoadAssetAtPath<Texture2D>(start + "emission.png");
+            if (glow != null)
+            {
+                m.EnableKeyword("_EMISSION");
+                m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+                m.SetTexture("_EmissionMap", glow);
+                m.SetColor("_EmissionColor", Color.white * 1.6f);
+            }
             return materials[own] = m;
         }
 
@@ -1219,8 +1242,24 @@ namespace SheruBhai.EditorTools
                 car.cabin.wheelAxis = new Vector3(0, .265f, -.964f);
                 car.cabin.wheelRadius = .16f;
                 car.cabin.recline = 14;
+                CarDoor(car, new Vector3(1, -.12f, 0), new Vector3(.002f, 0, -1.065f));
                 Bumper(o, new Vector3(0, .55f, .1f), new Vector3(1.98f, .46f, 4.6f));        // body
                 Bumper(o, new Vector3(0, .94f, -.2f), new Vector3(1.3f, .32f, 1.7f));        // roof
+            }
+            else if (name == "car_black_blue")
+            {
+                // The lowest roof and the highest floor of the three
+                car.hidesDriver = false;
+                car.seat.localPosition = new Vector3(.345f, .04f, .07f);
+                car.seat.localScale = Vector3.one * .74f;
+                car.cabin.hips = new Vector3(.345f, .37f, .17f);
+                car.cabin.ankle = new Vector3(.12f, .33f, .64f);
+                car.cabin.wheelAxis = new Vector3(0, .246f, -.969f);
+                car.cabin.wheelRadius = .15f;
+                car.cabin.recline = 12;
+                CarDoor(car, new Vector3(.9f, -.4f, 0), new Vector3(-.11f, .02f, -1.048f));
+                Bumper(o, new Vector3(0, .57f, .13f), new Vector3(1.9f, .46f, 4.6f));        // body
+                Bumper(o, new Vector3(0, .97f, -.12f), new Vector3(1.3f, .34f, 1.7f));       // roof
             }
             else if (name == "car_white_gold")
             {
@@ -1228,11 +1267,21 @@ namespace SheruBhai.EditorTools
                 car.hidesDriver = false;
                 car.seat.localPosition = new Vector3(.36f, -.08f, .17f);
                 car.seat.localScale = Vector3.one * .85f;
+                CarDoor(car, new Vector3(.83f, -.55f, 0), new Vector3(-.006f, -.027f, -.975f));
                 Bumper(o, new Vector3(0, .57f, .14f), new Vector3(1.84f, .44f, 4.4f));       // body
                 Bumper(o, new Vector3(0, .95f, -.12f), new Vector3(1.3f, .36f, 1.7f));       // roof
             }
             else Bumper(o, new Vector3(0, .72f, 0), new Vector3(1.8f, .74f, 4.2f));
             return Prefab(o);
+        }
+
+        /// <summary>The driver's door swings up and outwards around its front end. The handle is counted from the hinge.</summary>
+        static void CarDoor(Car car, Vector3 axis, Vector3 handle)
+        {
+            if (car.door == null) return;
+            car.doorAxis = axis.normalized;
+            car.doorAngle = 58;
+            car.doorHandle = handle;
         }
 
         static void Bumper(GameObject o, Vector3 centre, Vector3 size)
@@ -1614,7 +1663,15 @@ namespace SheruBhai.EditorTools
                 case "car gloss": m = Finish(name, 0, .8f); break;
                 case "car gold": m = Finish(name, 1, .68f); break;
                 case "car rubber": m = Finish(name, 0, .3f); break;
-                case "car glass": m = SeeThrough(name, new Color(.03f, .035f, .042f, .45f), .95f); break;
+                case "car glass": m = SeeThrough(name, new Color(.30f, .40f, .46f, .16f), .95f); break;     // clear, a little blue-grey: the inside must be easy to see
+                case "car glow":            // light strips
+                    m = New(name, "Universal Render Pipeline/Lit");
+                    m.SetColor("_BaseColor", new Color(.02f, .12f, .6f));
+                    m.SetFloat("_Smoothness", .6f);
+                    m.EnableKeyword("_EMISSION");
+                    m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+                    m.SetColor("_EmissionColor", new Color(.01f, .16f, 1) * 2.2f);
+                    break;
                 case "cream limestone": m = Finish(name, .02f, .49f, "fountain/lotus_inlay"); break;
                 case "gilt bronze": m = Finish(name, .86f, .77f); break;
                 case "ringed bark": m = Finish(name, 0, .2f, "palm/bark_rings"); break;

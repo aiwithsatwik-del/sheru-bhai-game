@@ -195,6 +195,26 @@ COLOURS = {  # part: colour, metal, roughness. The rest keeps its own dark pictu
 SCRIPT = {"61_160": ((.25, -2, 0), (2, 2, 2)), "217_": ((.23, -.73, .63), (.40, -.68, .68))}
 
 
+# In the leather below it the name is pressed in, so that piece is made flat again
+PRESSED, PRESSED_LOW, PRESSED_HIGH = "54.002", (.225, -.76, .632), (.40, -.66, .678)
+
+
+def flatten(p, n):
+    """Moves the corners in that box onto the smooth surface around them."""
+    q, m = p.reshape(-1, 3).copy(), n.reshape(-1, 3).copy()
+    low, high = np.array(PRESSED_LOW), np.array(PRESSED_HIGH)
+    box = ((q > low) & (q < high)).all(1)
+    around = ((q > low - (.03, 0, .012)) & (q < high + (.03, 0, .012))).all(1) & ~box & (m[:, 1] > .3)
+    terms = lambda x, z: np.stack([np.ones_like(x), x, z, x * x, x * z, z * z], -1)
+    k = np.linalg.lstsq(terms(q[around, 0], q[around, 2]), q[around, 1], rcond=None)[0]
+    y = terms(q[:, 0], q[:, 2]) @ k
+    box &= np.abs(q[:, 1] - y) < .02
+    x, z = q[box, 0], q[box, 2]
+    flat_ = np.stack([-(k[1] + 2 * k[3] * x + k[4] * z), np.ones_like(x), -(k[2] + k[4] * x + 2 * k[5] * z)], -1)
+    q[box, 1], m[box] = y[box], flat_ / np.linalg.norm(flat_, axis=1, keepdims=True)
+    return q.reshape(p.shape), m.reshape(n.shape)
+
+
 def cut(o, low, high):
     b = bmesh.new()
     b.from_mesh(o.data)
@@ -216,6 +236,8 @@ def inside(size=2048, quick=False):
             low, high = SCRIPT[match(name, SCRIPT)]
             stays = ~((p.mean(1) > low) & (p.mean(1) < high)).all(1)
             p, n = p[stays], n[stays]
+        if name.startswith(PRESSED):
+            p, n = flatten(p, n)
         if name.startswith(STEERING):
             groups["Steering_wheel"].append((p, n))
         elif name.startswith(SCREENS):
@@ -259,6 +281,14 @@ def inside(size=2048, quick=False):
             o.data.materials[0] = flat(name, *COLOURS[look], like=o.data.materials[0])
         if name.startswith(SCREENS):
             screen(o, dials if name.startswith(SCREENS[0]) else road)
+        if name.startswith(PRESSED):
+            me = o.data
+            corner = np.array([l.vertex_index for l in me.loops])
+            at = np.array([v.co[:] for v in me.vertices])
+            flat_at, turned = flatten(at[corner], np.array([l.vector[:] for l in me.corner_normals]))
+            at[corner] = flat_at
+            me.vertices.foreach_set("co", at.astype(np.float32).reshape(-1))
+            me.normals_split_custom_set(turned.tolist())
         if match(name, SCRIPT):
             cut(o, *SCRIPT[match(name, SCRIPT)])
         high.append(o)

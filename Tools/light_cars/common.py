@@ -21,7 +21,7 @@ call = meshoptimizer.simplifier.lib.meshopt_simplifyWithAttributes
 call.argtypes = [P, P, SIZE, P, SIZE, SIZE, P, SIZE, P, SIZE, P, SIZE, ctypes.c_float, ctypes.c_uint, P]
 call.restype = SIZE
 
-PAINT, METAL, RUBBER, GLASS = MATERIALS = ["Car gloss", "Car gold", "Car rubber", "Car glass"]
+PAINT, METAL, RUBBER, GLASS, GLOW = MATERIALS = ["Car gloss", "Car gold", "Car rubber", "Car glass", "Car glow"]
 DARK, NIGHT = (.02, .02, .022), (.008, .008, .009)
 
 
@@ -309,7 +309,8 @@ def build(name, soup, shift, scale, origin=(0, 0, 0)):
     me = bpy.data.meshes.new(name)
     me.from_pydata(p.reshape(-1, 3)[first].tolist(), [], t.tolist())
     for x in MATERIALS:
-        me.materials.append(bpy.data.materials[x])
+        if x != GLOW or MATERIALS.index(GLOW) in m:
+            me.materials.append(bpy.data.materials[x])
     me.polygons.foreach_set("material_index", m)
     me.polygons.foreach_set("use_smooth", np.ones(len(m), bool))
     colours = me.color_attributes.new("Color", "FLOAT_COLOR", "CORNER")
@@ -324,7 +325,7 @@ def build(name, soup, shift, scale, origin=(0, 0, 0)):
 
 
 def finishes():
-    for name, metal, rough in ((PAINT, 0, .1), (METAL, 1, .24), (RUBBER, 0, .7), (GLASS, 0, .05)):
+    for name, metal, rough in ((PAINT, 0, .1), (METAL, 1, .24), (RUBBER, 0, .7), (GLASS, 0, .05), (GLOW, 0, .4)):
         m = bpy.data.materials.new(name)
         m["own"] = True
         m.use_nodes = True
@@ -333,6 +334,9 @@ def finishes():
         a = m.node_tree.nodes.new("ShaderNodeVertexColor")
         a.layer_name = "Color"
         m.node_tree.links.new(a.outputs["Color"], b.inputs["Base Color"])
+        if name == GLOW:                                # light strips
+            b.inputs["Emission Color"].default_value = (.004, .09, .95, 1)
+            b.inputs["Emission Strength"].default_value = 1
         if name == GLASS:
             b.inputs["Alpha"].default_value = .4
             m.surface_render_method = "BLENDED"
@@ -429,8 +433,14 @@ def edging(skin, deep, grow=1., outward=True):
         f /= np.linalg.norm(f)
         if (np.dot(f, ((a + b) / 2 - centre) * [0, 1, 1]) > 0) != outward:
             a, b, c, d, f = b, a, d, c, -f
+        if not outward and f[2] < -.6:                  # nothing above the opening, only the window is there
+            continue
         q += [(a, b, c), (a, c, d)]
         n += [np.tile(f, (3, 1))] * 2
+    q, n = np.array(q), np.array(n)
+    if not outward:                                     # not around small holes, such as the one for the handle
+        stays = np.concatenate([g for g, lo, hi in pieces(q) if np.linalg.norm(hi[1:] - lo[1:]) > .3])
+        q, n = q[stays], n[stays]
     return Soup().add(q, n, RUBBER, DARK)
 
 
