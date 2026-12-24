@@ -8,7 +8,7 @@ Film comedy, 13+. A person who is hit flies in a funny arc, sits down dizzy with
 
 - Only grown-ups walk on the street. No children and no animals on all fours anywhere in this system.
 - Everything people say is Telugu, from `Dialogue/Telugu/street_lines.csv`. Signs and labels are English.
-- Hitting people never gives coins, points or quest progress.
+- Hitting people never gives money, points or quest progress.
 
 ## Files
 
@@ -145,7 +145,7 @@ Sheru runs 4.9 m/s, so at first he can outrun an officer.
 - In a vehicle: it is slower than 1.5 m/s for 2.5 seconds with an officer or police car within 6 m.
 - A ring around the stars fills up while this happens and runs back when he gets loose. He can always still break free before it is full.
 - Then: controls off, the officer puts a hand on his shoulder and says a line, the screen goes dark for 0.4 s, and Sheru stands at the nearest entry of `stations` in city.json, on the real floor (the file has the road height, and the pavement is 0.15 m higher). Without one he stands outside his gate at (0, 0, 74). His vehicle stands beside him. Health is full, stars are gone.
-- The fine is 50 coins for each star, but never more than a quarter of his coins. The words on the screen: "Caught! Fine: 100 coins".
+- The fine is ₹50 lakh for each star (`Game.Pay`, G130), but never more than a quarter of his money. The words on the screen, with `Money.Short`: "Caught! Fine: ₹1 crore".
 - If a quest is on, he keeps the quest and stays where he is. Only the stars go, and the fine is paid.
 - No waiting time, no lost vehicle, no lost progress.
 

@@ -56,7 +56,7 @@ The owner's plain style (G35): dark see-through box (`Skin.Panel`), white words,
 - **Hint box:** top 190, centred, at most 760 wide, 36 px words, an icon at the left if there is one. Hidden while a banner, the phone, the big map, a conversation or photo mode is on.
 - **Ring:** white, 6 px, around the button that is meant (`worldBound`), growing from 100% to 125% and fading, once a second. It never takes a touch.
 - **SKIP:** a small box at the right edge, right 40, top 186, 150 x 64. Only during the beginning.
-- **Mission card:** centred at the bottom, 34 from the edge, at most 640 wide: quest name in gold, the first goal, the coins, and two buttons, "Start" and "Later", at least 90 high.
+- **Mission card:** centred at the bottom, 34 from the edge, at most 640 wide: quest name in gold, the first goal, the reward with `Money.Short` (G130), and two buttons, "Start" and "Later", at least 90 high.
 - Everything has to be readable at 640 x 360, on 20:9, and must not lie on the map, the quest line, the stars or another button.
 
 ## The way
@@ -72,7 +72,7 @@ The owner's plain style (G35): dark see-through box (`Skin.Panel`), white words,
 
 ## Test
 
-`GuideTest` works like MotionTest.cs: it plays by itself, writes report.txt with PASS or FAIL for each line, and saves pictures. It keeps the player's PlayerPrefs (quests, coins, guide) and puts them back at the end, also when a test fails, because the owner plays on the same computer.
+`GuideTest` works like MotionTest.cs: it plays by itself, writes report.txt with PASS or FAIL for each line, and saves pictures. It keeps the player's PlayerPrefs (quests, money, bank, guide) and puts them back at the end, also when a test fails, because the owner plays on the same computer.
 
 1. Every quest in QuestBook: the right person has the "!", the conversation runs to its end, Start starts it, Later does not, walking away does nothing.
 2. The whole beginning, played by the test with real input values, on phone texts and on PC texts: it ends within 3 minutes, and SKIP works at every step and leaves nothing behind (camera, buttons, ring, box).
