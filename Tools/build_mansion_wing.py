@@ -246,7 +246,7 @@ for x, y in ((-8.9, 30.6), (-8.9, 33.6)):                  # heavy bags
     drum(r, front(x, y), 0, 0, G + .8, .19, 1.15, "cloth", LEATHER, 16)
     turned(r, front(x, y), [(.19, 1.95), (.02, 2.1)], "black", 0, 0, G)
     block(place(x, y, G), -.2, -.2, .7, .2, .2, 2.)
-    spot("punch_bag", "stand", x + .75, y, G, -90)
+    spot(f"punch_bag_{int(y > 32)}", "stand", x + .75, y, G, -90)
 for i, t in enumerate((RED, YELLOW, NAVY)):                # exercise balls and mats
     turned(r, front(-.9, 34.9 - .75 * i), [(.3 * math.sin(k * math.pi / 8), .3 - .3 * math.cos(k * math.pi / 8)) for k in range(9)], "paint", 0, 0, G, 14, t)
 r.slats(west, .4, 4.4, G + .115, C1 - .26)

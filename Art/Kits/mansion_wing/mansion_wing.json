@@ -3030,7 +3030,7 @@
    "yaw": 270
   },
   {
-   "name": "punch_bag",
+   "name": "punch_bag_0",
    "kind": "stand",
    "at": [
     8.15,
@@ -3040,7 +3040,7 @@
    "yaw": 90
   },
   {
-   "name": "punch_bag",
+   "name": "punch_bag_1",
    "kind": "stand",
    "at": [
     8.15,
