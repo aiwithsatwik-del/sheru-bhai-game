@@ -12,7 +12,8 @@ namespace SheruBhai.EditorTools
         /// <summary>Models on the shared skeleton, and the folder in Animations for the clips only they use.</summary>
         static readonly string[,] Characters =
         {
-            { "sheru", "" }, { "gorilla_bodyguard", "gorilla" }, { "sherini", "sherini" }, { "chhota_sheru", "chhota" }
+            { "sheru", "" }, { "gorilla_bodyguard", "gorilla" }, { "sherini", "sherini" }, { "chhota_sheru", "chhota" },
+            { "cafe_host", "cafe" }, { "cafe_chef", "chef" }, { "town_uncle", "people" }, { "town_girl", "town_girl" }
         };
 
         public static string ClipsOf(string character)
