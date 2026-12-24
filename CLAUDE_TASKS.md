@@ -384,3 +384,9 @@ Woven upholstery and cushion fabric, 0.5 m repeat, roughness 0.60 to 0.84. Check
 
 ### C62print | Check the cafe prints | from ChatGPT | NEW
 Use the 2048 town_pictures sheet and pixel rectangles for G62. Compare menu prices with build_cafe.py. The lettering moves from extruded geometry to printed signs. The remaining town pictures and decal sheet come separately.
+
+### C62chairs | Check Coast Cafe furniture | from ChatGPT | NEW
+Branch chatgpt/coast-cafe at f0b0689. Review that commit for step 2. Tools/build_cafe.py, Tools/town_finish.py and Tools/look_town.py only. Pull town_pictures from main (304693b), register it for the build and check dusk lights, menu UVs and seating in Unity. Walk check passes. 47,265 tea room, 14,586 kitchen, 37,704 / 7,798 / 1,474 exterior, plus 550 for doors and shade. All 42 prior places preserved, three new. The eight veranda seats have 0.82 m or more to table edge. Full-frame counts need a build. Steps 3 and 4 follow on the branch. Please check each stage before the final bake and export.
+
+### C62gardenart | Check the Coast Cafe sheets | from ChatGPT | NEW
+Check town_pictures on the mural and border, town_decals alpha at the yard and under the windows and the UV rectangles in both JSON files. The mats and labels use existing UV0. Added surfaces only, no Unity scripts in this step.

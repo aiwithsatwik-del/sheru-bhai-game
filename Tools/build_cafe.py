@@ -480,7 +480,7 @@ for level in (0, 1, 2):
                             flat(p, f, [(a + .04, -.052, z), (b - .04, -.052, z), (b - .04, -.075, z + .1), (a + .04, -.075, z + .1)], "paint", (.02, .26, .27))
                 box(p, f, c - q - .1, -.3, lo - .32, c + q + .1, -.06, lo - .1, "paint", CORAL, soft, "k")
                 for i in range(3 if level == 0 else 1):
-                    bush(p, c - .5 + .5 * i, -.18, lo - .12, .5 if level == 0 else .9, 60 + i)
+                    furnish.spray(p, f, c - .5 + .5 * i if level==0 else c,-.18,lo-.12,.76 if not level else 1.2,60+i,8)
             else:                                          # fanlight over the door
                 n = 10
                 arc = [(c - q * math.cos(math.pi * i / n), sp + q * math.sin(math.pi * i / n)) for i in range(n + 1)]
@@ -490,14 +490,14 @@ for level in (0, 1, 2):
                     a = math.pi * i / 6
                     bar(p, front(0, .1), [(c - .25 * math.cos(a), 0, sp + .25 * math.sin(a)), (c - q * math.cos(a), 0, sp + q * math.sin(a))], .014, "paint", TEAL, 4)
     for q_, u0, u1 in ((left(-W), -D, 0), (right(W), 0, D), (back(D), -W, W)):
-        flat(p, q_, [(u0, 0, 0), (u1, 0, 0), (u1, 0, T), (u0, 0, T)], "plaster", WALL)
-        box(p, q_, u0, -.05, 0, u1, 0, 1., "stone", WHITE, soft, "kb")
-        if level < 2:
-            for k in range(3):                             # blind arches so the sides are not empty
-                c = u0 + (u1 - u0) * (k + .5) / 3
-                arch_frame(p, q_, c, .75, 1.2, 2.5, .14, .05, "paint", IVORY, 0, 10, True)
-                pts = [(c - .75, 1.2), (c + .75, 1.2), *[(c + .75 * math.cos(math.pi * i / 10), 2.5 + .75 * math.sin(math.pi * i / 10)) for i in range(11)]]
-                flat(p, q_, [(a, -.01, b) for a, b in pts], "paint", TEAL)
+        furnish.side_wall(p,q_,u0,u1,WALL)
+    furnish.bay(p,left(-W),-2.036)
+    furnish.bay(p,left(-W),-5.431,"boat")
+    furnish.bay(p,left(-W),-8.953)
+    furnish.bay(p,right(W),1.62)
+    furnish.bay(p,right(W),5.07,"boat")
+    furnish.bay(p,right(W),8.96)
+    furnish.rear_yard(p)
     box(p, f, -W, -.05, 0, W, 0, F + .0, "stone", WHITE, 0, "kb")
     for z0, z1, o, t in ((T - .28, T - .12, .1, IVORY), (T - .12, T + .02, .18, CORAL)):         # bands under the terrace
         for i, (q_, u0, u1) in enumerate(((f, -W - o, W + o), (left(-W), -D - o, o), (right(W), -o, D + o), (back(D), -W - o, W + o))):
@@ -521,25 +521,25 @@ for level in (0, 1, 2):
     for i in range((20, 10, 5)[level]):
         x = px0 - .3 + (px1 - px0 + .6) * (i + .5) / (20, 10, 5)[level]
         box(p, f, x - .035 * (1 + level), py0 - .4, T + ph + .18, x + .035 * (1 + level), py1 + .4, T + ph + .28, "wood", WHITE, 0, "b")
-    creeper(p, lambda u, d, z: (u, py0 - .3 + d, z), [(px0 - .3, T + ph + .2), (-3.9, T + ph + .28), (-1.5, T + ph + .15)], .32, (.85, .05, .32), 4, 26)
+    creeper(p, lambda u, d, z: (u, py0 - .3 + d, z), [(px0 - .3, T + ph + .2), (-3.9, T + ph + .28), (-1.5, T + ph + .15)], .67, (.85, .05, .32), 4, 13)
     creeper(p, lambda u, d, z: (u, py0 - .05 + d, z), [(px0, T + .8), (px0, T + ph)], .22, (.85, .05, .32), 6, 26)
     if level < 2:
         for y in (5.4, 7.2, 9.):
             lights_on_wire(p, (px0, y, T + ph - .02), (px1, y, T + ph - .02), .28, 9 if level == 0 else 5)
         for k, (x, y) in enumerate(((-6., 5.8), (-3.6, 8.2), (-1.3, 5.8))):
             q_ = front(x, y)
-            furnish.bistro(p, place(x, y, T + .012), .417)
+            furnish.bistro(p, place(x, y, T + .022), .417)
             for s in range(3 if level == 0 else 0):
                 a = tau * s / 3 + k
                 angle = math.degrees(a) - 90 + (-7, 4, 9)[(s + k) % 3]
                 distance = (.84, .91, .86)[(s + k) % 3]
-                h = place(x + distance * math.cos(a), y + distance * math.sin(a), T + .012, angle)
+                h = place(x + distance * math.cos(a), y + distance * math.sin(a), T + .022, angle)
                 furnish.terrace(p, h, (TEAL, CORAL, (.9,.62,.12))[(s+k)%3])
                 block(h, -.23, -.22, 0, .23, .24, .9)
-                spot(f"cafe_terrace_{k}_{s}", "sit", *h(0, 0, 0)[:2], T + .482, angle)
+                spot(f"cafe_terrace_{k}_{s}", "sit", *h(0, 0, 0)[:2], T + .492, angle)
             if level == 0:
-                furnish.setting(p, place(x,y,T+.762,27*k), k)
-                block(place(x, y, T), -.32, -.32, 0, .32, .32, .75), cup(p, q_, .15, .1, T + .762, 1.2, CORAL), cup(p, q_, -.15, -.1, T + .762, 1.2, IVORY)
+                furnish.setting(p, place(x,y,T+.772,27*k), k)
+                block(place(x, y, T), -.32, -.32, 0, .32, .32, .75), cup(p, q_, .15, .1, T + .772, 1.2, CORAL), cup(p, q_, -.15, -.1, T + .772, 1.2, IVORY)
         for x, y in ((4.6, 3.2), (4.9, 7.4)):
             shade = CORAL if y < 5 else TEAL
             h = place(x,y,T + .012)
@@ -563,13 +563,10 @@ for level in (0, 1, 2):
         for i in range(n):
             y, h = SY0 + (SY1 - SY0) * i / n, T * (i + 1) / n
             box(p, f, SX0 - .1, y, 0 if i < 3 else h - .5, SX1, y + (SY1 - SY0) / n + .001, h - .04, "plaster", WALL, 0, "lkt"), box(p, f, SX0 - .1, y - .02, h - .04, SX1 + .02, y + (SY1 - SY0) / n, h, "paint", (.62, .33, .2), 0, "lk")
-        box(p, f, SX0 - .1, SY1, T - .3, SX1, SY1 + 1.5, T, "plaster", WALL, 0, "l"), box(p, f, SX1 - .2, SY1 + 1.3, 0, SX1, SY1 + 1.5, T - .3, "plaster", WALL, 0, "bt")
-        pts = [(SX1 - .04, SY0, 1.05), (SX1 - .04, SY1, T + 1.), (SX1 - .04, SY1 + 1.45, T + 1.), (SX0, SY1 + 1.45, T + 1.)]
-        bar(p, f, pts, .028, "wood", WHITE, 6)
-        for i in range(17 if level == 0 else 8):
-            t = i / (16 if level == 0 else 7)
-            y = SY0 + (SY1 - SY0) * t
-            bar(p, f, [(SX1 - .04, y, T * t + .02), (SX1 - .04, y, 1.05 + (T - .05) * t)], .012, "black", WHITE, 4)
+        box(p, f, SX0 - .1, SY1, T - .3, SX1, SY1 + 1.5, T, "plaster", WALL, 0, "l")
+    furnish.stair(p)
+    furnish.deck(p)
+    furnish.front_detail(p)
     # Framed majolica in the bay between the kitchen and tea room.
     if level < 2:
         box(p,f,3.285,-.028,1.28,4.465,0,2.46,"wood",soft=.014,skip="k")
@@ -580,7 +577,7 @@ for level in (0, 1, 2):
         flat(p, q_, [(u0, 0, -.3), (u1, 0, -.3), (u1, 0, F), (u0, 0, F)], "stone")
     for i in range(2):
         box(p, f, -4.4, -3.3 - .35 * (2 - i), -.1, -.6, -3.3, .1 * (i + 1), "stone", WHITE, 0, "bk")
-    awning(p, f, -7.95, -3.85, 3.62, 1.7, .55, CORAL, IVORY, .34 if level == 0 else .68), awning(p, f, -1.15, 7.2, 3.62, 1.7, .55, TEAL, IVORY, .35 if level == 0 else .7)
+    furnish.canvas(p, f, -7.95, -3.85, 3.62, 1.7, .55, CORAL, IVORY, .34 if level == 0 else .68), furnish.canvas(p, f, -1.15, 7.2, 3.62, 1.7, .55, TEAL, IVORY, .35 if level == 0 else .7)
     if level < 2:
         for k, x in enumerate((-6.58, .74, 3.62, 6.5)):
             y = -1.7
@@ -623,11 +620,13 @@ for level in (0, 1, 2):
     bar(p, q_, [(.45, 0, .62), (.68, 0, .6), (.68, 0, .3), (.38, 0, .24)], .045, "paint", CORAL, 6)
     for s in (-1, 0, 1):                                   # steam
         bar(p, q_, [(s * .18 + .06 * math.sin(k * 1.5 + s), 0, .8 + .13 * k) for k in range(5)], .022, "paint", IVORY, 5 if level < 2 else 3)
-    creeper(p, f, [(W - .3, .4), (W - .15, 2.2), (W - .6, 3.6), (5.6, T - .2)], .34, (.85, .05, .32), 9, 46)
-    creeper(p, right(W), [(.15, .5), (.3, 2.6), (.5, T), (.4, T + 1.)], .3, (.85, .05, .32), 12, 40)
-    creeper(p, left(-W), [(-.3, .5), (-.4, 2.), (-1.4, T - .4), (-2.6, T + .7)], .34, (.95, .35, .05), 14, 40)
-    # path to the road
-    floor(p, -4.4, -7.2, -.6, -3.9, .015, "stone", WHITE), floor(p, -W - 1., -7.2, W + 1.8, -3.3, .008, "rubber", (.62, .53, .4))
+    creeper(p, f, [(W - .3, .4), (W - .15, 2.2), (W - .6, 3.6), (5.6, T - .2)], .34, (.85, .05, .32), 9, 28)
+    creeper(p, right(W), [(.15, .5), (.3, 2.6), (.5, T), (.4, T + 1.)], .3, (.85, .05, .32), 12, 29)
+    creeper(p, left(-W), [(-.3, .5), (-.4, 2.), (-1.4, T - .4), (-2.6, T + .7)], .34, (.95, .35, .05), 14, 27)
+    furnish.yard(p)
+    furnish.seaside(p)
+    furnish.coast_trim(p)
+    furnish.feather(p)
     outside.append((level, p))
 building.LOD = 0
 p = Part("shade_windows")

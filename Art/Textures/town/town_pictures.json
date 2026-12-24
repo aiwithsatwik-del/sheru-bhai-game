@@ -106,5 +106,17 @@
     "top": 560,
     "width": 488,
     "height": 280
+  },
+  "border": {
+    "left": 1024,
+    "top": 856,
+    "width": 1008,
+    "height": 176
+  },
+  "boat": {
+    "left": 8,
+    "top": 1056,
+    "width": 1008,
+    "height": 492
   }
 }

@@ -120,6 +120,11 @@ for m in bpy.data.materials:
         if m.name in ("light", "glow"):
             t.links.new(a.outputs[0], p.inputs["Emission Color"])
             p.inputs["Emission Strength"].default_value = 5
+    if m.name == "town_decals":
+        n = t.nodes.new("ShaderNodeTexImage")
+        n.image = bpy.data.images.load(os.path.join(ART, "Textures","town","town_decals_basecolor.png"))
+        t.links.new(n.outputs[0],base)
+        t.links.new(n.outputs[1],p.inputs["Alpha"])
     if m.name == "town_pictures":
         n = t.nodes.new("ShaderNodeTexImage")
         n.image = bpy.data.images.load(os.path.join(ART,"Textures","town","town_pictures_basecolor.png"))

@@ -627,6 +627,7 @@ In the store, 45 tyres and many boxes use the triangles: give tyres in the rack 
 6. The ground belongs to the building: a border, beds, drains, kerbs, lamps, and an edge to the grass that is not a straight cut.
 
 ### G60 | Pictures and surfaces for the three buildings | from the owner | WORKING
+Cafe walls and garden | CHECK. Added a 2048 decal sheet with ten isolated marks, a fishing boat mural and a tiled border. Remaining town artwork stays in G60.
 Cafe art | CHECK. town_pictures now holds 18 cafe graphics including the three complete menus, ten sweet labels, cane weave, fish tiles, two posters and Fresh Today. Space stays open for the other buildings. G60 is still in progress.
 G62 surface tex_cloth | CHECK. Woven upholstery and cushion fabric, 0.5 m repeat, roughness 0.60 to 0.84. check_surface.py PASS. Reviewed at grazing light.
 G62 surface tex_paint | CHECK. Brush-painted walls and tiles, 1 m repeat, roughness 0.42 to 0.68. check_surface.py PASS. Reviewed at grazing light.
@@ -650,8 +651,9 @@ Needs: G60. What looks plain today, in the order it matters:
 8. Lounge: a very large bare floor behind the sofa, and the desk stands alone. Add a second rug and a pool table or table football between bar and sofa (a `block`, 1.2 m free around it), a helmet and race suit in a glass case, wood panels behind the desk, a book shelf, curtains or blinds at the front window, wall lamps, a ceiling with panels or beams between the light frames. The bar needs sink, tap, glasses, a menu board and fruit.
 Mood: a rich, clean, proud race workshop. Black, orange, brass, warm wood.
 
-### G62 | Coast Cafe: 100 times better, chairs first | from the owner | WORKING
-Step 1 | CHECK. Five paintovers are in Docs/Art/town/cafe/goal. Use the rendered camera and the measured stair and door locations for the build. Keep the 0.9 m parapet even where the concept leaves the stair edge exposed. Step 2 is in progress.
+### G62 | Coast Cafe: 100 times better, chairs first | from the owner | CHECK
+Step 1 | CHECK. Five paintovers are in Docs/Art/town/cafe/goal. Use the rendered camera and the measured stair and door locations for the build. Keep the 0.9 m parapet even where the concept leaves the stair edge exposed. Step 2 | CHECK on chatgpt/coast-cafe at f0b0689. Steps 3 and 4 are next.
+Used real No. 14 bentwood joints, café terrace groupings, stool foot rings and folding deckchair pivots. Round 1 improved the cane, button depth and lounger rails. Round 2 corrected chair direction, floor contrast and expensive menu type. Round 3 fixed the shutter covering the fish tile, pointed sweets and dark veranda tables. See Docs/Art/town/cafe/furniture/README.md and 12 matched views. Town walk PASS, 42 existing spots plus three reading seats. No shared hooks changed.
 The owner, 2026-12-24, after seeing it in the real game: "make the coffee place very good ... they're bad, the chairs are bad, all of that stuff ... make it 100 times better". This is your first job. You need only the parts of G60 that the café uses: tex_plaster, tex_paint, and the pictures and decals for it. Read the rules above G60 first ("How you work on them" and "What really good means").
 
 **What the player sees today.** Look at `Docs/reference/cafe_in_game_2026-12-24.jpg`, the owner's own picture, and at the nine pictures in `Docs/Art/town/cafe/before/`:

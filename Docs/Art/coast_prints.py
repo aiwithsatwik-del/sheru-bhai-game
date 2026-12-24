@@ -122,9 +122,57 @@ type_at(1268,714,"Masala chai  +  warm jalebi",38,cream)
 type_at(1268,779,"COAST CAFE",27,gold)
 for a in [1088,1449]:
     blossom(a,775,17)
+# Glazed border and Kadali Bay tile landscape.
+tile("border",1024,856,1008,176,teal)
+for j in range(6):
+    x=1024+168*j
+    d.rectangle((x+2,860,x+166,1027),outline=gold,width=5)
+    d.polygon([(x+84,866),(x+162,944),(x+84,1022),(x+6,944)],fill=cream)
+    for a in range(8):
+        b=pi*a/4
+        def polar(r,s=0):
+            return (x+84+cos(b)*r-sin(b)*s,944+sin(b)*r+cos(b)*s)
+        d.polygon([polar(6),polar(30,11),polar(54),polar(30,-11)],fill=teal)
+    blossom(x+84,944,15)
+
+tile("boat",8,1056,1008,492,"#fff0cc")
+for i in range(150):
+    d.line((20,1072+i,1003,1072+i),fill=(166+i//2,211+i//7,205-i//11))
+d.ellipse((681,1114,829,1262),fill="#fa9c43")
+for j in range(8):
+    d.polygon([(17,1541),(17,1230)]+[(x,1230+j*34+15*sin(x/49+j)+6*sin(x/17)) for x in range(17,1005,2)]+[(1005,1541)],
+              fill=["#568f82","#d1e3c3","#258f96","#116272","#237477","#1b555e","#e6c683","#f7e3af"][j])
+for j in range(42):
+    x=29+(j*137)%871
+    y=1275+j*59%139
+    d.arc((x,y,x+45+j%3*30,y+11),0,165,fill=cream,width=3)
+for x,y,h in ((620,1340,210),(870,1279,76),(361,1307,97)):
+    d.polygon([(x-h*.65,y-41),(x+h*.62,y-32),(x+h*.32,y),(x-h*.35,y)],fill=ink)
+    d.line((x-h*.55,y-28,x+h*.51,y-20),fill=coral,width=7)
+    d.line((x,y-31,x,y-h),fill=ink,width=4)
+    d.polygon([(x+5,y-h+4),(x+h*.39,y-49),(x+6,y-46)],fill=cream)
+    d.polygon([(x-6,y-h+18),(x-h*.44,y-51),(x-6,y-48)],fill=coral)
+for x,y in ((486,1146),(541,1168),(578,1128)):
+    d.line((x-19,y-6,x,y+6,x+19,y-6),fill=ink,width=3)
+for x,h in ((82,313),(167,228)):
+    crown=x+86,1450-h
+    d.polygon([(x-10,1454),(x+12,1454),(x+37,1450-h*.59),crown,(x+23,1450-h*.59)],fill=ink)
+    for a in range(9):
+        t=.59*a-.91
+        tx,ty=crown
+        pts=[(tx+cos(t)*j,ty+sin(t)*j+.0035*j*j) for j in range(0,123,5)]
+        d.line(pts,fill=teal,width=7)
+        for i,(px,py) in enumerate(pts):
+            d.line((px,py,px-10*cos(t),py+27*sin(i*.125)),fill=ink,width=4)
+for j in range(9):
+    d.line((8+j*126,1056,8+j*126,1548),fill="#aeac8e",width=2)
+for j in range(5):
+    d.line((8,1056+j*123,1015,1056+j*123),fill="#aeac8e",width=2)
+d.rectangle((12,1060,1012,1544),outline=teal,width=12)
+
 rng=np.random.default_rng(8123)
 paper=np.asarray(atlas).astype(float)
-paper[:1045]+=rng.normal(0,1.6,(1045,2048,1))
+paper[:1551]+=rng.normal(0,1.6,(1551,2048,1))
 Image.fromarray(np.clip(paper,0,255).astype("uint8")).save(out/"town_pictures_basecolor.png")
 (out/"town_pictures.json").write_text(json.dumps(registry,indent=2)+"\n")
 

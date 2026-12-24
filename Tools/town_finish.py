@@ -86,31 +86,31 @@ def veranda(r, at, tint=SEA):
     def edge(a, upper, offset=0):
         radius = (.291 if upper else .255) + offset
         return (radius*sin(a), radius*cos(a), .684+.171*cos(a)+.024*cos(2*a) if upper else .366)
-    angles = np.linspace(-1.98, 1.98, 15)
+    angles = np.linspace(-1.98, 1.98, 13)
     for sign in (-1,1):
         for i,(a,b) in enumerate(zip(angles, angles[1:])):
             pts=[edge(a,False,sign*.008),edge(a,True,sign*.008),edge(b,True,sign*.008),edge(b,False,sign*.008)]
-            u=(i%7)/7
-            uv=[art_uv("cane",u,0),art_uv("cane",u,1),art_uv("cane",u+1/7,1),art_uv("cane",u+1/7,0)]
+            u=(i%6)/6
+            uv=[art_uv("cane",u,0),art_uv("cane",u,1),art_uv("cane",u+1/6,1),art_uv("cane",u+1/6,0)]
             flat(r, at, pts[::sign], "town_pictures", uv=uv[::sign])
-    rail(r, at, [edge(a, True) for a in angles], .019, "paint", WICKER, 7)
+    rail(r, at, [edge(a, True) for a in angles], .019, "paint", WICKER, 5)
     for a in (-1.98,-1.,0,1.,1.98):
-        rail(r, at, [edge(a,False,.008),edge(a,True,.008)], .017, "paint", WICKER, 6)
-    turned(r, at, [(0,.317),(.245,.317),(.266,.338),(.266,.374),(.246,.39)], "paint", sides=16,tint=WICKER)
+        rail(r, at, [edge(a,False,.008),edge(a,True,.008)], .017, "paint", WICKER, 5)
+    turned(r, at, [(0,.317),(.245,.317),(.266,.338),(.266,.374),(.246,.39)], "paint", sides=12,tint=WICKER)
     for sx in (-1,1):
         for sy in (-1,1):
             p=(.182*sx,.182*sy,0)
             q=(.171*sx,.171*sy,.072)
-            rail(r, at, [p,q], [.016,.019], "gold", sides=6)
-            rail(r, at, [q,(.134*sx,.134*sy,.335)], [.02,.029], sides=6)
+            rail(r, at, [p,q], [.016,.019], "gold", sides=5, caps=False)
+            rail(r, at, [q,(.134*sx,.134*sy,.335)], [.02,.029], sides=5, caps=False)
     turned(r, at, [(0,.362),(.235,.362),(.251,.395),(.251,.442),(.237,.464),
-                   (.182,.478),(0,.464)], "cloth", sides=18, tint=tint)
-    ring(r, at, .447, .249, .0045, "cloth", CREAM, 18, 4)
+                   (.182,.478),(0,.464)], "cloth", sides=14, tint=tint)
+    ring(r, at, .447, .249, .0045, "cloth", CREAM, 14, 3)
     def lean(x,y,z):
         return at(x+.17*(z-.596), y+.19*(z-.596), z-.087*x)
     pillow(r, lean, (-.151,.085,.452,.151,.219,.751), CLAY if tint==SEA else SEA, .064, .024)
-    for a in (-1.8,-1.49,-.62,.62,1.49,1.8):
-        rail(r, at, [edge(a,False,.008),edge(a,True,.008)],.007,"paint",(.36,.15,.039),5,False)
+    for a in (-1.52,-.55,.55,1.52):
+        rail(r, at, [edge(a,False,.008),edge(a,True,.008)],.007,"paint",(.36,.15,.039),4,False)
 
 
 def bistro(r, at, radius=.385):
@@ -118,15 +118,15 @@ def bistro(r, at, radius=.385):
     if building.LOD:
         turned(r, at, [(.242,0),(.042,.064),(.038,.695),(radius,.708),(radius,.75),(0,.75)], "black", sides=16)
         return
-    turned(r, at, [(.055,.061),(.092,.099),(.083,.139),(.045,.18),(.052,.211),(.031,.252),
-                   (.035,.602),(.067,.644),(.075,.68),(.161,.71)], "black", sides=10)
+    turned(r, at, [(.055,.061),(.087,.113),(.051,.181),(.031,.252),
+                   (.035,.602),(.071,.663),(.161,.71)], "black", sides=8)
     for a in (0, 2*pi/3, -2*pi/3):
         leg=[(d*sin(a),-d*cos(a),z) for d,z in ((.053,.116),(.146,.142),(.197,.108),(.239,.044),(.286,.026))]
-        rail(r, at, leg, [.038,.031,.026,.022,.02], "black", sides=6)
-        turned(r, at, [(.024,0),(.03,.019),(.018,.043),(0,.052)], "gold", *leg[-1][:2], sides=6)
-    turned(r, at, [(0,.703),(radius-.012,.703),(radius,.718),(radius,.737),(radius-.012,.75)], "gold", sides=24)
-    turned(r, at, [(radius-.011,.749),(0,.749)], "trim", sides=24)
-    turned(r, at, [(.041,.215),(.053,.218),(.041,.228)], "gold", sides=10)
+        rail(r, at, leg, [.038,.031,.026,.022,.02], "black", sides=4, caps=False)
+        turned(r, at, [(.024,0),(.03,.019),(.018,.043),(0,.052)], "gold", *leg[-1][:2], sides=5)
+    turned(r, at, [(0,.703),(radius-.012,.703),(radius,.718),(radius,.737),(radius-.012,.75)], "gold", sides=18)
+    turned(r, at, [(radius-.011,.749),(0,.749)], "trim", sides=18)
+    turned(r, at, [(.041,.215),(.053,.218),(.041,.228)], "gold", sides=7)
 
 
 def stool(r, at, tint=CLAY):
@@ -145,7 +145,7 @@ def terrace(r, at, tint=SEA):
     for s in (-1,1):
         x=.217*s
         for a,b in [((x,-.228,.016),(x,.236,.902)),((x,.244,.012),(x,-.205,.44))]:
-            rail(r, at, [a,b], .025, "wood", sides=5)
+            rail(r, at, [a,b], .025, "wood", sides=4)
         turned(r, at, [(.022,0),(.022,.014),(0,.018)], "gold", x, -.022,.418, 6, axis="u")
         rail(r, at, [(x*.76,.129,.455),(x,.165,.456),(x,.181,.398)],.009,"cloth",CREAM,4)
     for j in range(5):
@@ -156,7 +156,7 @@ def terrace(r, at, tint=SEA):
         d=.04+(z-.548)*.523
         def tilt(u,offset,h):
             return at(u, d+offset+.523*h, z+h)
-        box(r, tilt,-.219,-.019,0,.219,.015,.081,"paint",tint,.006,"")
+        box(r, tilt,-.219,-.019,0,.219,.015,.081,"paint",tint,.006,"lr")
     pillow(r,at,(-.198,-.205,.417,.198,.146,.47),tint,.023,.004)
 
 def booth(r, at, tint=SEA):
@@ -199,20 +199,20 @@ def lounger(r, at, tint=SEA):
     for s in (-1,1):
         x=s*.312
         rail(r,at,[(x,-.82,.222),(x,-.51,.214),(x,-.16,.206),(x,.14,.204),
-                   (x,.21,.235),(x,.421,.568),(x,.599,.845)],.032,sides=6)
+                   (x,.21,.235),(x,.421,.568),(x,.599,.845)],.032,sides=5)
         for d in (-.608,.144):
             rail(r,at,[(x,d,.206),(x,d-.025,.047),(x,d+.044,.018),(x,d+.248,.018),
-                       (x,d+.28,.075),(x,d+.107,.218)],.021,sides=5)
+                       (x,d+.28,.075),(x,d+.107,.218)],.021,sides=4)
     for d,z in ((-.705,.21),(.081,.21),(.364,.477),(.54,.753)):
-        rail(r,at,[(-.312,d,z),(.312,d,z)],.017)
+        rail(r,at,[(-.312,d,z),(.312,d,z)],.017,sides=4,caps=False)
     pillow(r,at,(-.322,-.835,.219,.322,.201,.335),tint,.048,.013)
     def top(u,d,z):
         return at(u,.194+d*.529-z*.849,.225+d*.849+z*.529)
     pillow(r,top,(-.322,0,0,.322,.769,.122),tint,.054,.012)
-    turned(r,top,[(0,-.265),(.079,-.258),(.079,.258),(0,.265)],"cloth",0,.623,.193,14,CREAM,"u")
+    turned(r,top,[(0,-.265),(.079,-.258),(.079,.258),(0,.265)],"cloth",0,.623,.193,10,CREAM,"u")
     for side in (-1,1):
-        rail(r,at,[(side*.32,-.801,.269),(side*.32,.149,.269),(side*.32,.542,.899)],.006,"cloth",CREAM,4)
-    turned(r,at,[(.136,0),(.102,.051),(.065,.315),(.151,.35),(.151,.38),(0,.38)],"wood",.521,-.128,0,10)
+        rail(r,at,[(side*.32,-.801,.269),(side*.32,.149,.269),(side*.32,.542,.899)],.006,"cloth",CREAM,3)
+    turned(r,at,[(.136,0),(.102,.051),(.065,.315),(.151,.35),(.151,.38),(0,.38)],"wood",.521,-.128,0,8)
 
 
 def parasol(r, at, tint=SEA):
@@ -222,8 +222,8 @@ def parasol(r, at, tint=SEA):
         def p(q,h,b=0):
             return (q*cos(a+b),q*sin(a+b),h)
         if not building.LOD:
-            rail(r,at,[p(.018,2.315),p(.763,2.214),p(1.485,1.971)],.013,sides=4)
-            rail(r,at,[p(.019,1.837),p(.763,2.214)],.012,"gold",sides=4)
+            rail(r,at,[p(.018,2.315),p(.763,2.214),p(1.485,1.971)],.013,sides=3,caps=False)
+            rail(r,at,[p(.019,1.837),p(.763,2.214)],.012,"gold",sides=3,caps=False)
         for j in range(3):
             b=j*pi/12
             c=b+pi/12
@@ -278,3 +278,576 @@ def setting(r, at, k):
         flat(r,at,[(dx,-.262,.011),(dx+.006,-.262,.011),(dx+.006,-.177,.011),(dx,-.177,.011)],"cloth",CLAY)
     if k%2==0:
         sweet(r,at,.007,-.212,.008,"KAJU",(.93,.798,.52))
+
+# Coast Cafe exterior. Facade helpers use outward-facing local coordinates.
+from town_kit import front, block, lamp, spot, arch_frame, arched, floor, slabs, lights_on_wire
+from building import right, left, back
+building.materials({"town_decals":(WHITE,0,.79,0)}, {})
+with open(os.path.join(os.path.dirname(__file__), "..","Art","Textures","town","town_decals.json")) as fp:
+    ART.update(json.load(fp))
+
+
+def patina(r, at, key, x, d, z, w, h, ground=False):
+    if building.LOD:
+        return
+    points,uv=[],[]
+    for u,v in ((0,0),(1,0),(1,1),(0,1)):
+        p=x+(u-.5)*w
+        points.append((p,d+(v-.5)*h,z) if ground else (p,d,z+(v-.5)*h))
+        uv.append(art_uv(key,u,v))
+    flat(r,at,points,"town_decals",uv=uv)
+
+
+def spray(r,at,x,y,z,size,seed,n=9):
+    # Each branch is a folded leaf with one bright upper surface and a dark underside.
+    for j in range(n if not building.LOD else max(3,n//2)):
+        a=seed+2.4*j
+        def tip(t,side,h):
+            return (x+size*(t*cos(a)-side*sin(a)),y+size*(t*sin(a)+side*cos(a)),z+size*h)
+        h=.45+.23*sin(4*a)
+        f=[tip(0,0,0),tip(.16,-.12,h*.66),tip(.392,0,h),tip(.16,.12,h*.66)]
+        flat(r,at,f,"leaf")
+        if j%3==0:
+            flat(r,at,[tip(.1,0,h+.012),tip(.16,-.106,h+.105),tip(.27,0,h+.16),tip(.15,.108,h+.076)],
+                 "paint", (.9,.04,.189) if j%2 else CREAM)
+
+
+def jar(r,at,x,y,z,h,tint=CLAY,seed=7):
+    turned(r,at,[(.25*h,0),(.38*h,.72*h),(.32*h,h),(0,.96*h)],"paint",x,y,z,7,tint)
+    spray(r,at,x,y,z+h*.93,h*1.4,seed,7)
+
+
+def lantern(r,at,u,d,z,power=15):
+    turned(r,at,[(.09,0),(.11,.214),(0,.248)],"glow",u,d,z,6,(1,.62,.24))
+    turned(r,at,[(.146,.212),(.056,.327),(0,.339)],"black",u,d,z,7)
+    if not building.LOD:
+        lamp(*at(u,d-.075,z+.082),power,.27)
+
+
+def side_wall(r,at,a,b,hue):
+    level=building.LOD
+    flat(r,at,[(a,0,0),(b,0,0),(b,0,4.5),(a,0,4.5)],"plaster",hue)
+    box(r,at,a,-.066,0,b,0,.67,"stone",skip="kb")
+    box(r,at,a,-.087,.67,b,0,.808,"paint",CLAY,skip="kb")
+    if level==2:
+        return
+    for u in (a+.198,b-.198):
+        for j in range(6 if not level else 2):
+            z=.815+j*(3.39/(6-4*level))
+            w=.193 if j%2 else .28
+            box(r,at,u-w,-.074,z,u+w,-.003,z+3.39/(6-4*level)-.015,"trim",skip="k")
+    for i in range(3):
+        u=a+(b-a)*(i+.5)/3
+        print_face(r,at,"border",u,-.092,.735,(b-a)/3,.123)
+        patina(r,at,"foot",u,-.071,.24,(b-a)/3,.46)
+    box(r,at,a,-.123,4.09,b,0,4.197,"trim",skip="kt")
+
+
+def bay(r, at, u, art=None):
+    level=building.LOD
+    if level==2:
+        return
+    if art:
+        box(r,at,u-1.481,-.077,1.265,u+1.481,-.002,2.797,"wood",skip="k")
+        print_face(r,at,art,u,-.084,2.031,2.859,1.409)
+        box(r,at,u-1.53,-.218,2.794,u+1.53,.01,2.916,"paint",CLAY,skip="k")
+        return
+    arch_frame(r,at,u,.721,1.142,2.58,.145,.25,"trim",IVORY,0,8,True)
+    arc=[(u+.716*cos(t),-.012,2.58+.716*sin(t)) for t in np.linspace(0,pi,10)]
+    flat(r,at,[(u-.716,-.012,1.15),(u+.716,-.012,1.15)]+arc,"shade")
+    for s in (-1,1):
+        cx=u+s*.968
+        box(r,at,cx-.194,-.266,1.192,cx+.194,-.183,2.635,"paint",SEA,skip="k")
+        if not level:
+            for j in range(7):
+                z=1.276+.172*j
+                flat(r,at,[(cx-.151,-.299,z),(cx+.151,-.299,z),(cx+.151,-.269,z+.116),(cx-.151,-.269,z+.116)],"paint",(.022,.302,.27))
+    box(r,at,u-.024,-.081,1.154,u+.024,-.024,3.284,"wood",skip="kbt")
+    box(r,at,u-.725,-.09,2.52,u+.725,-.027,2.57,"wood",skip="klr")
+    box(r,at,u-.989,-.39,1.094,u+.989,0,1.18,"trim",skip="k")
+    box(r,at,u-.731,-.434,.896,u+.731,-.108,1.098,"paint",CLAY,skip="k")
+    for i in (-1,0,1):
+        spray(r,at,u+.485*i,-.285,1.09,.656,3*i+u,6)
+    patina(r,at,"streak",u,-.094,.493,1.786,.842)
+    box(r,at,u-1.19,-.48,3.452,u+1.19,.01,3.513,"wood",skip="k")
+    for i in range(8 if not level else 3):
+        x=u-1.24+i*2.48/(8 if not level else 3)
+        w=2.48/(8 if not level else 3)
+        flat(r,at,[(x,-.55,3.483),(x+w,-.55,3.483),(x+w,0,3.718),(x,0,3.718)],"paint",(.71-.08*(i%2),.124,.049))
+
+
+def stair(r):
+    level=building.LOD
+    at=right(10.044)
+    # Open landing arch and an alcove planted beneath the sloping run.
+    arched(r,at,7.43,0,10.202,4.193,[(8.833,.966,.005,2.38)],CREAM,.144,n=10)
+    arch_frame(r,at,8.833,.966,.015,2.38,.121,.067,"trim",n=10)
+    for i in range(2):
+        y0,y1=(1.2,7.43) if not i else (7.43,8.7)
+        lo0,lo1=(0,0) if not i else (4.193,4.193)
+        h0,h1=.995+.6*(y0-1.2),.995+.6*(y1-1.2)
+        flat(r,at,[(y0,0,lo0),(y1,0,lo1),(y1,0,h1),(y0,0,h0)],"plaster",CREAM)
+        flat(r,at,[(y0,.147,h0),(y1,.147,h1),(y1,.147,h1-.98),(y0,.147,h0-.98)],"plaster",CREAM)
+    flat(r,at,[(8.7,0,4.193),(10.202,0,4.193),(10.202,0,5.495),(8.7,0,5.495)],"plaster",CREAM)
+    box(r,at,8.703,.003,4.503,10.199,.147,5.49,"plaster",CREAM,skip="ftb")
+    box(r,at,1.2,.003,0,1.236,.144,.99,"plaster",CREAM,skip="lb")
+    box(r,front(),8.51,10.16,0,10.044,10.245,5.5,"plaster",CREAM,skip="b")
+    rail(r,at,[(1.21,.072,.999),(8.7,.072,5.496),(10.19,.072,5.496)],.102,"trim",sides=7)
+    if level==2:
+        return
+    at0=front()
+    for i in range(25 if not level else 12):
+        n=25 if not level else 12
+        y=1.2+7.5*i/n
+        print_face(r,at0,"border",9.2,y-.006,(i+.5)*4.5/n-.015,1.383,4.5/n-.034)
+        if not level and i%3==1:
+            jar(r,at0,8.55,y+.15,(i+1)*.18,.257,SEA if i%2 else CLAY,i)
+    for j in range(3):
+        jar(r,at0,9.58,8.27+.565*j,.015,(.64,.85,.49)[j],(CLAY,SEA,CREAM)[j],j)
+    for y,z in ((1.36,1.052),(8.74,5.584)):
+        lantern(r,at,y,.072,z)
+    if not level:
+        block(place(9.51,8.85),-.37,-.881,0,.38,.866,1.41)
+        block(place(9.271,10.21),-.766,-.05,0,.767,.05,4.45)
+
+
+def front_detail(r):
+    k=building.LOD
+    f=front()
+    # Shallow ogee crown over the sign.
+    for j in range(14):
+        a=-5.4+.55*j
+        h=lambda x:5.917+1.02*cos((x+1.55)*pi/7.7)**4
+        flat(r,f,[(a,.026,5.4),(a+.55,.026,5.4),(a+.55,.026,h(a+.55)),(a,.026,h(a))],"plaster",CREAM)
+        if k==0:
+            flat(r,f,[(a,.021,h(a)-.084),(a+.55,.021,h(a+.55)-.084),(a+.55,.021,h(a+.55)),(a,.021,h(a))],"trim")
+    if k==2:
+        return
+    # Recessed opening stays clear. The light box faces out beside the kitchen arch.
+    box(r,f,-1.308,-.1,1.15,-.933,-.01,1.98,"gold",skip="k")
+    print_face(r,f,"chai",-1.12,-.106,1.56,.342,.772)
+    for j in range(7):
+        print_face(r,f,"border",-7.286+j*2.428,-3.308,.178,2.422,.205)
+    for u in (-6.88,-.21,3.12,5.81):
+        if not k:
+            patina(r,f,"streak",u,-.009,.506,1.4,.373)
+    for u,v in ((-7.95,-3.85),(-1.15,7.2)):
+        box(r,f,u,-1.658,2.919,v,-1.607,2.969,"wood",skip="t")
+        if k==0:
+            for x in np.linspace(u+.12,v-.12,round((v-u)/.59)):
+                turned(r,f,[(0,-.037),(.042,0),(0,.08)],"glow",x,-1.645,2.86,5,CREAM)
+                lamp(x,-1.62,2.797,1.3,.09)
+    if k==0:
+        # Projecting cup and double-sided A-board.
+        bar(r,f,[(7.84,.0,3.82),(7.84,-.81,3.82),(7.84,-.81,3.38)],.038,"black",sides=6)
+        turned(r,f,[(.151,0),(.264,.386),(.221,.406),(0,.398)],"paint",7.84,-.81,3.0,12,CLAY)
+        bar(r,f,[(7.84,-1.054,3.321),(7.84,-1.22,3.295),(7.84,-1.19,3.121),(7.84,-1.008,3.092)],.027,"gold",sides=5)
+        a=place(-4.675,-4.19,.051,8)
+        for s in (-1,1):
+            def board(u,d,z):
+                return a(u*s,(d+.188*z-.195)*s,z)
+            box(r,board,-.363,-.033,.014,.363,.033,.96,"wood",skip="b")
+            print_face(r,board,"fresh",0,-.039,.584,.653,.564)
+        block(a,-.365,-.215,0,.365,.215,.97)
+        lamp(-1.134,-.255,1.91,6,.141)
+
+def rear_yard(r):
+    k=building.LOD
+    f=back(11)
+    box(r,f,4.94,-.041,4.56,5.85,.612,6.55,"stone",skip="b")
+    box(r,f,4.84,-.11,6.55,5.96,.681,6.704,"paint",CLAY)
+    if k==2:
+        return
+    bay(r,f,-1.15,"boat")
+    bay(r,f,4.06)
+    box(r,f,-6.74,-.153,.043,-4.64,0,2.85,"trim",skip="kb")
+    box(r,f,-6.583,-.165,.04,-4.795,-.14,2.633,"paint",SEA,skip="kb")
+    for i in range(2):
+        x=-6.495+.852*i
+        box(r,f,x,-.198,.22,x+.741,-.166,2.451,"wood",skip="k")
+    lantern(r,f,-5.68,-.243,2.886)
+    bar(r,f,[(1.75,0,2.164),(1.75,-.37,2.164),(1.75,-.37,4.855),(1.75,.22,4.855)],.166,"steel",sides=8)
+    floor(r,-8.5,11,8.5,16,.052,"stone")
+    if k:
+        return
+    for x in (-5.792,-5.602):
+        bar(r,f,[(x,-.203,.936),(x,-.248,.966),(x,-.248,1.239),(x,-.203,1.239)],.018,"gold",sides=5)
+    block(place(5.69,11.116),-1.05,-.13,0,1.05,.13,2.91)
+    # Service enclosure. Upright tank collars, recessed bins, timber slats.
+    for x in (-7.225,-6.431):
+        turned(r,f,[(.277,.053),(.277,.97),(.321,.985),(.321,1.061),(0,1.061)],"paint",x,-.741,0,7,SEA)
+    for i in range(11):
+        x=-7.77+.193*i
+        box(r,f,x,-1.369,.054,x+.16,-1.298,1.438,"wood",skip="b")
+    for z in (.398,1.116):
+        box(r,f,-7.78,-1.298,z,-5.678,-1.216,z+.122,"wood")
+    block(place(-6.79,11.73),-1.05,-.68,0,1.05,.68,1.46)
+    for x in (6.387,6.91):
+        turned(r,f,[(.196,.052),(.196,.903),(.108,.98),(.061,1.074),(0,1.074)],"paint",x,-.557,0,7,CLAY)
+    for j in range(8):
+        x=6.022+.178*j
+        bar(r,f,[(x,-.857,.054),(x,-.857,1.25)],.016,"black",sides=4)
+    box(r,f,5.991,-.901,1.221,7.321,-.17,1.294,"black")
+    block(place(6.64,11.46),-.686,-.45,0,.686,.45,1.31)
+    for x,y,z in ((-3.62,-.61,.052),(-2.78,-.608,.052),(-3.375,-.616,.61)):
+        box(r,f,x-.414,y-.325,z,x+.414,y+.325,z+.558,"wood",skip="b")
+        for a in (-.32,.32):
+            box(r,f,x+a-.028,y-.354,z,x+a+.028,y-.324,z+.558,"black",skip="kbt")
+    block(place(3.2,11.598),-.856,-.35,0,.856,.35,1.18)
+    for x in (-7.65,-2.963):
+        bar(r,front(),[(x,14.61,.051),(x,14.61,2.205)],.046,"wood",sides=5)
+        block(place(x,14.61),-.075,-.074,0,.075,.074,2.2)
+    bar(r,front(),[(-7.65,14.61,2.15),(-2.963,14.61,2.15)],.009,"black",sides=3)
+    for j in range(6):
+        x=-7.44+.755*j
+        box(r,front(),x,14.595,1.546-.09*sin(4*j),x+.503,14.626,2.171,"cloth",(SEA,IVORY,CLAY)[j%3],skip="b")
+    for x in (3.,6.91):
+        box(r,front(),x,12.67,.059,x+.081,15.94,.065,"paint",IVORY,skip="bfklr")
+    patina(r,front(),"tyre",5,14.1,.058,2.816,3.72,True)
+    patina(r,front(),"oil",4.48,13.64,.064,.917,.681,True)
+
+
+def deck(r):
+    k=building.LOD
+    if k==2:
+        return
+    f=front()
+    for i in range(26 if not k else 7):
+        d=5.97/(26 if not k else 7)
+        floor(r,-7.69,4.171+i*d,.247,4.171+(i+1)*d-.006,4.522,"wood")
+    box(r,f,-7.18,1.45,4.524,-4.39,2.212,5.524,"paint",SEA,skip="b")
+    box(r,f,-7.277,1.378,5.523,-4.31,2.334,5.612,"wood",skip="b")
+    for x in (-7.055,-4.532):
+        box(r,f,x-.066,1.42,5.616,x+.065,1.565,6.768,"wood",skip="tb")
+    box(r,f,-7.367,1.117,6.749,-4.203,2.477,6.87,"paint",CLAY)
+    for x in (-6.98,-2.45,1.925,5.846):
+        bar(r,f,[(x,.177,5.72),(x,.643,4.526)],.043,"black",sides=4)
+    box(r,f,-7.34,.028,5.793,6.09,.14,5.92,"wood",skip="kb")
+    if k:
+        return
+    block(place(-5.805,1.832,4.5),-1.425,-.414,0,1.425,.414,1.14)
+    for j in range(5):
+        h=.17+.102*sin(3.44*j)**2
+        turned(r,f,[(.07,0),(.078,h),(.056,h+.035),(0,h+.038)],"paint",-6.82+.392*j,1.819,5.612,6,(CLAY,IVORY,WICKER)[j%3])
+    for x in (-6,-3.6,-1.1):
+        lamp(x,6.772,6.51,39,.36)
+    for x in (-6.82,-3.93,-.78,3.43,6.9):
+        jar(r,f,x,10.217,4.514,.588,SEA,int(x*10))
+        block(place(x,10.217,4.5),-.243,-.24,0,.243,.24,.91)
+    for x in (-7.52,-4.21,2.245,6.264):
+        lantern(r,f,x,.112,5.456,18)
+    # Low table and two outdoor cushions.
+    turned(r,f,[(.235,.016),(.15,.23),(.344,.25),(.344,.308),(0,.308)],"wood",.32,2.15,4.5,12)
+    block(place(.32,2.15,4.5),-.319,-.321,0,.319,.321,.313)
+    for s in (-1,1):
+        at=place(.32+s*.879,2.15,4.516,-s*90)
+        pillow(r,at,(-.308,-.307,0,.308,.307,.167),SEA if s==1 else CLAY)
+        block(at,-.303,-.307,0,.308,.307,.17)
+        spot("cafe_deck_mat_"+str(s),"sit",*at(0,0,.17),-s*90)
+    at=place(2.151,1.184,4.518,34)
+    for a in (0,2*pi/3,-2*pi/3):
+        bar(r,at,[(.391*cos(a),.391*sin(a),0),(0,0,1.251)],.032,"wood",sides=4)
+    rail(r,at,[(0,.32,1.132),(0,-.38,1.362)],[.045,.092],"gold",sides=9)
+    block(at,-.336,-.333,0,.371,.349,1.374)
+
+def green(r,x,y,z,h,num):
+    at=front(x,y)
+    k=building.LOD
+    rail(r,at,[(0,0,z),(.247,.025,z+h*.56),(.498,.13,z+h)],[.174,.119,.117],"wood",sides=6 if not k else 4)
+    # Arched palm fronds split down the centre to catch the sky.
+    for j in range((14,9,6)[k]):
+        a=2.4*j+num
+        def tip(t,b,g):
+            return (.49+h*(t*cos(a)-b*sin(a)),.13+h*(t*sin(a)+b*cos(a)),z+h*(1+g))
+        rows=[(0,0,0),(.10,.039,.092),(.21,.055,.126),(.316,.046,.105),(.416,.023,.043),(.487,0,-.055)]
+        if k:rows=[rows[j] for j in (0,2,4,5)]
+        for (t,w,g),(u,v,q) in zip(rows,rows[1:]):
+            rise=.33*sin(j)*t
+            pts=[tip(t,-w,g+rise),tip(u,-v,q+.33*sin(j)*u),tip(u,v,q+.33*sin(j)*u),tip(t,w,g+rise)]
+            flat(r,at,pts,"leaf")
+            if not k:
+                flat(r,at,pts[::-1],"leaf")
+    if not k:
+        block(place(x+.235,y),-.34,-.19,0,.34,.19,h)
+
+
+def veranda_wall(r):
+    k=building.LOD
+    f=front()
+    for a,b in ((-14.,-4.22),(-.78,9.25)):
+        n=(18,10,5)[k]
+        for i in range(n):
+            x=a+(b-a)*i/n
+            w=(b-a)/n
+            h=lambda u:.607+.128*cos((u-a)*4*pi/(b-a))
+            pts=[(x,-6.349,0),(x+w,-6.349,0),(x+w,-6.349,h(x+w)),(x,-6.349,h(x))]
+            flat(r,f,pts,"plaster",CREAM)
+            if k<2:
+                flat(r,f,[(u,-6.149,z) for u,d,z in pts[::-1]],"plaster",CREAM)
+                flat(r,f,[(x,-6.362,h(x)),(x+w,-6.362,h(x+w)),(x+w,-6.136,h(x+w)),(x,-6.136,h(x))],"trim")
+        if not k:
+            block(place(0,-6.25),a,-.107,0,b,.109,.731)
+    for x in (-13.986,-4.226,-.774,9.254):
+        box(r,f,x-.181,-6.439,.022,x+.181,-6.06,1.045,"trim",skip="b")
+        if k<2:
+            lantern(r,f,x,-6.253,1.045,29)
+        if not k:
+            block(place(x,-6.25),-.186,-.19,0,.186,.19,1.37)
+
+
+def yard(r):
+    k=building.LOD
+    f=front()
+    for x,y,h in ((-17.5,-3.5,6.22),(-15.82,11.,5.62),(17.634,10.,6.527),(17.394,-3.25,5.427)):
+        green(r,x,y,0,h,1+x)
+    for a,b,c,d in ((-14.37,-6.47,10.48,-3.29),(-15.18,-3.289,-8.53,9.92),(10.48,-5.12,17.06,8.924),(8.49,-3.31,10.48,1.2)):
+        floor(r,a,b,c,d,.039,"stone")
+        if not k:
+            slabs(r,a,b,c,d,.052,1.325,(.801,.646,.465),.009,19,.099,"paint")
+    veranda_wall(r)
+    if k==2:
+        return
+    # Outdoor lounge, with a tensioned sail that falls gently toward its centre.
+    for x,y,h in ((11.627,-2.426,3.54),(16.341,-2.253,3.217),(14.061,2.643,4.017)):
+        bar(r,f,[(x,y,.051),(x,y,h)],.067,"wood",sides=6)
+        if not k:
+            block(place(x,y),-.076,-.072,0,.076,.071,h)
+    corners=[(11.627,-2.426,3.48),(16.341,-2.253,3.157),(14.061,2.643,3.957)]
+    for i,a in enumerate(corners):
+        b=corners[(i+1)%3]
+        mid=(.44*(a[0]+b[0])+.12*14,.44*(a[1]+b[1])-.098,.5*(a[2]+b[2])-.16)
+        for u,v in ((a,mid),(mid,b)):
+            pts=[u,v,(14,-.67,3.023)]
+            flat(r,f,pts,"cloth",IVORY)
+            flat(r,f,pts[::-1],"cloth",IVORY)
+    for x,y,ang in ((13.89,1.13,0),(15.183,-.439,-90)):
+        at=place(x,y,.053,ang)
+        box(r,at,-1,-.354,.01,1,.36,.34,"wood",skip="b")
+        if not k:
+            pillow(r,at,(-1,-.36,.306,1,.32,.48),CLAY)
+            pillow(r,at,(-1,.227,.45,1,.391,.93),SEA)
+            for s in (-1,1):
+                spot(f"cafe_sail_{int(x)}_{s}","sit",*at(s*.427,0,.48),ang)
+            block(at,-1,-.36,0,1,.39,.935)
+        else:
+            box(r,at,-1,.22,.316,1,.37,.92,"cloth",SEA)
+    turned(r,f,[(.23,0),(.18,.27),(.49,.31),(.49,.37),(0,.37)],"wood",13.73,-.36,.052,12)
+    if not k:
+        block(place(13.73,-.36),-.46,-.46,0,.46,.46,.428)
+    for i,(x,y) in enumerate(((-11.864,-1.745),(-12.01,6.777))):
+        at=place(x,y,.052)
+        parasol(r,at,CLAY if i==0 else SEA)
+        turned(r,at,[(.066,.721),(.442,.721),(.442,.759),(.033,.759)],"trim",sides=14)
+        if not k:
+            block(at,-.43,-.43,0,.43,.43,2.417)
+            setting(r,place(x,y,.812),i)
+            for j in (-1,1):
+                at=place(x+j*.936,y,.053,-90*j)
+                turned(r,at,[(.18,0),(.096,.333),(.216,.396),(.216,.456),(0,.456)],"paint",sides=10,tint=SEA if j>0 else CLAY)
+                block(at,-.22,-.219,0,.22,.219,.459)
+                spot(f"cafe_umbrella_{i}_{j}","sit",*at(0,0,.456),-90*j)
+    at=place(-11.496,2.536,.051)
+    turned(r,at,[(1.091,0),(1.158,.32),(1.104,.405),(.969,.405),(.91,.276),(0,.276)],"trim",sides=22)
+    turned(r,at,[(.98,.359),(0,.359)],"paint",sides=22,tint=(.034,.465,.537))
+    turned(r,at,[(.187,.36),(.089,.73),(.48,.858),(.464,.944),(0,.924)],"trim",sides=16)
+    if not k:
+        block(at,-1.094,-1.094,0,1.094,1.094,.965)
+        for j in range(18):
+            a=j*pi/9
+            def tangent(u,d,h):
+                return at((1.157-d)*cos(a)-u*sin(a),(1.157-d)*sin(a)+u*cos(a),h)
+            print_face(r,tangent,"border",0,0,.225,.389,.129)
+    swing=place(-14.363,3.232,.054,90)
+    for s in (-1,1):
+        bar(r,swing,[(s*1.4,-.62,.026),(s*1.4,0,2.502),(s*1.4,.62,.026)],.064,"wood",sides=5)
+        bar(r,swing,[(s*.973,-.21,.46),(s*.973,0,2.477),(s*.973,.21,.46)],.019,"black",sides=4)
+    bar(r,swing,[(-1.559,0,2.489),(1.559,0,2.489)],.087,"wood",sides=6)
+    box(r,swing,-1,-.285,.362,1,.29,.47,"wood")
+    box(r,swing,-1,.217,.47,1,.292,.96,"paint",SEA)
+    if not k:
+        block(swing,-1.431,-.623,0,1.434,.631,2.516)
+        for s in (-1,1):
+            spot("cafe_swing_"+str(s),"sit",*swing(s*.495,0,.47),90)
+    for i,(x,y) in enumerate(((-14.926,-4.861),(-15.671,4.825),(14.23,9.79),(16.38,-5.52),(1.42,16.647),(-7.862,16.525),(-9.73,8.986))):
+        box(r,f,x-1.38,y-.454,.028,x+1.38,y+.454,.361,"stone",skip="b")
+        box(r,f,x-1.295,y-.393,.36,x+1.295,y+.393,.573,"hedge",skip="b")
+        if not k:
+            block(place(x,y),-1.38,-.46,0,1.382,.46,.831)
+        for j in (-1,0,1):
+            spray(r,f,x+j*.829,y,.548,.959,i*3+j,7)
+    if not k:
+        for x,y in ((-8.63,-4.821),(11.084,5.012),(8.916,12.231)):
+            for j in range(3):
+                jar(r,f,x+.455*j,y+.155*cos(j*pi),.05,(.589,.849,.425)[j],(SEA,CLAY,CREAM)[j],j)
+            block(place(x+.452,y),-.738,-.431,0,.743,.431,1.229)
+        for j in range(23):
+            x=-14.041+j*1.228
+            y=16.76+1.138*sin(j*.329)
+            turned(r,f,[(.547,0),(.53,.067),(0,.067)],"stone",x,y,0,7)
+        for j in range(37):
+            x=(-15.18,17.065)[j%2]+.18*sin(j*4)
+            y=-3.72+j*.368
+            spray(r,f,x,y,.031,.33+.248*sin(j*2),j,4)
+        for x,y in ((-5.4,-4.11),(7.715,-4.58),(-13.43,4.839),(14.43,4.826)):
+            patina(r,f,"petal",x,y,.058,1.824,1.489,True)
+        patina(r,f,"path",-2.486,-5.239,.058,2.72,2.533,True)
+
+def seaside(r):
+    k=building.LOD
+    if k==2:
+        return
+    # Timber rack and paired longboards.
+    f=place(16.174,3.459,.054,94)
+    for x in (-.774,.774):
+        box(r,f,x-.042,-.21,0,x+.042,.306,.099,"wood")
+        box(r,f,x-.037,.206,0,x+.037,.298,1.473,"wood",skip="bt")
+    for z in (.131,1.113):
+        box(r,f,-.86,.161,z,.86,.226,z+.095,"wood",skip="bt")
+    for j in range(3):
+        x=(j-1)*.516
+        n=8 if not k else 5
+        def railpoint(a,b,d):
+            return (x+a+.086*b,d+.12*b-.137,b*(1+.058*j))
+        path=[railpoint(.24*cos(a),1.128+1.112*sin(a),0) for a in np.arange(n*2)*pi/n]
+        for s in (1,-1):
+            flat(r,f,[(u,d+.024*s,z) for u,d,z in path[::-s]],"paint",(CLAY,SEA,CREAM)[j])
+        for a,b in zip(path,path[1:]+path[:1]):
+            flat(r,f,[(u,d+q,z) for (u,d,z),q in ((a,-.024),(a,.024),(b,.024),(b,-.024))],"trim")
+        flat(r,f,[railpoint(u,h,-.03) for u,h in ((-.029,.079),(.029,.079),(.029,2.164),(-.029,2.164))],"gold")
+    if not k:
+        block(f,-.846,-.223,0,.846,.321,2.462)
+    # Handcart turned towards the court.
+    at=place(12.113,-3.669,.054,21)
+    box(r,at,-.842,-.369,.371,.842,.374,.899,"wood")
+    box(r,at,-.924,-.421,.888,.924,.425,.953,"trim")
+    print_face(r,at,"fresh",0,-.379,.645,.812,.441)
+    for s in (-1,1):
+        box(r,at,s*.751-.041,-.04,.951,s*.751+.041,.04,2.155,"wood",skip="tb")
+        turned(r,at,[(.306,-.041),(.363,-.041),(.363,.041),(.306,.041),(.306,-.041)],"black",s*.889,0,.363,16,axis="u")
+        for a in np.arange(5)*pi/5:
+            bar(r,at,[(s*.889,.329*cos(a)*q,.363+.329*sin(a)*q) for q in (-1,1)],.012,"gold",sides=3)
+    box(r,at,-.614,-.243,0,-.562,-.167,.423,"wood",skip="bt")
+    for i in range(9):
+        x=-1.008+i*.224
+        for s in (-1,1):
+            flat(r,at,[(x,0,2.185),(x+.224,0,2.185),(x+.224,s*.628,1.951),(x,s*.628,1.951)][::s],"cloth",CREAM if i%2 else CLAY)
+    if k:
+        return
+    block(at,-.956,-.493,0,.955,.469,2.193)
+    for i in range(5):
+        turned(r,at,[(.077,0),(.084,.169),(.049,.198),(.031,.216),(0,.228)],"paint",i*.193-.62,-.125,.956,6,(CREAM,SEA,CLAY)[i%3])
+    # City bicycle with swept handlebars, kickstand, pedals and a wicker basket.
+    f=place(11.437,2.516,.054,116)
+    for x in (-.583,.583):
+        turned(r,f,[(.293,-.016),(.331,-.016),(.331,.016),(.293,.016),(.293,-.016)],"rubber",x,0,.331,18,(.03,.023,.017),"d")
+        for a in np.arange(7)*pi/7:
+            bar(r,f,[(x+.303*cos(a)*q,0,.331+.303*sin(a)*q) for q in (-1,1)],.005,"steel",sides=3)
+    for a,b in (((-.583,.331),(-.236,.789)),((-.583,.331),(-.108,.295)),((-.246,.861),(-.108,.295)),
+                ((-.108,.295),(.414,.727)),((-.218,.727),(.411,.732)),((.583,.331),(.346,.983))):
+        bar(r,f,[(a[0],0,a[1]),(b[0],0,b[1])],.024,"paint",SEA,5)
+    bar(r,f,[(.25,-.264,1.),(.363,-.153,.961),(.363,.153,.961),(.25,.264,1.)],.019,"steel",sides=5)
+    bar(r,f,[(-.16,0,.35),(-.28,-.216,.01)],.014,"black",sides=4)
+    turned(r,f,[(.044,0),(.114,.031),(.087,.074),(0,.085)],"wood",-.231,0,.836,7)
+    turned(r,f,[(.101,0),(.173,.214),(.151,.214),(.085,.024)],"cloth",.556,0,.774,8,WICKER)
+    for s in (-1,1):
+        bar(r,f,[(-.099,0,.296),(-.09+.119*s,.049*s,.345),(-.09+.119*s,.131*s,.345)],.019,"black",sides=4)
+    block(f,-.919,-.255,0,.922,.255,1.047)
+
+
+def coast_trim(r):
+    k=building.LOD
+    if k==2:
+        return
+    # The stair apron is high enough to frame a boat picture between the pot and landing.
+    at=right(10.044)
+    box(r,at,4.474,-.075,.659,7.163,0,2.072,"trim",skip="k")
+    print_face(r,at,"boat",5.818,-.081,1.357,2.546,1.238)
+    for j in range(4):
+        x=1.236+j*1.518
+        flat(r,at,[(x,-.012,.75+.6*(x-1.2)),(x+1.516,-.012,.75+.6*(x+.316)),
+                   (x+1.516,-.012,.947+.6*(x+.316)),(x,-.012,.947+.6*(x-1.2))],
+             "town_pictures",uv=[art_uv("border",u,v) for u,v in ((0,0),(1,0),(1,1),(0,1))])
+    for z in (.21,.42):
+        box(r,at,1.211,-.083,z,7.436,0,z+.095,"trim",skip="k")
+    # Fill the bed around the dining court, preserving a clear central path.
+    for start,end,z in ((-14.,-4.415,.32),(-.547,9.28,.378)):
+        for j in range(8):
+            x=start+(end-start)*(j+.5)/8
+            spray(r,front(),x,-6.51,.018,.754+.24*cos(j),j,6)
+    for a,b,c,d in ((-14.37,-6.47,10.48,-3.29),(-15.18,-3.289,-8.53,9.92),(10.48,-5.12,17.06,8.924),(8.49,-3.31,10.48,1.2),(-8.5,11,8.5,16)):
+        box(r,front(),a,b,-.089,c,d,.036,"stone",skip="tb")
+    for i in range(13):
+        x=-7.793+i*.577
+        h=7.159+.08*sin(4*i)
+        for u in (x,):
+            flat(r,front(),[(u,3.827,h-.169),(u+.615,3.827,h-.179),(u+.61,3.826,h+.141),(u,3.826,h+.105)],"hedge")
+            spray(r,front(),u+.265,3.805,h-.155,.868,i,9)
+    if k:
+        return
+    for x,y in ((-10.092,.213),(-11.614,9.495),(10.92,7.642),(15.841,-3.809)):
+        turned(r,front(),[(.086,0),(.051,.64),(.127,.719)],"black",x,y,.016,6)
+        lantern(r,front(),x,y,.726,25)
+        block(place(x,y),-.124,-.124,0,.124,.124,1.079)
+
+    # White-capped frame of the rear sign and the deck's rolled shade.
+    box(r,front(),-7.29,.003,5.015,6.08,.158,5.139,"wood",skip="fb")
+    for x in (-6.843,-2.318,1.679,5.916):
+        box(r,front(),x,.019,5.075,x+.099,.157,5.858,"wood",skip="tb")
+    for i in range(8):
+        x=-7.324+.381*i
+        flat(r,front(),[(x,1.102,6.861),(x+.374,1.102,6.861),(x+.374,2.473,7.058),(x,2.473,7.058)],
+             "paint",CLAY if i%2 else (.667,.127,.049))
+    rail(r,front(),[(-7.38,2.468,7.054),(-4.242,2.468,7.054)],.047,"paint",CLAY,5)
+    for j in range(8):
+        a=.284+.84*j
+        bar(r,front(),[(a-7.57,3.76,7.238),(a-7.26,3.73,6.989),(a-7.183,3.71,6.586+.325*sin(2*j))],.029,"leaf",sides=3)
+        for s in range(3):
+            x=a-7.388+s*.105
+            z=6.975+.086*cos(j*9)-s*.157
+            flat(r,front(),[(x-.114,3.691,z-.086),(x+.157,3.699,z-.124),(x+.159,3.68,z+.105),(x-.108,3.724,z+.069)],
+                 "cloth",(.8,.032,.13) if (j+s)%3 else (.082,.231,.021))
+    for x,y,h in ((-17.45,-3.425,0),(-15.765,11.,0),(17.79,10.,0),(17.42,-3.43,0)):
+        for j in range(7):
+            a=j*2.394
+            spray(r,front(),x+.896*cos(a),y+.938*sin(a),h,.96+.55*cos(j*5.72),a,5)
+    for i in range(6):
+        x=-7.425+.078*i
+        y=6.44+sin(3*i)
+        spray(r,front(),x,y,4.518,.723,i,6)
+
+
+def canvas(r,at,lo,hi,z,reach,drop,one,two,step):
+    n=round((hi-lo)/step)
+    for j in range(n):
+        x=lo+(hi-lo)*j/n
+        w=(hi-lo)/n
+        col=one if j%2 else two
+        def pt(u,v):
+            return (x+w*u,-reach*v,z-drop*v-.092*sin(pi*v))
+        for a,b in ((0,.5),(.5,1)):
+            face=[pt(0,b),pt(1,b),pt(1,a),pt(0,a)]
+            flat(r,at,face,"cloth",col)
+            if not building.LOD:
+                flat(r,at,face[::-1],"cloth",col)
+        flat(r,at,[pt(0,1),(x,-reach,z-drop-.107),(x+w*.256,-reach,z-drop-.167),
+                   (x+w*.744,-reach,z-drop-.167),(x+w,-reach,z-drop-.107),pt(1,1)],"cloth",col)
+    for x in (lo,hi):
+        bar(r,at,[(x,0,z-.632),(x,-reach,z-drop-.042),(x,-reach*.47,z-drop*.5-.115),(x,0,z)],.022,"gold",sides=5)
+
+
+def feather(r):
+    if building.LOD==2:
+        return
+    rng=np.random.default_rng(451)
+    for centre,edge,last,axis in ((17.05,-5.11,8.917,1),(-15.18,-3.26,9.84,-1),(-16,-10,8,2)):
+        for i in range(19):
+            def point(s,d,h):
+                u=edge+(last-edge)*(i+s)/19
+                return (centre+axis*d,u,h) if axis!=2 else (u,-centre+d,h)
+            d=rng.uniform(.191,.587)
+            flat(r,front(),[point(0,0,.031),point(0,d,-.055),point(1,d*.87,-.055),point(1,0,.031)][::1 if axis==1 else -1],"stone")
+            x,y,_=point(.5,d*.548,0)
+            if i%2==0:
+                spray(r,front(),x,y,0,rng.uniform(.246,.829),i,4)
+            elif not building.LOD:
+                turned(r,front(),[(.113,-.074),(.122,.021),(0,.089)],"stone",x,y,0,5)
