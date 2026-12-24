@@ -78,7 +78,8 @@ Not looked at on a screen yet:
 10. **Feet**: SheruBhai.exe -motiontest FOLDER for walk, run and sprint, no sliding.
 Done when: a table with good or faulty for each point, with a picture, is in `Docs/Art/G142/`, and there is a short checking task C213 for Claude. Do this list again, in short, after each large step of G36.
 
-### G140 | Sheru's mouth hangs open | from the owner | FIX
+### G140 | Sheru's mouth hangs open | from the owner | CHECK
+Part 1 source and rig exports updated. shape weights not verified, Unity export not done. Blender binary unavailable; only blender-launcher.exe is installed.
 The owner, 2026-12-24, with a picture from the game: "why sheru bhai mouth, fix that". Picture: `Docs/Art/G140/fault.jpg`. 1 is the game, 2 is our model with all face shapes switched on, 3 and 4 are how he must look when he does not talk. The fault is Claude's.
 
 **Cause.** The mouth in the model is closed. But all ten face shapes are stored in the files at full strength (100) instead of 0:

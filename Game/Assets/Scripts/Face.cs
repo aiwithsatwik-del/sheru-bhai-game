@@ -63,6 +63,8 @@ namespace SheruBhai
                         if (mesh.GetBlendShapeName(i).EndsWith(names[s], System.StringComparison.Ordinal)) p.index[s] = i;
                 }
                 parts.Add(p);
+                foreach (int shape in p.index)
+                    if (shape >= 0) skin.SetBlendShapeWeight(shape, 0);
             }
             if (TryGetComponent<Animator>(out var animator) && animator.isHuman)
             {
