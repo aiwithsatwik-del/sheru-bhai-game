@@ -1668,7 +1668,55 @@ namespace SheruBhai.EditorTools
                 car.doorHandle = car.door.InverseTransformPoint(new Vector3(size.max.x, Mathf.Lerp(size.min.y, size.max.y, .55f), size.min.z + .16f));
             }
             if (car.frontWheels.Length == 2 && car.rearWheels.Length == 2)
-                car.wheelCorner = new Vector3(Mathf.Abs(car.frontWheels[0].localPosition.x), car.wheelRadius + .12f, (car.frontWheels[0].localPosition.z - car.rearWheels[0].localPosition.z) / 2);
+            {
+                float frontRadius = car.frontWheels.Min(w => WheelRadius(w));
+                float rearRadius = car.rearWheels.Min(w => WheelRadius(w));
+                car.frontRadius = frontRadius;
+                car.rearRadius = rearRadius;
+                car.wheelRadius = Mathf.Min(frontRadius, rearRadius);
+                car.roomFront = WheelRoom(model, car.frontWheels, frontRadius, 28f);
+                car.roomRear = WheelRoom(model, car.rearWheels, rearRadius, 0f);
+                if (car.roomFront < .01f || car.roomRear < .01f)
+                    throw new InvalidOperationException($"{name}: insufficient measured tyre clearance (front {car.roomFront:F3}m, rear {car.roomRear:F3}m)");
+                car.wheelCorner = new Vector3(Mathf.Abs(car.frontWheels[0].localPosition.x), Mathf.Max(frontRadius, rearRadius) + .12f,
+                    (car.frontWheels[0].localPosition.z - car.rearWheels[0].localPosition.z) / 2);
+            }
+        }
+
+        static float WheelRadius(Transform pivot)
+        {
+            var renderer = pivot.GetComponentInChildren<Renderer>();
+            if (renderer == null) throw new InvalidOperationException($"Wheel {pivot.name} has no renderer");
+            return Mathf.Max(renderer.bounds.extents.x, renderer.bounds.extents.y, renderer.bounds.extents.z);
+        }
+
+        static float WheelRoom(GameObject model, Transform[] wheels, float radius, float steerDegrees)
+        {
+            var meshes = model.GetComponentsInChildren<MeshFilter>().Where(f => f.sharedMesh != null &&
+                !f.name.ToLowerInvariant().Contains("wheel") && !f.name.ToLowerInvariant().Contains("steer") &&
+                !f.name.Contains("_LOD1") && !f.name.Contains("_LOD2")).ToArray();
+            float room = float.PositiveInfinity;
+            foreach (var wheel in wheels)
+            {
+                Vector3 centre = model.transform.InverseTransformPoint(wheel.position);
+                for (int step = -4; step <= 4; ++step)
+                {
+                    float angle = steerDegrees * step / 4f * Mathf.Deg2Rad;
+                    float c = Mathf.Cos(angle), s = Mathf.Sin(angle);
+                    foreach (var filter in meshes)
+                    foreach (var vertex in filter.sharedMesh.vertices)
+                    {
+                        Vector3 p = model.transform.InverseTransformPoint(filter.transform.TransformPoint(vertex));
+                        if (Mathf.Abs(p.y - centre.y) > radius * .9f) continue;
+                        float x = p.x - centre.x, z = p.z - centre.z;
+                        float rx = x * c - z * s, rz = x * s + z * c;
+                        float gap = Mathf.Sqrt(rx * rx + rz * rz) - radius;
+                        if (gap >= 0) room = Mathf.Min(room, gap - .01f);
+                    }
+                }
+            }
+            if (float.IsPositiveInfinity(room)) throw new InvalidOperationException("No body mesh found above tyre");
+            return Mathf.Max(.01f, room);
         }
 
         /// <summary>Gives a moving part one turning point that also carries its medium and far versions.</summary>

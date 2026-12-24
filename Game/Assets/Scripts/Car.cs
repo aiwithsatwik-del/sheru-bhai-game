@@ -7,6 +7,8 @@ namespace SheruBhai
     {
         public Vector3 wheelCorner = new Vector3(.82f, .45f, 1.35f);
         public float springLength = .35f, spring = 32, damper = 3.6f;
+        public float roomFront = .10f, roomRear = .14f;
+        public float frontRadius = .35f, rearRadius = .35f;
         public LayerMask ground = ~0;
         public Cabin cabin = new Cabin();           // where DriverFit puts the driver
 
@@ -71,7 +73,9 @@ namespace SheruBhai
                 bool front = i < 2;
                 var local = new Vector3(i % 2 == 0 ? -wheelCorner.x : wheelCorner.x, wheelCorner.y, front ? wheelCorner.z : -wheelCorner.z);
                 var top = transform.TransformPoint(local);
-                float reach = springLength + wheelRadius;
+                float radius = front ? frontRadius : rearRadius;
+                float room = front ? roomFront : roomRear;
+                float reach = springLength + radius;
                 if (!Physics.Raycast(top, -transform.up, out var hit, reach, ground, QueryTriggerInteraction.Ignore))
                 {
                     squash[i] = 0;
@@ -82,8 +86,11 @@ namespace SheruBhai
                 float press = 1 - hit.distance / reach;
                 float change = (press - squash[i]) / dt;
                 squash[i] = press;
-                PlaceWheel(i, press * reach);
-                float lift = Mathf.Max(0, press * spring + change * damper) * rb.mass * .25f;
+                float compression = Mathf.Min(press * reach, room);
+                PlaceWheel(i, hit.point + transform.up * radius, compression);
+                float stopStart = room * .66f;
+                float stop = compression > stopStart ? spring * 18f * (compression - stopStart) / Mathf.Max(.01f, room - stopStart) : 0;
+                float lift = Mathf.Max(0, press * spring + change * damper + stop) * rb.mass * .25f;
                 rb.AddForceAtPosition(hit.normal * lift, top);
 
                 var turn = transform.rotation * Quaternion.Euler(0, front ? steer * SteerAngle : 0, 0);
@@ -114,6 +121,15 @@ namespace SheruBhai
             if (wheels[i] == null) return;
             var p = wheelHome[i];
             p.y += Mathf.Clamp(up - springLength * .55f, -springLength * .5f, springLength * .4f);
+            wheels[i].localPosition = Vector3.Lerp(wheels[i].localPosition, p, .4f);
+        }
+
+        void PlaceWheel(int i, Vector3 worldCentre, float compression)
+        {
+            if (wheels[i] == null) return;
+            Vector3 local = transform.InverseTransformPoint(worldCentre);
+            var p = wheelHome[i];
+            p.y = Mathf.Min(local.y, wheelHome[i].y + (i < 2 ? roomFront : roomRear));
             wheels[i].localPosition = Vector3.Lerp(wheels[i].localPosition, p, .4f);
         }
     }
