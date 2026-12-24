@@ -1543,7 +1543,7 @@ The owner, 2026-12-24: go to a chair or a bed, press E, and Sheru sits down, lie
 
 **What you may change:** new files in `Game/Assets/Scripts/Rest/`, `Game/Assets/Editor/Rest/` and `Tools/rest/`, clips in `Art/Animations`, and two icons, `Art/Icons/solid/hud_sit.png` and `hud_sleep.png` (G35 style; Claude copies them into the game, and until then the button shows words). Nothing else in Game. Furniture is not yours in this task. Read "Rules for game code" first. Code on the branch `chatgpt/rest`.
 
-### G95 | Clips for sitting | from the owner | NEW
+### G95 | Clips for sitting | from the owner | CHECK
 Same rig and 30 fps, `Art/Animations/sheru_<clip>.fbx`, exported with Tools/export_clip.py, a line for each in clips.csv.
 Put these blocks into Blender while you work (Sheru faces -Y there): a sofa 0.50 m high whose front edge is 0.06 m behind his origin, with a back rest from 0.50 to 0.90 m high that begins 0.64 m behind his origin at the bottom and 0.74 m at the top, and arms 0.62 m high, 0.36 m to each side. A chair is the same, but its front edge is 0.18 m behind the origin and its back rest begins 0.73 m behind it.
 
