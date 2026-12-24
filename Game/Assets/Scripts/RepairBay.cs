@@ -24,10 +24,10 @@ namespace SheruBhai
             stood += Time.deltaTime;
             if (stood < 1.2f) return;
             stood = 0;
-            game.AddCoins(-Mathf.Min(game.Coins, Mathf.CeilToInt((1 - v.Condition) * 30) * 10));
+            long paid = game.Pay(Money.Repair(v.Condition), "Garage: repair");
             v.Repair();
             game.Ding();
-            hud.Toast(Texts.Get("repaired"));
+            hud.Toast(Texts.Get("repaired") + "  " + Money.Change(-paid));
         }
 
         bool Inside(Vector3 place)
