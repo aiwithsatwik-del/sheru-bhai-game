@@ -9,7 +9,7 @@ Written, compiles, not yet seen in Unity. House doors: the door button (F) near 
 Look at: hands on the handles from both sides, the way round the car, a car parked against a wall, and that nothing gets stuck when the stick is moved.
 
 ### C40 | Look at the newest build in Unity | from Claude | NEW
-Needs: the PC with Unity. Nothing here has been seen in Unity yet. First the short test and the desktop shortcut, then this list. Fixes come back as a text diff when the PC cannot push.
+Needs: the PC with Unity. Nothing here has been seen in Unity yet. Build from the newest main, not from an older commit. First C50 (shader errors and pink surfaces, because everything is drawn with the new Finish.shader), then the short test and the desktop shortcut, then this list, then C42, C43 and C142. If Finish.shader fails, copy the exact error text and build from 30de02b until it is fixed. Fixes come back as a text diff when the PC cannot push.
 1. Telugu: the build log says "joined Telugu letters are on", and the Screens panel has its ICU data. Take a picture of a guard talking and of a quest message in the phone. Compare the letters with Docs/reference/telugu_letters.png: signs under and beside letters must be joined, with no dotted circles or empty boxes. English labels still look the same.
 2. Baked room light: Sheru/Finish compiles with _ROOM for Windows and Android, light_*.png are linear, UVLight arrives as uv1. Pictures of the hall, throne room and living room by day and at night. Write down changes to _RoomDay and _RoomLamp in World.cs.
 3. Editor/Picture.cs: tonemapping, bloom, vignette and shaded corners are on for Medium and High. Picture of the plaza and the mansion front. The floor is stone slabs, not sand.
