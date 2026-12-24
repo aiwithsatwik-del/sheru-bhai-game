@@ -4,7 +4,7 @@ The owner picked this style on 2026-12-24: flat roofs, glass walls, gold strips,
 
 | Model | Close | Medium | Far | Limits |
 |---|---|---|---|---|
-| mansion | 38,106 | 6,699 | 1,849 | 60,000 / 24,000 / 7,200 |
+| mansion | 38,458 | 6,771 | 1,897 | 60,000 / 24,000 / 7,200 |
 | gate_lion | 11,478 | 1,774 | 568 | 12,000 / 3,200 / 960 |
 | wall_piece, repeats every 5 m | 1,426 | 331 | 16 | 1,500 / 480 / 150 |
 

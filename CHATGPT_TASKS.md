@@ -175,7 +175,7 @@ Check with: `python Tools/check_uv.py Art/Models/bike_sport.glb --tex 1024 --max
 Done when: four renders of each model match its final picture. Then add a checking task for Claude.
 
 ### G32 | New villa, gate and wall: bakes | from Claude | NEW
-2026-12-24: the owner picked the modern luxury villa. The new shapes are here: 38,106 / 6,699 / 1,849 triangles, see Art/Kits/mansion/README.md and mansion_preview.jpg. The old mansion bake no longer fits. The gate and the wall have not changed: bake them the same way after the mansion, the gate at 1024, both gate halves with their own space. Do G38, G39, G40 and G41 first, because they show more.
+2026-12-24: the owner picked the modern luxury villa. The new shapes are here: 38,458 / 6,771 / 1,897 triangles, see Art/Kits/mansion/README.md and mansion_preview.jpg. The old mansion bake no longer fits. The gate and the wall have not changed: bake them the same way after the mansion, the gate at 1024, both gate halves with their own space. Do G38, G39, G40 and G41 first, because they show more.
 Start from: Art/Kits/mansion/mansion_lod0.glb and mansion_lod1.glb. Work on copies. Do not change the shape, the first UV map or the material names.
 Materials: stone, trim, marble, gold, glass, wood, black, hedge, leaf, light, water. `glass`, `light` and `water` need no bake.
 1. The model has 7 objects (the house and six doors), each with its own mesh, so nothing shares a shadow.

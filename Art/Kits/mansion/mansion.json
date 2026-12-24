@@ -135,12 +135,12 @@
    "centre": [
     8.675,
     7.425,
-    2.2
+    2.65
    ],
    "size": [
     0.55,
     4.25,
-    4.8
+    3.9
    ],
    "yaw": 0.0
   },
@@ -148,12 +148,12 @@
    "centre": [
     -8.675,
     7.425,
-    1.2
+    1.65
    ],
    "size": [
     0.55,
     4.25,
-    2.8
+    1.9
    ],
    "yaw": 0.0
   },
@@ -471,9 +471,9 @@
   },
   {
    "centre": [
-    9.6,
+    10.4,
     5.685,
-    0.8
+    1.3
    ],
    "size": [
     0.66,
@@ -639,13 +639,13 @@
   ]
  },
  "triangles": {
-  "house": 36930,
+  "house": 37282,
   "door_front_left": 216,
   "door_front_right": 216,
   "door_balcony_left": 186,
   "door_balcony_right": 186,
   "door_court_left": 186,
   "door_court_right": 186,
-  "all": 38106
+  "all": 38458
  }
 }
