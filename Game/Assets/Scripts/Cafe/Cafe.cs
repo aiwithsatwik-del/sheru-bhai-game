@@ -1,0 +1,433 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using Actor = SheruBhai.CafeCast.Actor;
+
+namespace SheruBhai
+{
+    [DefaultExecutionOrder(70)]
+    public sealed class Cafe : MonoBehaviour
+    {
+        [Serializable] public class Line { public string id,speaker,text,mood; }
+        public Game game;
+        public Shader lit;
+        public Font telugu;
+        public Vector3 counter;
+        public Texture2D food;
+        public List<GameObject> plates=new List<GameObject>(),empty=new List<GameObject>();
+        public GameObject[] trays;
+        public GameObject pan;
+        public List<Texture2D> icons=new List<Texture2D>();
+        public List<Line> lines=new List<Line>();
+        public static Cafe Now {get;private set;}
+        public bool InFilm => news!=null && news.Active;
+        internal CafeMenu menu;
+        internal CafeCast cast;
+        internal Actor host,chef;
+        internal NewsScene news;
+        internal Face sheru;
+        internal string speaking="";
+        internal string phase="free";
+        internal int visits;
+        internal bool pending;
+        internal const long Tip=10000000;
+        internal static readonly Vector3 Door=new Vector3(-117.5f,.30f,66);
+        static readonly Vector3 Kitchen=new Vector3(-126.98f,.30f,58.9f);
+        readonly Dictionary<string,Line> book=new Dictionary<string,Line>();
+        readonly Queue<int> basket=new Queue<int>();
+        Material foodMat;
+        Face current;
+        Seat seated;
+        CafeGrid grid;
+        Coroutine order;
+        GameObject plate,tray;
+        readonly List<GameObject> foodOnTray=new List<GameObject>();
+        Vector3 dishPlace;
+        internal float delivered;
+        float orderTime;
+        Camera serviceCamera;
+        Pose angle;
+        bool closeup;
+        Animator animator;
+        Vector3 table,waitAt;
+        bool done,eat,served;
+        float bite=-1,quiet;
+        int dish;
+        Transform cafeRoot;
+        Hud hud;
+        internal string NewsKey => "news";
+
+        IEnumerator Start()
+        {
+            Now=this;
+            while(!Resting.Now || !Hud.Now || Hud.Now.Extra==null) yield return null;
+            foreach(var l in lines) book[l.id]=l;
+            sheru=game.player.GetComponentInChildren<Face>(true) ?? game.player.model.gameObject.AddComponent<Face>();
+            animator=game.player.model.GetComponent<Animator>();
+            hud=Hud.Now;
+            cast=new CafeCast(lit);
+            menu=new CafeMenu(this);
+            news=new NewsScene(this);
+            menu.confirm=Confirm;menu.cancel=Cancel;menu.skip=news.End;
+            hud.Built+=menu.Build;menu.Build(hud.Extra);
+            game.player.Moved+=Moved;
+            foodMat=new Material(lit);foodMat.SetTexture("_BaseMap",food);
+            foodMat.SetFloat("_Smoothness",.28f);
+            Debug.Log("CAFE3 Ready "+counter);
+        }
+        void Wake()
+        {
+            if(cafeRoot) {if(!cafeRoot.gameObject.activeSelf)cafeRoot.gameObject.SetActive(true);return;}
+            cafeRoot=CafeCast.Node("Cafe actors",transform);
+            grid=new CafeGrid(game.player);
+            host=cast.Person("cafe_host_tripo",cafeRoot);
+            chef=cast.Person("cafe_chef_tripo",cafeRoot);
+            chef.root.SetPositionAndRotation(Kitchen,Quaternion.Euler(0,-90,0));
+            host.root.SetPositionAndRotation(counter,Quaternion.Euler(0,90,0));
+            chef.PoseAt("cook_pan",0);
+            var skillet=ObjectAt(pan,cafeRoot,Vector3.zero);
+            skillet.transform.position=Kitchen+new Vector3(-.56f,.915f,0);
+            skillet.transform.rotation=Quaternion.Euler(0,-90,0);
+            serviceCamera=game.follow.GetComponent<Camera>();host.PoseAt("serve_one",1.59f,false);
+        }
+        internal float Say(string id, Face speaker,string title=null)
+        {
+            Quiet();
+            Line l=book[id];current=speaker;speaking=id;
+            var clip=Resources.Load<AudioClip>("Voices/"+id) ?? Resources.Load<AudioClip>("Cafe/Voices/"+id);
+            float duration=Mathf.Clamp(.9f+l.text.Length*.053f,1.65f,5.8f);
+            if(speaker)
+            {
+                if(Enum.TryParse(l.mood,true,out Mood mood)) speaker.Feel(mood);
+                duration=Mathf.Max(duration,speaker.Say(l.text,clip));
+            }
+            menu.Caption(title??l.speaker,l.text);
+            quiet=Time.time+duration;
+            return duration;
+        }
+        internal void Quiet()
+        {
+            if(current){current.Quiet();current.Feel(Mood.Calm);}
+            current=null;speaking="";
+            menu?.Caption("","");
+        }
+        void Moved()
+        {
+            if(InFilm) {news.End(false);return;}
+            if(seated!=null) {Cancel();seated=null;menu.Reopen(false);}
+        }
+        static bool CanOrder(Seat s)
+        {
+            if(s==null||s.building!="cafe") return false;
+            string n=s.name;
+            return n.StartsWith("cafe_chair_")||n.StartsWith("cafe_booth_")||n.StartsWith("cafe_stool_")||
+                   n.StartsWith("cafe_veranda_")||n.StartsWith("cafe_bench_")||n.StartsWith("cafe_reading_");
+        }
+        void Update()
+        {
+            if(menu==null || !Resting.Now) return;
+            if(speaking!="" && quiet<=Time.time) Quiet();
+            menu.Input();
+            if(InFilm) {news.Tick();return;}
+            var p=game.player;
+            Vector3 rel=p.transform.position-Door;
+            if(pending && rel.sqrMagnitude>625) pending=false;
+            if(rel.sqrMagnitude>38*38 && !seatedBusy)
+            {
+                if(cafeRoot && cafeRoot.gameObject.activeSelf) cafeRoot.gameObject.SetActive(false);
+                return;
+            }
+            Wake();
+            var at=Resting.Now.At;
+            if(seated!=at)
+            {
+                if(seated!=null) Cancel();
+                seated=at;menu.Reopen(false);
+                if(CanOrder(at) && !p.Fight.Dizzy && p.Fight.Target==null && !p.PhoneOut)
+                {
+                    Resting.Now.OrderActive=true;
+                    menu.Reset();
+                    phase="welcome";order=StartCoroutine(Welcome());
+                }
+                else if(at!=null && at.building=="cafe") hud.Toast("Order inside or on the veranda");
+            }
+            if(phase=="free" || phase=="finished")
+            {
+                chef.PoseAt("cook_pan",Time.time);
+                host.PoseAt("serve_one",1.53f+.06f*Mathf.Sin(Time.time*2),false);
+                if(phase=="free" && !Resting.Now.Busy && pending && !p.PhoneOut && p.Vehicle==null &&
+                   !p.Fight.Dizzy && p.Fight.Target==null && rel.z>3.28f && Mathf.Abs(rel.x)<11 && game.Quests.Now==null)
+                {
+                    pending=false;news.Begin();
+                }
+            }
+            if(seated!=null && (p.PhoneOut || p.Fight.Dizzy || p.Fight.Target!=null) && phase!="free") Cancel();
+            if(phase=="meal")
+            {
+                var key=UnityEngine.InputSystem.Keyboard.current;
+                if(key!=null && key.enterKey.wasPressedThisFrame) Eat(false);
+            }
+        }
+        bool seatedBusy => seated!=null && phase!="free";
+        void LateUpdate()
+        {
+            if(InFilm) news.Frame();
+            else if(closeup && serviceCamera)
+                serviceCamera.transform.SetPositionAndRotation(angle.position,angle.rotation);
+            else if(bite>=0 && animator && animator.isHuman) Bite();
+        }
+        IEnumerator Go(Vector3 to,bool carrying=false)
+        {
+            var path=grid.Path(host.root.position,to);
+            float clock=0;
+            int next=0;
+            while(next<path.Count)
+            {
+                float left=4.5f*Time.deltaTime;
+                var start=host.root.position;
+                while(left>0 && next<path.Count)
+                {
+                    var point=path[next];
+                    float distance=Vector3.Distance(host.root.position,point);
+                    host.root.position=Vector3.MoveTowards(host.root.position,point,left);
+                    if(distance<=left) next++;
+                    left-=distance;
+                }
+                var d=host.root.position-start;d.y=0;
+                if(d.sqrMagnitude>.00001f)
+                    host.root.rotation=Quaternion.RotateTowards(host.root.rotation,Quaternion.LookRotation(d),Time.deltaTime*620);
+                clock+=d.magnitude/4.5f;
+                host.PoseAt(carrying?"sprint_tray_one":"sprint",clock);
+                if(carrying && tray) tray.transform.position=host.Bone("LeftHand").position+host.root.forward*.08f+Vector3.up*.035f;
+                yield return null;
+            }
+            host.PoseAt("serve_one",1.59f,false);
+        }
+        void FaceTable()
+        {
+            Vector3 delta=game.player.transform.position-host.root.position;delta.y=0;
+            if(delta.sqrMagnitude>.01f) host.root.rotation=Quaternion.LookRotation(delta);
+        }
+        Vector3 Table(Transform p)
+        {
+            var hips=game.follow.Own?.at ?? (p.position-p.forward*.48f);
+            var desired=hips+p.forward*.62f;desired.y=seated.floor+.76f;
+            float best=float.MaxValue;
+            var result=desired;
+            for(int side=-6;side<=6;side++) for(int z=2;z<=7;z++)
+            {
+                var ray=hips+p.forward*(z*.16f)+p.right*(side*.16f);
+                ray.y=seated.floor+1.18f;
+                if(!Physics.Raycast(ray,Vector3.down,out var hit,.59f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore) ||
+                    hit.normal.y<.96f || hit.transform.IsChildOf(p)) continue;
+                float d=(hit.point-desired).sqrMagnitude;
+                if(d>=best) continue;
+                best=d;result=hit.point+Vector3.up*.007f;
+            }
+            return result;
+        }
+        internal void Again()
+        {
+            if(seated==null || !CanOrder(seated) || order!=null || InFilm) return;
+            Cancel();
+            Resting.Now.OrderActive=true;
+            menu.Reset();menu.Reopen(false);
+            phase="welcome";order=StartCoroutine(Welcome());
+        }
+        IEnumerator Welcome()
+        {
+            var p=game.player.transform;
+            table=Table(p);
+            waitAt=table+p.right*.82f;
+            waitAt.y=seated.floor;
+            yield return Go(waitAt);
+            FaceTable();
+            for(float t=0;t<.8f;t+=Time.deltaTime){host.PoseAt("skid_stop",t,false);yield return null;}
+            yield return new WaitForSeconds(Say(visits==0?"host_003":"host_005",host.face));
+            phase="menu";menu.Toggle(true);order=null;
+        }
+        internal void Confirm()
+        {
+            if(!menu.Open) return;
+            if(menu.Count==0) {hud.Toast("Select a dish");return;}
+            if(game.Rupees<menu.Total) {hud.Toast("Not enough rupees");return;}
+            basket.Clear();
+            for(int i=0;i<10;i++) for(int n=0;n<menu.qty[i];n++) basket.Enqueue(i);
+            menu.Toggle(false);
+            orderTime=Time.time;phase="kitchen";order=StartCoroutine(Service());
+        }
+        WaitForSeconds Speak(string key,Face f) => new WaitForSeconds(Say(key,f));
+        IEnumerator Service()
+        {
+            yield return Speak("sheru_040",sheru);
+            float off=Time.time+Say("host_006",host.face);
+            menu.Notice("PREPARING   /   "+menu.Count+" selected");
+            yield return Go(new Vector3(-124.1f,.30f,60.6f));
+            while(Time.time<off)yield return null;
+            host.root.rotation=Quaternion.Euler(0,-95,0);
+            yield return Speak("host_007",host.face);
+            var eye=Kitchen+new Vector3(.95f,1.45f,1.85f);
+            angle=new Pose(eye,Quaternion.LookRotation(Kitchen+Vector3.up*1.23f-eye));
+            closeup=true;chef.root.rotation=Quaternion.Euler(0,16,0);
+            float length=Say("chef_001",chef.face);
+            for(float t=0;t<Mathf.Max(2.4f,length);t+=Time.deltaTime){ chef.PoseAt("no_way",t,false);yield return null; }
+            length=Say("chef_002",chef.face);
+            for(float t=0;t<Mathf.Max(3.2f,length);t+=Time.deltaTime){ chef.root.rotation=Quaternion.Euler(0,Mathf.SmoothStep(16,-90,t/.65f),0);chef.PoseAt("cook_pan",t);yield return null; }
+            closeup=false;
+            PrepareTray();
+            yield return Go(waitAt,true);
+            FaceTable();menu.Notice("");
+            for(float t=0;t<1.6f;t+=Time.deltaTime)
+            {
+                host.PoseAt("serve_one",t,false);
+                tray.transform.position=Vector3.Lerp(host.Bone("LeftHand").position+Vector3.up*.035f,table,Mathf.SmoothStep(0,1,t/.8f));
+                yield return null;
+            }
+            served=true;tray.transform.position=table;delivered=Time.time-orderTime;
+            NextDish();
+            yield return Speak("host_010",host.face);
+            phase="meal";done=eat=false;
+            while(!done)
+            {
+                menu.Eating(true);menu.Notice(menu.items[dish].name+"    /    "+(basket.Count+1)+" left");
+                float end=Time.time+3.2f;
+                while(!done && !eat && Time.time<end) yield return null;
+                menu.Eating(false);
+                if(done) break;
+                eat=false;
+                Resting.Now.Do("sit_nod",1.5f);
+                for(float t=0;t<2.3f;t+=Time.deltaTime){bite=t/2.3f;yield return null;}
+                bite=-1;EmptyPlate();game.player.Heal(15);
+                if(basket.Count==0) break;
+                yield return new WaitForSeconds(.26f);
+                NextDish();
+            }
+            phase="bill";menu.Notice("COAST CAFE     /     Rs "+menu.Total);
+            yield return Speak("sheru_041",sheru);
+            yield return Speak("host_011",host.face);
+            Settle();
+            if(game.Rupees>=Tip)
+            {
+                yield return Speak("host_012",host.face);
+                phase="tip";
+                yield return Speak("sheru_042",sheru);
+                if(game.Rupees>=Tip && game.Pay(Tip,"Coast Cafe: tip")==Tip)
+                {
+                    visits++;
+                    int count=PlayerPrefs.GetInt(NewsKey,0)+1;
+                    PlayerPrefs.SetInt(NewsKey,count);
+                    pending=(count-1)%5==0;
+                    menu.Notice("TIP     /     Rs 1,00,00,000");
+                    game.Ding();
+                    yield return Speak("host_013",host.face);
+                    yield return Speak("host_015",host.face);
+                }
+            }
+            menu.Notice(pending?"GET UP    /    Walk outside":"GET UP");
+            phase="finished";Resting.Now.OrderActive=false;order=null;menu.Reopen(true);
+        }
+        void Settle()
+        {
+            if(!served) return;
+            served=false;
+            var names=new List<string>();
+            for(int i=0;i<menu.qty.Length;i++) if(menu.qty[i]>0)names.Add(menu.items[i].name);
+            game.Pay(menu.Total,"Coast Cafe: "+string.Join(", ",names));
+        }
+        public void Eat(bool finish) { if(phase=="meal"){done=finish;eat=!finish;} }
+        GameObject ObjectAt(GameObject prefab,Transform parent,Vector3 at)
+        {
+            var model=Instantiate(prefab,parent);
+            model.transform.localPosition=at;
+            foreach(var r in model.GetComponentsInChildren<Renderer>()) r.sharedMaterial=foodMat;
+            foreach(var col in model.GetComponentsInChildren<Collider>()) col.enabled=false;
+            return model;
+        }
+        void PrepareTray()
+        {
+            int n=basket.Count;
+            tray=CafeCast.Node("Order",cafeRoot).gameObject;
+            tray.transform.SetPositionAndRotation(host.Bone("LeftHand").position,game.player.transform.rotation);
+            float width=.5f,depth=.36f,top=0;
+            if(n>1)
+            {
+                var board=ObjectAt(trays[n<=3?0:n<=6?1:2],tray.transform,Vector3.zero);
+                var b=board.GetComponentInChildren<MeshFilter>().sharedMesh.bounds;
+                var tr=board.GetComponentInChildren<MeshFilter>().transform;
+                var axes=tr.TransformVector(b.size);
+                axes=tray.transform.InverseTransformVector(axes);
+                width=Mathf.Max(.36f,Mathf.Abs(axes.x)*.87f);depth=Mathf.Max(.25f,Mathf.Abs(axes.z)*.87f);
+                top=.028f;
+            }
+            int cols=n<=2?n:n<=6?3:4, rows=(n+cols-1)/cols;
+            int index=0;
+            foreach(int item in basket)
+            {
+                float x=(index%cols-(Mathf.Min(cols,n-index/cols*cols)-1)*.5f)*width/cols;
+                float z=(index/cols-(rows-1)*.5f)*depth/rows;
+                var o=ObjectAt(plates[item],tray.transform,new Vector3(x,top,z));
+                if(n>1)
+                {
+                    var r=o.GetComponentInChildren<Renderer>();
+                    float size=Mathf.Max(r.bounds.size.x,r.bounds.size.z);
+                    if(size>0)o.transform.localScale*=Mathf.Min(1,Mathf.Min(width/cols,depth/rows)*.94f/size);
+                }
+                foodOnTray.Add(o);
+                index++;
+            }
+        }
+        void NextDish()
+        {
+            dish=basket.Dequeue();
+            plate=foodOnTray[0];foodOnTray.RemoveAt(0);dishPlace=plate.transform.position;
+        }
+        void EmptyPlate()
+        {
+            var cleared=ObjectAt(empty[dish],tray.transform,tray.transform.InverseTransformPoint(dishPlace));
+            cleared.transform.localScale=plate.transform.localScale;
+            Destroy(plate);plate=cleared;
+        }
+        void Bite()
+        {
+            var upper=animator.GetBoneTransform(HumanBodyBones.RightUpperArm);
+            var lower=animator.GetBoneTransform(HumanBodyBones.RightLowerArm);
+            var hand=animator.GetBoneTransform(HumanBodyBones.RightHand);
+            var head=animator.GetBoneTransform(HumanBodyBones.Head);
+            var p=game.player.transform;
+            float lift=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.22f,.48f,bite))*(1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.63f,.85f,bite)));
+            float blend=Mathf.SmoothStep(0,1,bite*5)*(1-Mathf.SmoothStep(0,1,(bite-.85f)*7));
+            Vector3 mouth=head.position+p.forward*.235f+p.right*.067f+Vector3.up*.018f;
+            Vector3 aim=Vector3.Lerp(dishPlace+p.right*.116f+Vector3.up*.08f,mouth,lift);
+            for(int i=0;i<4;i++)
+            {
+                lower.rotation=Quaternion.Slerp(Quaternion.identity,Quaternion.FromToRotation(hand.position-lower.position,aim-lower.position),blend)*lower.rotation;
+                upper.rotation=Quaternion.Slerp(Quaternion.identity,Quaternion.FromToRotation(hand.position-upper.position,aim-upper.position),blend)*upper.rotation;
+            }
+            if(dish<3 && plate) plate.transform.position=Vector3.Lerp(dishPlace,mouth-p.right*.068f-Vector3.up*.085f,lift);
+        }
+        internal void Cancel()
+        {
+            if(order!=null) StopCoroutine(order);
+            order=null;Settle();Quiet();bite=-1;
+            menu.Toggle(false);menu.Notice("");menu.Eating(false);
+            closeup=false;
+            if(tray) Destroy(tray);
+            foodOnTray.Clear();plate=null;
+            menu.Reopen(seated!=null && Resting.Now && Resting.Now.At==seated);
+            if(Resting.Now) Resting.Now.OrderActive=false;
+            if(chef!=null)chef.root.rotation=Quaternion.Euler(0,-90,0);
+            if(host!=null)host.root.SetPositionAndRotation(counter,Quaternion.Euler(0,90,0));
+            phase="free";
+        }
+        void OnApplicationPause(bool on) {if(on && InFilm) news.End();}
+        void OnDestroy()
+        {
+            if(Now==this) Now=null;
+            if(game && game.player) game.player.Moved-=Moved;
+            if(InFilm) news.End(false);
+            if(hud) hud.Built-=menu.Build;
+            menu?.Remove();cast?.Dispose();if(foodMat)Destroy(foodMat);
+        }
+    }
+}

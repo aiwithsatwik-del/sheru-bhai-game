@@ -1,0 +1,97 @@
+using UnityEngine;
+namespace SheruBhai
+{
+    internal sealed class NewsVans
+    {
+        internal const int Count=3;
+        readonly Transform[] vans=new Transform[Count];
+        readonly Transform[,] parts=new Transform[Count,7];
+        readonly Vector3[] shut=new Vector3[Count];
+        readonly Vector3[] centres=new Vector3[Count];
+        readonly Vector3[] half=new Vector3[Count];
+        readonly Quaternion[] rotations=new Quaternion[Count];
+        readonly Material[] dyes=new Material[Count];
+        readonly Texture2D[] maps=new Texture2D[Count];
+        readonly Vector3[] targets;
+        readonly float[] angles;
+        readonly float[] stop;
+        internal float gap=100;
+        public NewsVans(CafeCast cast,Transform group,NewsScene.Plan plan)
+        {
+            targets=plan.vans;angles=plan.yaws;stop=plan.stop;
+            var paint=Resources.Load<Texture2D>("Cafe/news_van_basecolor");
+            var mask=Resources.Load<Texture2D>("Cafe/news_van_dye").GetPixels32();
+            var cols=new[]{new Color32(238,88,29,255),new Color32(14,119,161,255),new Color32(181,36,70,255)};
+            for(int i=0;i<Count;i++)
+            {
+                Transform v=vans[i]=cast.Prop(i==0 || QualitySettings.GetQualityLevel()>0?"van0":"van1",group);
+                v.name="Coast News "+(i+1);
+                var pixels=paint.GetPixels32();
+                for(int j=0;j<pixels.Length;j++)
+                    if(mask[j].r>127) pixels[j]=cols[i];
+                var tex=maps[i]=new Texture2D(paint.width,paint.height,TextureFormat.RGBA32,true);
+                tex.SetPixels32(pixels);tex.Apply(true,true);
+                var dy=dyes[i]=new Material(v.GetComponentInChildren<MeshRenderer>().sharedMaterial);
+                dy.SetTexture("_BaseMap",tex);
+                for(int j=0;j<7;j++)
+                {
+                    parts[i,j]=v.GetChild(j);
+                    parts[i,j].GetComponent<MeshRenderer>().sharedMaterial=dy;
+                }
+                shut[i]=parts[i,1].localPosition;
+            }
+        }
+        public void Drive(float time)
+        {
+            for(int i=0;i<Count;i++)
+            {
+                var v=vans[i];
+                float s=i==0?1:-1;
+                float t=Mathf.Clamp01(time/stop[i]);
+                float remaining=Mathf.Pow(1-t,1.72f);
+                float turn=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.29f,.93f,t));
+                float yaw=Mathf.Lerp(90*s,angles[i],turn);
+                float shift=30*remaining;
+                float opening=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.21f,.86f,time-stop[i]));
+                float settle=Mathf.Max(0,time-stop[i]);
+                float roll=s*(4.4f*Mathf.Sin(Mathf.PI*turn)-2.8f*Mathf.Sin(17*settle)*Mathf.Exp(-4*settle));
+                var pos=targets[i]+new Vector3(-s*shift,0,.46f*Mathf.Sin(remaining*Mathf.PI));
+                var rot=Quaternion.Euler(0,yaw,0);
+                v.SetLocalPositionAndRotation(pos,rot);
+                for(int k=2;k<6;k++)
+                    parts[i,k].localRotation=Quaternion.Euler(0,k<4?s*22*Mathf.Sin(turn*Mathf.PI):0,0)*
+                        Quaternion.AngleAxis((30-shift)*Mathf.Rad2Deg/.38f,Vector3.right);
+                var bank=Quaternion.Euler(0,0,roll);
+                var hinge=Vector3.up*.64f;
+                parts[i,0].SetLocalPositionAndRotation(hinge-bank*hinge,bank);
+                var slide=shut[i]+new Vector3(.168f*Mathf.SmoothStep(0,1,settle/.20f),0,-1.585f*opening);
+                parts[i,1].SetLocalPositionAndRotation(hinge+bank*(slide-hinge),bank);
+                var dish=new Vector3(0,2.416f,.19f);
+                parts[i,6].SetLocalPositionAndRotation(hinge+bank*(dish-hinge),bank*Quaternion.Euler(0,opening*24,0));
+                rotations[i]=rot;centres[i]=pos-rot*Vector3.forward*(.2f*opening);
+                half[i]=new Vector3(1.39f,0,2.73f+.22f*opening);
+                for(int j=0;j<i;j++) gap=Mathf.Min(gap,Clearance(i,j));
+            }
+        }
+        float Radius(int i,Vector3 a)
+        {
+            Vector3 p=Quaternion.Inverse(rotations[i])*a;
+            return Mathf.Abs(p.x)*half[i].x+Mathf.Abs(p.z)*half[i].z;
+        }
+        float Clearance(int i,int j)
+        {
+            float result=float.MinValue;
+            for(int k=0;k<4;k++)
+            {
+                Vector3 a=rotations[k<2?i:j]*(k%2==0?Vector3.right:Vector3.forward);
+                result=Mathf.Max(result,Mathf.Abs(Vector3.Dot(centres[i]-centres[j],a))-Radius(i,a)-Radius(j,a));
+            }
+            return result;
+        }
+        public void Dispose()
+        {
+            foreach(var mat in dyes) Object.Destroy(mat);
+            foreach(var map in maps) Object.Destroy(map);
+        }
+    }
+}
