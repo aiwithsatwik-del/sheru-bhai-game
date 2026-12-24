@@ -481,7 +481,7 @@ for i in range(9):                                         # tall shell headboar
     a0_, a1_ = math.pi * i / 9, math.pi * (i + 1) / 9
     r.at, r.tint = f, ROSE if i % 2 else PINK
     p = [(0, .5), (1.75 * math.cos(a0_), .5 + 1.6 * math.sin(a0_)), (1.8 * math.cos((a0_ + a1_) / 2), .5 + 1.68 * math.sin((a0_ + a1_) / 2)), (1.75 * math.cos(a1_), .5 + 1.6 * math.sin(a1_))]
-    r.poly([(q, 1.62, z) for q, z in p][::-1], "cloth")
+    r.poly([(q, 1.62, z) for q, z in p], "cloth")
     r.tint = WHITE
     r.tube([(0, 1.6, .5), (1.75 * math.cos(a1_), 1.6, .5 + 1.6 * math.sin(a1_))], .022, "gold", 5)
 r.tint = WHITE

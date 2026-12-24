@@ -219,7 +219,7 @@ for x in ((13.6, 20.4) if LOD < 2 else ()):
 slab(D0, DY, -W, -.75, S0, S1, "fl", wood=(D0 + .5, DY + .5, -W - .2, -.75)), slab(W, -4.8, D1, -.75, S0, S1, "fr", wood=(W + .2, -4.3, D1 - .5, -.75))
 slab(D0, -.75, -EDGE, 0, S0, S1, "l", wood=(D0 + .5, -.75, -EDGE, -.1)), slab(EDGE, -.75, D1, 0, S0, S1, "r", wood=(EDGE, -.75, D1 - .5, -.1))
 slab(D0, -6.6, -7.7, 16.8, R0, R1, "flk", wood=(D0 + .5, -6.1, -8.9, -.1)), slab(7.7, -4.8, D1, 16.8, R0, R1, "frk", wood=(8.9, -4.3, D1 - .5, -.1))
-b.box(-7.7, 9, R0, 7.7, 16.8, R1, "trim", 0, "lrb")
+b.box(-7.7, 9, R0, 7.7, 16.8, R1, "trim", 0, "lr")
 solid(D0, DY, S0, -W, 0, S1), solid(W, -4.8, S0, D1, 0, S1)
 # frames that push the upper floor forward
 for x0, x1, y, end in ((-26.9, -26.35, -4.6, .2), (-8.95, -8.4, -4.6, -.7), (8.4, 8.95, -2.6, -.7), (24.05, 24.6, -2.6, .2)):
@@ -360,7 +360,7 @@ if LOD == 0:                                               # courtyard wall: the
     b.at = front()
     for x in (-1.2, 0, 1.2):                               # small fountains
         b.at = front(x, 19)
-        b.lathe([(.03, G + .3), (.015, G + .95), (.05, G + 1.1), (0, G + 1.2)], 7, "water"), b.lathe([(.16, G + .325), (.24, G + .34), (.3, G + .325)], 10, "water")
+        b.lathe([(.03, G + .3), (.015, G + .95), (.05, G + 1.1), (0, G + 1.2)], 7, "water"), b.lathe([(.3, G + .325), (.24, G + .34), (.16, G + .325)], 10, "water")
     b.at = front()
 
 # ================================================================== roof: lounge with a pergola
