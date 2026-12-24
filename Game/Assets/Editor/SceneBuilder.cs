@@ -94,7 +94,14 @@ namespace SheruBhai.EditorTools
 
             foreach (var p in parts) p.Connect(game);
 
-            Screens(MapPicture());
+            Texture2D drawn = null;
+            var shown = MapArea;
+            foreach (var p in parts)
+            {
+                var own = p.DrawnMap(out var area);
+                if (own != null) (drawn, shown) = (own, area);
+            }
+            Screens(drawn != null ? drawn : MapPicture(), shown);
             Reflections();
             foreach (var t in map.GetComponentsInChildren<Transform>(true))
                 GameObjectUtility.SetStaticEditorFlags(t.gameObject, StaticEditorFlags.BatchingStatic | StaticEditorFlags.ReflectionProbeStatic);
@@ -2054,7 +2061,7 @@ namespace SheruBhai.EditorTools
 
         // ---------------------------------------------------------------- screens and checks
 
-        static void Screens(Texture2D picture)
+        static void Screens(Texture2D picture, Rect area)
         {
             const string path = "Assets/Settings/Screens.asset";
             var panel = AssetDatabase.LoadAssetAtPath<PanelSettings>(path);
@@ -2074,7 +2081,7 @@ namespace SheruBhai.EditorTools
             document.panelSettings = panel;
             var hud = o.AddComponent<Hud>();
             hud.mapPicture = picture;
-            hud.mapArea = MapArea;
+            hud.mapArea = area;
             hud.font = AssetDatabase.LoadAssetAtPath<Font>("Assets/UI/Fonts/BarlowCondensed-SemiBold.ttf");
         }
 
