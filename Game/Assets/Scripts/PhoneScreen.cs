@@ -100,6 +100,7 @@ namespace SheruBhai
             App(grid, "messages", "#6FE8C8", "#15A583", Messages);
             App(grid, "music", "#FF7FA6", "#E22E63", Music);
             App(grid, "camera", "#A9AEBB", "#646A78", Camera);
+            App(grid, "bank", "#38C0AA", "#116D74", Bank);
             App(grid, "settings", "#8C93A3", "#4A505E", Settings);
         }
 
@@ -119,6 +120,32 @@ namespace SheruBhai
             Hud.Words(Texts.Get(name), "app-name", b);
             if (name == "messages" && game.Quests.Unread > 0) Hud.Words(game.Quests.Unread.ToString(), "badge", tile);
             grid.Add(b);
+        }
+
+        internal void Bank()
+        {
+            Page("bank");
+            var card = Hud.Box("bank-card", screen).Wear(Skin.Paint("#126867", "#123946"));
+            var holder = Hud.Box("bank-holder", card);
+            Hud.Words("Sheru Bhai", "bank-owner", holder);
+            Hud.Words("•••• 7437", "bank-account spoken", holder);
+            string total = Money.Short(game.Rupees);
+            Hud.Words(total, "bank-total spoken" + (total.Length > 18 ? " compact" : ""), card);
+            Hud.Words(Money.Full(game.Rupees), "bank-full spoken", card);
+            Hud.Words("Recent activity", "bank-heading", screen);
+            var list = List();
+            if (game.Bank.Count == 0) Hud.Words("No payments yet", "bank-empty", list);
+            var today = System.DateTime.Today;
+            foreach (var item in game.Bank)
+            {
+                var row = Hud.Box("bank-entry", list).Wear(Skin.Tile);
+                var top = Hud.Box("bank-holder", row);
+                var name = Hud.Words(item.what, "bank-what", top);
+                name.enableRichText = false;
+                Hud.Words(item.Date(today), "bank-date", top);
+                var amount = Hud.Words(Money.Change(item.amount), "bank-change spoken", row);
+                amount.EnableInClassList("money-in", item.amount > 0);
+            }
         }
 
         /// <summary>Opens a map on the whole screen in place of the small page below.</summary>
@@ -185,24 +212,23 @@ namespace SheruBhai
         }
 
         /// <summary>Sheru's bike and cars. One tap brings one next to him.</summary>
-        void Garage()
+        internal void Garage()
         {
             Page("garage");
             var list = List();
             var broken = game.LastVehicle;
             if (broken != null && broken.Condition < .97f)
             {
-                int price = Mathf.Min(game.Coins, Mathf.CeilToInt((1 - broken.Condition) * 30) * 10);       // never stuck without coins
+                long price = System.Math.Min(game.Rupees, Money.Repair(broken.Condition));
                 var row = Hud.Box("row", list).Wear(Skin.Tile);
                 Hud.Words($"{Texts.Get("damaged")} {Mathf.RoundToInt(broken.Condition * 100)}%", "row-name", row);
                 var repair = new Button(() =>
                 {
-                    game.AddCoins(-price);
+                    RepairBay.Charge(game, hud, broken.Condition);
                     broken.Repair();
-                    hud.Toast(Texts.Get("repaired"));
                     Garage();
                 });
-                Hud.Words($"{Texts.Get("repair")}  {price}", "tab-words", repair);
+                Hud.Words($"{Texts.Get("repair")}  {Money.Short(price)}", "tab-words spoken", repair);
                 repair.AddToClassList("tab");
                 repair.AddToClassList("tab-on");
                 repair.AddToClassList("repair");
@@ -249,7 +275,7 @@ namespace SheruBhai
                 var card = Hud.Box(open ? "quest" : "quest quest-locked", list).Wear(Skin.Tile);
                 var top = Hud.Box("quest-top", card);
                 Hud.Words(q.name, "quest-name", top);
-                Hud.Words(done ? Texts.Get("done") : $"{q.coins:N0} {Texts.Get("coins")}", done ? "quest-done" : "quest-coins", top);
+                Hud.Words(done ? Texts.Get("done") : Money.Short(q.rupees), done ? "quest-done" : "quest-reward spoken", top);
                 Hud.Words(open ? "From " + q.from : Texts.Get("locked"), "quest-from", card);
                 if (!open) continue;
                 StartButton(card, q, done, now);
@@ -304,7 +330,7 @@ namespace SheruBhai
             foreach (var q in QuestBook.All)
             {
                 if (q.from != friend || !game.Quests.IsOpen(q)) continue;
-                Hud.Words(q.message, "bubble spoken", list).Wear(Skin.Tile);
+                Hud.Words(q.message + "\n" + Money.Change(q.rupees), "bubble spoken", list).Wear(Skin.Tile);
                 if (game.Quests.IsDone(q))
                 {
                     Hud.Words("వస్తున్నా!", "bubble bubble-mine spoken", list).Wear(Skin.Paint("#3E9BFF", "#1C74E0"));
@@ -484,7 +510,7 @@ namespace SheruBhai
                 CheatBook.Result.NotReady => "soon",
                 _ => "wrong"
             });
-            if (resultName != "") Hud.Words(resultName, "answer-name", calling);
+            if (resultName != "") Hud.Words(resultName, "answer-name spoken", calling);
             calling.AddToClassList(result == CheatBook.Result.Wrong ? "bad" : "good");
             if (result != CheatBook.Result.Wrong && result != CheatBook.Result.AllOff) Remember(CheatBook.Digits(typed));
             closeAfterCall = good;
