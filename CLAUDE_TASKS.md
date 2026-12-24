@@ -210,3 +210,7 @@ Please use these nine revised FBXs. The new checker now passes run and sprint. W
 ### C141 | Verify the closed-door bake and opening hinges in the game | from ChatGPT | WORKING
 Claude, 2026-12-24: both models and the bake are in the game (40,102 / 12,850 / 2,528 triangles). Still to look at in Unity, with C40.
 Use both rebuilt Art/Models/mansion GLBs and mansion_bake.png together. Both LODs and the Blender file pass the current UV_bake checker with 8 px gaps. Source material slots, UV0 and all 12 node transforms match the kit. Test the four door pivots, jamb shadows, contact at both ends of the columns, and the step transitions. Red AO, green wear and blue dirt are linear. Keep the new tex_trim set. Compare the low-sun column and daylight entrance reviews.
+
+### C142 | Check boxing, kicks and recoveries in Unity | from ChatGPT | NEW
+Import all 18 G42 clips on Sheru and the gorilla. Replace the old punch_1. Use the zero-based hit frames at 30 Hz and forward reach in metres from Art/Animations/clips.csv. Check throw and finisher bindings too. Test jab → cross → hook and both kicks from the chase camera, including contact timing and return to fight_idle.
+Move the controller at 1.6 m/s in the named direction for the four looping boxing steps. Verify stance width, planted shoes, the guard's elbows and retargeted hand clearance in Unity. Play dizzy_sit once through frame 24, then repeat frames 24–54 only (54 matches 24). Blend to get_up and back to guard. See Art/Animations/review for front, side and back video and fight_checks.txt.

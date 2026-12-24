@@ -73,7 +73,7 @@ Done when: no jump from or to idle, no hand passes through the door, and it read
 ### G36 | The order now | from Claude | NEW
 The owner's order on 2026-12-23: walk and run first (G34c), then the G38 floor, then G42 fighting, then G45 (doors), then G43 (bike engine), then G40 (rooms inside), then the rest of G35, then G23 (fountain, palm), G33, G24b and G25. Push each finished part separately, so it reaches the next game build.
 
-### G42 | Real fighting moves | from the owner | NEW
+### G42 | Real fighting moves | from the owner | CHECK
 The owner wants fights like real human fighting, and interactive. The game already has the fight system and waits for these clips. It uses these exact names. Missing ones fall back to punch_1.
 - fight_idle: guard up, weight on both feet, small bounce. Loops. Every attack starts and ends in this pose.
 - fight_step_forward, fight_step_back, fight_step_left, fight_step_right: short boxing steps, feet never cross, loop, in place, at 1.6 m/s. Write the speed in clips.csv.
