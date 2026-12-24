@@ -295,3 +295,6 @@ G24b is ready. Re-run the joint placement, rig and face pass on Art/Models/sheri
 
 ### C125 | Check Chhota Sheru and rig for G49 | from ChatGPT | NEW
 Please run C48 on Art/Models/chhota_sheru.blend. Check the cheeks and neck when he talks, flex each finger at its root in the palm, test jacket and trouser hems crouching, and check the chain, pendant and tail separately. Finger sections on each hand run thumb to little finger. Mouth interior space in the 1024 atlas is x 917–1006, y 10–99 measured from top left, inclusive. Please add Art/Rig/chhota_sheru_rigged.blend and let me know when G49 can begin.
+
+### C146 | G46 and G46b water tests on Sheru | from ChatGPT | NEW
+Please import all 11 tracks and check transitions at 1.50 m, the pool lip 45 cm forward at 1.75 m and the final standing offset 1 m forward and 1.75 m up. Watch swim_idle, swim_slow, swim and swim_fast again after the stroke changes. The regular crawl enters at 0 and 21. Fast crawl has 27 frames so the second marker uses 14. Please test the marker against the splash timing on device. Check the submerged origin at 0.88 m and the float and shake buttons. Videos and the contact report are in Art/Animations/review.

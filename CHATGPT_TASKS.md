@@ -8,7 +8,7 @@ New triangle limits, 2026-12-23: the owner raised the whole view to 600,000 tria
 
 ## Do these next
 
-### G46 | Swimming, a full set | from the owner | WORKING
+### G46 | Swimming, a full set | from the owner | CHECK
 The owner, 2026-12-24: add swimming, "it need to be very good", and you make the animations, not Claude. Do this next. The first two clips come before everything else, and the others in the order of G36. Claude builds the swimming in the game now. It switches itself on when `swim_idle` and `swim` are there, so push those two first and the others after them.
 
 Who swims: a big, heavy lion boss, 2 m tall, in a suit. Strong and calm, wide shoulders, long strokes, a bit proud. Not a thin athlete, not a cartoon, and no swinging hips. The camera is behind and a little above him, so shoulders, back, arms and kicking feet must read from there.
@@ -165,7 +165,8 @@ Then `chhota_walk_start`, `chhota_walk_stop` (he slides to a stop and catches hi
 9. Passing is not enough. The first walk passed and the owner still called it a "ladies moon walk". Look at every single frame from the front, the side and behind. Then put her, him and Sheru next to each other in one video and turn them into black shapes. If you cannot tell who is who from the movement alone, make it again.
 10. Save a review video or frame sheet from three sides in the `review` folder beside the clips, and add a checking task for Claude for each push.
 
-### G46b | Swimming: first review by Claude | from Claude | FIX
+### G46b | Swimming: first review by Claude | from Claude | CHECK
+Updated the eggbeater, both entries, shoulder extension, glide, kick drift and the clips joining swim_idle. See C146.
 Every frame of the first three clips was looked at from three sides (Tools/look_at_clip.py CLIP OUT.jpg 1.5, you can use it too). All three are in the game now, and your newer versions replace them.
 1. `swim`: very good. Real shoulder roll, high elbow, breath and timing. One wish: when a hand enters the water (frames 0 and 21) it lies close beside his head with the elbow bent 35 degrees. Let it enter about 15 cm farther forward and then stretch to a nearly straight arm for 3 or 4 frames before the pull. Use the same in `swim_fast`.
 2. `swim_idle`: the head, chest and hands are good. The legs look like a dance step on land: each foot swings about 60 cm out to the side with a nearly straight leg. When a real swimmer treads water, the thighs stay in front of him as if he sits on a chair, the knees are 40 to 50 cm apart and hardly move, and only the lower legs turn in small circles against each other, like an egg beater. Feet never farther out than 40 cm from the middle, toes pointing down and out, and no straight leg.

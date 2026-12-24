@@ -1,0 +1,21 @@
+G46 swimming review | Sheru | 30 frames per second
+
+The three views in each video show the skinned track from the back, side and front.
+The blue plane sits at Z 1.50 m. The ledge starts at Y -0.45 and Z 1.75 m.
+The camera on the deck side sees through a tinted panel to expose the contact.
+
+The dive and ascent link the first treading pose to the first underwater pose in opposite directions.
+Splash ends in tread. Climb ends in standing idle with the origin shifted 1.00 m forward and 1.75 m up.
+The shake starts and ends in standing idle. Maximum ankle movement during it was 0.081 mm.
+
+Tread knee separation 0.437–0.438 m. Farthest toe joint 0.367 m from the centre.
+Regular crawl at frames 0 and 21 has the distal middle joints 1.322 and 1.337 m forward,
+at Z 1.495 m. Elbow bend drops to about 8 degrees during the reach.
+Fast crawl uses the same reach with a 27 frame period, so the second entry rounds to frame 14.
+The breaststroke glide keeps about 8 degrees of bend while the chest sinks and the legs lift.
+
+Pool exit hands planted from 8 through 20. Wrist drift below 0.001 mm.
+Knee passes the edge after the push, closest approach about 3 mm at frame 22.
+No sampled LOD0 vertex below deck height on the deck side across all 46 frames.
+Checks on hand and forearm triangles against torso, mane, head and legs found no intersections on the revised tracks.
+All 11 animations were reviewed frame by frame. Unity blending, event playback and lower LODs still need game checks.
