@@ -7,7 +7,7 @@ escort_005,Bodyguard,Sheru comes out of the water,టవల్ తేవాల�
 escort_006,Bodyguard,Sheru roars,అదీ మా బాస్!,That's our boss!
 escort_007,Bodyguard,Sheru punched him,బాస్! నేను మీ వాడినే!,Boss! I'm on your side!
 escort_008,Bodyguard,Sheru drove into him,"బాస్, నేనిక్కడే ఉన్నాను!","Boss, I'm right here!"
-escort_009,Bodyguard,Police stars,"బాస్, పోలీసులు! మేమేం చూడలేదు.","Boss, police! We didn't see anything."
+escort_009,Bodyguard,Police stars,"బాస్, పోలీసులు! మీరు వెళ్లండి, మేం చూసుకుంటాం!","Boss, police! You go, we'll handle it!"
 escort_010,Bodyguard,Sheru crashed hard,"బాస్, బాగానే ఉన్నారా?","Boss, are you all right?"
 escort_011,Bodyguard,Standing for a long time,అంతా ప్రశాంతంగా ఉంది బాస్.,"All quiet, boss."
 escort_012,Bodyguard,Sheru won a fight,ఆ పంచ్ అదిరింది బాస్!,"That punch was superb, boss!"
@@ -17,3 +17,8 @@ escort_014,Bodyguard,Conversation 1,ఏమీ లేదు బాస్. చూ�
 escort_015,Bodyguard,Conversation 2,"బాస్, మాకు ఒక రోజు సెలవు కావాలి.","Boss, we need one day off."
 sheru_escort_2,Sheru Bhai,Conversation 2,"తీసుకోండి. కానీ నా వెనకే ఉండండి!","Take it. But stay right behind me!"
 escort_016,Bodyguard,Conversation 2,అంటే సెలవు లేనట్టే కదా బాస్...,"So that means no day off, boss..."
+escort_017,Bodyguard,Pulls an officer off Sheru,"పరిగెత్తండి బాస్!","Run, boss!"
+escort_018,Bodyguard,Blocks an officer,"సార్, ఒక్క నిమిషం! ఒక సెల్ఫీ!","Sir, one minute! One selfie!"
+escort_019,Bodyguard,Puts the officer down,"సారీ సార్. డ్యూటీ సార్.","Sorry, sir. It's my duty, sir."
+escort_020,Bodyguard,Stars are gone,తప్పించుకున్నాం బాస్!,"We got away, boss!"
+escort_021,Bodyguard,Sheru was caught,"క్షమించండి బాస్...","Forgive us, boss..."
