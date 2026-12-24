@@ -51,7 +51,7 @@ Made for Sheru and the bodyguard: Tools/face, Art/Rig/*_face.json, Face.cs, Talk
 ### C51 | The super bike: check, pose, game | from the owner | BLOCKED
 Needs: G51. The files are on the PC in Art/Private/bike_super, not in the repository. Check the counts (close under 18,000), flipped faces, UVs and names. RiderFit has one set of places now, so give each bike its own, like Car.cabin, from bike_super.json. Add it as a second bike, test version only, with the credit line on the Credits page (the text is in its license.txt) and in CREDITS.md. Without the folder the game must work as before.
 ### C47 | Sherini on the skeleton | from Claude | DONE
-Done: Art/Rig/sherini_rigged.blend, .fbx, .glb, 56 bones with four in the tail. See "Sherini" in Art/Rig/README.md and sherini_pose_test.png.
+Done: Art/Rig/sherini_rigged.blend, .fbx, .glb, 56 bones with four in the tail, and medium and far versions (Tools/lods.mjs). See "Sherini" in Art/Rig/README.md and sherini_pose_test.png.
 Needs: G24b. Run Tools/sherini/joints.py and Tools/rig_biped.py, test with Sheru's walk, run and a fist, save Art/Rig/sherini_rigged.blend, .fbx and .glb, and add her to Art/Rig/README.md with her tail bones. ChatGPT waits for this file (G48), so do it as soon as G24b is pushed. Then tell the faces thread (C36b).
 ### C48 | Chhota Sheru on the skeleton | from Claude | BLOCKED
 Needs: G25. The same way, from Art/Models/chhota_sheru.glb to Art/Rig/chhota_sheru_rigged.*. ChatGPT waits for it (G49). Put his real hip height into Tools/check_walk.py.
