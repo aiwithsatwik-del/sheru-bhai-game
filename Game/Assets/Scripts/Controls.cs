@@ -14,6 +14,7 @@ namespace SheruBhai
 
         public RoundButton(string icon, string words, Action onPress, Action<bool> onHold = null, string extraClass = null)
         {
+            name = icon;                                 // Hud.Button finds it by this
             pressed = onPress;
             held = onHold;
             AddToClassList("round");
