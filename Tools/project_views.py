@@ -26,7 +26,9 @@ def main():
     size = int(d["size"]); ty, tx = d["y"].astype(int), d["x"].astype(int)
     P = d["pos"].astype(np.float32); N = d["nrm"].astype(np.float32) / 127.0
     body = d["part"] == 0
-    base = Image.open(a.base or os.path.join(a.kit, "sheru_basecolor_starter.png")).convert("RGB").resize((size, size))
+    id_map = next(os.path.join(a.kit, f) for f in sorted(os.listdir(a.kit)) if f.endswith("_id.png"))
+    starter = id_map.replace("_id.png", "_basecolor_starter.png")
+    base = Image.open(a.base or (starter if os.path.exists(starter) else id_map)).convert("RGB").resize((size, size))
     base = np.asarray(base, np.float32)
     total = np.zeros((len(P), 3), np.float32); weight = np.zeros(len(P), np.float32)
     for name, v in views.items():
@@ -64,7 +66,7 @@ def main():
     ok = (weight > 2e-5) & body
     new = np.zeros_like(total); new[ok] = total[ok] / weight[ok, None]
     # hidden places: nearest painted texels of the same material
-    ids = np.asarray(Image.open(os.path.join(a.kit, "sheru_id.png")).convert("RGB").resize((size, size), 0)).astype(int)
+    ids = np.asarray(Image.open(id_map).convert("RGB").resize((size, size), 0)).astype(int)
     ids = (ids[ty, tx] @ [65536, 256, 1])
     # gold thread that no picture shows is hidden inside the jacket: treat it as plain cloth
     ids[body & ~ok & (ids == 0xFFA000)] = 0xE05050
