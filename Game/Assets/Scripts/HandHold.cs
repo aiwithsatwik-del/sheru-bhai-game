@@ -97,6 +97,40 @@ namespace SheruBhai
             };
         }
 
+        // Reaching for a door: 0 is the left hand, 1 the right one
+        readonly Vector3[] reachAt = new Vector3[2], reachWay = new Vector3[2];
+        readonly bool[] reachGrip = new bool[2], reachAsked = new bool[2];
+        readonly float[] reach = new float[2];
+
+        /// <summary>
+        /// Puts a hand on a place in the world, such as a door. Call it in every Update for as long as the hand should stay there.
+        /// The way points from him into the door. With a grip he closes his hand around a handle, otherwise he pushes with a flat hand.
+        /// </summary>
+        public void Reach(bool rightHand, Vector3 place, Vector3 way, bool grip)
+        {
+            int h = rightHand ? 1 : 0;
+            reachAt[h] = place;
+            reachWay[h] = way.normalized;
+            reachGrip[h] = grip;
+            reachAsked[h] = true;
+        }
+
+        void ReachOut(int h)
+        {
+            int s = h == 0 ? Left : Right;
+            float x = h == 0 ? -1 : 1;
+            var before = new[] { bones[s + UpperArm].localRotation, bones[s + LowerArm].localRotation, bones[s + Hand].localRotation };
+            var way = reachWay[h];
+            var inward = Vector3.Cross(way, Vector3.up) * x;
+            // The wrist stays behind the palm when he grips, and below it when he pushes
+            var wrist = reachAt[h] - way * (reachGrip[h] ? .1f : .05f) - (reachGrip[h] ? Vector3.zero : Vector3.up * .08f);
+            Bend(s + UpperArm, s + LowerArm, s + Hand, wrist, transform.rotation * new Vector3(x * .5f, -.8f, -.3f));
+            if (reachGrip[h]) TurnHand(s, way * .85f + inward * .4f, Vector3.up);
+            else TurnHand(s, Vector3.up * .95f + way * .3f, inward);
+            float w = Mathf.SmoothStep(0, 1, reach[h]);
+            for (int i = 0; i < 3; i++) bones[s + UpperArm + i].localRotation = Quaternion.Slerp(before[i], bones[s + UpperArm + i].localRotation, w);
+        }
+
         /// <summary>Takes this in his hand, or puts it away with None. Call it as often as you like.</summary>
         public void Hold(Item what) => wanted = what;
 
@@ -105,6 +139,8 @@ namespace SheruBhai
         {
             PutBack();
             wanted = Item.None;
+            reach[0] = reach[1] = 0;
+            reachAsked[0] = reachAsked[1] = false;
             Swap();
         }
 
@@ -146,16 +182,30 @@ namespace SheruBhai
             float dt = Mathf.Min(Time.unscaledDeltaTime, .05f);
             amount = Mathf.MoveTowards(amount, item == wanted ? 1 : 0, dt / .28f);
             if (item != wanted && amount <= 0) Swap();
-            if (item == Item.None || amount <= 0) return;
+            for (int h = 0; h < 2; h++)
+            {
+                // A place he cannot get to with a straight arm is let go
+                bool can = reachAsked[h] && Reach(h == 0 ? Left : Right, reachAt[h]) < 1.35f;
+                reach[h] = Mathf.MoveTowards(reach[h], can ? 1 : 0, dt / .2f);
+                reachAsked[h] = false;
+            }
+            bool holds = item != Item.None && amount > 0;
+            if (!holds && reach[0] <= 0 && reach[1] <= 0) return;
 
-            var g = grips[item];
             Remember();
+            if (!holds)
+            {
+                for (int h = 0; h < 2; h++) if (reach[h] > 0) ReachOut(h);
+                return;
+            }
+            var g = grips[item];
             for (int i = 0; i < fingers.Length; i++) fingerBefore[i] = fingers[i].localRotation;
             fingersChanged = true;
             Pose(g);
             float w = Mathf.SmoothStep(0, 1, amount);
             Mix(w);
             for (int i = 0; i < fingers.Length; i++) fingers[i].localRotation = Quaternion.Slerp(fingerBefore[i], fingers[i].localRotation, w);
+            for (int h = 0; h < 2; h++) if (reach[h] > 0) ReachOut(h);
             Place(g);
             if (g.thing.gameObject.activeSelf != amount > .45f) g.thing.gameObject.SetActive(amount > .45f);
         }

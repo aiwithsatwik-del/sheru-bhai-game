@@ -31,7 +31,7 @@ const icons = {
   play: ph('play'), pause: ph('pause'),
   block: ph('shield'), talk: ph('chat-teardrop-dots'),
   close: own(limb('M24 24 L76 76', 11) + limb('M76 24 L24 76', 11)), home: ph('house'), delete: ph('backspace'),
-  pin_home: ph('crown'), pin_bike: ph('motorcycle'), pin_car: ph('car-profile'), pin_coast: ph('tree-palm'),
+  house_door: ph('door-open'), pin_home: ph('crown'), pin_bike: ph('motorcycle'), pin_car: ph('car-profile'), pin_coast: ph('tree-palm'),
 };
 (async () => {
   fs.mkdirSync(out, { recursive: true });

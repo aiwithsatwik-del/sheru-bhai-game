@@ -1160,6 +1160,14 @@ namespace SheruBhai.EditorTools
                 car.steeringWheel = Pivot(model, steering, steering.transform.position, home);
                 car.cabin.wheel = car.steeringWheel.localPosition;
             }
+            // The driver sits on the right. The part's origin is on the hinge, and its handle is near the back edge.
+            var door = model.GetComponentsInChildren<MeshFilter>().FirstOrDefault(f => f.name.ToLowerInvariant().StartsWith("door_right") && !f.name.Contains("_LOD1") && !f.name.Contains("_LOD2"));
+            if (door != null)
+            {
+                car.door = Pivot(model, door, door.transform.position, home);
+                var size = door.GetComponent<Renderer>().bounds;
+                car.doorHandle = car.door.InverseTransformPoint(new Vector3(size.max.x, Mathf.Lerp(size.min.y, size.max.y, .55f), size.min.z + .16f));
+            }
             if (car.frontWheels.Length == 2 && car.rearWheels.Length == 2)
                 car.wheelCorner = new Vector3(Mathf.Abs(car.frontWheels[0].localPosition.x), car.wheelRadius + .12f, (car.frontWheels[0].localPosition.z - car.rearWheels[0].localPosition.z) / 2);
         }

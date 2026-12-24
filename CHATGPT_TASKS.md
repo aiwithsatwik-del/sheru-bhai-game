@@ -59,8 +59,19 @@ Make, in this order. You may design in Figma if that helps you, because the owne
 4. Pictures at 1920 x 1080 of a better start screen, shop, wardrobe and loading screen in this same plain style, in Art/Concepts/ui2.
 Done when: all icons are clear on a bright and a dark photo at 640 x 360. Add a checking task for Claude.
 
+### G45 | Doors: opening and closing them by hand | from the owner | NEW
+The owner asked for door opening and closing animation. The game already moves the doors and puts his hands on the handles over any clip (HandHold.Reach, DriverFit.HoldDoor), so the clips bring the body: weight, step, shoulders and head. The game uses these exact names and falls back to idle while one is missing. Do them after G42.
+1. door_open (0.8 s): at a big double door. Both hands go to handles at 1.02 m height, 0.15 m left and right of the middle, 0.55 m in front of him. He leans in with his weight and pushes, chest first. Ends in idle.
+2. door_close (0.8 s): he takes the edge of an open door, pulls it to him with a small step back, and pushes it shut with a flat hand. Ends in idle.
+3. car_door_open (0.7 s): he stands beside the right-hand driver's door, turned 45 degrees to it. The right hand takes the handle at 0.75 m and lifts the door up and out, because our cars have doors that swing upwards. The head follows the door. It holds the last frame.
+4. car_get_in (0.8 s): from there he turns his back to the seat, bends the knees, puts one hand on the roof edge, slides in and lifts his legs in. Last frame matches frame 0 of car_drive.
+5. car_get_out (0.9 s): the way back, ending beside the car in idle.
+6. car_door_close (0.5 s): one hand pushes the door down and shut while he already looks away. A confident man.
+Feet stay planted unless he steps. Write the frame where each hand touches in the events column of clips.csv as `touch 7`, and where it lets go as `free 20`.
+Done when: no jump from or to idle, no hand passes through the door, and it reads well from behind. Add a checking task for Claude.
+
 ### G36 | The order now | from Claude | NEW
-The owner's order on 2026-12-23: walk and run first (G34c), then the G38 floor, then G42 fighting, then G43 (bike engine), then G40 (rooms inside), then the rest of G35, then G23 (fountain, palm), G33, G24b and G25. Push each finished part separately, so it reaches the next game build.
+The owner's order on 2026-12-23: walk and run first (G34c), then the G38 floor, then G42 fighting, then G45 (doors), then G43 (bike engine), then G40 (rooms inside), then the rest of G35, then G23 (fountain, palm), G33, G24b and G25. Push each finished part separately, so it reaches the next game build.
 
 ### G42 | Real fighting moves | from the owner | NEW
 The owner wants fights like real human fighting, and interactive. The game already has the fight system and waits for these clips. It uses these exact names. Missing ones fall back to punch_1.
