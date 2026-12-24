@@ -32,7 +32,7 @@ namespace SheruBhai
         Track walk, run, sprint;
 
         /// <summary>Clips with a beginning that plays once. After it the rest goes round, from this second on.</summary>
-        static readonly Dictionary<string, float> LoopFrom = new Dictionary<string, float> { ["dizzy_sit"] = .8f };
+        static readonly Dictionary<string, float> LoopFrom = new Dictionary<string, float> { ["dizzy_sit"] = .8f, ["jump_air"] = 16 / 30f };
 
         public string Playing { get; private set; } = "";
         public bool Has(string clip) => tracks.ContainsKey(clip);

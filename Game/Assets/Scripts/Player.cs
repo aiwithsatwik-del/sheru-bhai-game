@@ -14,11 +14,13 @@ namespace SheruBhai
         // Changed by cheats
         [System.NonSerialized] public float runBoost = 1, jumpBoost = 1;
 
-        const float JumpPush = .38f;       // the clip crouches first, but a phone game has to jump at once
+        // Seconds in jump_start: his feet leave the ground, and where a jump on the move begins. Standing still he crouches first.
+        // On the move, or when the stick is pushed during the crouch, he jumps at once. Tools/retarget_jump.py makes the clip.
+        const float JumpWindUp = 10 / 30f, JumpPush = .27f;
 
         CharacterController body;
         Vector3 velocity, heading = Vector3.forward;
-        float speed, pace, leanSide, leanForward, turnSpeed, lastGround, actionUntil, nextLookAround, standUp;
+        float speed, pace, leanSide, leanForward, turnSpeed, lastGround, actionUntil, nextLookAround, standUp, launch;
         bool wasGrounded = true;
         float seated = 1;
         Vector3 seatedFrom;
@@ -192,7 +194,7 @@ namespace SheruBhai
             closing = null;
             velocity = Vector3.zero;
             speed = pace = turnSpeed = leanSide = leanForward = 0;
-            actionUntil = standUp = 0;
+            actionUntil = standUp = launch = 0;
             wasGrounded = true;
         }
 
@@ -234,13 +236,22 @@ namespace SheruBhai
                 if (velocity.y < 0) velocity.y = -2;
             }
             // A jump still counts for a moment after leaving the ground, so it never feels ignored
-            if (GameInput.TakeJump() && !Fight.Busy && Time.time - lastGround < .15f)
+            if (GameInput.TakeJump() && launch <= 0 && !Fight.Busy && Time.time - lastGround < .15f)
             {
+                actionUntil = 0;
+                bool still = want <= 0 && pace < .4f && !guard && body.isGrounded;
+                if (clips.Restart(.06f, "jump_start", "jump_air", "idle") && !still) clips.SkipTo("jump_start", JumpPush);
+                launch = still && clips.Playing == "jump_start" ? Time.time + JumpWindUp : Time.time;
+                standUp = launch;
+            }
+            if (launch > 0 && (Fight.Busy || Fight.Dizzy || guard && launch > Time.time)) launch = 0;       // a hit or a punch ends the crouch
+            if (launch > 0 && (Time.time >= launch || want > 0))
+            {
+                if (Time.time < launch) clips.SkipTo("jump_start", JumpWindUp);
+                launch = 0;
                 velocity.y = Mathf.Sqrt(2 * jumpHeight * jumpBoost * -Physics.gravity.y) * Mathf.Sqrt(Size);
                 lastGround = -1;
-                actionUntil = 0;
                 Did?.Invoke("jump");
-                if (clips.Restart(.06f, "jump_start", "jump_air", "idle")) clips.SkipTo("jump_start", JumpPush);
             }
             velocity.y += Physics.gravity.y * dt;
             if (forward.sqrMagnitude > .01f) heading = forward.normalized;
@@ -520,7 +531,7 @@ namespace SheruBhai
             if (grounded && !wasGrounded && velocity.y < -3)
             {
                 follow.Shake(Mathf.Clamp(-velocity.y * .03f, 0, 1) * Size);
-                if (clips.Restart(.05f, "jump_land")) standUp = Time.time + .25f;
+                if (clips.Restart(.05f, "jump_land")) standUp = Time.time + .8f;      // walking on ends it
             }
             wasGrounded = grounded;
             if (!grounded)
