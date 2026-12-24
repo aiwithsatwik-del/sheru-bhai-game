@@ -112,13 +112,15 @@ for s in (-1, 1):
     if not WING:
         h.palm(s * 8.7, 14.9, G, 1.1, 1.6)
         h.palm(s * 8.8, 15., U, 1., 1.5)
-    # console with flowers and a portrait between the two doorways
+    # console with flowers and a portrait between the two doorways, on a wall of wooden strips
     side = h.side(0 if s < 0 else 2)[0]
     u = 9.4 if s < 0 else 15.6 - 9.0
+    h.slats(side, u - 1.75, u + 1.75, G + .115, C1 - .26)
     x = s * (H - .28)
     at = h.table(x, 9., -90 if s > 0 else 90, 1.7, .45, .9, G)
     h.vase(place(x, 9., G), .9, 1.15)
-    h.picture(side, u, 3.0, 1.25, "sheru" if s > 0 else "family") if s > 0 else h.picture(side, u, 2.9, 1.9, "family")
+    h.rings(place(x, 9. + s * .55, G, 90), .9, 1.1), h.candles(place(x, 9. - s * .55, G), .9, 1.1)
+    h.picture(side, u, 3.0, 1.25, "sheru", -.06) if s > 0 else h.picture(side, u, 2.9, 1.9, "family", -.06)
     h.picture(side, 9.4 if s < 0 else 6.6, U + 2.1, 1.7, "bike" if s < 0 else "car")
     h.sconce(side, 7.6 if s < 0 else 8.2, 2.5), h.sconce(side, 11. if s < 0 else 5.0, 2.5)
     h.sconce(side, 2.6 if s < 0 else 13.4, 2.5), h.sconce(side, 2.6 if s < 0 else 13.4, U + 1.9)
@@ -155,13 +157,14 @@ r.sofa(cx - 2.75, 4.95, 90, 2.4, 2, IVORY, G, (YELLOW,))
 r.sofa(cx + 2.75, 4.95, -90, 2.4, 2, IVORY, G, (EMERALD,))
 at = r.table(cx, 4.9, 0, 1.7, 1., .42, G)
 r.vase(place(cx - .45, 4.9, G), .42, .6, None, IVORY)
-r.at = place(cx + .3, 4.8, G)
-for i, c in enumerate((RED, NAVY, IVORY)):
-    r.tint = c
-    r.box(-.18 + .02 * i, -.12, .42 + .035 * i, .16 + .02 * i, .13, .455 + .035 * i, "paint", 0, "b")
-r.tint = WHITE
-wall = r.side(1)[0]                                        # television on black marble
+r.tray(place(cx + .3, 4.88, G), .42, .72, .42)
+r.floor_lamp(cx - 2.95, 2.95, G, 125, 1.3, 2.3)
+for s in (-1, 1):
+    r.side_table(cx + s * 2.2, 2.75, G, .52, .22)
+r.table_lamp(place(cx + 2.2, 2.75, G), .52, .85, 8), r.rings(place(cx - 2.2, 2.75, G, 180), .52, .8)
+wall = r.side(1)[0]                                        # television on black marble, wooden strips on both sides
 u = cx - L0
+r.slats(wall, u - 4.9, u - 2.45, G + .115, C1 - .26), r.slats(wall, u + 2.45, u + 4.9, G + .115, C1 - .26)
 r.at = wall
 r.box(u - 2.3, -.1, G, u + 2.3, 0, C1 - .5, "marble", 0, "kb")
 r.panel(u - 2.36, G, u + 2.36, C1 - .44, "gold", .09, .13)
@@ -213,6 +216,7 @@ r.tint = EMERALD
 r.puff(-.42, -.2, .4, .42, .2, .52, "cloth", .05, .01, False)
 r.tint = WHITE
 r.picture(r.side(2)[0], .35 + .85, 2.9, 1.0, "sherini")
+r.wall_art(r.side(2)[0], 6.65, 2.75, 1.25)
 r.chandelier(cx, 4.9, C1 + .24, 1.35, .85, 120)
 r.chandelier(-13.2, 4.9, C1 + .24, 1.1, .55, 60, 1)
 r.downlights([(x, y) for x in (-24.6, -21.5, -18.5, -15.5, -11.) for y in (1.3, 8.2)], C1, 8)
@@ -244,6 +248,7 @@ r.tint = RED
 r.at = at
 r.box(-2.2, -.2, .78, 2.2, .2, .786, "cloth", 0, "b")
 r.tint = WHITE
+r.candles(place(cx - .35, cy, G), .786, .9), r.candles(place(cx + .35, cy, G), .786, .9)
 for i in range(5):
     x = cx - 2. + i
     r.chair(x, cy - .85, 180, NAVY, G, 1.12, False), r.chair(x, cy + .85, 0, NAVY, G, 1.12, False)
@@ -272,11 +277,13 @@ for u in (-.7, .7):
     r.tint = WHITE
 south = r.side(3)[0]                                       # sideboard under the coast picture. u runs from east to west here
 u = L1 - (-18.4)
+r.slabs(south, u - 1.9, u + 1.9, G + .115, C1 - .26, 3)
+r.slats(south, u - 4.4, u - 1.98, G + .115, C1 - .26), r.slats(south, u + 1.98, u + 4.4, G + .115, C1 - .26)
 r.cabinet(south, u - 1.6, -.5, G, u + 1.6, 0, G + .95, 4)
-r.picture(south, u, 3.0, 2.7, "coast")
+r.picture(south, u, 3.0, 2.7, "coast", -.055)
 for s in (-1, 1):
     r.table_lamp(place(-18.4 + s * 1.2, YN + .25, G), .95, 1.1)
-    r.sconce(south, u + s * 2.3, 2.6)
+    r.sconce(south, u + s * 3.2, 2.6)
 r.at = place(-18.4, YN + .25, G)
 r.lathe([(.18, .95), (.2, .97), (.06, 1.), (.05, 1.1), (.16, 1.2), (.2, 1.36), (.17, 1.38), (0, 1.3)], 14, "gold", 0, 0, 0)
 r.statue(-24.6, 10.4, G, 135, 1.0)
@@ -363,6 +370,8 @@ for s in (-1, 1):
         lamp(x, yc + s * 2.0, 3.2, 8, .2)
         r.lathe([(.05, 0), (.1, .22)], 8, "light", 0, s * -.42, 3.0), r.lathe([(.02, -.1), (.05, 0)], 8, "gold", 0, s * -.42, 3.0)
 north = r.side(1)[0]
+for a, b in ((.5, 3.75), (5.55, 8.1), (9.9, 13.)):         # dark strips between the lions
+    r.slats(north, a, b, G + .115, C1 - .12)
 for x in (14.65, 19.):                                     # long banners and the big portrait
     r.at = north
     r.lion_wall(north, x - T0, 2.75, 1.5, 3.2, 1.2)
@@ -502,6 +511,7 @@ r.tint = (.75, .55, .3)
 r.at = place(ix + 1.2, iy - .1, G)
 r.box(-.28, -.18, 1., .28, .18, 1.03, "paint", .008)
 r.tint = WHITE
+r.wall_art(r.side(2)[0], 1.2, 2.85, .95)
 tx, ty = 21.8, 13.                                         # breakfast table by the window
 r.at = at = place(tx, ty, G)
 r.lathe([(.34, 0), (.35, .03), (.08, .1), (.07, .55), (.25, .7)], 14, "gold", 0, 0, 0)
@@ -529,48 +539,61 @@ door("hall", "bedroom", -10, A_DOOR[0], -9.4, A_DOOR[1], U, U + DOORTOP)
 bx = -15.2
 ROSE = (.36, .03, .1)
 r.rug(bx - 2.5, 4.3, bx + 2.5, 8.3, U, [YELLOW, (.16, ROSE), (.05, YELLOW), (1, CREAM)])
-at = r.at = place(bx, YM - 1.3, U)                         # huge bed with posts
-r.box(-1.25, -1.2, .12, 1.25, 1.2, .36, "gold", .03, "")
-r.legs(-1.25, -1.2, 1.25, 1.2, .12, .1)
-r.tint = IVORY
-r.puff(-1.2, -1.17, .34, 1.2, 1.12, .66, "cloth", .1, .02)
+north = r.side(1)[0]                                       # wall behind the bed: marble in the middle, wooden strips, hidden light
+q = bx - L0
+r.slabs(north, q - 2.75, q + 2.75, U + .115, C2 - .26, 4)
+r.slats(north, q - 4.95, q - 2.83, U + .115, C2 - .26), r.slats(north, q + 2.83, q + 4.95, U + .115, C2 - .26)
+at = r.at = place(bx, YM - 1.42, U)                        # low floating bed
+r.box(-1.05, -.95, 0, 1.05, 1.1, .16, "black", 0, "tb")
+r.box(-1.0, -1.0, .1, 1.0, -.96, .13, "light", 0, "tb")
+r.box(-1.36, -1.3, .16, 1.36, 1.2, .2, "gold", .008, "")
 r.tint = ROSE
-r.puff(-1.27, -1.22, .3, 1.27, .15, .7, "cloth", .1, .015)
-r.tint = YELLOW
-r.box(-1.275, -.62, .4, 1.275, -.5, .715, "cloth", .02, "b")
+r.puff(-1.34, -1.28, .2, 1.34, 1.2, .4, "cloth", .05, .01)
 r.tint = IVORY
-for u in (-.62, .62):
-    r.puff(u - .5, .5, .64, u + .5, .95, .86, "cloth", .1, .04), r.puff(u - .42, .8, .68, u + .42, 1.08, 1.1, "cloth", .1, .04)
-for u, c in ((-.3, ROSE), (.3, ROSE)):
-    r.tint = c
-    r.puff(u - .24, .4, .68, u + .24, .58, 1.02, "cloth", .08, .04)
+r.puff(-1.22, -1.16, .38, 1.22, 1.12, .7, "cloth", .1, .02)
+r.tint = (.93, .88, .78)
+r.puff(-1.29, -1.22, .36, 1.29, .28, .745, "cloth", .11, .02)
+r.tint = IVORY
+r.puff(-1.3, .2, .62, 1.3, .5, .775, "cloth", .07, .015)   # turned-back sheet
 r.tint = ROSE
-for i in range(6):                                         # buttoned headboard
-    for k in range(3):
-        r.puff(-1.26 + .42 * i, 1.13, .62 + .4 * k, -.84 + .42 * i, 1.23, 1.02 + .4 * k, "cloth", .05, .035, False)
+r.box(-1.315, -.98, .4, 1.315, -.38, .765, "cloth", .05, "b")
+r.tint = SAND
+for d in (-.93, -.46):
+    r.box(-1.32, d, .42, 1.32, d + .025, .771, "cloth", .04, "b")
+for row, (d, tilt, size, c) in enumerate(((.95, .16, .56, IVORY), (.74, .3, .5, (.93, .88, .78)), (.55, .42, .3, ROSE))):
+    for s in (-1, 1):
+        r.at = lambda u, k, z, d=d, tilt=tilt: at(u, d + k + (z - .74) * tilt, z)
+        r.tint = c
+        r.puff(s * .62 - size, -.1, .735, s * .62 + size, .1, .735 + (.52, .46, .42)[row], "cloth", .1, .05)
+r.at = lambda u, k, z: at(u, .4 + k + (z - .74) * .5, z)
+r.tint = SAND
+r.puff(-.42, -.09, .74, .42, .09, .98, "cloth", .09, .03)
+n = 14                                                     # tall headboard in soft upright channels
+for i in range(n):
+    r.at, r.tint = at, ROSE
+    a = -2.5 + 5. * i / n
+    r.puff(a, 1.18, .2, a + 5. / n - .006, 1.33, 1.75, "cloth", .06, .015, False)
 r.tint = WHITE
-r.panel(-1.36, .5, 1.36, 1.92, "gold", .1, .12, 1.24)
-r.box(-1.36, 1.2, .1, 1.36, 1.29, 1.92, "gold", .02, "f")
-emblem(r, .62, 0, 1.2, 2.2, .05)
+r.at = at
+r.box(-2.54, 1.2, 1.75, 2.54, 1.36, 1.775, "gold", 0, "")
 for s in (-1, 1):
-    r.at = at
-    for d in (-1.17, 1.17):
-        r.lathe([(.06, 0), (.07, .3), (.045, .5), (.035, 1.4), (.03, 2.5), (.05, 2.55), (.03, 2.6)], 8, "gold", s * 1.32, d, 0)
-    r.box(s * 1.32 - .035, -1.205, 2.58, s * 1.32 + .035, 1.205, 2.67, "gold", .01)
-    f = place(*at(s * 1.32, 1.05, 0)[:2], U, 0)
-    r.at = f
-    r.curtain(0 if s < 0 else 0, s, .3, .05, 2.6, IVORY, -.05)
-    r.at = at
-    r.box(-1.3, s * 1.17 - .035, 2.58, 1.3, s * 1.17 + .035, 2.665, "gold", .01, "lr")
-    n = place(bx + s * 1.85, YM - .3, U)
-    r.cabinet(n, -.36, -.24, 0, .36, .28, .62, 1, "wood", "marble", WHITE, 2)
-    r.table_lamp(n, .62, 1.15, 14)
-r.at, r.tint = at, IVORY
-r.poly([(-1.3, -1.17, 2.66), (1.3, -1.17, 2.66), (1.3, 1.17, 2.66), (-1.3, 1.17, 2.66)], "cloth"), r.poly([(-1.3, 1.17, 2.62), (1.3, 1.17, 2.62), (1.3, -1.17, 2.62), (-1.3, -1.17, 2.62)], "cloth")
-r.tint = WHITE
-block(at, -1.35, -1.2, 0, 1.35, 1.3, .75), block(at, -1.35, 1.1, 0, 1.35, 1.3, 2.7)
+    r.box(s * 2.52 - .02, 1.2, .1, s * 2.52 + .02, 1.36, 1.775, "gold", 0, "")
+r.wall_art(north, q, U + 2.85, 1.15, -.055)
+for s in (-1, 1):
+    n = place(bx + s * 1.95, YM - .5, U)
+    r.cabinet(n, -.42, -.24, .14, .42, .27, .5, 1, "wood", "marble", WHITE, 1, False)
+    block(n, -.42, -.24, 0, .42, .3, .5)
+    r.at = n                                               # hanging lamps instead of table lamps
+    r.tube([(0, 0, C2 - U), (0, 0, 1.42)], .005, "gold", 4)
+    r.lathe([(.0, .0), (.1, .03), (.125, .12), (.1, .21), (0, .24)], 16, "light", 0, 0, 1.12)
+    r.lathe([(.128, .1), (.134, .1), (.134, .14), (.128, .14)], 16, "gold", 0, 0, 1.12), r.lathe([(.05, .22), (.03, .3), (0, .31)], 10, "gold", 0, 0, 1.12)
+    lamp(*n(0, -.1, 1.05), 14, .15)
+    r.vase(place(*n(-s * .22, 0, 0)[:2], U), .5, .5, IVORY, ROSE) if s < 0 else r.candles(place(*n(-.2, 0, 0)[:2], U), .5, .9)
+r.floor_lamp(-21.2, 7.0, U, 40, 1.15, 2.2)
+r.side_table(-22.35, 4.2, U, .5, .22), r.rings(place(-22.35, 4.2, U, 90), .5, .8)
+block(at, -1.36, -1.3, 0, 1.36, 1.3, .75), block(at, -2.54, 1.15, 0, 2.54, 1.42, 1.8)
 spot("bed_left", "sleep", bx - .6, YM - 1.3, U + .7, 0), spot("bed_right", "sleep", bx + .6, YM - 1.3, U + .7, 0)
-r.at = f = place(bx, YM - 2.95, U)
+r.at = f = place(bx, YM - 3.2, U)
 r.legs(-.85, -.24, .85, .24, .36, .06)
 r.tint = ROSE
 r.puff(-.88, -.26, .34, .88, .26, .52, "cloth", .07, .02)
@@ -612,8 +635,7 @@ r.sconce(sth, u - .85, U + 1.7), r.sconce(sth, u + .85, U + 1.7)
 r.chair(-12.6, 1.35, 0, ROSE, U, .95)
 r.vase(place(-12.1, Y0 + .25, U), .78, .55)
 r.picture(r.side(2)[0], YM - 2.4, U + 2.1, 1.1, "sherini")
-r.picture(r.side(1)[0], -11.35 - L0, U + 2.1, 1.0, "chhota_sheru")
-r.palm(-10.7, 8.3, U, 1., 1.5), r.palm(-18.9, 8.4, U, 1.05, 1.6), r.palm(-24.9, .95, U, 1., 1.4)
+r.palm(-10.7, 8.3, U, 1., 1.5), r.palm(-24.9, .95, U, 1., 1.4)
 r.chandelier(-17.8, 4.8, C2 + .24, 1.2, .75, 110)
 r.downlights([(x, y) for x in (-24.6, -21.5, -18.3, -11.) for y in (1.3, 8.2)], C2, 7)
 
@@ -839,15 +861,16 @@ at = place(ix, iy, U)
 r.cabinet(at, -1.2, -.5, 0, 1.2, .5, .9, 4, "wood", "marble", WHITE, 3)
 r.at = at
 r.box(-1.2, .48, .06, 1.2, .52, .86, "wood", 0, "b")
-r.at, r.tint = at, RED
-r.box(-1.05, -.36, .9, 1.05, .36, .925, "cloth", .01, "b")
+r.tray(place(ix - .95, iy, U, 90), .9, .5, .2, False)
+r.at, r.tint = at, (.2, .05, .06)
+r.box(-.8, -.36, .9, 1.05, .36, .925, "cloth", .01, "b")
 r.tint = WHITE
-for i in range(5):
-    r.hoop(-.85 + .2 * i, -.15, .96, .045, .012, "gold", 10, 4)
-    r.lathe([(.03, .955), (.03, .985), (0, .985)], 8, "gold", -.85 + .2 * i, -.2, 0)
+for i in range(4):
+    r.hoop(-.65 + .2 * i, -.15, .96, .045, .012, "gold", 10, 4)
+    r.lathe([(.03, .955), (.03, .985), (0, .985)], 8, "gold", -.65 + .2 * i, -.2, 0)
     r.tint = CHAR
     for q in (-.035, .035):
-        r.puff(-.85 + .2 * i + q - .03, .12, .93, -.85 + .2 * i + q + .03, .15, .975, "paint", .015, 0, False)
+        r.puff(-.65 + .2 * i + q - .03, .12, .93, -.65 + .2 * i + q + .03, .15, .975, "paint", .015, 0, False)
     r.tint = WHITE
 for i in range(3):
     r.hoop(.35 + .28 * i, .02, .94, .1, .011, "gold", 14, 4), r.lathe([(0, .93), (.03, .94), (0, .97)], 6, "gold", .35 + .28 * i, -.1, 0)
@@ -857,7 +880,8 @@ r.lathe([(.5, .08), (.55, .14), (.55, .36), (.48, .44), (0, .46)], 20, "cloth")
 r.tint = WHITE
 r.lathe([(.48, 0), (.5, .08)], 20, "gold")
 block(at_, -.5, -.5, 0, .5, .5, .45)
-r.picture(r.side(0)[0], 1.15, U + 2.1, 1.1, "sheru")
+r.slats(r.side(0)[0], .3, 2.05, U + .115, C2 - .26)
+r.picture(r.side(0)[0], 1.17, U + 2.1, 1.1, "sheru", -.06)
 r.palm(-24.95, 10., U, 1., 1.5)
 r.chandelier(ix, iy, C2 + .24, 1.15, .62, 90)
 r.downlights([(x, y) for x in (-24.8, -21.5, -18.6) for y in (10.4, 14.9)], C2, 9)
@@ -893,6 +917,7 @@ lamp(T1 - .5, 12.5, U + 2., 30, 1.6, "screen")
 r.rug(18.2, 10.6, 22.6, 14.4, U, [YELLOW, (.14, CHAR), (.05, YELLOW), (1, PURPLE)])
 r.sofa(18.5, 12.5, 90, 3.7, 4, (.16, .13, .15), U, (YELLOW, YELLOW), 1.05)
 r.sofa(20.3, 10.15, 180, 1.5, 1, (.16, .13, .15), U, ()), r.sofa(20.3, 14.85, 0, 1.5, 1, (.16, .13, .15), U, ())
+r.slats(east, u - 3.1, u - 2.68, U + .115, C2 - .26), r.slats(east, u + 2.68, u + 3.1, U + .115, C2 - .26)
 at = r.table(20.35, 12.5, 90, 1.1, .65, .4, U)
 r.at, r.tint = at, CHAR                                    # controllers and popcorn
 for q in (-.3, .05):

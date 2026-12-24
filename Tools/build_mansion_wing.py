@@ -145,7 +145,9 @@ for i in range(2):                                         # steps to the edge
     block(place(0, 0, 0), -20.2, b - .5 - .35 * (2 - i), G, -17.6, b - .5, G + h / 3 * (i + 1))
 for x in (-20.3, -17.5):
     r.tube([(x, b - .75, G + .1), (x, b - .75, G + 1.3), (x, b - .1, G + 1.45), (x, b + .15, G + 1.2), (x, b + .15, G + .3)], .025, "gold", 8)
+r.slats(r.side(1)[0], -17.8 - x0 - 1.42 - .85, -17.8 - x0 - 1.42, G + .115, C1 - .26), r.slats(r.side(1)[0], -17.8 - x0 + 1.42, -17.8 - x0 + 2.27, G + .115, C1 - .26)
 r.lion_wall(r.side(1)[0], -17.8 - x0, G + 2.2, 2.6, 3., 1.9)
+r.slats(r.side(2)[0], 1.2, 9., G + .115, C1 - .26), r.wall_art(r.side(2)[0], 5.1, G + 2.3, 1.5, -.06)
 for s in (-1, 1):                                          # two streams from the wall
     r.at = front(-17.8 + s * 1.75, R1)
     r.lathe([(.05, 0), (.09, .06), (.09, .16), (.05, .2)], 10, "gold", 0, -.12, G + 1.7)
@@ -246,7 +248,8 @@ for x, y in ((-8.9, 30.6), (-8.9, 33.6)):                  # heavy bags
     spot("punch_bag", "stand", x + .75, y, G, -90)
 for i, t in enumerate((RED, YELLOW, NAVY)):                # exercise balls and mats
     turned(r, front(-.9, 34.9 - .75 * i), [(.3 * math.sin(k * math.pi / 8), .3 - .3 * math.cos(k * math.pi / 8)) for k in range(9)], "paint", 0, 0, G, 14, t)
-r.picture(west, 1.2 + 1.2, G + 2.5, 1.1, "sheru")
+r.slats(west, .4, 4.4, G + .115, C1 - .26)
+r.picture(west, 2.4, G + 2.5, 1.1, "sheru", -.06)
 r.downlights([(x, y) for x in (-9, -5, -1) for y in (26.3, 29, 34.9)], C1, 14)
 r.at = front()
 for s in (-1, 1):
@@ -370,6 +373,7 @@ for k in range(3):                                         # tyres on a rack
         r.lathe([(0, .08), (.2, .05), (.2, .22), (0, .2)], 10, "gold")
     box(r, west, 6.45, -.75, G + .05 + .78 * k, 7.8, -.05, G + .09 + .78 * k, "gold")
 block(place(x0, R0, G, 90), 6.4, -.8, 0, 7.85, 0, 2.5)
+r.side_table(14.1, 26.5, G, .5, .22), r.rings(place(14.1, 26.5, G, 180), .5, .8)
 r.sofa(12.6, 26.6, 180, 2.2, 2, (.1, .1, .11), G, (YELLOW, RED))
 r.palm(10.1, 35, G, 1.1, 1.7), r.palm(23., 35, G, 1.1, 1.7)
 for x in (11.5, 15.8, 22.6):
@@ -441,6 +445,7 @@ for k in range(9):
     q, v = rng.uniform(0, tau), rng.uniform(-.6, .8)
     turned(r, f, [(.1, 0), (.07, .02), (0, .03)], "paint", .24 * math.cos(q) * math.cos(v), .24 * math.sin(q) * math.cos(v), U + .88 + .27 * math.sin(v), 7, (.55, .45, .15))
 block(place(-23.9, 26.6, U), -.4, -.4, 0, .4, .4, 1.2)
+r.floor_lamp(-14.6, 28.7, U, -60, .9, 2.1), r.side_table(-16.0, 28.75, U, .5, .22), r.candles(place(-16., 28.75, U), .5, .9)
 r.sofa(-15.9, 27.4, -90, 1.9, 2, LEATHER, U, (YELLOW,)), r.palm(-24.9, 35, U, 1.05, 1.6)
 r.chandelier(-19.4, 30.6, C2 + .24, 1.2, .8, 130)
 r.downlights([(x, y) for x in (-24.6, -21.6, -17.2, -14.3) for y in (26.4, 34.8)], C2, 10)
@@ -597,6 +602,7 @@ for i in range(4):
 emblem(r, .4, 0, -.36, .5, .02)
 spot("music_dj", "stand", 7.95, 28.6, U, -90)
 r.sofa(-2.3, 28.8, 90, 2.6, 3, (.2, .08, .35), U, (YELLOW, ROSE))
+r.slats(west, .4, 5.9, U + .115, C2 - .1), r.slats(east, 4.2, 9.8, U + .115, C2 - .1)
 for i, x in enumerate((-1.6, .5, 2.6, 4.7, 6.8)):          # stage lamps
     f = front(x, 31.8)
     turned(r, f, [(.13, 0), (.13, .02), (.09, .28), (0, .3)], "black", 0, 0, C2 - .55, 12)
@@ -606,7 +612,7 @@ for i, x in enumerate((-1.6, .5, 2.6, 4.7, 6.8)):          # stage lamps
 r.at = front()
 r.box(x0 + .3, 31.76, C2 - .24, x1 - .3, 31.84, C2 - .16, "gold", .01)
 r.downlights([(x, y) for x in (-2, 2.6, 7.2) for y in (26.2,)], C2, 12)
-r.picture(east, 8.6, U + 2.3, 1.1, "sheru"), r.picture(west, 1.4, U + 2.3, 1.1, "banner")
+r.picture(east, 8.6, U + 2.3, 1.1, "sheru", -.06), r.picture(west, 1.4, U + 2.3, 1.1, "banner", -.06)
 
 # ================================================================== trophy hall
 x0, x1 = 8.5, XR
