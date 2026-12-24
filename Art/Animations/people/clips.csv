@@ -1,0 +1,6 @@
+clip,last_frame,seconds,loop,events,max_foot_drift_mm
+people_sit_idle,120,4.0,yes,,0.00084
+people_sit_talk,96,3.2,yes,gesture 32,0.00094
+people_sit_look,96,3.2,yes,notice 15 | nudge 54 | nudge 70,0.00086
+people_sit_eat,90,3.0,yes,take 18 | bite 41,0.0006
+people_sit_drink,90,3.0,yes,take 18 | sip 41 | back 72,0.0006
