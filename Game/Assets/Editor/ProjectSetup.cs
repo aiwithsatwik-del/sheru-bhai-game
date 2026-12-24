@@ -180,7 +180,7 @@ namespace SheruBhai.EditorTools
                 scenes = new[] { SceneBuilder.ScenePath },
                 locationPathName = path,
                 target = target,
-                options = BuildOptions.Development | BuildOptions.CompressWithLz4   // development shows the triangle count
+                options = BuildOptions.Development | BuildOptions.CompressWithLz4 | BuildOptions.CleanBuildCache   // development shows the triangle count
             });
             Debug.Log($"SHERU: build {report.summary.result}, {report.summary.totalSize / 1048576} MB, {report.summary.totalErrors} errors, {path}");
             if (Application.isBatchMode && report.summary.result != BuildResult.Succeeded) EditorApplication.Exit(1);

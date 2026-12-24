@@ -93,8 +93,9 @@ namespace SheruBhai
         /// <summary>The phone while it is open, or the keys when he stands next to something he can drive.</summary>
         HandHold.Item InHand()
         {
-            if (Swim.InWater || vehicle != null || boarding != null || closing != null || Time.time < doorUntil || Time.time < pushedUntil || Fight.Target != null || Fight.Busy || Fight.Blocking || Time.time < actionUntil || !body.isGrounded) return HandHold.Item.None;
-            return PhoneOut ? HandHold.Item.Phone : Nearby != null && pace < 3 ? HandHold.Item.Keys : HandHold.Item.None;
+            if (Swim.InWater || vehicle != null || boarding != null || closing != null || Time.time < doorUntil || Time.time < pushedUntil || Fight.Target != null || Fight.Busy || Fight.Blocking || Time.time < actionUntil) return HandHold.Item.None;
+            if (PhoneOut) return HandHold.Item.Phone;          // the game stands still now, and then he never counts as on the ground
+            return !body.isGrounded ? HandHold.Item.None : Nearby != null && pace < 3 ? HandHold.Item.Keys : HandHold.Item.None;
         }
 
         void Update()
