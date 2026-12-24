@@ -24,6 +24,7 @@ namespace SheruBhai.EditorTools
         public virtual Rect? World => null;
 
         /// <summary>False for big parts: Unity then does not join their meshes, which would fill the memory of a phone.</summary>
+        /// Nothing in such a part may move, except what you make while the game runs.
         public virtual bool Joined => true;
 
         /// <summary>Puts everything under map. It is called after the land, the mansion and the shops.</summary>
