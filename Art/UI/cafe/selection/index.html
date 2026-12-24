@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sheru Bhai · Coast Cafe</title>
+<link rel="stylesheet" href="menu.css">
+</head>
+<body>
+<main>
+<header><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M6 18a18 18 0 1 1 36 0H6zM0 21h48l-4 3H4zm8 6h32l-6 3H14z"/></svg>Coast Cafe</header>
+<div id="screen">
+<section id="stage">
+ <div id="glow"></div>
+ <div class="kicker" id="category"></div>
+ <h1 id="dish"></h1>
+ <div id="hero" class="art"></div>
+ <div id="price"></div>
+ <div id="detail"></div>
+</section>
+<aside id="ticket">
+ <div class="line"><h2>YOUR ORDER</h2><span id="count"></span></div>
+ <div id="tray"><div id="board" class="art"></div><span id="empty">Pick a dish</span></div>
+ <div class="line total" aria-live="polite">TOTAL <span id="sum">₹0</span></div>
+ <button id="order" disabled>ORDER</button>
+ <button id="leave">NOT NOW</button>
+</aside>
+<nav id="row" aria-label="Cafe menu"></nav>
+<footer><span>CHOOSE YOUR DISHES</span><span><kbd>←</kbd><kbd>→</kbd> Browse</span><span><kbd>1 – 9</kbd><kbd>0</kbd> Select</span><span><kbd>Enter</kbd> Add / remove</span><span><kbd>Space</kbd> Order</span><span><kbd>Backspace</kbd> Not now</span></footer>
+</div>
+<section id="exit" hidden><strong id="outcome"></strong><button id="open">MENU</button></section>
+</main>
+<script>
+const menu=[
+ ['Masala chai',20,'Hot drinks','Milk tea with ginger, cardamom and cinnamon'],
+ ['Filter coffee',30,'Hot drinks','Strong South Indian coffee in a steel dabara'],
+ ['Cold coffee',60,'Cold drinks','Iced coffee with whipped cream and chocolate'],
+ ['Samosa',15,'Snacks','Two crisp samosas with mint and tamarind chutneys'],
+ ['Masala dosa',50,'Tiffin','Spiced potato, three chutneys and hot sambar'],
+ ['Vada',20,'Tiffin','Two golden medu vadas with sambar'],
+ ['Pakora',40,'Snacks','Crisp onion fritters with a fried green chilli'],
+ ['Laddu',15,'Sweets','Three motichoor laddus with pistachio slivers'],
+ ['Jalebi',20,'Sweets','Crisp spirals soaked in warm syrup'],
+ ['Kaju katli',40,'Sweets','Six cashew diamonds finished with silver leaf']
+]
+const el=id=>document.getElementById(id)
+const selection=[], cards=[]
+let focus=4
+function sprite(node,index){
+ const tile=index%6
+ node.style.backgroundImage='url('+(index<6?'south':'sweets')+'.webp)'
+ node.style.setProperty('--u',tile%3*50+'%')
+ node.style.setProperty('--v',tile>=3?'100%':'0%')
+ if(index===7||index===10)node.style.clipPath='inset(0 7% 0 0)'
+ else node.style.clipPath='none'
+}
+function fit(){
+ el('dish').style.setProperty('--fit',Math.min(1,el('stage').offsetWidth*.96/el('dish').scrollWidth))
+}
+function browse(i){
+ const old=focus
+ focus=(i+10)%10
+ const [name,price,category,detail]=menu[focus]
+ el('dish').textContent=name
+ el('price').textContent=price
+ el('category').textContent=(focus+1)+' / 10   •   '+category
+ el('detail').textContent=detail
+ const hero=el('hero')
+ sprite(hero,focus)
+ hero.classList.toggle('tall',focus<3||focus===6)
+ cards.forEach((c,n)=>{c.classList.toggle('active',n===focus);c.tabIndex=n===focus?0:-1})
+ fit()
+ if(old!==focus&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+  const direction=(focus-old+10)%10>5?-1:1
+  hero.getAnimations().forEach(a=>a.cancel())
+  hero.animate([{transform:'translateX('+direction*9+'vw) rotate('+direction*7+'deg) scale(.89)',opacity:.42},{transform:'translateX(0) rotate(0) scale(1)',opacity:1}],{duration:265,easing:'cubic-bezier(.16,.75,.2,1.16)'})
+ }
+}
+function refresh(){
+ const total=selection.reduce((sum,i)=>sum+menu[i][1],0), n=selection.length
+ el('sum').textContent='₹'+total
+ el('count').textContent=n+' / 10'
+ el('order').disabled=!n
+ el('empty').hidden=!!n
+ const tray=el('tray'),board=el('board')
+ tray.querySelectorAll('.piece').forEach(p=>p.remove())
+ sprite(board,n>6?11:10)
+ board.style.setProperty('--size',(n>6?102:n>3?97:n>1?91:68)+'%')
+ cards.forEach((c,index)=>{
+  const pos=selection.indexOf(index)
+  c.setAttribute('aria-pressed',pos>=0)
+  c.querySelector('i').textContent=pos+1
+ })
+ const rows=n<3?1:n<7?2:3
+ const cols=Math.ceil(n/rows)
+ selection.forEach((index,j)=>{
+  let r=Math.floor(j/cols),q=j%cols,count=Math.min(cols,n-r*cols)
+  const p=document.createElement('div')
+  p.className='piece art'
+  p.title=menu[index][0]
+  p.style.setProperty('--x',50+(q-(count-1)/2)*[0,0,27,23,19][Math.max(2,cols)]+'%')
+  p.style.setProperty('--y',49+(r-(rows-1)/2)*(rows===2?20:16)+'%')
+  p.style.setProperty('--s',(n===1?49:n<3?34:n<5?30:n<7?26:21)+'%')
+  sprite(p,index)
+  tray.appendChild(p)
+ })
+}
+function toggle(i){
+ browse(i)
+ const pos=selection.indexOf(i)
+ if(pos===-1)selection.push(i)
+ else selection.splice(pos,1)
+ refresh()
+}
+function finish(order){
+ if(order&&!selection.length)return
+ el('outcome').textContent=order?'Your order  ·  '+el('sum').textContent:''
+ el('screen').hidden=true
+ el('exit').hidden=false
+ if(order)window.dispatchEvent(new CustomEvent('cafe-order',{detail:selection.map(i=>menu[i][0])}))
+}
+function reopen(){
+ selection.length=0
+ el('exit').hidden=true
+ el('screen').hidden=false
+ refresh()
+ browse(4)
+}
+menu.forEach(([name,price],i)=>{
+ const slot=document.createElement('div'),card=document.createElement('button')
+ slot.className='slot'
+ slot.style.setProperty('--i',i)
+ card.className='card'
+ card.innerHTML='<b>'+(i+1)+'</b><i></i><div class="art"></div><span>'+name+'</span><em>₹'+price+'</em>'
+ card.setAttribute('aria-label',(i+1)+' '+name+', '+price+' rupees')
+ sprite(card.querySelector('.art'),i)
+ card.onclick=()=>toggle(i)
+ card.onfocus=()=>browse(i)
+ card.onpointermove=e=>{if(e.pointerType==='mouse'&&e.buttons===0&&focus!==i)browse(i)}
+ slot.appendChild(card)
+ el('row').appendChild(slot)
+ cards.push(card)
+})
+el('order').onclick=()=>finish(true)
+el('leave').onclick=()=>finish(false)
+el('open').onclick=reopen
+window.addEventListener('resize',fit)
+document.fonts.ready.then(fit)
+window.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey)return
+ const k=e.key
+ if(!/^[0-9]$/.test(k)&&!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Enter',' ','Escape','Backspace'].includes(k))return
+ if(el('screen').hidden)return
+ e.preventDefault()
+ if(e.repeat&&!k.startsWith('Arrow'))return
+ if(k.startsWith('Arrow')){
+  const cols=getComputedStyle(el('row')).gridTemplateColumns.split(' ').length
+  browse(focus+({ArrowLeft:-1,ArrowRight:1,ArrowUp:-cols,ArrowDown:cols})[k])
+  cards[focus].focus({preventScroll:true})
+ }else if(k==='Enter'&&[el('order'),el('leave')].includes(document.activeElement))document.activeElement.click()
+ else if(k==='Enter')toggle(focus)
+ else if(k===' ')finish(true)
+ else if(k==='Escape'||k==='Backspace')finish(false)
+ else toggle((+k+9)%10)
+})
+// One press per stick excursion. The pad follows the same grid as touch and keyboard.
+let lastButtons=[],lastDirection=0
+function readPad(){
+ const pad=Array.from(navigator.getGamepads()).find(g=>g&&g.mapping==='standard')
+ if(pad){
+  const pressed=pad.buttons.map(b=>b.pressed),hit=i=>pressed[i]&&!lastButtons[i]
+  const [x,y]=pad.axes
+  const cols=getComputedStyle(el('row')).gridTemplateColumns.split(' ').length
+  const dir=pressed[14]||x<-.6?-1:pressed[15]||x>.6?1:pressed[12]||y<-.6?-cols:pressed[13]||y>.6?cols:0
+  if(el('screen').hidden){if(hit(0))reopen()}
+  else{
+   if(dir&&dir!==lastDirection)browse(focus+dir)
+   if(hit(0))toggle(focus)
+   if(hit(1))finish(false)
+   if(hit(2))finish(true)
+  }
+  lastButtons=pressed
+  lastDirection=dir
+ }
+ requestAnimationFrame(readPad)
+}
+reopen()
+if(navigator.getGamepads)readPad()
+</script>
+</body>
+</html>

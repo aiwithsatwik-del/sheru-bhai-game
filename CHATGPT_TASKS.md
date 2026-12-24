@@ -1512,6 +1512,7 @@ Needs: G130 merged, G62 merged and exported. Read `Docs/cafe.md` first, all of i
 Done when: tests 1 to 3 are all PASS, and a 60 second video, half from a table and half in the kitchen, looks like a busy café. Watch it without sound: can you say at each moment what each person is doing? If not, go on.
 
 ### G134 | Sheru orders, and she runs | from the owner | NEW
+Seated menu art and interactive preview are in [Art/UI/cafe/selection](Art/UI/cafe/selection). [Screens and controls](Docs/Art/cafe_life/selection/README.md). The owner wants all ten choices visibly numbered 1 through 10. Keep the seat and order integration in G134.
 Needs: G133, and G96 and G98 merged.
 1. He sits down with E. The receptionist runs to him, asks what he needs, the player picks from 10 things, she runs to the kitchen, shouts, the chef cooks, she runs back with a plate or tray of the right size. It stands on his table **at most 30 seconds after ORDER**. Every step with its times is in "Sheru's order" in Docs/cafe.md.
 2. `CafeMenu.cs`: the big menu. Paint it first with your image tool, three different ideas, take the best, then build it. Save the ideas in `Docs/Art/cafe_life/menu/`.
