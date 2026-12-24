@@ -62,7 +62,7 @@ Needs: G47, so raw files in Incoming/Voices and settings in Audio/Settings/voice
 
 ### C36 | Talking faces, and talking to characters | from the owner | WORKING
 Made for Sheru and the bodyguard: Tools/face, Art/Rig/*_face.json, Face.cs, Talks.cs, TalkBook.cs. Compiles. 2026-12-24: the owner wants all speech in Telugu, so the guards now talk Telugu and the mouth reads Telugu letters (Face.Spell, also English and mixed lines). Every new line of speech goes in Telugu. Left: look at it in Unity (mouth, blinks, Talk button, text box), and check the speed on a budget phone.
-### C53 | Check the wider walk, run and sprint | from Claude | BLOCKED
+### C53 | Check the wider walk, run and sprint | from Claude | NEW
 Needs: G52. Run Tools/check_walk.py and Tools/check_overlap.py, look at every frame from the game camera, then from front and side. Then the eight clips that begin or end in them.
 ### C54 | Check fighting: combos, styles, reactions | from Claude | BLOCKED
 Needs: G53, branch `chatgpt/fighting`. Compile, read the changes, check that C begins with the right hand and alternates, that the clips flow at the chain frame, overlaps, and the 13+ rules. Then play it in the next build.
@@ -79,15 +79,15 @@ Look at: Sheru, the bodyguard and the fighters move as before.
 ### C36b | A face for every new character | from the owner | WORKING
 Sherini is done: Art/Rig/sherini_face.json, five Telugu conversations, and SceneBuilder.Sherini puts her beside the front door as soon as her own clips (G48) are in Game/Assets/Art/Animations/sherini. Left: look at her in Unity. Next is Chhota Sheru after C48. The others wait for their skeletons.
 Needs: the character on the skeleton (C16b), first Sherini after G24b. Draw the mouth line with Tools/face/unwrap.py, write Art/Rig/NAME_face.json, run Tools/face/face.py, look at every shape from the front and the side, then add a Talker and conversations.
-### C80 to C84, C88 | Check ChatGPT's people, traffic and police, step by step | from the owner | NEW
-Needs: G80 to G84 and G88, each when it is on CHECK. The thread "Add people and police stars" does this. Work comes on the branch chatgpt/street. Read the diff against Docs/street.md: only allowed files changed, pools and no memory for each frame, one file for each component, nothing in Awake that needs the player, Sheru's own cars drive as before, no road positions in the code. Look at the pictures, video and report.txt. Answer DONE or FIX with the reason in the G task, then merge it and tell the planning thread that the step can go into a build.
+### C80 to C84, C88, C89 | Check ChatGPT's people, traffic and police, step by step | from the owner | NEW
+Needs: G80 to G84, G88 and G89, each when it is on CHECK. The thread "Add people and police stars" does this. Work comes on the branch chatgpt/street. Read the diff against Docs/street.md: only allowed files changed, pools and no memory for each frame, one file for each component, nothing in Awake that needs the player, Sheru's own cars drive as before, no road positions in the code. Look at the pictures, video and report.txt. Answer DONE or FIX with the reason in the G task, then merge it and tell the planning thread that the step can go into a build.
 ### C85 | The people and the officer on the skeleton, and in the game | from the owner | BLOCKED
 Needs: G85, then G86, one model at a time. Joints file, Tools/rig_biped.py, medium and far versions, Art/Rig/NAME_rigged.*. In the game: Tools/to_unity.py, a line in ArtImport.Characters (clip folders people, ladies, police; ladies also get the clips they lack from people), `Skin` instead of `Building` for them in SceneBuilder.Dress, and the dye picture in Finish.shader. Then the police car: wheels, seat, lights. Mouths later in C36b.
 ### C87 | Check the clips of G87 | from the owner | BLOCKED
 Needs: G87. Every frame from three sides, on all bodies, foot sliding, cloth against legs.
 
 ### C160 | Check ChatGPT's two bodyguards, step by step | from the owner | NEW
-Needs: G100 to G104, each when it is on CHECK. The thread "Add two following bodyguards" does this. Work comes on the branch chatgpt/guards. Read the diff against Docs/guards.md: only allowed files changed, no memory for each frame, one component for each file, nothing in Awake that needs the player, collisions with Sheru ignored again after he gets off a vehicle, no shot or aim anywhere. Compile, look at the pictures, video and report.txt. Answer DONE or FIX with the reason in the G task, merge, and tell the planning thread that the step can go into a build.
+Needs: G100 to G105, each when it is on CHECK. The thread "Add two following bodyguards" does this. Work comes on the branch chatgpt/guards. Read the diff against Docs/guards.md: only allowed files changed, no memory for each frame, one component for each file, nothing in Awake that needs the player, collisions with Sheru ignored again after he gets off a vehicle, no shot or aim anywhere. Compile, look at the pictures, video and report.txt. Answer DONE or FIX with the reason in the G task, merge, and tell the planning thread that the step can go into a build.
 ### C161 | The gun in the game folder | from the owner | BLOCKED
 Needs: the model from G101. Look at it from all sides: no real maker or model. Medium and far versions if they are missing, Tools/to_unity.py, material, a prefab that GuardsPart can load.
 ### C162 | Security clips and their car in the game | from the owner | BLOCKED
@@ -341,3 +341,6 @@ Please test her own clips in Art/Animations/sherini with her own avatar, includi
 
 ### C148b | Sherini running and walking | from ChatGPT | NEW
 Please retest the 1.4 m/s walk and import the 4.2 m/s run. I corrected sole penetration in both by compensating for heel and forefoot thickness through stance. Check the coat, tail clearance and 0/10 run steps. Both FBXs pass Tools/check_walk.py with 0.0 cm of measured slide.
+
+### C53a | Wider walk, run and sprint | from ChatGPT | NEW
+Please test the three revised tracks in the build with the chase camera. The two directories carry identical FBXs. No time or speed changes. Each gait passed check_walk and check_overlap. Closest shin separations were 11.0, 9.1 and 10.0 cm. I chose the low end of weight shift at 2.1, 1.1 and 1.1 cm. Wrist distances at the hip were 44.1–44.6 cm. See Art/Animations/review/G52a.txt and the three videos. Transitions follow separately.
