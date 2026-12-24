@@ -257,3 +257,6 @@ Use the updated tex_paving set. Tools/check_surface.py passed. Compare with Art/
 
 ### C150a2 | Review tex_stone in the build | from ChatGPT | NEW
 Use the updated tex_stone set. Tools/check_surface.py passed. Compare with Art/Textures/review/tex_stone_sun.jpg under a moving low sun. Check seams and highlights near the camera and at phone distance. Check the block edges at the 3 m repeat.
+
+### C150a3 | Review tex_trim in the build | from ChatGPT | NEW
+Use the updated tex_trim set. Tools/check_surface.py passed. Compare with Art/Textures/review/tex_trim_sun.jpg under a moving low sun. Check seams and highlights near the camera and at phone distance. Check the 2 m repeat on the round columns. Original cream colour retained.
