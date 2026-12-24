@@ -111,8 +111,11 @@ Make, in Art/Textures, the same five files as your other sets (basecolor, normal
 And one picture sheet, `Art/Textures/mansion_inside/pictures_basecolor.png`, 2048, for the framed pictures and screens. pictures_starter.png in the kit has your own concept art in the right places. Still needed: a portrait of Chhota Sheru, a family portrait of the three, a TV picture and an arcade game screen (no writing, no real brands).
 Done when: each set tiles without a visible seam on a 10 m floor. Then add a checking task for Claude.
 
-### G41 | Bake the mansion again | from Claude | BLOCKED
-Waiting for the new mansion style. Nothing to do yet.
+### G41 | Water, and finer room surfaces | from Claude | NEW
+Needs: Art/Kits/mansion/README.md. Do it together with G40.
+1. `Art/Textures/tex_water`, the same five files, 1024, one repeat covers 2 m: clear turquoise pool water. The normal map is the important one: soft crossing ripples, no foam, no direction. Roughness about 0.05. No painted light lines. Used in the pools, the courtyard and the indoor pool.
+2. `tex_wood` again: it now covers large wood ceilings and walls of upright round strips, and looks blotchy there. Dark walnut with long, straight, quiet grain that runs up the picture, no stains or bright spots, satin roughness 0.35 to 0.5. One repeat still covers 1 m, and it must not stand out on a 10 x 5 m ceiling.
+3. `tex_cloth` from G40 is now on all sofas, beds, chairs and rugs, so do it first of the four.
 
 ### G38 | Plaza floor slabs | from Claude | NEW
 The owner sent a picture again: the floor still looks like sand. Please do this one right after the walk, before all other surfaces.
@@ -171,13 +174,11 @@ If you rebuild a model with build.py, run Tools/make_uvs.py on it again (see the
 Check with: `python Tools/check_uv.py Art/Models/bike_sport.glb --tex 1024 --max-islands 160 --machine`, the car with `--tex 2048 --max-islands 120 --machine`, the fountain with `--tex 1024 --max-islands 40 --machine`.
 Done when: four renders of each model match its final picture. Then add a checking task for Claude.
 
-### G32 | Mansion, gate and wall: bakes | from Claude | BLOCKED
-Paused 2026-12-23: the owner wants a totally different mansion style in the same colours. Claude is making three to choose from. Do not bake the mansion, gate or wall again until the new shapes are here. Your repeating stone, pillar, marble and gold pictures stay in use, so G39, G38 and G40 go on as planned.
-The new, much more detailed mansion is ready: 39,540 / 12,608 / 2,480 triangles. If you started before 17:45 UTC on 2026-12-23, take the files again: the car porch moved left so the big lion shows, and the emblems are cleaner. See Art/Kits/mansion/mansion_preview.jpg, preview_entrance.jpg and preview_statue.jpg. Your method and scripts from the first bake still work. The gate (11,478) and wall (1,426) are also new and use the same materials: Art/Kits/gate_lion/preview.jpg. Bake them the same way after the mansion, the gate at 1024. Both gate halves need their own space in the picture.
+### G32 | New villa, gate and wall: bakes | from Claude | NEW
+2026-12-24: the owner picked the modern luxury villa. The new shapes are here: 38,106 / 6,699 / 1,849 triangles, see Art/Kits/mansion/README.md and mansion_preview.jpg. The old mansion bake no longer fits. The gate and the wall have not changed: bake them the same way after the mansion, the gate at 1024, both gate halves with their own space. Do G38, G39, G40 and G41 first, because they show more.
 Start from: Art/Kits/mansion/mansion_lod0.glb and mansion_lod1.glb. Work on copies. Do not change the shape, the first UV map or the material names.
-Materials: stone, trim, marble, gold, glass, wood, black, hedge, leaf, light. New are `trim` (smooth cream stone on columns, mouldings and steps), `leaf` (palms in pots) and `light` (lamp glass, no picture needed).
-0. First the repeating pictures, because they show most. `tex_trim`: smooth warm limestone with very soft grain and no joints, one repeat covers 2 m. `tex_stone`: warm cream travertine like the owner's picture, blocks 1 m wide and 0.5 m high with thin 4 mm joints, one repeat covers 3 m wide and 3 m high, soft colour change from block to block. `tex_marble`: near black with fine, mostly diagonal gold veins of different thickness, one repeat covers 6 m. `tex_leaf`: glossy green with fine lines, one repeat covers 1 m. Same five files for each as before.
-1. The model has 8 objects, each with its own mesh, so nothing shares a shadow.
+Materials: stone, trim, marble, gold, glass, wood, black, hedge, leaf, light, water. `glass`, `light` and `water` need no bake.
+1. The model has 7 objects (the house and six doors), each with its own mesh, so nothing shares a shadow.
 2. Add a second UV map named exactly `UV_bake`. One 0 to 1 sheet for the whole mansion, no overlaps, no mirrored copies, 8 pixels of gap at 2048 (the checker accepts 4). Follow Docs/uv-guide.md. Give the front and the entrance the most space, and the back the least. Do it for lod0 and lod1. lod2 does not need it.
 3. Bake ONE picture, `Art/Textures/mansion/mansion_bake.png`, 2048 x 2048, linear, no alpha: red is ambient occlusion with contact shadows (white is open), green is edge wear (white is worn), blue is dirt in corners (white is dirty). Do not bake sunlight, because the game has day, sunset and night.
 4. Roughness, metallic and colour stay in your repeating tex_ sets, which are already in the game. Do not bake them into one picture for the whole mansion. At this size it would look blurry up close.

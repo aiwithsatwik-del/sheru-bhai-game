@@ -15,8 +15,8 @@ import math
 import os
 import sys
 
-import bmesh
 import bpy
+import bmesh  # noqa: E402  only there once bpy is loaded
 import numpy as np
 from mathutils import Vector
 

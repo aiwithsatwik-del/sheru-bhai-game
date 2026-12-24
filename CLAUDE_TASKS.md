@@ -35,12 +35,10 @@ Done when: the test build shows triangles in each frame and FPS on screen, a str
 ### C35 | Plain interface, English words, working phone and 8 quests | from the owner | WORKING
 Written on 2026-12-23: Hud.cs, PhoneScreen.cs, Quests.cs, QuestBook.cs, MusicBox.cs, PhotoCamera.cs. Compiles. Still to test in Unity: every quest from start to end, times for the races, photos, music, page sizes.
 
-### C33 | Rebuild the mansion with much more detail | from the owner | WORKING
-2026-12-23: the owner wants a totally different style in the same colours. Three styles are posted for the owner to choose from (`Tools/mansion_styles.py`: palace, modern villa, château). The present mansion stays in the game until the new one is ready. Do not build the new outside before the owner picks.
-The new mansion is built and in the game files (43,242 triangles close). Left: more detail on the gate and wall, and a look at it in Unity. The owner says the first mansion looks bad. Rebuild it to match their mansion picture, up to 60,000 triangles close. Then the gate and wall. ChatGPT bakes them after that in G32.
-### C36 | Rooms inside the mansion | from the owner | WORKING
-2026-12-23: the owner wants more rooms. A back wing with two galleries and eight rooms is ready in `Art/Kits/mansion_wing` (`Tools/build_mansion_wing.py`). It goes into the game together with the new outside, because the house needs doorways in its back wall.
-Built: nine rooms, collision boxes and doors, see Art/Kits/mansion_inside/README.md. Connected in the game: Scripts/Rooms.cs draws only the rooms the camera can see, SceneBuilder.Inside() sets walls, stairs, doors and two lamps per room. Left: baked light, ChatGPT's surfaces (G40), and a walk through every room in Unity.
+### C33 | The new mansion: modern luxury villa | from the owner | WORKING
+The owner picked it on 2026-12-24. Built with `Tools/build_villa.py`: outside in three distances, six doors, collision boxes in mansion.json, walk test passed. Left: switch it on in Unity together with the rooms and the wing (SceneBuilder.Estate and Inside, Rooms.cs), and look at it there. ChatGPT bakes it in G32.
+### C36c | Rooms inside the mansion | from the owner | WORKING
+19 rooms, restyled for the villa on 2026-12-24 with finer furniture, after the owner asked for everything to have an inside and to be much better. The back wing (`Art/Kits/mansion_wing`) now joins the hall, and a courtyard lies between. Left: connect the wing in the game, ChatGPT's surfaces (G40, G41), and a walk through every room in Unity.
 ### C37 | Real fighting | from the owner | WORKING
 Written: PlayerFight.cs, Fighter.cs, Moves.cs, Fx.cs. Guard, jab, cross, hook, push kick, roundhouse, finisher, block, perfect block, dodge, staggering, dizzy. Opponents circle, guard, warn before they hit and hit back. Quests: Morning practice, Kaal Bhai's men. Waits for the clips of G42. Left: test and balance in Unity.
 ### C38 | Crash damage | from the owner | WORKING

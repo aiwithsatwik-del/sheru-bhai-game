@@ -1,4 +1,4 @@
-"""Builds the rooms inside the Sheru Bhai mansion. They stand at their real place, behind the windows of build_mansion.py.
+"""Builds the rooms inside the Sheru Bhai mansion. They stand at their real place, and build_villa.py puts the windows around them.
 
 Usage: python build_mansion_inside.py [--wing] OUT_DIR
 --wing opens four doorways in the back of the hall, for the rooms of build_mansion_wing.py. Use it once the outside has the wing too.
