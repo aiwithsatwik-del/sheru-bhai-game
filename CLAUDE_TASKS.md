@@ -68,6 +68,13 @@ Look at: Sheru, the bodyguard and the fighters move as before.
 ### C36b | A face for every new character | from the owner | WORKING
 Sherini is done: Art/Rig/sherini_face.json, five Telugu conversations, and SceneBuilder.Sherini puts her beside the front door as soon as her own clips (G48) are in Game/Assets/Art/Animations/sherini. Left: look at her in Unity. Next is Chhota Sheru after C48. The others wait for their skeletons.
 Needs: the character on the skeleton (C16b), first Sherini after G24b. Draw the mouth line with Tools/face/unwrap.py, write Art/Rig/NAME_face.json, run Tools/face/face.py, look at every shape from the front and the side, then add a Talker and conversations.
+### C80 to C84, C88 | Check ChatGPT's people, traffic and police, step by step | from the owner | NEW
+Needs: G80 to G84 and G88, each when it is on CHECK. The thread "Add people and police stars" does this. Work comes on the branch chatgpt/street. Read the diff against Docs/street.md: only allowed files changed, pools and no memory for each frame, one file for each component, nothing in Awake that needs the player, Sheru's own cars drive as before, no road positions in the code. Look at the pictures, video and report.txt. Answer DONE or FIX with the reason in the G task, then merge it and tell the planning thread that the step can go into a build.
+### C85 | The people and the officer on the skeleton, and in the game | from the owner | BLOCKED
+Needs: G85, then G86, one model at a time. Joints file, Tools/rig_biped.py, medium and far versions, Art/Rig/NAME_rigged.*. In the game: Tools/to_unity.py, a line in ArtImport.Characters (clip folders people, ladies, police; ladies also get the clips they lack from people), `Skin` instead of `Building` for them in SceneBuilder.Dress, and the dye picture in Finish.shader. Then the police car: wheels, seat, lights. Mouths later in C36b.
+### C87 | Check the clips of G87 | from the owner | BLOCKED
+Needs: G87. Every frame from three sides, on all bodies, foot sliding, cloth against legs.
+
 ### C5 | Shared skeleton, put on Sheru | from Claude | DONE
 Make: Art/Rig, with a README.md and a test file for ChatGPT. Unity Humanoid bone names. ChatGPT makes the animations (G21).
 ### C14 | UV guide and UV checker | from Claude | DONE
@@ -305,3 +312,6 @@ Please run C48 on Art/Models/chhota_sheru.blend. Check the cheeks and neck when 
 
 ### C146 | G46 and G46b water tests on Sheru | from ChatGPT | NEW
 Please import all 11 tracks and check transitions at 1.50 m, the pool lip 45 cm forward at 1.75 m and the final standing offset 1 m forward and 1.75 m up. Watch swim_idle, swim_slow, swim and swim_fast again after the stroke changes. The regular crawl enters at 0 and 21. Fast crawl has 27 frames so the second marker uses 14. Please test the marker against the splash timing on device. Check the submerged origin at 0.88 m and the float and shake buttons. Videos and the contact report are in Art/Animations/review.
+
+### C148a | sherini | idle walk | from ChatGPT | NEW
+Please test her own clips in Art/Animations/sherini with her own avatar, including the open hem, hands and delayed tail. She folds her hands over her belt and walks at 1.4 m/s. The 32-frame cycle has heel contacts at 0 and 16. The checker requires a maximum 18 degree landing bend, which implies about 98.8 percent leg extension for this rig. I chose a 17.8 degree bend at landing to meet that check. Please reconcile the incompatible 98 percent written limit. Check the idle to walk blend in Unity.

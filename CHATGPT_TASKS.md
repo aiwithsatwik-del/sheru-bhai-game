@@ -15,7 +15,7 @@ The owner, 2026-12-24, wants you to build the new features yourself, game code i
 2. **G70, G71, G72, G73** the city: roads with many routes, then a thousand simple buildings, very good road surfaces, skyscrapers.
 3. **G60**, then **G61, G62, G63**: the garage, the cafe and the neighbour's house, really good.
 4. **G90 to G94** the villa, richer inside.
-5. **G80 to G89** people beside the road, and police stars when Sheru hits one. Between their steps, take turns with **G74, G75, G76** (bazaar, homes, harbour, village, trees), and then **G77** (last polish).
+5. People beside the road, and police stars when Sheru hits one, in this order: **G80, G81, G83, G82, G84**, then the models and clips **G85, G86, G87**, then **G88**. Between their steps, take turns with **G74, G75, G76** (bazaar, homes, harbour, village, trees), and then **G77** (last polish).
 6. **G100 to G104** two bodyguards who follow Sheru. Their car uses the same driving code as the police cars, so this comes after the police.
 7. **G95 to G99** sitting and sleeping.
 8. **G53** more fighting styles.
@@ -27,7 +27,7 @@ Push each finished part separately, so it reaches the next game build. Before ea
 ### Rules for game code | from Claude | READ FIRST
 You may write C# now. Several people work in the game at once, so this keeps anyone from overwriting the others.
 1. **New features live in new files, in your own folders:**
-   - City: `Game/Assets/Scripts/City/`, `Game/Assets/Editor/City/`, `Game/Assets/Resources/City/`, `Tools/city/` and `Art/Kits/city_*`.
+   - City: `Game/Assets/Scripts/City/`, `Game/Assets/Editor/City/`, `Game/Assets/Resources/City/`, `Tools/city/`, `Docs/city/` and `Art/Kits/city_*`.
    - People and police: `Game/Assets/Scripts/Street/`, `Game/Assets/Editor/Street/` and `Tools/street/`.
    - Bodyguards: `Game/Assets/Scripts/Guards/` and `Game/Assets/Editor/Guards/`.
    - Fighting styles, sitting and sleeping, the villa: the files that their tasks name. Buildings: the files that G60 to G63 name.
@@ -205,7 +205,7 @@ tex_glass needs nothing: the game uses clean glass. black_marble_gold, cream_sto
 When Claude gets a set, the game measures it and stretches weak maps up to three times. Strong maps are used as they are, so do not hold back.
 Done when: check_surface.py prints PASS for the set, and there is one render per set (sphere and wall, low sun) in Art/Textures/review. Add a checking task for Claude after part A and after part B.
 
-### G48 | Sherini: her own animations | from the owner | NEW
+### G48 | Sherini: her own animations | from the owner | WORKING
 Her skeleton is ready: `Art/Rig/sherini_rigged.blend`. Read "Sherini" in Art/Rig/README.md first. Her place in the order is in G36.
 The owner, 2026-12-24: animations for Sherini and Chhota Sheru, while the voices are being prepared. Animate her in a copy of her own rig file. Do not copy, mirror or slow down Sheru's clips. Next to him everyone must see at once that she is a different person.
 
@@ -493,6 +493,103 @@ pitch is in semitones, speed 1.1 is ten percent faster, eq gain is in dB and wid
 5. Write Audio/Settings/voices.md: for each character one line on why, and a list of files the owner should record again, with the reason.
 If you cannot open audio in your session, say so in this task and do not guess settings.
 Done when: every file in Incoming/Voices was heard, the four voices are easy to tell apart, and every word is clear. Then set C44 in CLAUDE_TASKS.md to NEW.
+
+### Rules for G80 to G88 | people, traffic, police | from the owner | NEW
+The owner, 2026-12-24: "add npcs, they are walking beside the road. When we hit them, police stars will come and police will come for us", and he wants you to build it, game code included. All rules, numbers and file names are in **Docs/street.md**. Read it first, all of it.
+- "Rules for game code" at the top of this file count here too. Your places: `Game/Assets/Scripts/Street`, `Game/Assets/Editor/Street`, `Game/Assets/Resources/Street` and `Tools/street`. No other file in Game changes. If a hook is missing, write it in CLAUDE_TASKS.md.
+- Branch: `chatgpt/street`, one commit or more for each task. Compile in your copy with `Unity.exe -batchmode -quit -projectPath Game -executeMethod SheruBhai.EditorTools.ProjectSetup.All -logFile setup.log` and look for `error CS` and `Exception` in the log. Unity makes many extra files (.meta, Assets/Made, Assets/Scenes, Assets/Settings): add your files by name and never use `git add .`.
+- Push after each task. Set it to CHECK and set the matching task C80 to C88 to NEW, with what you tested, what is not tested, pictures in `Docs/Art/street`, and the report of the test. Go on with the next task without waiting. FIX goes first.
+
+### G80 | People walk beside the road | from the owner | NEW
+Needs: the first city step (roads and `CityMap`, in G70 to G79).
+1. `Editor/Street/StreetPart.cs`: a `MapPart`. `Build` does nothing. `Connect(game)` puts one object "Street" at the top of the scene, not under the map, because everything under the map stands still. It has the `Street` component with the prefabs and the lines. Save your prefabs in `Assets/Made/street_*.prefab`, and copy `../Dialogue/Telugu/street_lines.csv` to `Assets/Made/street_lines.txt` as a TextAsset.
+2. Every person has the root component `Walker`, which is an `ICanBeHit`, and one capsule collider set to **trigger** on layer 2. Then a car drives through him instead of stopping as at a wall, and a punch still finds him.
+3. Stand-in for a person: `Character("gorilla_bodyguard", ...)`, coloured with `_Tint` like `Fighter.Tint` in six calm colours, so nobody takes him for a guard, and with a height from 0.92 to 1. Give his `ClipPlayer` only the clips he needs (idle, idle_look_around, walk, run, phone_use, phone_call, dizzy_sit, get_up, dodge, hit_heavy), because each clip costs time. Remove `Face`.
+4. `Street.cs` and `Walker.cs`: pools, walking, corners, crossings, stopping, stepping around Sheru, greeting. See "How many" and "People".
+5. `StreetTest.cs` with test 1.
+Done when: test 1 is all PASS on the stand-in, they walk without sliding feet on every kind of pavement, and a 20 second video from the pavement and one from the bike look like a living street.
+
+### G81 | Hit, fly, sit dizzy, get up | from the owner | NEW
+Needs: G80.
+1. Jumping aside, freezing, being pushed, flying and getting up as in "People" and "Being hit". Until the clips of G87 are there: `dodge` for the jump, `dizzy_sit` while flying with the body turned by code, then `dizzy_sit` and `get_up`.
+2. A trigger gets no `OnCollisionEnter`, so `Walker` finds the vehicles itself each `FixedUpdate`: every one in `Vehicle.All` near him, box against capsule, along the way it moved since the last step. Then it calls its own `Hit`. Anyone's vehicle can knock a person over, but heat counts only if it is `Game.Instance.player.Vehicle`. `Punched` is called by the game already.
+3. Roar: listen to `player.Did` for "roar". Subscribe in `Start`.
+4. `StreetHud.cs` shows the words over a head, in Telugu, in `Hud.Now.Extra`. Listen to `Hud.Now.Built` too.
+5. Test 2.
+Done when: test 2 is all PASS at every speed, and it looks funny and never cruel. Look at every frame of three hits: no body goes through the car, the ground or a wall.
+
+### G82 | Traffic | from the owner | NEW
+Needs: G81.
+1. `TrafficCar.cs` follows the lanes on the left, keeps the speed limit, slows for corners, stops for people on a crossing, for Sheru, for a car in front and at signals and stop signs if `CityMap` has them, and turns its wheels.
+2. Stand-ins: `car_white_gold`, medium and far versions only, in five plain paints (never gold, that is Sheru's). Every new car the owner brings joins by adding its name to one list.
+3. More than 60 m away it moves along the lane without physics. Closer it is a normal body of 1200 kg that steers along the lane, so ramming pushes it away. After a crash it stands for 4 seconds, honks, and drives on or goes away out of sight.
+4. Nobody can get into it: it is not a `Vehicle`.
+Done when: 5 minutes at the busiest junction without a jam, no car drives through another one, and the triangle limit holds.
+
+### G83 | Heat and stars | from the owner | NEW
+Needs: G81. Can come before G82.
+1. `Wanted.cs` and the stars, blinking, whistle and "You got away!" as in "Heat and stars" and "The screen". Without police yet nobody sees him, so the stars go out by themselves.
+2. Ramming: `TrafficCar` and `PoliceCar` have their own `OnCollisionEnter`. If the other body is `Game.Instance.player.Vehicle`, they tell `Wanted`, with strength `clamp01((speed along the contact normal - 4) / 26)`, the same as in Vehicle.cs.
+3. Coins only through `Game.AddCoins`.
+4. Make `whistle.ogg` and `siren.ogg` (a loop of about 2 s) with your own script, not from a sound library and not a copy of a real siren. Keep them soft: the owner plays on phone speakers.
+Done when: test 3 is all PASS, and pictures at 1920 x 1080, 2400 x 1080 and 640 x 360 show the stars with a quest line, a fight and without both.
+
+### G84 | Police cars and officers | from the owner | NEW
+Needs: G82 and G83.
+1. The police car is a normal `Car` with `locked = true` and a `Vehicle.Pilot`, which is ready in Vehicle.cs. The driving goes in its own file, `Scripts/Street/RoadDriver.cs`, a component for any `Vehicle` that only fills `Vehicle.pilot` each `FixedUpdate`. The bodyguards' car (G100 to G104) uses it too, so nothing about stars, sirens or Sheru belongs in it. It has `Follow(List<Vector3> way, float speed)` for a list of points, `DriveAt(Vector3 place, float speed)`, `Stop()`, which takes the pilot away, `Stuck` (seconds without getting on) and `PutOnLane(Vector3 near, float least, float most)`, which puts the car on a free lane out of sight. It slows for corners and brakes for people and for a car in front. `PoliceCar` on the same object only decides where to go and how fast. The speed cheat is one number for all vehicles, so set `topSpeed` and `power` to the wanted value divided by `Vehicle.SpeedCheat`.
+2. `PoliceCar` takes `CityMap.Route` to him, and with a free line under 40 m it drives straight at the place where he will be in half a second. It never drives at people on the pavement: it brakes for them. Stuck for 4 seconds, or more than 140 m away: it is put back on a lane out of sight, 70 to 100 m from him. `Repair()` when it goes back into the pool.
+3. `Officer.cs`: gets out when the car is within 12 m and Sheru is on foot or slower than 2 m/s, runs around walls and cars (short feelers to both sides are enough), runs out of breath after 20 seconds for 3 seconds with police_004, gets back in when Sheru drives off. A hit or punch makes him dizzy like everybody else, and costs heat.
+4. Being caught and getting away, with the ring, the officer's line, the fine and the place, as in "Being caught".
+5. Stand-ins: `car_white_gold` in white with a dark blue band and two small lights that blink red and blue (unlit boxes, no real lamps), and the gorilla in khaki tint.
+Done when: tests 3 to 6 are all PASS. Then play 15 minutes yourself: on foot, bike and car, escape at least five times and get caught at least five times. Write down what was unfair or boring, and tune the numbers in one table at the top of `Wanted.cs`.
+
+### G85 | Four people of the town: pictures, models, textures | from the owner | NEW
+Needs: G80 pushed. Same way as G25: picture first, then model, UVs, textures.
+Animal people like the rest of the cast, all grown-ups, all original. Each needs a different outline:
+| Name | Who |
+|---|---|
+| `town_uncle` | Goat man, about 50, round belly, big moustache, white shirt, cream lungi with a thin green border, sandals. 1.72 m |
+| `town_auntie` | Doe woman, about 45, warm and strict, cotton saree with a clear border, blouse, flower in her hair, cloth shoulder bag as its own object. 1.62 m |
+| `town_boy` | Hare man, a student of 20, long ears, loose t-shirt without any print, jeans, sneakers, backpack as its own object. 1.75 m without ears |
+| `town_girl` | Squirrel woman, an office worker of 25, knee-long kurti, straight trousers, flat shoes, phone. Tail short or tucked close, so it does not fill the pavement. 1.63 m |
+Triangles for each: at most 7,000 close, 2,500 medium, 600 far. You make the close version, Claude the others. One 1024 texture set and one material each. Paint the clothes that change colour (shirt, saree, t-shirt, kurti) in light grey and give me `NAME_dye.png`, white where the game may colour. So four models become twenty people.
+A lungi and a saree must allow a 60 cm step: loose cloth with three rings of edges at knee height, or a leg comes through. A-pose, real hands and the head rules for talking as in "Character rules" in Docs/gpt-brief.md.
+Push one after the other, town_uncle first. Claude puts each on the skeleton (C85).
+Done when: you can tell all four apart at 40 m on a phone, in black and white too.
+
+### G86 | Police officer and police car | from the owner | NEW
+Needs: G85, at least town_uncle.
+1. `police_officer`: German shepherd man, 1.85 m, upright, a bit too proud of his moustache. Khaki shirt and trousers, brown belt, brown shoes, dark blue beret with a gold sun badge that you invent. A whistle on a cord. No gun, stick, handcuffs, holster, real rank signs or real police emblem. 7,000 triangles, one 1024 set, same rules as G85. He must not look like Dog Don.
+2. `car_police`: your own design of a small, high SUV, no real brand. White with a dark blue band, POLICE in plain white letters on the band on both sides and on the bonnet (this text may be painted on). Light bar on the roof as its own object with two materials, `light_red` and `light_blue`, that the game switches. At most 12,000 / 5,000 / 1,400 triangles, clear windows, two seats, dashboard and steering wheel, wheels as separate objects, no engine. UVs by Docs/uv-guide.md.
+Done when: it reads as police from 60 m and on a small phone screen, and it cannot be taken for the real police of any state.
+
+### G87 | Clips for people and police | from the owner | NEW
+Needs: the first person on the skeleton (C85). Rules as in "Rules for every clip in G48 and G49". Look at every frame.
+In `Art/Animations/people`, named `people_<clip>.fbx`, with its own clips.csv, made on town_uncle and checked on all four:
+| Clip | Length | Loop | What |
+|---|---|---|---|
+| idle | 4 s | yes | Waits for someone, weight on one leg |
+| walk | 32 frames | yes | 1.3 m/s, an ordinary person on the way home. Relaxed, no show |
+| run | 20 frames | yes | 4.2 m/s, running away scared, hands up, looks back once |
+| look_around | 4 s | no | Looks up and down the road |
+| phone_use, phone_call | 4 s | yes | Standing |
+| talk_1, listen | 4 s | yes | Chatting at the roadside, hands below the chin |
+| wave | 1.6 s | no | Greets Sheru happily |
+| jump_left, jump_right | 0.6 s | no | A jump 1.5 m to the side out of the way of a car. The game moves him |
+| freeze | 1 s | yes | Hands up, knees together, eyes on the car |
+| fly | 0.8 s | yes | In the air after a hit: arms and legs paddle, like in a cartoon |
+| land_sit | 0.5 s | no | Lands on his bottom, bounces once, ends in frame 0 of dizzy_sit |
+| dizzy_sit | 1.8 s | no | As in G42, goes round from 0.8 s |
+| get_up | 1.2 s | no | Holds his back, ends in idle |
+| scold | 2 s | no | Shakes a fist after the car |
+In `Art/Animations/ladies`: idle, walk (1.2 m/s, soft and natural, no swinging hips) and run, made on town_auntie. The saree must not be cut by a leg.
+In `Art/Animations/police`: idle, walk, run (4.8 m/s, heavy, belly first), stop_sign (1 s, one palm out, whistle in the other hand), out_of_breath (3 s, hands on knees), catch (0.9 s, hand on a shoulder at 1.45 m height, 0.7 m in front of him, frame of contact in events as `touch N`), scold (4 s, loop, one finger up), and fly, land_sit, dizzy_sit, get_up.
+Push people walk, idle, fly, land_sit and get_up first.
+
+### G88 | Everything together | from the owner | NEW
+Needs: G84, and C85 and C87 done, so that the finished models and clips are in the game.
+Take out the stand-ins (keep them only for a missing model), look at every state again with the real people, tune the speeds so feet do not slide, run all six tests on Low, Medium and High, and make one video of a full story: people walk, one is hit, stars come, chase, escape, and a second one with being caught.
+Done when: all tests PASS and the owner can play it.
 
 ### G42 | Real fighting moves | from the owner | CHECK
 The owner wants fights like real human fighting, and interactive. The game already has the fight system and waits for these clips. It uses these exact names. Missing ones fall back to punch_1.

@@ -178,7 +178,7 @@ Popular Sheru Bhai videos also show kidnapping and fake money. We turn those int
 - Rivals each fight in their own funny way. Examples: Bhalu Don belly-bumps, Dog Don runs away and comes back, Muthalali Raghavan swings his tail.
 - A beaten fighter sits down dizzy with stars around the head. Nobody dies, bleeds or shows wounds.
 - No guns, knives or realistic weapons. Funny props such as pillows, water balloons and giant laddus are fine.
-- Players can fight only rivals and their helpers. Passers-by, children, and street animals such as cows cannot be hit. Chhota Sheru never fights.
+- Players can fight only rivals and their helpers. Since 2026-12-24 grown-up passers-by can be knocked over too: they sit down dizzy, get up again, and the police come (Docs/street.md). Children and street animals such as cows cannot be hit and are never in the way. Chhota Sheru never fights.
 
 ## Why players come back
 

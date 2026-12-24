@@ -1,0 +1,20 @@
+file,character,when,telugu_line,english_meaning
+walker_001,Passer-by,Greets Sheru,షేరు భాయ్! నమస్తే!,Sheru Bhai! Namaste!
+walker_002,Passer-by,Greets Sheru,"బాస్, ఒక్క సెల్ఫీ!","Boss, just one selfie!"
+walker_003,Passer-by,Jumps aside,"బాబోయ్, జాగ్రత్త!","Whoa, careful!"
+walker_004,Passer-by,Jumps aside,ఓరి దేవుడా!,Oh my God!
+walker_005,Passer-by,Pushed aside slowly,"చూసుకుని నడపండి, బాస్!","Watch how you drive, boss!"
+walker_006,Passer-by,Gets up after a hit,అమ్మో! నా నడుము!,Ouch! My back!
+walker_007,Passer-by,Gets up after a hit,ఇది రోడ్డా? రేస్ ట్రాకా?,Is this a road or a race track?
+walker_008,Passer-by,Gets up after a hit,ఆగండి! పోలీసులకు ఫోన్ చేస్తా!,Wait! I'm calling the police!
+walker_009,Passer-by,Gets up after a hit,"నాకేం కాలేదు, కానీ నా ఫోన్!","I'm fine, but my phone!"
+walker_010,Passer-by,Gets up after a punch,నేనేం చేశాను బాస్?,"What did I do, boss?"
+walker_011,Passer-by,Scared by a roar,"అమ్మో, సింహం!","Oh no, a lion!"
+police_001,Police officer,Chase starts,ఆగు! పోలీస్!,Stop! Police!
+police_002,Police officer,During the chase,బండి పక్కకు ఆపు!,Pull over!
+police_003,Police officer,During the chase,ఎక్కడికి పారిపోతావ్?,Where are you going to run?
+police_004,Police officer,Officer is out of breath,"అబ్బా, ఆగవయ్యా బాబూ!","Oof, stop already, man!"
+police_005,Police officer,Lost him,"ఛ, తప్పించుకున్నాడు!","Damn, he got away!"
+police_006,Police officer,Caught him,దొరికిపోయావ్ షేరు!,"You're caught, Sheru!"
+police_007,Police officer,Lets him go,ఈసారికి వదిలేస్తున్నా. మెల్లగా నడుపు!,I'm letting you go this time. Drive slowly!
+police_008,Police officer,Lets him go,"మనుషుల్ని చూసి నడపాలి, అర్థమైందా?","You have to watch out for people, understood?"
