@@ -27,7 +27,7 @@ The code rules of Docs/street.md count here too: one component per file, `Start`
 
 ## Places
 
-Metres in the café's own space, as in `Art/Kits/cafe/cafe.json` (Unity axes, floor y 0.30). In the world: the café stands at (-120, 0, 66), its turn is in `SceneBuilder.Town`. These points were tried on the model from before G62 and were free there. Try them again on the finished one, move them if needed, and keep them in one table in `Resources/Cafe/work.json`: name, at, yaw, clips.
+Metres in the café's own space, as in `Art/Kits/cafe/cafe.json` (Unity axes, floor y 0.30). In the world: the café stands at (-120, 0, 66), its turn is in `SceneBuilder.Town`. Claude tried these points on the finished café (main 1433233, boxes only): all are free and joined. Try them again in Unity, and again if furniture moves, and keep them in one table in `Resources/Cafe/work.json`: name, at, yaw, clips.
 
 | Name | At (x, z) | Looks to | Who and what |
 |---|---|---|---|
@@ -52,7 +52,7 @@ The hatch joins kitchen and shop. Food goes through it, people do not. Around it
 
 ## Walking
 
-No NavMesh. `CafePart` makes a grid of 0.10 m over tea room, kitchen and veranda with the real colliders: a point is free when a capsule of radius 0.24 fits. At a doorway the grid goes through, also when a door is shut: a worker opens it with `Use(true, own place)`. The way is A* with fixed arrays, at most one search in each frame, then smoothed so nobody walks like a chess piece. From `hatch_out` to the farthest seat it is about 16.5 m, so at 3.4 m/s about 5 seconds.
+No NavMesh. `CafePart` makes a grid of 0.10 m over tea room, kitchen and veranda with the real colliders: a point is free when a capsule of radius 0.24 fits. At a doorway the grid goes through, also when a door is shut: a worker opens it with `Use(true, own place)`. The way is A* with fixed arrays, at most one search in each frame, then smoothed so nobody walks like a chess piece. From `hatch_out` it is 4 to 14 m to the seats in the tea room and 16 to 23 m to the veranda, so up to 7 seconds at 3.4 m/s.
 - Nobody has a solid collider: a trigger capsule on layer 2, so punches find them and nobody ever blocks Sheru or a door.
 - Two of them keep 0.5 m apart: the one without a tray steps aside or waits. Around Sheru and the bodyguards they walk in a small bow.
 - Feet do not slide: `ClipPlayer.Move` with the real speed.
@@ -86,7 +86,7 @@ Sitting is G96 and G98. `SheruOrder` needs a little more from `Resting`, which i
 | 3 Menu | menu_give, the menu opens on the screen, Sheru plays sit_menu | as long as he likes |
 | 4 Order | ORDER: sit_order, line `order`, the waiter says `hurry` and runs. The clock on the screen starts. | second 0 |
 | 5 Kitchen | The waiter calls `shout` on the way. Cook and barista leave all else and answer (`kitchen`). They make exactly what he ordered, each at its place, at 1.3 times the speed of the clips. Sheru can see them through the hatch. Guests look and whisper (`guests`). | second 1 to 19 |
-| 6 Bell | cook_bell. The tray holds what he ordered. | at the latest second 20 |
+| 6 Bell | cook_bell. The tray holds what he ordered. | at the latest second 20, for the veranda second 18 |
 | 7 Run | hurry_tray to his table. The second waiter goes on serving the others. | second 20 to 27 |
 | 8 Serve | serve, line `serve`. Everything stands on the table. | **at the latest second 30** |
 | 9 Eat | EAT: one bite or sip each press, or he goes on by himself every 4 s. After 3 bites of a thing it becomes its `_empty` model. Every thing gives 15 health. Line `tasty` once. The waiter stands 2 m away and is ready. | about 20 s |
