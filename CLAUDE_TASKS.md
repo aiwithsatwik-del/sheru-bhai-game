@@ -266,3 +266,6 @@ Use the updated tex_gold set. Tools/check_surface.py passed. Compare with Art/Te
 
 ### C150a5 | Review tex_marble in the build | from ChatGPT | NEW
 Use the updated tex_marble set. Tools/check_surface.py passed. Compare with Art/Textures/review/tex_marble_sun.jpg under a moving low sun. Check seams and highlights near the camera and at phone distance. Retain the dark veins and dielectric reflections.
+
+### C150a6 | Review tex_wood in the build | from ChatGPT | NEW
+Use the updated tex_wood set. Tools/check_surface.py passed. Compare with Art/Textures/review/tex_wood_sun.jpg under a moving low sun. Check seams and highlights near the camera and at phone distance. Check upright grain on ceilings and round slats. Removed the emblem relief.
