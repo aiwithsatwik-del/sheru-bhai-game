@@ -18,6 +18,46 @@ The owner, 2026-12-24: animations "very very good", rooms "very very good instea
 6. **Fast stays fast.** The triangle limits of each task and the 600,000 and 300,000 for the whole view stay. Quality comes from shape, light and texture, not from more triangles where nobody looks.
 7. **Every seat works.** The owner, 2026-12-24: Sheru must be able to sit on "every chair or bed or anything". Whatever looks like a seat or a bed, indoors, outdoors and in the city, gets its place and passes `Tools/check_seats.py`. See G109.
 
+### G151 | Put the owner's own animations into the game and test them | from the owner | NEW
+The owner, 2026-12-24: ChatGPT implements all of these. Do this before G150 if you have not begun that. The clips and the code are made and lie in **pull request 46** (branch `claude/project-thread-lhndxk`). The code passes a compile check against Unity 2021.3, but **nothing in it has ever run in Unity 6.7**. Your work is to get it running, look at every clip in the game, and repair what is wrong.
+
+**What is in it**
+| Part | Clips | Code |
+|---|---|---|
+| Jump | `jump_start`, `jump_air`, `jump_land` | Player.cs, ClipPlayer.cs |
+| Walk | `walk`, `walk_left`, `walk_right`, `walk_back`, `walk_turn_left`, `walk_turn_right`, `walk_stop`, `walk_stop_right` | Player.cs, ClipPlayer.cs, StepPath.cs |
+| Phone while he walks and drives | `idle_phone` and a `_phone` version of every walking clip | HandHold.cs, DriverFit.cs, Hud.cs, PhoneScreen.cs, Sheru.uss |
+| Fighting | `fight_idle`, `block`, `block_hit`, `punch_1` to `punch_5`, `finisher`, `get_up` | Moves.cs, PlayerFight.cs, Fighter.cs |
+| Car | `car_get_in`, `car_get_out` | CarStep.cs, CarSteps.cs, Car.cs, Player.cs |
+
+**Do it in this order**
+1. Pull main. Make the branch `chatgpt/owner-animations` from it and merge `origin/claude/project-thread-lhndxk` into it. Work in your own Unity copy with its own product name. Never touch the owner's saved game or a game that is open.
+2. Compile in Unity 6.7 and repair every error. Run menu "Sheru" 1 again, so that the new clips and the cars are made anew. Check that every clip of the table is in the player and that none is missing in the log.
+3. Go through the list below in Play mode, with pictures. Repair a fault where it is, one commit for each.
+4. Push, run the list again on the finished branch, merge it into main without force, and set this task to CHECK. Write down what you saw for each line, also what you could not test.
+
+**The list**
+1. **Jump:** standing, walking, running, twice quickly, from the villa roof, into the sea. No foot in the ground, no snap when he lands.
+2. **Walk:** start, stop on either foot, gentle curves, turn round to both sides, backwards. His feet do not slide.
+3. **Phone:** out and away while he stands, walks, runs and jumps. It lies in the lower right corner, no button is under it, and the game goes on. W, A, S, D and Space never press its buttons. While he drives, the left hand holds the phone and the right one steers. The menu button still stops the game.
+4. **Fight:** C five times gives right, left, right, left hook, right elbow, slowly and quickly. Hold block while he is hit. Get knocked down and get up. Beat a weak opponent with the finisher. The opponents use the same clips.
+5. **Getting into and out of `car_white_gold`, `car_black_blue` and `car_roadster`:** he walks round the car, bends down, takes the handle, the door comes up with his hand, he climbs in, pulls the door shut and takes the wheel. Then the way back. Measure the right wrist against `Car.Handle` while `CarSteps` has the hand on the door: at most 12 cm. No jump of the body when the clip hands over to the driving pose, and none when he stands beside the car again. His head does not go through the roof or the door.
+6. **When something is in the way:** a car against a wall, a car on a slope, the door button pressed twice, the stick moved while he walks to the car, leaving while the car still rolls, falling into the sea or being sent home in the middle of the clip. He never gets stuck and never loses his size.
+
+**Known weak places, look at them first**
+- `DriverFit` takes over 0.33 s before the end of `car_get_in`. If his hips jump, repair it in `Player.StepByDoor`.
+- `car_get_out` starts with almost no fade, because it begins in the driving pose of the white and gold car. The other two cars may show a small jump.
+- His mane touches the raised door for a few frames. Moving him a few centimetres is fine. Do not make the door open less than 78 degrees, or he goes through it.
+- `focusController.IgnoreEvent` in PhoneScreen.cs is new in Unity 6 and was never compiled.
+- `punch_4`: his left hand touches the coat for 3 frames. `get_up`: his left hand lies on his knee, that is meant.
+
+**Rules**
+- The clips come from the owner's recordings. Repair them with `Tools/retarget_jump.py`, `retarget_walk.py`, `retarget_fight.py` or `retarget_car.py`, or say what is wrong. Do not replace them with clips of your own. The recordings themselves never go into this repository, because it is public. If you need one to run a tool, ask the owner for the file.
+- The numbers in CarSteps.cs are written by `retarget_car.py`. Do not change them by hand.
+- **New cars** need no new clip. `CarStep` moves him from the car's own door handle to its own seat. A car needs `door_right` with its origin on the hinge, and `doorHandle`, `doorAxis`, `doorAngle`, seat and Cabin in `CarPrefab`, as the three cars have. Test every new car with line 5.
+- This takes the place of `chatgpt/door-hand` and of the clips `car_door_open`, `car_get_in`, `car_get_out` and `car_door_close` in your older lists.
+- G53 says which parts of the fighting are still open. They are not part of this task.
+
 ### G150 | Paint Tiger Bhai, Kaal Bhai and Black Panther with your image generation | from the owner | NEW
 The owner, 2026-12-24: "give a task to ChatGPT to texture it using image gen". This comes before everything else in G36. Claude has made the owner's three models light and is giving them skeletons and talking faces now, so **do not change the models or their UVs**. Only paint.
 
@@ -103,7 +143,7 @@ Looked at in build 10 (main b144473): Sheru's mouth is closed and Sherini stands
 You and Claude write the faults of new builds here, each with place, picture and what should be there. When the status is FIX, repair them before anything else, one push or branch for each, and delete the line when Claude has seen it repaired. Open now:
 - **G140**: part 1 is good in build 10. Left for you: point 4 of part 1, and part 2.
 - **The tyres come up through the bodywork** of the cars, beside the windscreen. A wheel must never pass through the body, in any situation. Cause, picture, repair and test: **G141**. Do it right after G140.
-- **Sheru's hand hangs at his side while the car door opens. Second try needed:** the longer reach (1.65) did not solve it. Build 10, `car_black_blue`, nearest wrist to `Handle(false)`: 0.51 m with the door 17 % open, 0.43 at 33 %, 0.50 at 49 %, 0.67 at 66 %, 0.81 m fully open. So the arm starts too late and he stands too far away for his arm. Do it like this: measure shoulder to handle for each car, let him stand so near (and bend so low) that it is at most 0.95 arm lengths, start the hand before the door moves, and move the door only when the wrist is within 12 cm. Branch `chatgpt/door-hand`, seen in Play mode with pictures before CHECK. What was found first (build 8: the right wrist never gets nearer to the handle than 0.82 m on `car_roadster`, 0.59 m on `car_white_gold`, 0.73 m on `car_black_blue`). Likely cause, not proven: `HandHold.LateUpdate` lets a place go when it is 1.35 arm lengths away or more, and the handles are low while he stands at `Car.DoorStep`. Find out first which it is. What should be there: he bends his knees and back a little, takes the handle, and his hand goes up with the door until it is open. The body does not go through the car. If he cannot follow the handle to the top, he lets go in a natural way. The same when he shuts the door from outside. House doors stay as they are. You may change `HandHold.cs`, `Car.cs` (`DoorStep`, `Handle`), `Player.Board` and the closing part of `Player.cs`, and make a better `car_door_open` clip. Pictures of all three cars at shut, half and open. Same branch and checking task, its own commit.
+- **Sheru's hand hangs at his side while the car door opens.** Pull request 46 has a new way into and out of the car that brings his hand to the handle. Test it with G151, line 5. Do not work on `chatgpt/door-hand` any more.
 
 ### G142 | Test the game in Unity | from the owner | NEW
 The owner wants the deep testing done by you as well. Claude only makes the versions and looks whether they start. So test your own work in your Unity copy before every push, and go through this list once, at its place in G36. Repair what is yours to repair, one commit for each fault, and write the others as lines into G123. Never use or change the owner's saved game, and never close a game the owner has open: give your test copy its own product name.
