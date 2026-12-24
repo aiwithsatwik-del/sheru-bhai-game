@@ -3,49 +3,6 @@ using UnityEngine;
 
 namespace SheruBhai
 {
-    /// <summary>Somebody Sheru can talk to. "who" picks the conversations in TalkBook.</summary>
-    public class Talker : MonoBehaviour
-    {
-        public static readonly List<Talker> All = new List<Talker>();
-
-        public string who = "guard_gate", title = "Bodyguard";
-        public Face face;
-        public ClipPlayer clips;
-
-        [System.NonSerialized] public int next;             // so he does not say the same thing twice in a row
-        Quaternion home;
-
-        void Awake() => home = transform.rotation;
-        void OnEnable() => All.Add(this);
-        void OnDisable() => All.Remove(this);
-
-        public static Talker Closest(Vector3 from, float reach)
-        {
-            Talker best = null;
-            foreach (var t in All)
-            {
-                float d = Vector3.Distance(t.transform.position, from);
-                if (d >= reach) continue;
-                reach = d;
-                best = t;
-            }
-            return best;
-        }
-
-        /// <summary>Turns to somebody, or back to where he stood.</summary>
-        public void Turn(Transform to, float dt)
-        {
-            var goal = home;
-            if (to != null)
-            {
-                var way = to.position - transform.position;
-                way.y = 0;
-                if (way.sqrMagnitude > .01f) goal = Quaternion.LookRotation(way);
-            }
-            transform.rotation = Quaternion.RotateTowards(transform.rotation, goal, 200 * dt);
-        }
-    }
-
     /// <summary>
     /// Runs conversations: who may be talked to, whose turn it is, and what the faces do. It also gives Sheru his moods.
     /// A line's sound is Resources/Voices/ID, for example Voices/sheru_013. Until it exists the line is text only.
