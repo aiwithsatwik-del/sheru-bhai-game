@@ -1,0 +1,7 @@
+clip,last_frame,seconds,loop,speed_mps,events,bake_check
+sprint,18,0.6,yes,4.5,L0 R9,loop gap 0.00 mm at RightMiddleProximal | lowest toe bone: 0.044 m at frame 2 (standing is about 0.044 m) | bake error 0.00 mm
+skid_stop,24,0.8,no,0,stand 12,lowest toe bone: 0.044 m at frame 5 (standing is about 0.044 m) | bake error 0.00 mm
+sprint_tray_one,18,0.6,yes,4.5,L0 R9,loop gap 0.00 mm at RightMiddleProximal | lowest toe bone: 0.044 m at frame 2 (standing is about 0.044 m) | bake error 0.00 mm
+serve_one,48,1.6,no,0,put 24,lowest toe bone: 0.044 m at frame 23 (standing is about 0.044 m) | bake error 0.00 mm
+no_way,72,2.4,no,0,drop 12 | pose 29,lowest toe bone: 0.045 m at frame 26 (standing is about 0.045 m) | bake error 0.00 mm
+cook_pan,96,3.2,yes,0,toss 36 | catch 48,loop gap 0.00 mm at RightRingIntermediate | lowest toe bone: 0.045 m at frame 90 (standing is about 0.045 m) | bake error 0.00 mm

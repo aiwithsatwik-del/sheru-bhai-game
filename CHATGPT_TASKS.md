@@ -1457,7 +1457,8 @@ Needs: G62 on CHECK. Same way as G25 and G85: picture first, then model, UVs, te
 5. **Things for hands**, in the same set, at most 250 triangles each. To serve: `plate_small` (0.22 m, for 1 thing), `tray_medium` (0.34 m, for 2 or 3), `tray_large` (0.46 m, for 4 to 6) and `tray_feast` (0.60 m with two handles, for 7 to 10), wood and brass. For work: `order_pad`, `bill_folder`, `pan`, `ladle`, `knife_kitchen` (only for the board, never in a hand that points at anybody), `cloth`, `milk_jug`.
 Done when: all are in the project through `Tools/to_unity.py`, the review pictures show each person from four sides and all food together at 1.2 m, and C201 is filled in. Push `cafe_host` first.
 
-### G132 | Clips for the café | from the owner | NEW
+### G132 | Clips for the café | from the owner | WORKING
+First six clips on stand-ins. [Timing and events](Art/Animations/cafe/clips.csv) and [three views per frame](Art/Animations/cafe/review). See C202 for checks and outstanding work.
 Needs: G131's host on the skeleton, and G95. "Rules for every clip in G48 and G49" count here. Look at every frame.
 **Café people**, `Art/Animations/cafe/cafe_<clip>.fbx` with its own clips.csv. The first part made on `cafe_host`, the second on `cafe_chef`, both checked on both. Blocks in Blender: worktop 0.90 m high, its edge 0.25 m in front of the origin. Table 0.75 m high.
 | Clip, host | Length | Loop | What |
