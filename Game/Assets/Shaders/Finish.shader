@@ -144,12 +144,12 @@ Shader "Sheru/Finish"
                 if (_PlainSurfaces < .5)
                 {
                     half3 grain, unused;
-                    half4 near = WearAt(i.o, i.on, dx, dy, _WearSize, grain);
+                    half4 fine = WearAt(i.o, i.on, dx, dy, _WearSize, grain);
                     spots = WearAt(i.o + 3.7, i.on, dx, dy, _WearSize * 5.3, unused).r;      // the large ones come from a much bigger repeat
-                    smudge = near.g;
-                    half worn = spots * .55 + near.r * .3 + smudge * .35;
+                    smudge = fine.g;
+                    half worn = spots * .55 + fine.r * .3 + smudge * .35;
                     smoothness = saturate(smoothness - worn * _Wear);
-                    c.rgb *= 1 + (spots * .7 + near.r * .3) * _Grime;
+                    c.rgb *= 1 + (spots * .7 + fine.r * .3) * _Grime;
                     n = normalize(n + TransformObjectToWorldDir(grain, false) * _Grain);
                 }
                 #if defined(_BUILDING)
@@ -169,8 +169,8 @@ Shader "Sheru/Finish"
                 n = normalize(lerp(n, flat_, puddle * .9));
                 // Far away, bumps smaller than a pixel turn into roughness. Without this, shiny things flicker.
                 half3 nx = ddx(n), ny = ddy(n);
-                half rough = 1 - smoothness;
-                rough = sqrt(sqrt(saturate(rough * rough * rough * rough + min(dot(nx, nx) + dot(ny, ny), .36) * .5)));
+                float rough = 1 - smoothness;
+                rough = sqrt(sqrt(saturate(rough * rough * rough * rough + min((float)(dot(nx, nx) + dot(ny, ny)), .36) * .5)));
                 smoothness = 1 - rough;
                 n *= IS_FRONT_VFACE(side, 1, -1);
                 flat_ *= IS_FRONT_VFACE(side, 1, -1);
