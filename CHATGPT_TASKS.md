@@ -201,6 +201,97 @@ Close: at most 17,900 for everything together. Medium: at most 7,100. Far: at mo
 **Rights.** The file says CC-BY-4.0 by djgaming4885 on Sketchfab. Copy `license.txt` beside the result. The parts inside are named `.rip`, which is what tools that copy models out of other games write. So this bike is for test versions only until the owner has cleared it up, and nothing of it goes into the public repository: save everything in `Art/Private/bike_super/`, which git ignores: `bike_super.blend`, `.glb` and the pictures.
 Done when: the counts above are met with no holes, no flipped faces (look with back-face culling on), and renders from the four sides next to the original look the same at 3 m. Save them as `Art/Private/bike_super/compare.jpg`. Then add a checking task for Claude, who checks it on the PC, fits Sheru and puts it into the game.
 
+### G60 to G63 | Garage, café and neighbour's house: really, really good | from the owner | NEW
+The owner, 2026-12-24, about these three buildings: "make it good, like really really good", and "some part looks plain". Then: give it to ChatGPT. So you do the upgrade now, and Claude checks it, bakes the light and puts it in the game.
+
+Look first at preview.jpg and README.md in Art/Kits/garage, cafe and house. Shapes, sizes, rooms, names and colours are good and stay. What is missing is finish: large walls of one colour, bare floors, empty ground around the buildings, and nothing that shows people use the place.
+
+**How you work on them**
+- The three buildings are Python scripts for Blender: `Tools/build_garage.py`, `Tools/build_cafe.py`, `Tools/build_house.py`. For these tasks you may change those three files and `Tools/look_town.py`, and add one new file, `Tools/town_finish.py`, for your own shared parts. Claude leaves these files alone until you set the task to CHECK. Do not change `town_kit.py`, `mansion_room.py` or `building.py`, because the villa and other buildings use them. Read `town_kit.py` first: it has box, turned, bar, flat, words, strip, bush, planter, creeper, lights_on_wire, carton and more.
+- Build and look (`pip install bpy numpy`, or your Blender's Python). DIR is a folder outside the repository:
+```
+python Tools/build_garage.py DIR
+python Tools/check_inside_walk.py --town DIR/garage.json
+python Tools/look_town.py DIR garage OUT_DIR front dusk corner side workshop
+```
+  All views are listed in look_town.py. Add views for what you add.
+- Push the scripts, your pictures in `Art/Textures`, and before and after pictures in `Docs/Art/town/<building>/`. Do not touch Art/Kits or Game. The room light only fits the exact model it was made from, so Claude builds, bakes and exports after your CHECK.
+- Metres, front to -Y. Building a room: `r.side(i)[0]` gives a wall, u goes along it, d is minus into the room, z is the height. Keep all meshes called room_*, *_LOD*, shutter_*, door_* and shade_windows, and everything in rooms, doorways, places and ramps.
+- Everything Sheru can bump into needs a `block(...)`. Small things on walls and tables do not. Keep 1.2 m free on the way to every door, stair, seat and counter, the way of the cars into both garage bays, and the space under the shutters.
+- Stay on the flat land, in the script's own metres (x, y): garage x -13 to 13, y -12 to 15.5. Café x -11.5 to 12.5, y -12 to 13.5. House inside its garden wall. The road is in front of y -12.
+- Two faces never lie in the same plane: put a flat thing at least 4 mm in front of the wall. No glass in front of glass.
+- Signs and prices in English, no real brands, no real people. No weapons, alcohol or cigarettes: the bar in the garage has soft drinks and juice, so make its bottles look like that.
+- Every lamp you can see also needs `lamp(...)`, or the room light does not know it. At most 6 new lamps in a room.
+
+**Most triangles, everything included**
+
+| Part | Now | At most |
+|---|---|---|
+| Outside close / medium / far, each building | 14,700 to 20,000 / 6,200 to 7,500 / 1,400 to 2,400 | 30,000 / 10,000 / 2,500 |
+| Garage: workshop, reception, store, lounge | 36,500, 14,000, 30,000, 18,900 | 50,000, 25,000, 35,000, 32,000 |
+| Café: tea room, kitchen | 64,700, 14,600 | 72,000, 25,000 |
+| House: hall, living, kitchen, bedroom, children | 16,200, 19,000, 15,800, 10,900, 8,200 | 24,000 each |
+
+Spend them on what is seen from eye height. Make a small thing once and use it often. The finished script prints the counts.
+
+**What "really good" means, in every room and on every side of a building**
+1. No plain wall wider than 2 m from floor to ceiling. Break it with trim, a niche, a shelf, a sign, a lamp, a pipe or pictures. But leave some calm places, so the eye finds the important thing in the room.
+2. Three sizes everywhere: the big shape, middle parts (frames, ledges, cupboards), small things (switches, sockets, handles, cables, cups).
+3. Edges that catch light: skirting, corner guards, window sills, a rounded edge on table tops.
+4. Signs of life: a half open drawer, a jacket on a hook, a cup on the bench, shoes at the door. Never the same object twice in the same position next to each other.
+5. Wear where hands, feet and wheels go. Little of it: these are proud owners, not ruins.
+6. The ground belongs to the building: a border, beds, drains, kerbs, lamps, and an edge to the grass that is not a straight cut.
+
+### G60 | Pictures and surfaces for the three buildings | from the owner | NEW
+Do this first, because most of the plain look is walls without a surface.
+1. `tex_plaster` (G40), `tex_paint`, `tex_steel`, `tex_rubber` (G50 part B) and `tex_cloth` (G40), as described there. If they are done, go on.
+2. `Art/Textures/town/town_pictures_basecolor.png`, 2048, opaque, with `town_pictures.json` giving each picture's name, left, top, width and height in pixels. At least 16: three garage posters (tyre care, oil service, "Bay rules"), a tool chart, a map of the coast, a race photo of Tiger Bhai's team without faces, two café posters (chai, sweets), a "Fresh today" card, four postcards of the beach, a calendar page, and for the house four photos from the neighbours' own life without showing who they are (their boat at sunset, the house on a feast day, the garden, a beach picnic), a child's drawing, a school chart with animals.
+3. `Art/Textures/town/town_decals_basecolor.png`, 2048, with transparent background, and `town_decals.json` in the same way: tyre tracks, oil spots, a drip under a tap, rain streaks under a window sill, dirt along a wall foot (one that repeats sideways), scuffs, a worn floor path, peeling paint edge, fallen leaves, petals. Soft edges, medium contrast.
+In the scripts use the materials `town_pictures` and `town_decals` for them. Register both in town_finish.py with `materials(...)`, the way town_kit.py does it, and give the faces their UVs with `flat(..., uv=...)`. Teach look_town.py to load them. Decals are flat pieces 5 mm in front of the surface, at most 25 in a room and 40 outside. Claude adds both materials to the game.
+Done when: both sheets and both json files are pushed, and one test picture shows them on a wall and a floor.
+
+### G61 | Tiger Bhai's garage | from the owner | NEW
+Needs: G60. What looks plain today, in the order it matters:
+1. Forecourt: one grey sheet with white lines. Make concrete fields with joints, a drain in front of the shutters, tyre tracks into the bays, kerb with a painted edge, two parking places with wheel stops, an air and water stand, bollards beside the shutters, low planted beds at both sides, two light poles.
+2. Wall over the shutters and the reception: dark and empty between the letters and the roof. Add a lit edge under the roof, panel joints, three lamps that shine down on the name, a small security camera, a flag or banner at the corner.
+3. Left, right and back walls: long blank fields. Add panel joints, rain pipes, vents, a gas and electricity box, a back door with a lamp (closed, not a new way in), a stack of old tyres and pallets, a waste container, a tap with a hose reel. Keep the big claw marks.
+4. Roof: pipes, a cable tray, a ladder, a low rail, a satellite dish. It is seen from the villa and from the hills.
+5. Workshop: the upper half of the west and east walls and the wall under the lounge window are white and empty. Add cable trays and conduit down to sockets, a ledge with parts, posters and the tool chart, a clock, hanging belts, a pin board with job cards, a wheel balancer or tyre machine at the west wall, a parts washer, a second tool trolley, an air line with hooks along the wall. Bench: a half open drawer, rags, bolts in trays, a mug, a desk lamp. Floor: worn coating in the bays, oil spots under the lift, scuffs at the bench.
+6. Reception: the south and west walls are empty between windows and wheels. Add a price board, a key cabinet with numbered hooks, a coffee machine on a small counter, a water dispenser, a magazine rack, a ceiling lamp over the coffee table, a door mat with the claw mark, a framed certificate.
+7. Store: everything stands on the wall and the ceiling is empty. Add a rolling ladder, labels on the shelves, hanging bumpers and bonnets, bins with small parts in different colours, windscreen rack, a hand truck, a packing table with tape and a scale, ceiling pipes.
+8. Lounge: a very large bare floor behind the sofa, and the desk stands alone. Add a second rug and a pool table or table football between bar and sofa (a `block`, 1.2 m free around it), a helmet and race suit in a glass case, wood panels behind the desk, a book shelf, curtains or blinds at the front window, wall lamps, a ceiling with panels or beams between the light frames. The bar needs sink, tap, glasses, a menu board and fruit.
+Mood: a rich, clean, proud race workshop. Black, orange, brass, warm wood.
+
+### G62 | Coast Cafe | from the owner | NEW
+Needs: G60. What looks plain today:
+1. Front: a white wall with openings. Add a plinth of patterned tiles, corner stones, a moulding over each arch, tile pictures between the windows, a hanging cup sign at the corner, a chalk board on a stand by the steps, a lit menu box at the door, bulbs along the awnings, a flower basket on each lamp.
+2. Ground: a flat sheet. Make a paved garden with a low white wall or a rope fence towards the road, two or three umbrella tables on it, planted beds, a bicycle stand with a bicycle, a surfboard, a small fountain or a shell-shaped bird bath, path lamps, sand at the edges. Keep the way to the steps 2.5 m wide.
+3. Left, right and back: blind arches in teal, all empty. Fill some with tile murals (wave, fish, boat, coconut palm), some with a window with shutters and a flower box. Back: a delivery door (closed), crates, gas cage, extractor pipe, bins behind a wooden screen.
+4. Roof terrace: large empty floor behind the pergola and a long low wall. Add a wooden deck under the pergola, a bar cart or tea counter with a small roof, planters along the wall, lanterns, floor cushions, a telescope towards the sea, a second string of lights. The back of the big name board is visible from here, so give it a frame and struts.
+5. Tea room: rich already. Improve the white wall over the wood panels: a painted band with waves under the beams, wall lamps between the booths, one feature wall with a mural or a shelf of old radios and shells, a coat stand, a small stage corner with a guitar on a stand, cushions in the booths, sugar and napkins on every table, curtains halfway up the windows. The ceiling needs boards between the beams. Stay under 72,000: make the sweets lighter first (they use most of the triangles and are small).
+6. Kitchen: walls over the tiles and the floor in the middle. Add order slips on a rail over the hatch, hanging pots, a clock, a wall fan, an apron on a hook, vegetable crates, a rolling pan rack, floor mat, drains, a dough machine, a hand basin, jars with labels.
+Mood: sunny, hand painted, sea air. Teal, coral, cream, brass.
+
+### G63 | The neighbour's house | from the owner | NEW
+Needs: G60. What looks plain today:
+1. Outside walls: yellow and flat. Add corner stones, a carved or painted band between the floors, painted borders around the windows, a wooden balcony or window boxes upstairs, carved brackets under the eaves, a rain pipe, a wall lamp at each corner, a brass house name.
+2. Garden: green and empty inside the wall. Add a real gate (open, standing inside), a path with stone edges, lawn with beds along all walls, a mango tree with a swing or a string bed under it, coconut or banana plants, a hand pump or well, a vegetable bed, clay pots in groups, a scooter or bicycle under a small roof, a bird house. Garden wall: a cap with a rounded edge, stones at the foot, creepers in two places, not the same diamonds everywhere.
+3. Back and sides: a back door (closed) with a step and lamp, water tank on a stand, pipes, firewood, wash stone and tap, a broom.
+4. Hall: tall white walls. Add a carved wooden panel or a long hanging cloth on the high wall, a wall border along the stairs, a mirror with hooks, an umbrella stand, a runner on the floor, a niche with a lamp, a wooden frame around the ceiling.
+5. Living room: the wall around the television and the wall over the sofa are bare. Add a carved wall shelf around the television, a wall hanging or masks over the sofa, wall lamps, plates, a corner cupboard, floor cushions, a radio, knitting, newspapers and glasses on the table.
+6. Kitchen: the dining side. Add a plate rail, shelves with spice tins, a clock, hanging onions and pans, a fruit basket, a grinder on the floor, a calendar, towels on the oven, magnets and a child's drawing on the fridge.
+7. Bedroom: a big empty floor and white walls. Add a bench or a trunk at the foot of the bed, a canopy or a cloth behind the head board, a hanging lamp, a desk with a sewing machine, a second small rug, folded blankets, a clothes stand, pictures in a group.
+8. Children's room: walls and the back half. Add a mural (hills, sun, a kite), a low table with crayons, a tent or reading corner, glowing stars on the ceiling, a school bag, a height chart, toy train on the floor (block), books lying about.
+9. The pictures in this house show Sheru's family. Replace them with the neighbours' own photos from G60, except one signed poster of Sheru in the children's room.
+Mood: warm, bright, loved for years. Yellow, blue, red oxide, brass, teak.
+
+**Done when, for each of G61, G62 and G63**
+- The script runs without an error and the counts are within the table.
+- check_inside_walk.py prints PASS.
+- You looked at every view, 4 more from eye height, and one at dusk, next to the old picture, and nothing floats, cuts through or flickers.
+- Before and after pictures are in Docs/Art/town/<building>/ at the same camera.
+- The task is on CHECK and there is a checking task for Claude (build, bake, export, light, Unity). Push each building separately, so it reaches the game sooner.
+
 ### G34c | Walk, run and sprint: a heavy male lion, not a catwalk | from Claude | DONE
 The owner watched your first new set (G34) in the game: "looks like ladies moon walk". Claude then looked at every frame of your newest set (G34b). The knees are clean now and planted feet slide less than 1 cm, so keep the legs, the knee curves, the timing and the speeds 1.5, 4.9 and 7.5 m/s. What makes it look like a lady on a catwalk is Claude's fault: G34 asked for too much hip movement and for feet too close together. These numbers replace the old ones:
 | | now (walk / run / sprint) | make |
@@ -280,7 +371,7 @@ If you cannot open audio in your session, say so in this task and do not guess s
 Done when: every file in Incoming/Voices was heard, the four voices are easy to tell apart, and every word is clear. Then set C44 in CLAUDE_TASKS.md to NEW.
 
 ### G36 | The order now | from Claude | NEW
-The owner's order on 2026-12-24: (1) G46, only `swim_idle` and `swim`, and push them. (2) G24b, Sherini's shape fixes, and push. (3) G25, Chhota Sheru's picture and model, and push. (3b) G51, the owner's super bike, under 18,000 triangles. (4) The rest of G46, while Claude puts both on the skeleton. (5) G48, Sherini's animations. (6) G49, Chhota Sheru's animations. If a skeleton is not there yet, go on with the next step and look again after each push. Then the older work: G50 part B (with G40 and G41, rooms inside), G45 (doors), G43 (bike engine), the rest of G35, G23 (fountain, palm) and G33. G47 (voices) goes in front of everything as soon as there are files in Incoming/Voices. Push each finished part separately, so it reaches the next game build.
+The owner's order on 2026-12-24: (1) G46, only `swim_idle` and `swim`, and push them. (2) G24b, Sherini's shape fixes, and push. (3) G25, Chhota Sheru's picture and model, and push. (3b) G51, the owner's super bike, under 18,000 triangles. (3c) G60, then G61, G62 and G63: the garage, the café and the neighbour's house, really good. (4) The rest of G46, while Claude puts both on the skeleton. (5) G48, Sherini's animations. (6) G49, Chhota Sheru's animations. If a skeleton is not there yet, go on with the next step and look again after each push. Then the older work: G50 part B (with G40 and G41, rooms inside), G45 (doors), G43 (bike engine), the rest of G35, G23 (fountain, palm) and G33. G47 (voices) goes in front of everything as soon as there are files in Incoming/Voices. Push each finished part separately, so it reaches the next game build.
 
 ### G42 | Real fighting moves | from the owner | CHECK
 The owner wants fights like real human fighting, and interactive. The game already has the fight system and waits for these clips. It uses these exact names. Missing ones fall back to punch_1.
