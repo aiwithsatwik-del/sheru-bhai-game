@@ -28,7 +28,7 @@ lamp((3,1,4),440,3)
 bpy.ops.object.camera_add(location=(0,-6,.84),rotation=(pi/2,0,0))
 cam=bpy.context.object
 cam.data.type='ORTHO'
-cam.data.ortho_scale=4.15
+cam.data.ortho_scale=4.62 if name in ('cafe_chef','town_uncle') else 4.15
 scene.camera=cam
 model=bpy.data.objects[name]
 for o in list(scene.objects):
@@ -38,7 +38,7 @@ for i,angle in enumerate([0,90,180,270]):
     scene.collection.objects.link(o)
     o.rotation_mode='XYZ'
     o.rotation_euler.z=angle*pi/180
-    o.location.x=(i-1.5)*1.03
+    o.location.x=(i-1.5)*cam.data.ortho_scale/4
 model.hide_render=True
 folder = root/'Docs/Art/cafe_life/people'
 folder.mkdir(parents=True,exist_ok=True)

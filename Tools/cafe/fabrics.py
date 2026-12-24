@@ -65,6 +65,12 @@ def maps(name, charts, out):
                 paint(front*along(y-arch-.044,.012)*ramp(X-.014,.01)*ramp(.098-X,.02),[255,225,187])
                 paint(front*along(y-arch-.032,.005)*ramp(X-.025,.009)*ramp(.085-X,.015),[43,25,21])
                 paint(front*along(x,.009)*ramp(y-1.50,.02),[184,155,128])
+                if name=='cafe_chef':
+                    paint(1,[166,65,26])
+                    paint(front*ramp(1-ellipse(x,y-1.438,.079,.042),.31),[252,230,196])
+                    paint(front*along(y-arch-.034,.015)*ramp(X-.009,.009)*ramp(.082-X,.014),[248,222,189])
+                    paint(front*along(y-arch,.014)*ramp(X-.019,.009)*ramp(.109-X,.014),[89,37,21])
+                    paint(front*along(X-.103-(1.472-y)*.74,.018)*ramp(1.493-y,.028),[247,210,171])
                 line = 1.433+.007*(X/.046)**2
                 paint(front*edge(y-line,.0024)*ramp(.048-X,.004),[46,18,18])
                 paint(front*edge(x,.0015)*(y>line)*(y<1.46),[54,25,22])
@@ -150,8 +156,55 @@ def maps(name, charts, out):
             lace = (z>.063)&(z<.138)&(y>.056)&(abs(x-.086)<.034)
             paint(lace*(np.cos(440*z+np.abs(x-.086)*110)>.2),[250,166,119])
             gloss[:] -= .2
+        if name=='cafe_chef':
+            if key in ['top','seat','sleeve','cap']:
+                paint(1,[243,237,225])
+                if key=='cap':
+                    paint(1,[229,209,174])
+                    paint(edge(y-1.598,.003),[166,135,107])
+                    occ[:] -= .15*np.cos(a*14)**6*(y>1.6)
+                if key=='top':
+                    paint((z>0)*edge(abs(x)-.093,.002),[172,150,128])
+                    for by in [1.054,1.129,1.204,1.279]:
+                        button = np.hypot(abs(x)-.067,y-by)
+                        paint((z>0)*(button<.015),[54,41,35])
+                        paint((z>0)*(button<.009),[100,76,66])
+                        relief[:] += .7*(z>0)*along(button,.012)
+                        gloss[button<.015]=.36
+                if key=='sleeve':
+                    paint(t<20,[221,205,181])
+                    paint(along(t-21,2),[163,136,114])
+                    relief[:] += .45*along(t-19,2)
+            if key in ['tie','hem','bow']:
+                paint(1,[206,166,119])
+                seam = np.minimum.reduce([u*w,(1-u)*w,t,h-t])
+                pocket = np.maximum(abs(x)-.136,abs(y-.744)-.106)
+                paint(pocket<0,[217,179,136])
+                paint(edge(pocket,.003)+along(seam-9,2),[135,89,57])
+                relief[:] += .32*edge(pocket,.004)
+                grime = along(x+.11,.066)*along(y-.65,.063)+along(x-.149,.049)*along(y-.84,.045)
+                paint(grime*np.clip(marbling+.18,0,.66),[159,91,25])
+            if key=='pants':
+                paint(1,[39,38,55])
+                weave = ((np.sin(2*np.pi*u*16)>0).astype(float)+(np.sin(2*np.pi*y*35)>0).astype(float))/2
+                paint(weave*.89,[232,225,216])
+            if key=='shoe':
+                paint(1,[38,32,31])
+                paint(y<.025,[19,17,16])
+                paint((np.cos(16*a)>.68)*(z>.125)*edge(y-.047,.006),[8,6,5])
+            if key in ['palm','arm','digit']:
+                paint(1,[51,34,28])
+            if key in ['tail','ear','ruff']:
+                paint(1,[168,67,26])
+                if key=='tail':
+                    paint(ramp(np.cos(23*f),.23),[84,35,22])
+                if key=='ear':
+                    paint(1,[246,213,171])
+                    paint(ellipse(a,f-.51,1.42,.39)<1,[68,35,24])
+                if key=='ruff':
+                    paint(along(a+.51-.76*f,.32),[245,213,161])
         c[:] += (noise*3+marbling*4+stitch*4)[...,None]
-    rgb[169:281,922:978]=[105,55,37]
+    rgb[169:281,922:978]=[20,19,19] if name=='cafe_chef' else [105,55,37]
     du,dv = np.gradient(height)
     n = np.dstack([-dv,-du,np.ones_like(du)])
     n = .5+.5*n/np.linalg.norm(n,axis=2)[...,None]

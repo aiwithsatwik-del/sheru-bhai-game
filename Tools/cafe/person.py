@@ -23,7 +23,7 @@ girl = name == 'town_girl'
 height = dict(cafe_host=1.65, cafe_chef=1.70, town_uncle=1.72, town_girl=1.63)[name]
 scale = height/1.65
 stocky = chef or uncle
-wide = 1.29 if stocky else 1
+wide = 1.38 if stocky else 1
 J, fingers, extra = {}, {}, {}
 V, F, U, W, charts = [], [], [], [], {}
 
@@ -89,7 +89,7 @@ def loft(key, box, rings, weight, n=12, mirror=1, tilt=0, arc=pi, sculpt=None):
         for j in range(1,len(rows[0])-2):
             tri=[rows[0][i] for i in [0,j+1,j]][::mirror]
             F.append(tri)
-            U.extend([((950+410*(mirror*V[idx][0]/scale-.086))/1024,(225-410*(V[idx][1]/scale+.055))/1024) for idx in tri])
+            U.extend([((950+410*(mirror*V[idx][0]/scale-(.103 if stocky else .086)))/1024,(225-410*(V[idx][1]/scale+.055))/1024) for idx in tri])
 
 def ball(key,box,c,r,bone,n=10,m=6,mirror=1,tilt=0):
     x,y,z = c
@@ -116,6 +116,9 @@ def face(p,a,y):
     z += f**8*np.interp(y,[1.38,1.405,1.422,1.442,1.46,1.491,1.525],[0,.013,.047,.063,.058,.016,0])
     z += f**2*.012*np.exp(-((abs(x)-.064)/.038)**2-((y-1.47)/.024)**2)
     z += f**2*.007*np.exp(-((abs(x)-.048)/.03)**2-((y-1.503)/.018)**2)
+    if chef:
+        x *= 1+.42*(1-f**4)*np.exp(-((y-1.449)/.099)**2)
+        z += .013*(1-f**5)*np.cos(a)
     return x,y,z
 edges = [0,.056,.109,.16,.21,.26,.31,.36,.41,.46,.51,.56,.62,.70,.81,.96,1.16,1.4,1.81,2.28,2.73,pi]
 head = [(1.282,.052,.048,-.01),(1.368,.049,.05,-.009),(1.391,.054,.059,-.005),
@@ -124,15 +127,32 @@ head = [(1.282,.052,.048,-.01),(1.368,.049,.05,-.009),(1.391,.054,.059,-.005),
         (1.48,.119,.105),(1.49,.118,.106),(1.497,.116,.107),(1.504,.115,.108),
         (1.511,.114,.109),(1.518,.114,.11),(1.526,.115,.111),(1.543,.116,.111),
         (1.573,.114,.106),(1.599,.094,.089),(1.621,.054,.06),(1.63,.001,.001)]
+if chef:
+    head.insert(6,(1.43,.093,.091))
+    head.insert(8,(1.436,.10,.093))
 loft('head',(7,7,480,407),head,lambda p,i: chain(p[1],[(1.285,'UpperChest'),(1.35,'Neck'),(1.404,'Head')]),
      [-v for v in edges[:0:-1]]+edges,sculpt=face)
 ball('nose',(619,7,89,43),(0,1.46,.159),(.019,.014,.016),'Head',10)
-for side in [-1,1]:
-    ball('ear',(617,62,122,82),(.105,1.576,.001),(.039,.053,.026),'Head',10,6,side,-.33)
-ball('hair',(619,154,256,137),(0,1.566,-.046),(.122,.078,.094),'Head',12,6)
-for i in range(3):
-    ball('wave',(767,6,130,82),(-.033+i*.034,1.611-abs(i-1)*.009,.031),
-         (.039,.038,.069),'Head',7,4,1,-.64)
+if chef:
+    def pleat(p,a,y):
+        x,y,z = p
+        k = .006*sin(a*14)*min(1,max(0,(y-1.598)/.012))
+        return x+k*sin(a),y+.012*z,z+k*cos(a)
+    loft('cap',(617,154,287,139),[(1.574,.08,.082,-.014),(1.59,.091,.096,-.014),
+        (1.599,.09,.094,-.014),(1.606,.106,.11,-.021),(1.625,.106,.116,-.024),
+        (1.641,.087,.1,-.022),(1.648,.045,.057,-.026),(1.649,.002,.004,-.025)],'Head',32,sculpt=pleat)
+    for side in [-1,1]:
+        loft('ear',(617,62,122,82),[(1.513,.03,.019,0,.096),(1.543,.049,.036,0,.115),
+             (1.577,.038,.032,0,.132),(1.603,.025,.021,0,.145),(1.613,.009,.011,0,.154)],
+             'Head',12,side)
+        ball('ruff',(767,6,135,82),(.092,1.449,.002),(.069,.074,.083),'Head',12,6,side,-.72)
+else:
+    for side in [-1,1]:
+        ball('ear',(617,62,122,82),(.105,1.576,.001),(.039,.053,.026),'Head',10,6,side,-.33)
+    ball('hair',(619,154,256,137),(0,1.566,-.046),(.122,.078,.094),'Head',12,6)
+    for i in range(3):
+        ball('wave',(767,6,130,82),(-.033+i*.034,1.611-abs(i-1)*.009,.031),
+             (.039,.038,.069),'Head',7,4,1,-.64)
 if host:
     for i in range(5):
         a = i*2*pi/5
@@ -141,35 +161,46 @@ if host:
     ball('gold',(766,99,79,43),(.103,1.55,.094),(.011,.011,.009),'Head',8,4)
     ball('badge',(854,96,92,47),(.075,1.26,.083),(.027,.013,.008),'UpperChest',10,5)
 # Shirt, apron and folded hem.
+def shape(p,a,y):
+    x,y,z = p
+    if stocky:
+        k = np.exp(-((y-1.083)/.1)**2)
+        x *= 1+.30*k
+        z += .115*k*max(0,cos(a))**1.5
+    return x,y,z
 loft('top',(7,789,428,224),[(y,w*wide,d*wide,z) for y,w,d,z in [
     (.965,.118,.089,0),(1.011,.111,.085,0),(1.031,.116,.092,.001),(1.05,.11,.088,0),
     (1.1,.111,.086,.003),(1.16,.128,.1,.007),(1.204,.143,.114,.01),
     (1.241,.149,.104,.006),(1.281,.16,.084,0),(1.302,.135,.074,-.005),
-    (1.32,.067,.058,-.008),(1.341,.06,.056,-.008),(1.345,.05,.049,-.008)]],core,16)
+    (1.32,.067,.058,-.008),(1.341,.06,.056,-.008),(1.345,.05,.049,-.008)]],core,20 if stocky else 16,sculpt=shape)
 
 def flare(p,a,y):
     x,y,z = p
     fold = .008*sin(a*11)*max(0,(.9-y)/.4)
+    if stocky: z += .044*np.clip((y-.84)/.15,0,1)*max(0,cos(a))
+    if chef:
+        x *= 1+.09*np.exp(-((y-.895)/.1)**2)
+        z += .022*np.exp(-((y-.925)/.07)**2)*max(0,cos(a))
     return x+fold*sin(a),y,z+fold*cos(a)
 loft('hem',(7,428,525,318),[(y,w*wide,d*wide) for y,w,d in [
     (.548,.202,.141),(.543,.212,.151),(.557,.21,.15),(.62,.202,.149),
     (.703,.192,.145),(.798,.183,.14),(.841,.178,.133),(.89,.164,.121),(.932,.144,.105),(.99,.117,.089)]],
-    skirt,22,sculpt=flare)
+    skirt,22,arc=1.45 if chef else pi,sculpt=flare)
+if chef:
+    loft('seat',(525,304,310,72),[(.769,.237,.162),(.785,.235,.159),(.854,.222,.155),
+        (.936,.19,.126),(.986,.161,.116)],skirt,18)
 if host or chef:
-    if chef: loft('apron',(545,301,162,118),[(.747,.195*wide,.158*wide),(.759,.194*wide,.157*wide),
-        (.82,.19*wide,.151*wide),(.868,.18*wide,.143*wide),(.916,.158*wide,.126*wide),
-        (.962,.136*wide,.108*wide),(.995,.119*wide,.096*wide)],skirt,14,arc=.915)
     loft('tie',(14,755,445,24),[(.98,.13*wide,.104*wide),(.984,.131*wide,.105*wide),
-        (1.009,.121*wide,.1*wide),(1.014,.12*wide,.098*wide)],'Hips',16)
+        (1.009,.121*wide,.1*wide),(1.014,.12*wide,.098*wide)],'Hips',16,sculpt=shape)
     for side in [1,-1]:
-        ball('bow',(541,435,82,48),(.039, .975,-.11*wide),(.041,.021,.018),'Hips',8,4,side,.37)
+        ball('bow',(541,435,82,48),(.039, .996,(.139*wide if chef else -.11*wide)),(.041,.021,.018),'Hips',8,4,side,.37)
 
 for m,s in [(1,'Left'),(-1,'Right')]:
     ax = .149*wide
     for n,x,y,z in [('Shoulder',.062,1.263,-.002),('UpperArm',ax,1.258,0),('LowerArm',ax+.133,1.012,-.027),
             ('Hand',ax+.258,.802,.013),('UpperLeg',.083,.865,0),('LowerLeg',.085,.49,.027),
             ('Foot',.086,.097,0),('Toes',.086,.044,.127),('ToesEnd',.086,.042,.184)]:
-        J[s+n] = xyz((x*m,y,z))
+        J[s+n] = xyz(((x+(.017 if stocky and n in ('Foot','Toes','ToesEnd','UpperLeg','LowerLeg') else 0))*m,y,z))
     def arm(p,i):
         if p[1]>1.145:
             return mix(s+'UpperArm',s+'Shoulder',(p[1]-.41*(p[0]-ax)-1.205)/.087)
@@ -177,14 +208,19 @@ for m,s in [(1,'Left'),(-1,'Right')]:
                      (1.222,s+'UpperArm'),(1.30,s+'Shoulder')])
     def leg(p,i):
         return chain(p[1],[(.09,s+'Foot'),(.14,s+'LowerLeg'),(.45,s+'LowerLeg'),(.535,s+'UpperLeg'),(.84,s+'UpperLeg'),(.91,'Hips')])
-    loft('sleeve',(717,300,139,151),[(1.009,.049,.048,-.026,ax+.131),(1.004,.057,.056,-.026,ax+.132),
+    def sleeve(p,a,y):
+        if not stocky: return p
+        x,y,z = p
+        size = 1.05 if y<.835 else 1.26 if y<1.107 else 1.22
+        return (x+(size-1)*.06*sin(a),y,z*size)
+    loft('sleeve',(717,386,139,106),[(1.009,.049,.048,-.026,ax+.131),(1.004,.057,.056,-.026,ax+.132),
         (1.025,.057,.056,-.025,ax+.121),(1.075,.061,.061,-.018,ax+.096),
         (1.108,.065,.065,-.018,ax+.082),(1.122,.061,.065,-.017,ax+.073),
         (1.205,.069,.072,0,ax+.029),(1.248,.069,.077,0,ax+.006),
-        (1.277,.055,.06,0,ax-.01),(1.289,.033,.044,0,ax-.031),(1.29,.003,.003,0,ax-.057)],arm,10,m,.47)
+        (1.277,.055,.06,0,ax-.01),(1.289,.033,.044,0,ax-.031),(1.29,.003,.003,0,ax-.057)],arm,10,m,.47,sculpt=sleeve)
     loft('arm',(867,300,126,141),[(.779,.025,.024,.016,ax+.268),(.801,.026,.026,.013,ax+.258),
         (.872,.032,.033,-.003,ax+.217),(.94,.046,.046,-.019,ax+.17),(.982,.046,.045,-.026,ax+.148),
-        (1.013,.043,.041,-.027,ax+.132),(1.036,.044,.044,-.024,ax+.12),(1.066,.046,.046,-.02,ax+.105)],arm,10,m,.52)
+        (1.013,.043,.041,-.027,ax+.132),(1.036,.044,.044,-.024,ax+.12),(1.066,.046,.046,-.02,ax+.105)],arm,10,m,.52,sculpt=sleeve)
     loft('palm',(880,451,87,59),[(.716,.009,.029,.018,ax+.288),(.726,.018,.046,.019,ax+.287),
         (.749,.022,.05,.016,ax+.285),(.783,.022,.036,.015,ax+.267),(.804,.023,.027,.013,ax+.256)],
         s+'Hand',10,m,.25)
@@ -200,20 +236,22 @@ for m,s in [(1,'Left'),(-1,'Right')]:
         rows = []
         for t,r in [(0,.011),(.17,.0105),(.39,.0102),(.51,.009),(.73,.009),(.88,.008),(1,.003)]:
             x,y,z = base+delta*t+np.array([.007*sin(t*pi),0,0])
-            rows.append((y,r,r,z,x))
-        loft('digit',(801,461,43,68),rows[::-1],lambda p,i:digit(p,6-i),5,m,-.44 if thumb else 0)
-    loft('pants',(544,501,208,479),[(y,r,r*d,z,.086) for y,r,d,z in [
-        (.07,.034,1,0),(.177,.043,1,0),(.18,.047,1.04,0),(.192,.048,1.06,0),
-        (.211,.046,1.05,.002),(.327,.058,1.04,.003),(.408,.059,1.04,.013),(.456,.056,1.06,.022),
+            rows.append((y,r*(1.58 if chef else 1),r*(1.5 if chef else 1),z,x))
+        loft('digit',(632,412,43,68),rows[::-1],lambda p,i:digit(p,6-i),5,m,-.44 if thumb else 0)
+    loft('pants',(544,501,208,479),[(y,r*(1.31 if stocky else 1),r*d*(1.36 if stocky else 1),z,.103 if stocky else .086) for y,r,d,z in [
+        (.07,.034,1,0),(.128 if stocky else .177,.044,1,0),(.143 if stocky else .18,.055 if stocky else .047,1.04,0),(.164 if stocky else .192,.062 if stocky else .048,1.06,0),
+        (.18 if stocky else .211,.055 if stocky else .046,1.05,.002),(.327,.058,1.04,.003),(.408,.059,1.04,.013),(.456,.056,1.06,.022),
         (.47,.062,1.03,.026),(.482,.059,1,.027),(.497,.064,1,.027),(.53,.066,1.03,.023),
-        (.606,.074,1.08,.016),(.746,.085,1.13,.01),(.843,.086,1.16,0),(.879,.063,1,0)]],leg,10,m)
-    loft('shoe',(765,550,247,94),[(y,w,d,z,.086) for y,w,d,z in [
+        (.606,.074,1.08,.016),(.746,.076 if stocky else .085,1.13,.01),(.843,.069 if stocky else .086,1.11,0),(.879,.063,1,0)]],leg,10,m)
+    loft('shoe',(765,550,247,94),[(y,w*(1.2 if stocky else 1),d,z,.103 if stocky else .086) for y,w,d,z in [
         (0,.052,.124,.055),(.009,.057,.129,.055),(.025,.058,.13,.055),
         (.031,.055,.127,.055),(.05,.056,.124,.053),(.064,.054,.113,.043),(.08,.051,.093,.028),
         (.111,.049,.062,.003),(.12,.046,.057,-.002),(.114,.038,.044,0)]],
         lambda p,i:mix(s+'Foot',s+'Toes',(p[2]-.105)/.05),14,m)
 
 tail = [(0,.862,-.115*wide),(.025,.79,-.192),(.053,.708,-.22),(.047,.636,-.244),(-.004,.575,-.241)]
+if chef:
+    tail = [(0,.91,-.112),(.024,.842,-.2),(.035,.758,-.239),(.04,.695,-.256),(.018,.644,-.26)]
 for i in range(4):
     extra['Tail'+str(i+1)] = dict(head=xyz(tail[i]),tail=xyz(tail[i+1]),parent='Tail'+str(i) if i else 'Hips')
 rows = []
@@ -221,7 +259,7 @@ for t in np.linspace(4,0,13):
     a = min(3,int(t))
     x,y,z = np.array(tail[a])+(np.array(tail[a+1])-tail[a])*(t-a)
     r = .043 if t<3.6 else .027 if t<3.9 else .002
-    rows.append((y,r,r,z,x))
+    rows.append((y,r*(1.58 if chef else 1),r*(1.5 if chef else 1),z,x))
 loft('tail',(779,675,177,294),rows,lambda p,i:chain(i,[(1,'Tail4'),(5,'Tail3'),(8,'Tail2'),(11,'Tail1')]),10)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.context.preferences.filepaths.save_version=0
@@ -263,7 +301,7 @@ d = dict(name=name,joints=J,fingers=fingers,extra_bones=extra)
 jf = rigdir/(name+'_joints.json')
 jf.write_text(json.dumps(d,indent=1)+'\n')
 with tempfile.TemporaryDirectory() as tmp:
-    subprocess.run(['node','Tools/lods.mjs',str(glb),tmp,*(['1780','460'] if stocky or host else ['1410','365'])], check=True)
+    subprocess.run(['node','Tools/lods.mjs',str(glb),tmp,*(['1610' if chef else '1780','460'] if stocky or host else ['1410','365'])], check=True)
     # Skin original points with the artist weights. rig_biped copies them to
     # both simplified meshes by closest triangle, retaining four influences.
     def bind(ob,arm,d,root):
@@ -299,7 +337,7 @@ for side,m in [('left',1),('right',-1)]:
 face_data = dict(name=name,rigged='Art/Rig/'+name+'_rigged',bodies=[name,name+'.001'],whole=[[name],[name+'.001']],
     axis=[0,-.055*scale],mouth=[[a,round((1.433+.007*(a/35)**2)*scale,6)] for a in range(-35,36,5)],
     chin=1.408*scale,hinge=[-.025*scale,1.466*scale],jaw_degrees=12,jaw_back=92,throat=.018,
-    size=.77*scale,lip_edge=.007,lip_edge_medium=.012,lid_edge=.007,lid_above=.015,
+    size=.77*scale,lip_edge=.007,lip_edge_medium=.008 if chef else .012,lid_edge=.007,lid_above=.015,
     brow_from=.006,cheek=93,face_front_of=-.056*scale,eyes=eyes,teeth=dict(fang=.005,small=.0025),
     patch=[550,958,50],patch_margin=5,colours=dict(lip=[52,27,21],mouth=[124,53,45]),
     maps_to='Art/Kits/'+name,image_names={kind:name+'_'+kind for kind in ('basecolor','normal','orm')})
