@@ -47,6 +47,7 @@ namespace SheruBhai
         {
             rb = GetComponent<Rigidbody>();
             rb.interpolation = RigidbodyInterpolation.Interpolate;
+            rb.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;      // at full speed it moves a metre in one step
             safePlace = transform.position;
             safeTurn = transform.rotation;
             frontRest = Rests(frontWheels);
@@ -125,7 +126,9 @@ namespace SheruBhai
             Condition = Mathf.Clamp01(Condition - strength * .55f);
             pullSide = transform.InverseTransformPoint(touch.point).x >= 0 ? 1 : -1;     // it drags to the broken side
             if (strength > .3f) stalledUntil = Time.time + strength;
-            Dent(touch.point, touch.normal, .05f + strength * .2f, .45f + strength * .5f);
+            var middle = Vector3.zero;                                   // a flat hit touches at the corners, but the dent belongs between them
+            for (int i = 0; i < c.contactCount; i++) middle += c.GetContact(i).point / c.contactCount;
+            Dent(middle, touch.normal, .05f + strength * .2f, .45f + strength * .5f);
             if (driver == null) return;
             Fx.Crash(touch.point, strength);
             driver.follow.Shake(.5f + strength * 2.5f);

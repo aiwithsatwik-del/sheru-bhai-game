@@ -2,7 +2,7 @@
 
 Usage: python bake_inside_light.py DIR --glb               makes the second UV map and writes mansion_inside.glb, then
        python bake_inside_light.py DIR [room ...]          light for these rooms (no names = all)
-DIR holds mansion_inside.blend (or mansion_wing.blend) and lamps_blender.json from build_mansion_inside.py (or build_mansion_wing.py).
+DIR holds NAME.blend and lamps_blender.json from build_mansion_inside.py, build_mansion_wing.py or build_garage.py and other town buildings.
 Pictures: light_<room>.png, linear, no alpha. Red is daylight through the windows, green is lamp light.
 Stored value = square root of (light / 4), so the game reads  light = 4 * value * value.
 OUTSIDE=mansion_lod1.blend (environment) adds the house around the rooms, so its roofs shade the windows.
@@ -22,12 +22,14 @@ from mathutils import Vector
 
 DIR = os.path.abspath(sys.argv[1])
 WANT = sys.argv[2:]
-NAME = "mansion_wing" if os.path.exists(os.path.join(DIR, "mansion_wing.blend")) else "mansion_inside"
+NAME = next(f[:-6] for f in sorted(os.listdir(DIR)) if f.endswith(".blend") and not f.endswith("_uv.blend"))
+INSIDE = NAME if NAME.startswith("mansion") else NAME + "_inside"      # a town building keeps its rooms in a file of their own
 SAMPLES = int(os.environ.get("SAMPLES", 40))
 SUN = Vector((-.314, .591, -.743))                         # the way the sun shines in the game at noon
-SIZE = {"room_hall": 2048}
+SIZE = {"room_hall": 2048, "room_workshop": 2048}
+PAINTED = ("cloth", "paint", "plaster", "steel", "rubber")          # these take their colour from the mesh
 COLOUR = {"warm": (1, 1, 1), "fire": (1, 1, 1), "screen": (.7, .7, .7)}
-NOLIGHT = {"light", "screen"}                              # they glow by themselves
+NOLIGHT = {"light", "glow", "screen"}                              # they glow by themselves
 lib = ctypes.CDLL(glob.glob(os.path.join(bpy.utils.resource_path("LOCAL"), "..", "lib", "libOpenImageDenoise.so*"))[0])       # comes with bpy
 size = lambda o: SIZE.get(o.name, 1024)
 
@@ -100,7 +102,7 @@ def sort(o):
     area = np.array([p.area for p in me.polygons])
     total = np.bincount(part, area)
     names = [m.name for m in me.materials]
-    metal = np.array([names[p.material_index] in ("gold", "crystal") for p in me.polygons])
+    metal = np.array([names[p.material_index] in ("gold", "crystal", "steel") for p in me.polygons])
     glow = np.array([names[p.material_index] in NOLIGHT for p in me.polygons])
     small = (total[part] < .05) | (metal & (total[part] < .5)) | glow
     ids = np.unique(part[small])
@@ -286,11 +288,18 @@ def scene():
     m.use_nodes = True
     m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (.35, .35, .3, 1)
     ground.data.materials.append(m)
+    for o in bpy.data.objects:                             # shutters and doors stand open, the outside is not needed
+        o.hide_render = INSIDE != NAME and o.type == "MESH" and not o.name.startswith(("room_", "ground"))
+    if "clear" in bpy.data.materials:
+        t = bpy.data.materials["clear"].node_tree
+        glass = t.nodes.new("ShaderNodeBsdfTransparent")
+        glass.inputs[0].default_value = (.85, .88, .9, 1)
+        t.links.new(glass.outputs[0], t.nodes["Material Output"].inputs[0])
     for m in bpy.data.materials:                           # metal takes no soft light, so bake it as if it were painted
         p = m.node_tree.nodes["Principled BSDF"]
         p.inputs["Metallic"].default_value, p.inputs["Roughness"].default_value = 0, 1
         p.inputs["Specular IOR Level"].default_value = 0
-        if m.name in ("cloth", "paint", "plaster"):
+        if m.name in PAINTED:
             a = m.node_tree.nodes.new("ShaderNodeVertexColor")
             a.layer_name = "Col"
             m.node_tree.links.new(a.outputs[0], p.inputs["Base Color"])
@@ -360,15 +369,20 @@ def main():
         for o in rooms:
             unwrap(o)
         for m in bpy.data.materials:                       # keep the colours in the mesh for the materials that need them
-            if m.name in ("cloth", "paint", "plaster", "light"):
+            if m.name in (*PAINTED, "light", "glow"):
                 a = m.node_tree.nodes.new("ShaderNodeVertexColor")
                 a.layer_name = "Col"
                 m.node_tree.links.new(a.outputs[0], m.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
+        for m in bpy.data.materials:
+            m.use_backface_culling = m.name not in ("leaf", "cloth")
         for o in bpy.data.objects:
             o.data.color_attributes.active_color = o.data.color_attributes["Col"]
         bpy.ops.wm.save_as_mainfile(filepath=os.path.join(DIR, NAME + "_uv.blend"))
-        bpy.ops.object.select_all(action="SELECT")
-        bpy.ops.export_scene.gltf(filepath=os.path.join(DIR, NAME + ".glb"), use_selection=True, export_vertex_color="ACTIVE", export_all_vertex_colors=False)
+        town = INSIDE != NAME
+        write = lambda file, want: ([o.select_set(want(o)) for o in bpy.data.objects], bpy.ops.export_scene.gltf(filepath=os.path.join(DIR, file + ".glb"), use_selection=True, export_vertex_color="ACTIVE", export_all_vertex_colors=False))
+        write(INSIDE, lambda o: not town or o.name.startswith("room_"))
+        for i in range(3 if town else 0):                  # the outside, with its moving parts in the first file
+            write(f"{NAME}_lod{i}", lambda o: o.name.endswith(f"_LOD{i}") or i == 0 and "_LOD" not in o.name and not o.name.startswith("room_"))
         return
     sun, lamps = scene()
     from PIL import Image

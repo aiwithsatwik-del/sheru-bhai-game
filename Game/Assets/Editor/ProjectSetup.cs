@@ -38,7 +38,7 @@ namespace SheruBhai.EditorTools
             Debug.Log("SHERU: project is ready");
         }
 
-        /// <summary>Turns on Unity's Advanced Text Generator. Without it Telugu letters are not joined. Unity has no public switch for scripts, so this goes through its own setting.</summary>
+        /// <summary>Turns on Unity's Advanced Text Generator. Without it Telugu letters are not joined. Some versions have a project setting for it, which has no public switch for scripts. Unity 6000.7.1f1 has none and joins them through Sheru.uss.</summary>
         static void JoinedLetters()
         {
             foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
@@ -49,7 +49,7 @@ namespace SheruBhai.EditorTools
                 Debug.Log("SHERU: joined Telugu letters are " + ((bool)on.GetValue(null) ? "on" : "OFF"));
                 return;
             }
-            Debug.LogWarning("SHERU: tick Edit > Project Settings > UI Toolkit > Enable Advanced Text Generator by hand, or Telugu letters will not join");
+            Debug.Log("SHERU: this Unity has no switch for joined Telugu letters. Sheru.uss asks for them, and that was enough in 6000.7.1f1");
         }
 
         static void CopyIcons()
@@ -105,6 +105,7 @@ namespace SheruBhai.EditorTools
                 Set(s, "m_ShadowDepthBias", i == 0 ? .3f : .2f);         // small, so a shadow starts right at his shoes
                 Set(s, "m_ShadowNormalBias", i == 0 ? .2f : .1f);
                 Set(s, "m_Cascade2Split", .12f);                        // the sharp part is the 8 metres around him
+                Set(s, "m_AdditionalLightsRenderingMode", 1);              // per pixel
                 Set(s, "m_AdditionalLightsPerObjectLimit", i == 0 ? 1 : 2);
                 Set(s, "m_AdditionalLightShadowsSupported", false);
                 Set(s, "m_UseSRPBatcher", true);
@@ -180,7 +181,7 @@ namespace SheruBhai.EditorTools
                 scenes = new[] { SceneBuilder.ScenePath },
                 locationPathName = path,
                 target = target,
-                options = BuildOptions.Development | BuildOptions.CompressWithLz4   // development shows the triangle count
+                options = BuildOptions.Development | BuildOptions.CompressWithLz4 | BuildOptions.CleanBuildCache   // development shows the triangle count
             });
             Debug.Log($"SHERU: build {report.summary.result}, {report.summary.totalSize / 1048576} MB, {report.summary.totalErrors} errors, {path}");
             if (Application.isBatchMode && report.summary.result != BuildResult.Succeeded) EditorApplication.Exit(1);

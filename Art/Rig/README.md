@@ -67,6 +67,19 @@ In loops that stay on the spot (walk, run), a planted foot slides backwards at a
 
 `gorilla_bodyguard_rigged.blend`, `.fbx` and `.glb`. Same bone names, 52 bones, because he has no mane or medallion. Clips made for Sheru play on him. See `gorilla_bodyguard_pose_test.png`. Do not turn his head more than about 25 degrees, or a gap opens at the collar.
 
+## Sherini
+
+`sherini_rigged.blend`, `.fbx` and `.glb`. **Animate her in a copy of `sherini_rigged.blend`**, and export with the same `Tools/export_clip.py`. 56 bones reach the game: the shared ones without the mane and the medallion, plus `Tail1`, `Tail2`, `Tail3` and `Tail4`. Tail1 is at the hips and Tail4 is the tip. See `sherini_pose_test.png`.
+
+- Her hips stand at 0.93 m. Turning values are the same as in the table above.
+- The coat has no bones of its own. Each side follows its own thigh, so it opens by itself when a leg goes forward. No leg came through in four poses of a walk, four of a run and with one thigh lifted 85 degrees. Still look at the hem in every frame of a new clip.
+- Earrings follow Head and the lotus clasp follows Spine. They need no keys.
+- About 65 on each finger bone and 35 on each thumb bone closes the hand. The thumb then points forward. Turn it further over the fingers when a clip needs a tight fist.
+- Tested with Sheru's walk and run, a fist, a raised arm, a bent elbow, a turned neck and a lifted leg. Not opened in Unity yet.
+- She has no face shapes yet. They come later and do not change the bones, so clips can be made now.
+- Three versions: 10,664, 4,260 and 2,100 triangles. The names ending in `.001` and `.002` are the medium and far ones. Hide them while you animate.
+- Made with `Tools/lods.mjs` (medium and far versions), `Tools/sherini/joints.py` and then `Tools/rig_biped.py`.
+
 ## Faces
 
 Sheru and the bodyguard can talk, blink and show moods. The face is ten blend shapes in the close and medium versions, so the skeleton has no new bones and every old clip still fits:

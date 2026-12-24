@@ -13,6 +13,7 @@ namespace SheruBhai
         float below;                         // 0 is above the water, 1 is under it with him
         Vector2 turning;
         Vector3 smoothed;
+        float room = 99;                     // how far back the walls let the camera go
         Camera cam;
         Player player;
 
@@ -74,7 +75,7 @@ namespace SheruBhai
             var swim = player != null && vehicle == null && player.Swim.InWater ? player.Swim : null;
             float want = (vehicle != null ? vehicle.cameraDistance + speed * .035f : (swim != null ? 5 : 4.4f) * size) * near;
             distance = Mathf.Lerp(distance, want, 1 - Mathf.Exp(-5 * dt));
-            float height = vehicle != null ? vehicle.cameraHeight : (swim == null ? 1.55f : swim.Under ? 1.45f : 1.95f) * size;
+            float height = vehicle != null ? vehicle.cameraHeight : (swim == null ? 1.55f : swim.Under ? 1.1f : 1.95f) * size;
             var at = target.position + (swim != null ? swim.CameraShift : Vector3.zero);
 
             // The height is smoothed more than the ground position, so bumps feel soft
@@ -84,11 +85,20 @@ namespace SheruBhai
 
             var turn = Quaternion.Euler(pitch, yaw, 0);
             var pivot = smoothed + Vector3.up * height;
-            if (vehicle == null) pivot += turn * new Vector3(.35f * size, 0, 0);
-            float d = distance;
-            if (Physics.SphereCast(pivot, .2f, turn * Vector3.back, out var hit, distance, walls, QueryTriggerInteraction.Ignore))
-                d = Mathf.Max(.6f, hit.distance);
+            RaycastHit hit;
+            if (vehicle == null)
+            {
+                // Over his shoulder, but not when a wall is there: a cast that starts inside a wall does not feel it
+                float side = .35f * size;
+                if (Physics.SphereCast(pivot, .2f, turn * Vector3.right, out hit, side, walls, QueryTriggerInteraction.Ignore)) side = hit.distance;
+                pivot += turn * Vector3.right * side;
+            }
+            float free = Physics.SphereCast(pivot, .2f, turn * Vector3.back, out hit, distance, walls, QueryTriggerInteraction.Ignore) ? hit.distance : distance;
+            // In at once, so it never looks through a wall, and back out softly, so it does not jump in small rooms
+            room = free < room ? free : Mathf.Lerp(room, free, 1 - Mathf.Exp(-5 * dt));
+            float d = Mathf.Max(.6f, Mathf.Min(room, distance));
             var position = pivot + turn * Vector3.back * d;
+            if (vehicle == null) position += Vector3.up * .3f * size * Mathf.InverseLerp(1.8f, .6f, d);         // close by it looks over his mane
             if (shake > .001f)
             {
                 position += Random.insideUnitSphere * shake * .15f;
