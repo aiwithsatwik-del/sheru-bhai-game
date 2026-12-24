@@ -7,6 +7,7 @@ namespace SheruBhai
     /// The rooms inside one house. Only the room around the camera and the rooms it can see through open doorways
     /// are drawn, so many full rooms cost about as much as one or two. Close to the house its window glass turns
     /// see-through and the rooms behind it are drawn too. On Low the glass stays a mirror.
+    /// Rooms that are far from the camera are drawn as their light copy, with a third of the triangles.
     /// </summary>
     [DefaultExecutionOrder(100)]                     // after the camera has moved, so a fast turn never shows an empty room
     public class Rooms : MonoBehaviour
@@ -16,9 +17,10 @@ namespace SheruBhai
         {
             public string name;
             public Bounds bounds;
-            public Renderer[] renderers;
+            public Renderer[] renderers;         // loose things in the room, such as a car
+            public Renderer[] full = new Renderer[0], distant = new Renderer[0];    // the room itself and its light copy, for looking in from far away
             public Light[] lamps;
-            [NonSerialized] public bool seen, shown = true, near, lit = true;
+            [NonSerialized] public bool seen, shown = true, near, lit = true, light;
             [NonSerialized] public Rect view;
         }
 
@@ -66,10 +68,12 @@ namespace SheruBhai
         // From how far the windows are see-through: Low, Medium, High
         static readonly float[] ClearFrom = { 0, 28, 45 };
         const float DoorsFrom = 70;
+        // From how far a room is drawn as its light copy: Low, Medium, High
+        static readonly float[] LightFrom = { 8, 12, 15 };
 
         Camera cam;
         bool[] used;
-        bool clear;
+        bool clear, started;
 
         void Start()
         {
@@ -97,7 +101,8 @@ namespace SheruBhai
         {
             var eye = cam.transform.position;
             float away = Mathf.Sqrt(house.SqrDistance(eye));
-            float limit = ClearFrom[Mathf.Clamp(QualitySettings.GetQualityLevel(), 0, 2)];
+            int quality = Mathf.Clamp(QualitySettings.GetQualityLevel(), 0, 2);
+            float limit = ClearFrom[quality];
             // 3 m of slack, so it does not flicker at the border. In a town building he can always look out.
             SetClear(limit > 0 && away < limit + (clear ? 3 : 0) || shades.Length > 0 && At(eye) >= 0);
 
@@ -110,15 +115,22 @@ namespace SheruBhai
             if (clear) ThroughWindows(eye);
             foreach (var r in rooms)
             {
-                if (r.seen != r.shown)
+                // 2 m of slack here too. The first frame sets everything, because all renderers start switched on.
+                float far = LightFrom[quality] - (r.light ? 2 : 0);
+                bool light = r.distant.Length > 0 && r.bounds.SqrDistance(eye) > far * far;
+                if (r.seen != r.shown || r.seen && light != r.light || !started)
                 {
                     r.shown = r.seen;
+                    r.light = light;
                     foreach (var x in r.renderers) x.enabled = r.seen;
+                    foreach (var x in r.full) x.enabled = r.seen && !light;
+                    foreach (var x in r.distant) x.enabled = r.seen && light;
                 }
                 if (r.near == r.lit) continue;
                 r.lit = r.near;
                 foreach (var l in r.lamps) l.enabled = r.near;                // behind glass the baked light is enough
             }
+            started = true;
         }
 
         void SetClear(bool on)
