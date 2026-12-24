@@ -8,6 +8,7 @@ namespace SheruBhai
     /// are drawn, so many full rooms cost about as much as one or two. Close to the house its window glass turns
     /// see-through and the rooms behind it are drawn too. On Low the glass stays a mirror.
     /// </summary>
+    [DefaultExecutionOrder(100)]                     // after the camera has moved, so a fast turn never shows an empty room
     public class Rooms : MonoBehaviour
     {
         [Serializable]
@@ -56,6 +57,10 @@ namespace SheruBhai
         public Pane[] panes = new Pane[0];
         public Material mirrorGlass, clearGlass;
         public Bounds house;
+        public Bounds[] solid = new Bounds[0];               // boxes inside the walls that nobody can look through while it is Closed
+
+        /// <summary>From outside nobody can look into the house now: the windows are mirrors and the doors to the garden are shut.</summary>
+        public bool Closed { get; private set; }
         public Renderer[] shades = new Renderer[0];          // town buildings: dark glass behind the windows while nobody looks in
 
         // From how far the windows are see-through: Low, Medium, High
@@ -95,6 +100,10 @@ namespace SheruBhai
             float limit = ClearFrom[Mathf.Clamp(QualitySettings.GetQualityLevel(), 0, 2)];
             // 3 m of slack, so it does not flicker at the border. In a town building he can always look out.
             SetClear(limit > 0 && away < limit + (clear ? 3 : 0) || shades.Length > 0 && At(eye) >= 0);
+
+            Closed = !clear && At(eye) < 0;
+            for (int i = 0; Closed && i < doorways.Length; i++)
+                if ((doorways[i].a < 0 || doorways[i].b < 0) && Open(doorways[i])) Closed = false;
 
             foreach (var r in rooms) r.seen = r.near = false;
             if (away < DoorsFrom) Look(At(eye), new Rect(0, 0, 1, 1), 0, true);

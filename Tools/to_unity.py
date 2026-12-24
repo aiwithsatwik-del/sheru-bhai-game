@@ -47,7 +47,8 @@ CHARACTERS = {
 }
 
 SURFACES = ["tex_stone", "tex_marble", "tex_gold", "tex_glass", "tex_wood", "tex_black_metal", "tex_hedge",
-            "tex_trim", "tex_leaf", "tex_paving", "tex_floor", "tex_parquet", "tex_cloth", "tex_plaster", "tex_paint", "tex_steel", "tex_rubber", "cream_stone/tex_cream_stone", "road/tex_road", "grass/tex_grass", "sand/tex_sand"]
+            "tex_trim", "tex_leaf", "tex_paving", "tex_floor", "tex_parquet", "tex_cloth", "tex_plaster", "tex_paint", "tex_steel", "tex_rubber", "cream_stone/tex_cream_stone", "road/tex_road", "grass/tex_grass", "sand/tex_sand",
+            "tex_asphalt", "tex_asphalt_old", "tex_concrete", "tex_lane_paving", "tex_kerb", "tex_red_earth", "city/city_street", "city/city_facade"]
 
 
 def mask(path, metallic, ao, roughness):

@@ -56,6 +56,10 @@ Needs: G95, later G97 and G98. Look at every frame with Tools/look_at_clip.py fr
 Needs: G96, G97 on the branch `chatgpt/rest`. Compile check, read, merge. Read closely: Leave() is used on every way out, the controller is always on again, the undo order of RestFit and HandHold, E still kicks in a fight, the dark screen can never stay.
 ### C97 | Furniture he can use | from Claude | BLOCKED
 Needs: the villa and building updates. Beds with a flat place 2.05 m long, a pillow 0.12 m high and the place about 1.05 m from the head board, chairs with arms 0.80 m free in front. Then run the seat list again and `SheruBhai.exe -resttest` (G99).
+### C98 | Clips for the bathroom: review | from Claude | BLOCKED
+Needs: G106. Every frame from three sides with a basin block. Hands and mane, planted feet, events. Then Tools/to_unity.py, props into Game/Assets/Art.
+### C99 | The bathroom: code and test | from Claude | BLOCKED
+Needs: G107 on the branch `chatgpt/bath`, `Swimming.Soak` and `Dry`. Compile, read, merge. He keeps his suit on, the camera never goes into the shower or toilet room, he is never locked in, Bath.Private is right on every way out.
 
 ### C54 | The new estate wall | from the owner | BLOCKED
 Needs: G54. Run Tools/check_wall.py, compile, look at all four corners and both gate ends in Unity from outside and inside, drive a car against each corner, compare the triangles with today, merge.

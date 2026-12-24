@@ -57,6 +57,7 @@ namespace SheruBhai
             if (count > 0) text.Append("Triangles ").Append(count.ToString("N0")).Append("   most ").Append(mostTriangles.ToString("N0"));
             else text.Append("Triangles: use a development build");
             text.Append("\nDraw calls ").Append(draws.Valid ? draws.LastValue : 0);
+            text.Append("   left out ").Append(ViewKeeper.Hidden);
             text.Append("   memory ").Append(memory.Valid ? memory.LastValue / (1024 * 1024) : 0).Append(" MB");
             label.text = text.ToString();
             label.EnableInClassList("stats-warn", count > DetailKeeper.Limit * .85f && count <= DetailKeeper.Limit);

@@ -24,6 +24,7 @@ namespace SheruBhai.EditorTools
         public virtual Rect? World => null;
 
         /// <summary>False for big parts: Unity then does not join their meshes, which would fill the memory of a phone.</summary>
+        /// Nothing in such a part may move, except what you make while the game runs.
         public virtual bool Joined => true;
 
         /// <summary>A drawn picture for the small map and the phone, with north (+z) up, and the part of the world it shows. Without one, the game takes a photo from above.</summary>
