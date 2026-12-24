@@ -605,6 +605,7 @@ def shapes(ob, face, tree, follow, pairs, lod):
     for name in SHAPES:
         move = out[name] * (np.linalg.norm(out[name], axis=1) > 5e-5)[:, None]
         k = ob.shape_key_add(name=name, from_mix=False)
+        k.value = 0
         k.data.foreach_set("co", (p + move).ravel())
         print(f"  {name:12s} points {int((np.abs(move).max(1) > 0).sum()):5d}  furthest {np.linalg.norm(move, axis=1).max() * 1000:.1f} mm")
     ob.active_shape_key_index = 0
