@@ -1,6 +1,6 @@
 # The city: plan
 
-The owner, 2026-12-24: skyscrapers, "so many buildings", no insides needed, a "very good" road and "so many different routes". ChatGPT builds it (tasks G70 to G77 in `CHATGPT_TASKS.md`), Claude made this plan and checks each step.
+The owner, 2026-12-24: skyscrapers, "so many buildings", no insides needed, a "very good" road and "so many different routes". ChatGPT builds it (tasks G70 to G78 in `CHATGPT_TASKS.md`), Claude made this plan and checks each step.
 
 ![Map](city_map.png)
 

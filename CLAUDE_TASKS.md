@@ -4,9 +4,9 @@ Status: NEW, WORKING, CHECK, FIX, DONE or BLOCKED. Claude does rigging, the UV g
 
 ## Do these next
 
-### C70 to C77 | Check each step of the city | from the owner | BLOCKED
-Needs: G70 to G77. Plan, map and limits: `Docs/city/README.md`. ChatGPT builds the city, code included, on branches `chatgpt/city-...`. Claude's thread "Build the city and roads" compiles, reads and merges each step, compares the numbers with the limits, looks at the ten pictures and then says that it can go into a build.
-Ready for it: `World.Sight` (how far one sees) moves the fog and the camera's far end. Compiles, not yet seen in Unity.
+### C70 to C78 | Check each step of the city | from the owner | BLOCKED
+Needs: G70 to G78. Plan, map and limits: `Docs/city/README.md`. ChatGPT builds the city, code included, on branches `chatgpt/city-...`. Claude's thread "Build the city and roads" compiles, reads and merges each step, compares the numbers with the limits, looks at the ten pictures and then says that it can go into a build.
+Ready for it: `World.Sight` (how far one sees) moves the fog and the camera's far end; `MapPart.DrawnMap`, `Hud.MapSheet`, `MapPoint`, `MapScale` and `PhoneScreen.BigMap` are for the maps. Compiles, not yet seen in Unity.
 ### C73a | Lit windows in the city | from Claude | BLOCKED
 Needs: G73. Add the `glow` picture of `city_facade` to Finish.shader (the free blue channel of the mask, used by the building version), switched on by the time of day in World.cs, and let mesh colours tint city buildings. Tools/to_unity.py must bring in `Art/Kits/city_*` and `Art/Textures/city`.
 
