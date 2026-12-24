@@ -55,6 +55,12 @@ VIEWS = {  # camera, looks at, lens, shutters open, night
         "game_chairs": ((4.9, -4.6, 2.1), (3.6, -1.7, .9), 17.5, True, False),
         "game_terrace": ((7, 1.5, 6.9), (-4, 8, 5.4), 17.5, True, False),
         "game_in": ((-2.5, 1., 2.3), (-1, 9, 1.3), 17.5, True, False),
+        "game_chairs_night": ((4.9, -4.6, 2.1), (3.6, -1.7, .9), 17.5, True, True),
+        "game_in_night": ((-2.5, 1., 2.3), (-1, 9, 1.3), 17.5, True, True),
+        "corner_seats": ((-.4,4.2,1.64),(1.3,1.1,1.),23,True,False),
+        "low_veranda": ((.48,-3.55,1.51),(3.71,-1.63,1.),26,True,False),
+        "cane_seats": ((-4.82,4.2,1.68),(-3.3,6.65,1.08),24,True,False),
+        "deck_seats": ((-.21,4.92,6.06),(-4,7.59,5.4),25,True,False),
         "game_table": ((-2.1, 4.5, 1.9), (-3.5, 6.2, .9), 17.5, True, False),
     },
     "house": {
@@ -78,6 +84,9 @@ VIEWS = {  # camera, looks at, lens, shutters open, night
 bpy.ops.wm.open_mainfile(filepath=os.path.join(DIR, NAME + ".blend"))
 sc = bpy.context.scene
 TEX = {"stone": "tex_stone", "trim": "tex_trim", "marble": "tex_marble", "wood": "tex_wood", "gold": "tex_gold", "black": "tex_black_metal", "leaf": "tex_leaf"}
+for kind in ("cloth","plaster","paint","steel","rubber","floor","parquet"):
+    if os.path.isfile(os.path.join(ART, "Textures", "tex_" + kind + "_normal.png")):
+        TEX[kind] = "tex_" + kind
 for m in bpy.data.materials:
     t = m.node_tree
     p = t.nodes["Principled BSDF"]
@@ -91,7 +100,7 @@ for m in bpy.data.materials:
             return n.outputs[0]
         if m.name != "leaf":
             t.links.new(pic("basecolor", False), base)
-        if m.name != "marble":
+        if os.path.isfile(os.path.join(ART, "Textures", TEX[m.name] + "_normal.png")):
             t.links.new(pic("roughness"), p.inputs["Roughness"])
             k = t.nodes.new("ShaderNodeNormalMap")
             k.inputs["Strength"].default_value = .7
@@ -99,10 +108,22 @@ for m in bpy.data.materials:
     if m.name in ("cloth", "paint", "plaster", "light", "glow", "steel", "rubber"):
         a = t.nodes.new("ShaderNodeVertexColor")
         a.layer_name = "Col"
-        t.links.new(a.outputs[0], base)
+        if m.name in TEX:
+            mix = t.nodes.new("ShaderNodeMixRGB")
+            mix.blend_type = "MULTIPLY"
+            mix.inputs[0].default_value = 1
+            t.links.new(base.links[0].from_socket, mix.inputs[1])
+            t.links.new(a.outputs[0], mix.inputs[2])
+            t.links.new(mix.outputs[0], base)
+        else:
+            t.links.new(a.outputs[0], base)
         if m.name in ("light", "glow"):
             t.links.new(a.outputs[0], p.inputs["Emission Color"])
             p.inputs["Emission Strength"].default_value = 5
+    if m.name == "town_pictures":
+        n = t.nodes.new("ShaderNodeTexImage")
+        n.image = bpy.data.images.load(os.path.join(ART,"Textures","town","town_pictures_basecolor.png"))
+        t.links.new(n.outputs[0],base)
     if m.name in ("pictures", "screen"):
         n = t.nodes.new("ShaderNodeTexImage")
         n.image = bpy.data.images.load(os.path.join(ART, "Kits", "mansion_inside", "pictures_starter.png"))

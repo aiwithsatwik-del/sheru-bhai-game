@@ -8,6 +8,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from town_kit import *  # noqa: E402,F403
+import town_finish as furnish
 import building  # noqa: E402
 from building import back, left, right  # noqa: E402
 
@@ -44,8 +45,11 @@ for at, long, doors in ((west, YB - Y0, []), (north, XM - X0, []), (east, YB - Y
     for i in range(n):
         u = long * i / n
         if not any(a - .02 < u < b for a, b in doors[:1]):
-            box(r, at, u + .008, -.018, F + .14, u + long / n - .008, 0, F + 1.12, "paint", tuple(v * (1 + .12 * ((i * 7) % 3 - 1)) for v in TEAL), .006, "ktb")
-star_tiles(r, X0, Y0, XM, YB, F, .56, TEAL, (.8, .62, .3), CORAL, CREAM_)
+            box(r, at, u + .008, -.018, F + .14, u + long / n - .008, 0, F + 1.12, "paint", tuple(v * (1 + .12 * ((i * 7) % 3 - 1)) for v in TEAL), 0, "ktb")
+# The old full-floor motif now frames a calmer tiled centre.
+slabs(r, X0+.32, Y0+.32, XM-.32, YB-.32, F, .62, (.77,.63,.469), .006, 301)
+for a,b,c,d in ((X0,Y0,XM,Y0+.32),(X0,YB-.32,XM,YB),(X0,Y0+.32,X0+.32,YB-.32),(XM-.32,Y0+.32,XM,YB-.32)):
+    star_tiles(r, a,b,c,d, F, .32, TEAL, (.8, .62, .3), CORAL, CREAM_)
 ceiling(r, X0, Y0, XM, YB, C, "plaster", (.88, .84, .76))
 for i in range(6):                                         # wooden beams
     x = X0 + (XM - X0) * (i + .5) / 6
@@ -57,11 +61,11 @@ for i, (x, y) in enumerate(((-7.2, 2.6), (-7.2, 5.), (-7.2, 7.4), (-3.4, 4.6), (
     z = 2.55 if i < 3 else 2.8
     bar(r, f, [(0, 0, C), (0, 0, z + .3)], .007, "black", WHITE, 4)
     prof = [(.05, .3), (.17, .24), (.25, .12), (.27, 0), (.23, -.07)]
-    for q, h in prof:
+    for q, h in (prof[0], prof[2], prof[-1]):
         r.at, r.tint = f, SAND_
-        r.hoop(0, 0, z + h, q, .008, "paint", 16, 3)
-    for k in range(16):
-        a = tau * k / 16
+        r.hoop(0, 0, z + h, q, .008, "paint", 12, 3)
+    for k in range(12):
+        a = tau * k / 12
         for (q0, h0), (q1, h1) in zip(prof, prof[1:]):
             b = a + .1
             flat(r, f, [(q0 * math.cos(a - .05), q0 * math.sin(a - .05), z + h0), (q0 * math.cos(a + .05), q0 * math.sin(a + .05), z + h0), (q1 * math.cos(a + .05), q1 * math.sin(a + .05), z + h1), (q1 * math.cos(a - .05), q1 * math.sin(a - .05), z + h1)], "cloth", SAND_)
@@ -77,21 +81,13 @@ for k in range(3):
     f = place(X0 + 1.02, y, F, 90)                         # u goes along the wall, d towards it
     for s in (-1, 1):
         g = place(X0 + 1.02, y + s * .86, F, 0 if s > 0 else 180)
-        r.at = g
-        box(r, g, -.98, -.16, 0, .98, .3, .32, "wood", WHITE, .01, "b")
-        r.at, r.tint = g, SEAT
-        for a in (-.96, -.31, .34):
-            r.puff(a, -.2, .32, a + .63, .2, .47, "cloth", .05, .02)
-            r.puff(a, .16, .5, a + .63, .32, 1.12, "cloth", .05, .025)
-        r.tint = WHITE
-        box(r, g, -1., .16, 1.12, 1., .335, 1.17, "wood", WHITE, .01, ""), bar(r, g, [(-1., .25, 1.24), (1., .25, 1.24)], .018, "gold", WHITE, 8)
-        for a in (-.9, 0, .9):
-            bar(r, g, [(a, .25, 1.16), (a, .25, 1.24)], .01, "gold", WHITE, 6)
+        furnish.booth(r, g, SEAT)
         block(g, -1., -.2, 0, 1., .335, 1.17)
         spot(f"cafe_booth_{k}_{'ab'[s > 0]}", "sit", X0 + .9, y + s * .8, F + .47, 0 if s > 0 else 180)
     box(r, f, -.36, -.95, .72, .36, .98, .765, "wood", WHITE, .012, ""), box(r, f, -.365, -.955, .73, .365, .98, .752, "gold", WHITE, 0, "tbk")
     turned(r, f, [(.24, 0), (.24, .03), (.04, .07), (.04, .72)], "black", 0, -.1, 0, 16)
     block(f, -.36, -.95, 0, .36, .98, .765)
+    furnish.setting(r, place(*f(.07,.41,.765), 90), k)
     cup(r, f, -.18, -.2, .765, 1.1, IVORY), cup(r, f, .2, .1, .765, 1.1, CORAL)
     turned(r, f, [(.04, 0), (.04, .1), (.035, .11), (.02, .14), (0, .145)], "steel", .02, .72, .765, 12, SILVER), box(r, f, -.2, .66, .765, -.08, .78, .86, "wood", WHITE, .006, "b"), box(r, f, -.185, .67, .8, -.095, .77, .89, "paint", IVORY, 0, "b")
     turned(r, f, [(.03, 0), (.045, .05), (.02, .12), (.026, .15)], "paint", .18, .72, .765, 10, TEAL), bush(r, *f(.18, .72, 0)[:2], F + .9, .16, 30 + k)
@@ -115,26 +111,36 @@ for i in range(5):                                         # painted plates
 # round tables with chairs in the middle
 for k, (x, y, turn_) in enumerate(((-3.6, 3.1, 20), (-3.4, 6.2, 65), (-.6, 2.9, -15))):
     f = place(x, y, F, turn_)
-    turned(r, f, [(.27, 0), (.27, .025), (.05, .06), (.035, .12), (.035, .66), (.1, .7), (.1, .72)], "black", 0, 0, 0, 18), turned(r, f, [(0, .72), (.42, .72), (.43, .735), (.42, .75), (0, .75)], "marble", 0, 0, 0, 26), turned(r, f, [(.425, .722), (.437, .735), (.425, .748)], "gold", 0, 0, 0, 26)
+    furnish.bistro(r, f, .428)
     block(f, -.33, -.33, 0, .33, .33, .75)
+    furnish.setting(r, place(x, y, F+.75, turn_), k)
     cup(r, f, .16, .12, .75, 1.1, TEAL), cup(r, f, -.18, -.08, .75, 1.1, IVORY)
     turned(r, f, [(.03, 0), (.04, .03), (.03, .09), (.035, .1)], "gold", 0, .02, .75, 10)
     for j in range(5):
         a = 2.4 * j
         bar(r, f, [(0, .02, .82), (.05 * math.cos(a), .02 + .05 * math.sin(a), .95)], .003, "leaf", WHITE, 3), turned(r, f, [(0, -.015), (.024, 0), (0, .022)], "cloth", .05 * math.cos(a), .02 + .05 * math.sin(a), .96, 6, CORAL)
     for s in (0, 1, 2) if k == 1 else (0, 2):              # bent wood chairs
-        a = turn_ + 120 * s + (0 if k == 1 else 30 * s)
+        a = turn_ + (4,-6,9)[k] + 120 * s + (0 if k == 1 else 30 * s)
         q = math.radians(a)
         cx, cy = x + .78 * math.sin(q), y - .78 * math.cos(q)
         h = place(cx, cy, F, a + 180)
-        turned(r, h, [(0, .44), (.2, .44), (.21, .455), (.2, .475), (0, .47)], "wood", 0, 0, 0, 18)
-        for u, d in ((-.14, -.14), (.14, -.14), (-.14, .14), (.14, .14)):
-            bar(r, h, [(u * 1.25, d * 1.25, 0), (u, d, .45)], .014, "wood", WHITE, 6)
-        r.at = h
-        r.hoop(0, 0, .2, .165, .008, "wood", 14, 4)
-        arc = [(-.19, .1, .46), (-.2, .19, .7), (-.15, .22, .88), (0, .235, .93), (.15, .22, .88), (.2, .19, .7), (.19, .1, .46)]
-        bar(r, h, arc, .014, "wood", WHITE, 6), bar(r, h, [(-.1, .17, .47), (-.1, .215, .72), (0, .225, .8), (.1, .215, .72), (.1, .17, .47)], .01, "wood", WHITE, 5)
-        block(h, -.21, -.21, 0, .21, .24, .9), spot(f"cafe_chair_{k}_{s}", "sit", cx, cy, F + .475, a + 180)
+        furnish.bentwood(r, h)
+        block(h, -.21, -.21, 0, .21, .24, .9), spot(f"cafe_chair_{k}_{s}", "sit", cx, cy, F + .46, a + 180)
+
+# Reading corner at the front arch. Keep the kitchen passage unobstructed.
+corner = place(1.31, 1.48, F, 180)
+furnish.corner(r, corner)
+furnish.service(r, place(*corner(-.34,-.36,.42), 180), 3)
+cup(r,corner,-.21,-.39,.42,1.1,TEAL)
+block(corner,-1.335,.35,0,.355,1.04,.95)
+block(corner,-.72,-.74,0,.04,.02,.43)
+block(corner,.397,.554,0,.763,.925,1.57)
+lamp(*corner(.58,.74,1.273), 19, .21)
+chair = place(*corner(1.05,-.196,0),106)
+block(chair,-.444,-.337,0,.444,.337,.96)
+spot("cafe_reading_chair","sit",*chair(0,0,.47),106)
+for n, dx in enumerate((-.84,-.14)):
+    spot(f"cafe_reading_{n}","sit",*corner(dx,.64,.47),180)
 
 # the sweet counter: marble, brass and glass, three shelves of sweets
 bx, y0, y1 = 1.15, 2.6, 7.9                                # its front, along y
@@ -169,24 +175,8 @@ for i, (name, t) in enumerate(SWEETS):
             px, py = u - wide / 2 + wide * (p + .5) / a_, d - deep / 2 + deep * (q + .5) / b_
             s = g_.uniform(.9, 1.1)
             c = tuple(min(1, v * s) for v in t)
-            if kind in ("LADDU", "MOTICHOOR", "GULAB"):
-                ball = [(0, 0), (.036, .012), (.046, .042), (.034, .072), (0, .084)]
-                turned(r, E_, ball, "paint", px, py, z + .025, 8, c)
-                if (p + q) % 2 == 0 and p < a_ - 1 and q < b_ - 1:
-                    turned(r, E_, ball, "paint", px + wide / a_ / 2, py + deep / b_ / 2, z + .085, 8, c)
-            elif kind == "PEDA":
-                turned(r, E_, [(.044, 0), (.05, .015), (.042, .032), (0, .026)], "paint", px, py, z + .025, 10, c), turned(r, E_, [(.01, .0), (0, .008)], "paint", px, py, z + .052, 5, (.35, .5, .12))
-            elif kind == "JALEBI":
-                rr = [(q_ * math.cos(b), q_ * math.sin(b)) for b, q_ in ((tau * m / 9, .014 + .034 * m / 14) for m in range(15))]
-                bar(r, E_, [(px + v, py + w, z + .04) for v, w in rr], .009, "paint", c, 4)
-            elif kind == "KAJU":
-                h = lambda v, w, k_, px=px, py=py: E_(px + v + w * .45, py + w, z + .025 + k_)
-                box(r, h, -.04, -.035, 0, .04, .035, .018, "paint", c, .003, "b"), box(r, h, -.036, -.031, .018, .036, .031, .02, "steel", SILVER, 0, "b")
-            else:
-                box(r, E_, px - .05, py - .042, z + .025, px + .05, py + .042, z + .075, "paint", c, .008, "b")
-                if kind != "MYSORE":
-                    turned(r, E_, [(.012, 0), (0, .008)], "paint", px, py, z + .075, 5, (.35, .5, .12) if kind != "PISTA" else IVORY)
-    box(r, E_, u - .15, d - deep / 2 - .02, z + .03, u + .15, d - deep / 2 - .012, z + .1, "paint", IVORY, 0, ""), words(r, E_, name, .062, u, d - deep / 2 - .02, z + .048, "paint", TEAL, .001, "CENTER", 1)
+            furnish.sweet(r, E_, px, py, z + .025, kind, c)
+    furnish.print_face(r, E_, f"label_{i}", u, d-deep/2-.014, z+.046, .30, .071)
 block(E_, -.05, -.03, 0, L + .05, .68, 1.32)
 # on the counter: till, bell, jars, a tower of laddus
 f = place(bx + .36, 7.35, F, -90)
@@ -204,7 +194,7 @@ z = .15
 for ring, cnt in ((.18, 12), (.14, 9), (.095, 6), (.045, 3), (0, 1)):
     for i in range(cnt):
         a = tau * i / max(cnt, 1) + ring * 9
-        turned(r, f, [(0, 0), (.036, .012), (.046, .042), (.034, .072), (0, .084)], "paint", ring * math.cos(a), ring * math.sin(a), z, 8, tuple(v * g_.uniform(.9, 1.08) for v in (.95, .5, .05)))
+        turned(r, f, [(.025, 0), (.046, .037), (.031, .069), (0, .081)], "paint", ring * math.cos(a), ring * math.sin(a), z, 6, tuple(v * g_.uniform(.9, 1.08) for v in (.95, .5, .05)))
     z += .066
 spot("cafe_counter", "stand", bx - .8, 5.2, F, -90), spot("cafe_seller", "stand", bx + 1.2, 5.6, F, 90)
 
@@ -212,9 +202,7 @@ spot("cafe_counter", "stand", bx - .8, 5.2, F, -90), spot("cafe_seller", "stand"
 for i, (head, lines) in enumerate((("CHAI & COFFEE", (("Masala chai", "20"), ("Ginger chai", "20"), ("Filter coffee", "30"), ("Cold coffee", "60"))), ("SNACKS", (("Samosa", "15"), ("Masala dosa", "50"), ("Vada", "20"), ("Pakora", "40"))), ("SWEETS", (("Laddu", "15"), ("Jalebi", "20"), ("Kaju katli", "40"), ("Mysore pak", "25"))))):
     u = YB - 7.55 + 1.62 * i + .75
     box(r, east, u - .74, -.05, 2.62, u + .74, 0, 3.72, "wood", WHITE, .012, "k"), box(r, east, u - .68, -.056, 2.68, u + .68, -.05, 3.66, "rubber", (.025, .03, .03), 0, "k")
-    words(r, east, head, .19, u, -.056, 3.45, "paint", (1, .78, .35), .004, "CENTER", 1), box(r, east, u - .5, -.06, 3.4, u + .5, -.056, 3.408, "paint", CORAL, 0, "k")
-    for j, (a, b) in enumerate(lines):
-        words(r, east, a, .145, u - .6, -.056, 3.2 - .16 * j, "paint", IVORY, .003, "LEFT", 1), words(r, east, b, .145, u + .6, -.056, 3.2 - .16 * j, "paint", (1, .78, .35), .003, "RIGHT", 1)
+    furnish.print_face(r, east, f"menu_{i}", u, -.062, 3.17, 1.342, .966)
 box(r, east, YB - 7.6, -.62, F + .06, YB - 6.8, 0, F + .92, "wood", WHITE, .01, "kb"), box(r, east, YB - PASS[0] + .1, -.62, F + .06, YB - 1.6, 0, F + .92, "wood", WHITE, .01, "kb"), box(r, east, YB - PASS[0] + .08, -.65, F + .92, YB - 1.58, 0, F + .96, "marble", WHITE, .01, "k"), box(r, east, YB - 7.62, -.65, F + .92, YB - 6.78, 0, F + .96, "marble", WHITE, .01, "k")
 block(house, XM - .65, 1.6, F, XM, PASS[0] - .1, F + .96), block(house, XM - .65, 6.8, F, XM, 7.6, F + .96)
 u0 = YB - PASS[0] + .1
@@ -232,7 +220,7 @@ for i in range(3):                                         # kettles
 for h in (1.62, 2.02):                                     # shelves with cups
     box(r, east, u0 + .05, -.26, F + h - .035, u0 + 2.45, 0, F + h, "wood", WHITE, .006, "k"), strip(r, east, u0 + .1, -.24, F + h - .042, u0 + 2.4, -.2, F + h - .035, (1, .75, .45), 0, 0, "t")
     for i in range(11):
-        cup(r, east, u0 + .18 + .21 * i, -.13, F + h, 1.25, (IVORY, CORAL, TEAL, IVORY, (.9, .62, .12))[(i + int(h * 5)) % 5], (.05, .04, .03), False)
+        turned(r,east,[(.03,0),(.054,.087),(.043,.087),(0,.066)],"paint",u0+.18+.21*i,-.13,F+h,7,(IVORY,CORAL,TEAL,IVORY,(.9,.62,.12))[(i+int(h*5))%5])
 lamp(XM - .4, 2.9, F + 1.5, 7, .5)
 # back wall: arched niches with plants, brass and books, long bench below
 for i, c in enumerate((1.5, 3.7, 5.9)):
@@ -261,19 +249,20 @@ f = place(X0 + 3.7, YB - .32, F)
 box(r, f, -3.3, -.24, 0, 3.3, .3, .36, "wood", WHITE, .01, "bk")
 r.at, r.tint = f, CORAL
 for i in range(6):
-    r.puff(-3.28 + 1.095 * i, -.26, .36, -3.28 + 1.095 * (i + 1) - .02, .28, .5, "cloth", .05, .02)
+    r.puff(-3.28 + 1.095 * i, -.26, .36, -3.28 + 1.095 * (i + 1) - .02, .28, .5, "cloth", .05, .02, False)
 for i in range(7):
     r.tint = (TEAL, IVORY, (.9, .62, .12))[i % 3]
     r.at = place(*f(-2.9 + .95 * i, .12, 0)[:2], F, (-8, 9, 4)[i % 3])
-    r.puff(-.21, -.05, .5, .21, .11, .9, "cloth", .06, .04)
+    r.puff(-.21, -.05, .5, .21, .11, .9, "cloth", .06, .04, False)
 r.tint = WHITE
 block(f, -3.3, -.26, 0, 3.3, .3, .5)
 for k in range(3):                                         # tables for the bench
     x = X0 + 1.5 + 2.2 * k
     f = place(x, YB - 1.15, F)
     box(r, f, -.42, -.3, .71, .42, .3, .75, "wood", WHITE, .012, ""), turned(r, f, [(.2, 0), (.2, .025), (.03, .05), (.03, .71)], "black", 0, 0, 0, 14), cup(r, f, .2, .1, .75, 1.1, (CORAL, TEAL, IVORY)[k]), cup(r, f, -.15, -.12, .75, 1.1, IVORY)
+    furnish.setting(r, place(x, YB-1.15, F+.75, k*9), k)
     block(f, -.42, -.3, 0, .42, .3, .75), spot(f"cafe_bench_{k}", "sit", x, YB - .42, F + .5, 0)
-planter(r, X0 + .45, .95, F, .5, .5, .5, "gold", 1.35, WHITE, True, 3), planter(r, XM - .4, .85, F, .5, .5, .5, "gold", 1.2, WHITE, True, 8), planter(r, X0 + 8.2, YB - .45, F, .5, .5, .5, "gold", 1.3, WHITE, True, 6)
+planter(r, X0 + .45, .95, F, .5, .5, .5, "gold", 1.35, WHITE, True, 3), planter(r, XM - .32, 1.97, F, .5, .5, .5, "gold", 1.2, WHITE, True, 8), planter(r, X0 + 8.2, YB - .45, F, .5, .5, .5, "gold", 1.3, WHITE, True, 6)
 for x0, x1 in ((-7.9, -4.05),):                            # window seats: narrow bar with stools
     box(r, front(), x0 + .7, Y0, F + 1.02, x1, Y0 + .42, F + 1.07, "wood", WHITE, .012, "f")
     for x in (x0 + .9, x1 - .2):
@@ -282,7 +271,7 @@ for x0, x1 in ((-7.9, -4.05),):                            # window seats: narro
     for k in range(3):
         x = x0 + 1.2 + 1.05 * k
         f = front(x, Y0 + .82)
-        turned(r, f, [(.19, 0), (.19, .02), (.025, .045), (.025, .68), (.17, .7), (.18, .74), (0, .75)], "black", 0, 0, F, 16), turned(r, f, [(.18, .7), (.19, .74), (.17, .78), (0, .785)], "cloth", 0, 0, F, 16, CORAL)
+        furnish.stool(r, place(x, Y0 + .82, F), (CORAL, TEAL, CORAL)[k])
         block(place(x, Y0 + .82, F), -.17, -.17, 0, .17, .17, .78), spot(f"cafe_stool_{k}", "sit", x, Y0 + .82, F + .78, 0)
 strip(r, south, .3, -.03, 3.72, XM - X0 - .3, 0, 3.75, (1, .7, .4), 0, 0, "k")
 door("outside", "tearoom", DOOR[0] - DOOR[1], 0, DOOR[0] + DOOR[1], Y0, F, DOOR[3] + DOOR[1])
@@ -539,25 +528,33 @@ for level in (0, 1, 2):
             lights_on_wire(p, (px0, y, T + ph - .02), (px1, y, T + ph - .02), .28, 9 if level == 0 else 5)
         for k, (x, y) in enumerate(((-6., 5.8), (-3.6, 8.2), (-1.3, 5.8))):
             q_ = front(x, y)
-            turned(p, q_, [(.24, 0), (.03, .04), (.03, .7), (.42, .72), (.42, .75), (0, .75)], "wood", 0, 0, T, 16)
+            furnish.bistro(p, place(x, y, T + .012), .417)
             for s in range(3 if level == 0 else 0):
                 a = tau * s / 3 + k
-                h = place(x + .85 * math.cos(a), y + .85 * math.sin(a), T, math.degrees(a) - 90)
-                for u, d in ((-.19, -.19), (.15, -.19), (-.19, .15), (.15, .15)):
-                    box(p, h, u, d, 0, u + .04, d + .04, .45, "wood", WHITE, 0, "tb")
-                box(p, h, -.21, -.21, .42, .21, .21, .47, "cloth", (TEAL, CORAL, (.9, .62, .12))[(s + k) % 3], .01, ""), box(p, h, -.2, .15, .55, .2, .19, .92, "wood", WHITE, .008, "")
-                block(h, -.21, -.21, 0, .21, .21, .9), spot(f"cafe_terrace_{k}_{s}", "sit", *h(0, 0, 0)[:2], T + .47, math.degrees(a) - 90)
+                angle = math.degrees(a) - 90 + (-7, 4, 9)[(s + k) % 3]
+                distance = (.84, .91, .86)[(s + k) % 3]
+                h = place(x + distance * math.cos(a), y + distance * math.sin(a), T + .012, angle)
+                furnish.terrace(p, h, (TEAL, CORAL, (.9,.62,.12))[(s+k)%3])
+                block(h, -.23, -.22, 0, .23, .24, .9)
+                spot(f"cafe_terrace_{k}_{s}", "sit", *h(0, 0, 0)[:2], T + .482, angle)
             if level == 0:
-                block(place(x, y, T), -.32, -.32, 0, .32, .32, .75), cup(p, q_, .15, .1, T + .75, 1.2, CORAL), cup(p, q_, -.15, -.1, T + .75, 1.2, IVORY)
-        umbrella(p, 4.6, 3.2, T, 1.5, CORAL, IVORY), umbrella(p, 4.9, 7.4, T, 1.5, TEAL, IVORY)
-        for x, y in ((4.6, 3.2), (4.9, 7.4)):              # low lounge chairs under them, facing the sea
-            for s in (-1, 1):
-                h = place(x + s * .75, y - .1, T, s * -8)
-                box(p, h, -.33, -.7, .18, .33, .2, .26, "wood", WHITE, soft, ""), flat(p, h, [(-.3, .15, .26), (.3, .15, .26), (.3, .62, .85), (-.3, .62, .85)], "cloth", CORAL if y < 5 else TEAL), flat(p, h, [(-.3, -.68, .275), (.3, -.68, .275), (.3, .17, .275), (-.3, .17, .275)], "cloth", CORAL if y < 5 else TEAL)
-                for u in (-.31, .27):
-                    box(p, h, u, -.65, 0, u + .04, -.61, .18, "wood", WHITE, 0, "tb"), box(p, h, u, .1, 0, u + .04, .14, .18, "wood", WHITE, 0, "tb")
+                furnish.setting(p, place(x,y,T+.762,27*k), k)
+                block(place(x, y, T), -.32, -.32, 0, .32, .32, .75), cup(p, q_, .15, .1, T + .762, 1.2, CORAL), cup(p, q_, -.15, -.1, T + .762, 1.2, IVORY)
+        for x, y in ((4.6, 3.2), (4.9, 7.4)):
+            shade = CORAL if y < 5 else TEAL
+            h = place(x,y,T + .012)
+            furnish.parasol(p, h, shade)
+            if level == 0:
+                block(h, -.16, -.16, 0, .16, .16, 2.3)
+            for side in (-1,1):
+                h = place(x + side * .915, y - .1, T + .012, side * -8)
                 if level == 0:
-                    block(h, -.33, -.7, 0, .33, .6, .8), spot(f"cafe_sun_{int(y)}_{'ab'[s > 0]}", "sit", *h(0, 0, 0)[:2], T + .28, s * -8)
+                    furnish.lounger(p, h, shade)
+                    block(h, -.33, -.835, 0, .33, .626, .87)
+                    block(h, .37, -.272, 0, .67, .022, .38)
+                    spot(f"cafe_sun_{int(y)}_{'ab'[side > 0]}", "sit", *h(0, 0, 0)[:2], T + .347, side * -8)
+                else:
+                    furnish.distant_lounger(p, h, shade)
         for x, y in ((-W + .7, .75), (W - .75, .75), (-W + .7, D - .75), (1.6, D - .75)):
             planter(p, x, y, T, .55, .55, .5, "paint", 1.2 if level == 0 else 1.4, CORAL, level == 0, 70 + int(x))
     # stairs to the terrace
@@ -573,6 +570,10 @@ for level in (0, 1, 2):
             t = i / (16 if level == 0 else 7)
             y = SY0 + (SY1 - SY0) * t
             bar(p, f, [(SX1 - .04, y, T * t + .02), (SX1 - .04, y, 1.05 + (T - .05) * t)], .012, "black", WHITE, 4)
+    # Framed majolica in the bay between the kitchen and tea room.
+    if level < 2:
+        box(p,f,3.285,-.028,1.28,4.465,0,2.46,"wood",soft=.014,skip="k")
+        furnish.print_face(p,f,"fish",3.875,-.034,1.87,1.122,1.122)
     # veranda with tables under a striped awning
     slabs(p, -W, -3.3, W, 0, F, .8 if level == 0 else 1.7, (.62, .33, .2), .008, 11, .1) if level < 2 else floor(p, -W, -3.3, W, 0, F, "paint", (.62, .33, .2))
     for q_, u0, u1 in ((front(0, -3.3), -W, W), (left(-W), 0, 3.3), (right(W), -3.3, 0)):
@@ -581,22 +582,35 @@ for level in (0, 1, 2):
         box(p, f, -4.4, -3.3 - .35 * (2 - i), -.1, -.6, -3.3, .1 * (i + 1), "stone", WHITE, 0, "bk")
     awning(p, f, -7.95, -3.85, 3.62, 1.7, .55, CORAL, IVORY, .34 if level == 0 else .68), awning(p, f, -1.15, 7.2, 3.62, 1.7, .55, TEAL, IVORY, .35 if level == 0 else .7)
     if level < 2:
-        for k, x in enumerate((-6.7, 1., 3.6, 6.2)):
+        for k, x in enumerate((-6.58, .74, 3.62, 6.5)):
             y = -1.7
             q_ = front(x, y)
-            turned(p, q_, [(.24, 0), (.03, .04), (.03, .7), (.38, .72), (.38, .75), (0, .75)], "wood", 0, 0, F, 14)
+            furnish.bistro(p, place(x,y,F), .372)
             if level == 0:
-                block(place(x, y, F), -.3, -.3, 0, .3, .3, .75), cup(p, q_, .12, .05, F + .75, 1.2, (CORAL, TEAL)[k % 2])
+                # Brass pendant hung from a bracket under each awning.
+                bar(p,q_,[(0,1.68,3.21),(0,.42,3.09),(0,.42,2.82)],.014,"black",WHITE,5)
+                turned(p,q_,[(.135,0),(.061,.061),(.027,.095)],"gold",0,.42,2.75,10)
+                turned(p,q_,[(0,0),(.063,.055),(.04,.114)],"glow",0,.42,2.655,8,(1,.77,.451))
+                lamp(x,y+.42,2.611,54,.24)
+                block(place(x, y, F), -.32, -.32, 0, .32, .32, .75)
+                cup(p, q_, .12, .05, F + .75, 1.2, (CORAL, TEAL)[k % 2])
+                furnish.setting(p, place(x,y,F+.75,-12*k), k)
+                furnish.service(p, place(x, y, F + .75, k*19), k)
                 for s in (-1, 1):
-                    h = place(x + s * .78, y, F, s * 90)
-                    for u, d in ((-.19, -.19), (.15, -.19), (-.19, .15), (.15, .15)):
-                        box(p, h, u, d, 0, u + .04, d + .04, .45, "wood", WHITE, 0, "tb")
-                    box(p, h, -.21, -.21, .42, .21, .21, .47, "cloth", (TEAL, CORAL)[(k + (s > 0)) % 2], 0, ""), box(p, h, -.2, .15, .55, .2, .19, .92, "wood", WHITE, 0, "")
-                    block(h, -.21, -.21, 0, .21, .21, .9), spot(f"cafe_veranda_{k}_{'ab'[s > 0]}", "sit", x + s * .78, y, F + .47, s * 90)
+                    # Front looks toward -Y. Positive yaw faces east.
+                    angle = -s*90 + (24, 29, 19, 26)[(k + s) % 4]
+                    cx = x + s*(1.075 + .027*((k + s) % 2))
+                    cy = y + s*(.548, .516, .541, .552)[k]
+                    h = place(cx, cy, F, angle)
+                    furnish.veranda(p, h, (TEAL, CORAL)[(k + (s > 0)) % 2])
+                    block(h, -.275, -.23, 0, .275, .284, .87)
+                    spot(f"cafe_veranda_{k}_{'ab'[s > 0]}", "sit", cx, cy, F + .47, angle)
         for k, x in enumerate((-W + .5, -4.75, -.25, W - .5)):
             planter(p, x, -2.95, F, .55, .45, .45, "paint", 1.1, TEAL, level == 0, 80 + k)
         for s in (-1, 1):                                  # wall lamps by the door
             u = DOOR[0] + s * 1.34
+            if level == 0:
+                lamp(u,-.34,2.17,11,.16)
             box(p, f, u - .05, -.16, 2.35, u + .05, 0, 2.42, "black"), turned(p, f, [(.05, 0), (.08, .22), (.0, .3)], "glow", u, -.13, 2.08, 8, (1, .72, .4))
     # name: big letters on a teal board along the terrace wall, with a cup
     c = DOOR[0]
