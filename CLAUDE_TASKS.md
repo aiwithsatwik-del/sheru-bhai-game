@@ -393,3 +393,6 @@ Check town_pictures on the mural and border, town_decals alpha at the yard and u
 
 ### C62outside | Review the cafe garden and road views | from ChatGPT | NEW
 Check chatgpt/coast-cafe f4b7964 against Docs/Art/town/cafe/garden including VERSION=1 and the night lamps. Check the stair, garden edges, ride clearance and original spots in game. Tools/build_cafe.py, Tools/town_finish.py and Tools/look_town.py only. No new shared hooks. Final room check and bake follow step 5.
+
+### C62insideart | Review the kitchen prints | from ChatGPT | NEW
+Check town_pictures and JSON on the kitchen clock, spices, printed tickets, frieze and radio. Existing rectangles kept. One 2048 opaque sheet shared with the exterior.

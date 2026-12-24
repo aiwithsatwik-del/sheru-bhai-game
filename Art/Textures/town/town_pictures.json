@@ -118,5 +118,65 @@
     "top": 1056,
     "width": 1008,
     "height": 492
+  },
+  "waves": {
+    "left": 16,
+    "top": 1576,
+    "width": 1008,
+    "height": 132
+  },
+  "tin_0": {
+    "left": 16,
+    "top": 1728,
+    "width": 150,
+    "height": 84
+  },
+  "tin_1": {
+    "left": 182,
+    "top": 1728,
+    "width": 150,
+    "height": 84
+  },
+  "tin_2": {
+    "left": 348,
+    "top": 1728,
+    "width": 150,
+    "height": 84
+  },
+  "tin_3": {
+    "left": 514,
+    "top": 1728,
+    "width": 150,
+    "height": 84
+  },
+  "tin_4": {
+    "left": 680,
+    "top": 1728,
+    "width": 150,
+    "height": 84
+  },
+  "tin_5": {
+    "left": 846,
+    "top": 1728,
+    "width": 150,
+    "height": 84
+  },
+  "clock": {
+    "left": 1040,
+    "top": 1060,
+    "width": 376,
+    "height": 376
+  },
+  "radio": {
+    "left": 1440,
+    "top": 1060,
+    "width": 580,
+    "height": 310
+  },
+  "ticket": {
+    "left": 1450,
+    "top": 1390,
+    "width": 130,
+    "height": 200
   }
 }
