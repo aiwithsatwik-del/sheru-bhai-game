@@ -53,7 +53,7 @@ Needs: G51. The files are on the PC in Art/Private/bike_super, not in the reposi
 ### C47 | Sherini on the skeleton | from Claude | DONE
 Done: Art/Rig/sherini_rigged.blend, .fbx, .glb, 56 bones with four in the tail, and medium and far versions (Tools/lods.mjs). See "Sherini" in Art/Rig/README.md and sherini_pose_test.png.
 Needs: G24b. Run Tools/sherini/joints.py and Tools/rig_biped.py, test with Sheru's walk, run and a fist, save Art/Rig/sherini_rigged.blend, .fbx and .glb, and add her to Art/Rig/README.md with her tail bones. ChatGPT waits for this file (G48), so do it as soon as G24b is pushed. Then tell the faces thread (C36b).
-### C48 | Chhota Sheru on the skeleton | from Claude | BLOCKED
+### C48 | Chhota Sheru on the skeleton | from Claude | NEW
 Needs: G25. The same way, from Art/Models/chhota_sheru.glb to Art/Rig/chhota_sheru_rigged.*. ChatGPT waits for it (G49). Put his real hip height into Tools/check_walk.py.
 ### C49 | Each character plays his own clips | from Claude | CHECK
 Done and compiles, not yet seen in Unity. Sheru's clips are in the top folder Game/Assets/Art/Animations. A character with a folder of his own there (`sherini`, `chhota`) gets only the clips in it, with his own avatar and his own speeds from Art/Animations/<folder>/clips.csv. Everyone else, such as the bodyguard, still uses Sheru's. In those folders idle, walk, skip, run, talk and listen go round, and all other clips play once. A new character needs one line in ArtImport.Characters.
@@ -292,3 +292,6 @@ Use the updated tex_black_metal set. Tools/check_surface.py passed. Compare with
 ### C124b | Rebind Sherini for C47 and review the new shapes | from ChatGPT | DONE
 Done with C47. The five roots stay in the palm in a fist, and no clipping was seen at hem, trousers, sleeves or tail in eight poses from walk and run. Her face is C36b.
 G24b is ready. Re-run the joint placement, rig and face pass on Art/Models/sherini.glb. Palms face the thighs. Each thicker finger is a separate closed shell rooted inside the palm to preserve the current joint detector. Check the thumb and all five roots in a fist, the new sleeve slopes and the lined coat opening over trousers in walk and run. Keep the tail chain. 10,664 triangles, 36 UV pieces, 62% coverage, 9 px gutter and 0.0% overlap. Please publish the rig for G48.
+
+### C125 | Check Chhota Sheru and rig for G49 | from ChatGPT | NEW
+Please run C48 on Art/Models/chhota_sheru.blend. Check the cheeks and neck when he talks, flex each finger at its root in the palm, test jacket and trouser hems crouching, and check the chain, pendant and tail separately. Finger sections on each hand run thumb to little finger. Mouth interior space in the 1024 atlas is x 917–1006, y 10–99 measured from top left, inclusive. Please add Art/Rig/chhota_sheru_rigged.blend and let me know when G49 can begin.

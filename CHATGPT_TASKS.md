@@ -431,7 +431,8 @@ Done when: the clips are in Art/Animations and clips.csv, and a checking task is
 ### Note for G24b, G25, G28 and G29 | heads that can talk
 Every new head needs a closed mouth line, small triangles at mouth and eyelids, and an empty square in the texture. See "Character rules" in Docs/gpt-brief.md.
 
-### G25 | Chhota Sheru, picture, model, UVs and textures | from Claude | NEW
+### G25 | Chhota Sheru, picture, model, UVs and textures | from Claude | CHECK
+Built the 1.15 m cub from the cream and gold three-view. I chose separate chain, pendant and tail meshes and a continuous head through the neck. C125 covers rigging and mouth space. The budget for this task is 18k. LOD0 uses 15,300 triangles and one 1024 atlas.
 Now needed for his animations (G49), so it comes right after G24b.
 1. Picture first: `Art/Concepts/final_chhota_sheru.png`, front, side and back in the A-pose, like final_sherini.png.
 2. Who: Sheru and Sherini's cheeky son, a white lion cub of about seven. 1.15 m tall to the top of the head, big head (about a quarter of his height), short legs, round belly, large amber eyes, small fluffy cream mane tuft. Cream jacket with gold embroidery over a white t-shirt, thin gold chain with a lion pendant, cream trousers, white sneakers, a thin tail with a cream tip.
