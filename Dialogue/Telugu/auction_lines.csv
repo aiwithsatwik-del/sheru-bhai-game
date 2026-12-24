@@ -1,0 +1,27 @@
+file,character,talk,mood,telugu_line,english_meaning
+auction_001,Auctioneer,welcome,Surprised,అందరూ ఇటు చూడండి! షేరు భాయ్ వచ్చారు!,Everybody look here! Sheru Bhai has come!
+auction_sheru_001,Sheru Bhai,begin,Calm,మొదలుపెట్టండి.,Begin.
+auction_002,Auctioneer,car,Happy,ఇలాంటి కారు ప్రపంచంలో ఒక్కటే ఉంది!,There is only one car like this in the world!
+auction_003,Auctioneer,antique,Happy,ఇది రాజుల కాలం నాటిది! జాగ్రత్తగా చూడండి!,This is from the time of the kings! Look at it carefully!
+auction_004,Auctioneer,once,Calm,ఒకటోసారి!,Going once!
+auction_005,Auctioneer,twice,Calm,రెండోసారి!,Going twice!
+auction_006,Auctioneer,sold,Happy,మూడోసారి! అమ్ముడైంది!,Third time! Sold!
+auction_007,Auctioneer,no_bid,Surprised,"ఎవరికీ వద్దా? సరే, తర్వాతిది!","Nobody wants it? All right, the next one!"
+auction_008,Auctioneer,aura,Surprised,అ... అంత డబ్బా?!,Th... that much money?!
+auction_009,Auctioneer,end,Happy,వేలం ముగిసింది. షేరు భాయ్‌కి దారి ఇవ్వండి!,The auction is over. Make way for Sheru Bhai!
+auction_tiger_004,Tiger Bhai,end,Surprised,ఇతను అసలు ధర చూశాడా?,Did he even look at the price?
+auction_sheru_007,Sheru Bhai,end,"Calm, without turning round",ధర చూసేవాళ్లు కొనలేరు.,Those who look at the price cannot buy.
+auction_sheru_002,Sheru Bhai,aura,"Calm, very quiet",ధర అడగలేదు. ప్యాక్ చేయండి.,I didn't ask the price. Pack it.
+auction_sheru_003,Sheru Bhai,aura,"Calm, very quiet",చిల్లర మీరే ఉంచుకోండి.,Keep the change.
+auction_sheru_004,Sheru Bhai,aura,"Calm, very quiet",అది నా పాకెట్ మనీ.,That is my pocket money.
+auction_sheru_005,Sheru Bhai,won,Calm,బాగుంది. ఇంటికి పంపండి.,Good. Send it home.
+auction_sheru_006,Sheru Bhai,won,Calm,అనుకున్నదే.,As expected.
+auction_tiger_001,Tiger Bhai,bid,Happy,నేను ఇంకా ఎక్కువ ఇస్తాను!,I'll give even more!
+auction_tiger_002,Tiger Bhai,gives up,Sad,"అయ్యో, నా డబ్బులన్నీ అయిపోయాయి!","Oh no, all my money is gone!"
+auction_tiger_003,Tiger Bhai,wins,Happy,గెలిచాను! చూశావా షేరూ?,"I won! Did you see, Sheru?"
+auction_kaal_001,Kaal Bhai,bid,Angry,పక్కకు తప్పుకోండి. ఇది నాది.,Step aside. This is mine.
+auction_kaal_002,Kaal Bhai,gives up,Angry,ఈసారికి వదిలేస్తున్నాను.,I'll let it go this time.
+auction_kaal_003,Kaal Bhai,wins,Happy,చూశావా? రాజును నేనే.,Did you see? I am the king.
+auction_panther_001,Black Panther,bid,Calm,నాకు ఇది కావాలి.,I want this.
+auction_panther_002,Black Panther,gives up,Calm,"సరే, నువ్వే తీసుకో షేరూ.","Fine, you take it, Sheru."
+auction_panther_003,Black Panther,wins,Calm,"ఎప్పటిలాగే, నాదే.","As always, mine."

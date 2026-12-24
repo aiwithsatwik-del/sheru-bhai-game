@@ -1,0 +1,22 @@
+/* The auction. Colours and fonts come from UI/Sheru.uss. */
+.bars-top, .bars-bottom { position: absolute; left: -200px; right: -200px; height: 240px; background-color: #000000; transition-property: translate; transition-duration: 0.45s; transition-timing-function: ease-out-cubic; }
+.bars-top { top: -240px; }
+.bars-bottom { bottom: -240px; }
+.bars-top.in { translate: 0 105px; }
+.bars-bottom.in { translate: 0 -105px; }
+.lot { position: absolute; left: 40px; top: 120px; width: 560px; padding: 20px 30px; border-radius: 28px; }
+.lot-title { font-size: 42px; color: #ffc53d; white-space: normal; }
+.lot-about { font-size: 28px; white-space: normal; }
+.lot-worth { font-size: 26px; color: #b9bcc6; margin-top: 6px; }
+.lot-price { font-size: 62px; margin-top: 6px; }
+.lot-leader { font-size: 34px; color: #ff9a7a; }
+.lot-leader.his { color: #58e2b6; }
+.call { position: absolute; left: 0; right: 0; top: 190px; font-size: 92px; color: #ffc53d; -unity-text-align: middle-center; text-shadow: 0 4px 10px rgba(0, 0, 0, 0.7); }
+.purse { position: absolute; left: 40px; bottom: 60px; width: 560px; }
+.purse-bank { font-size: 30px; color: #b9bcc6; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.7); }
+.purse-next { font-size: 40px; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.7); }
+.purse-aura { font-size: 30px; color: #ffc53d; margin-top: 10px; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.7); }
+.aura-bar { height: 16px; width: 480px; margin-top: 6px; background-color: rgba(20, 21, 25, 0.6); }
+.aura-fill { height: 16px; background-color: #ffc53d; transition-property: width; transition-duration: 0.35s; }
+.said { position: absolute; left: 640px; right: 640px; bottom: 130px; padding: 14px 32px 18px 32px; border-radius: 28px; }
+.auction-pin { position: absolute; width: 18px; height: 18px; border-radius: 9px; border-width: 3px; border-color: #ffffff; background-color: #ffc53d; }
