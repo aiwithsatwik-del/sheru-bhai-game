@@ -740,7 +740,7 @@ Done when: all tests PASS, the triangle limit holds, and the owner can play it.
 
 ### G105 | They save the boss from the police | from the owner | NEW
 Needs: G84 and G102, and the stand-in clips are enough. The owner, 2026-12-24: when the police chase us, "the bodyguards will try to save us, and we have to escape".
-1. `GuardRescue.cs` in Scripts/Guards: decides who helps where. Everything in "Saving the boss" in Docs/guards.md, on foot and with the car. All numbers in one table at the top of the file.
+1. `GuardRescue.cs` in Scripts/Guards: decides who helps where. Everything in "Saving the boss" in Docs/guards.md and "When the bodyguards help" in Docs/street.md, on foot and with the car. All numbers in one table at the top of the file.
 2. More clips in Art/Animations/guards, made with two gorilla rigs in the scene so that hands really touch:
 | Clip | Length | Loop | What |
 |---|---|---|---|
