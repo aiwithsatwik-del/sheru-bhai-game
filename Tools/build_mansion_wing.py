@@ -54,15 +54,15 @@ def wheel(r, at, u, d, z, radius, thick, mat="paint", tint=CHAR, sides=16, axis=
 
 def gallery(name, z, top, doors):
     outline = [(XL, YS), (XL, YN), (XR, YN), (XR, YS), (A1, YS), (A1, 16), (A0, 16), (A0, YS), (-A0, YS), (-A0, 16), (-A1, 16), (-A1, YS)]
-    lo, hi = z + .3, z + 3.3
-    span = lambda a, b, n: [(a + (b - a) * (i + .5) / n - .75, a + (b - a) * (i + .5) / n + .75) for i in range(n)]
+    lo, hi = z + .1, z + 3.75
+    span = lambda a, b, n: [(a + (b - a) * i / n + .18, a + (b - a) * (i + 1) / n - .18) for i in range(n)]
     o = [(1, a, b, z, z + DT, "door", .15) for a, b in doors]
-    o += [(3, a, b, lo, hi, "window", .08) for a, b in span(A1 + .4, XR, 4)] + [(11, a, b, lo, hi, "window", .08) for a, b in span(XL, -A1 - .4, 5)]
-    o += [(7, a, b, lo, hi, "window", .08) for a, b in span(-A0, A0, 5)]
-    o += [(k, a, b, lo, hi, "window", .08) for k in (4, 6, 8, 10) for a, b in span(16.2, YS - .1, 2)]
+    o += [(3, a, b, lo, hi, "window", .08) for a, b in span(A1 + .5, XR - .3, 4)] + [(11, a, b, lo, hi, "window", .08) for a, b in span(XL + .3, -A1 - .5, 5)]
+    o += [(7, a, b, lo, hi, "window", .08) for a, b in span(-A0 + .3, A0 - .3, 5)[::1] if z == U or abs(a + b) > .1]
+    o += [(k, a, b, lo, hi, "window", .08) for k in (4, 6, 8, 10) for a, b in span(16.3, YS - .1, 2)]
     o += [(5, *LINK, z, z + DT, "frame", 0), (9, -LINK[1], -LINK[0], z, z + DT, "frame", 0)]
     if z == G:
-        o = [q for q in o if not (q[0] == 7 and abs(q[1] + .75) < .1)] + [(7, -.9, .9, z, z + 3.2, "glassdoor", .08)]
+        o += [(7, -.9, .9, z, z + 3.2, "glassdoor", .3)]
     r = Room(name, outline, z, top, CREAM, o)
     made.append(r)
     r.shell(curtains=None)
@@ -109,8 +109,8 @@ for s in (-1, 1):
     a, b = sorted((s * LINK[0], s * LINK[1]))
     door("hall", "gallery_low", a, 15.6, b, 16, G, G + DT), door("hall", "gallery_high", a, 15.6, b, 16, U, U + DT)
 door("outside", "gallery_low", -.9, YS - .3, .9, YS, G, G + 3.2)
-big = lambda *x: [(1, a - .95, a + .95, G + .5, 3.9, "window", .08) for a in x]
-up = lambda *x: [(1, a - .95, a + .95, U + .65, 8.4, "window", .08) for a in x]
+big = lambda *x: [(1, a - 1.2, a + 1.2, G + .1, 4.3, "window", .08) for a in x]
+up = lambda *x: [(1, a - 1.2, a + 1.2, U + .1, 9., "window", .08) for a in x]
 
 
 def room(name, x0, x1, way, z, wall, windows=(), curtains=RED, floor="floor", tray=1., **more):
@@ -128,7 +128,7 @@ def room(name, x0, x1, way, z, wall, windows=(), curtains=RED, floor="floor", tr
 
 # ================================================================== indoor pool
 x0, x1 = XL, -10
-r = room("pool", x0, x1, P[0], G, (.62, .8, .8), big(-23.4, -20.4, -15.2, -12.2) + win(0, [(27, 29), (32, 34)], (G + .5, 3.9)), None, "floor", 1.)
+r = room("pool", x0, x1, P[0], G, (.62, .8, .8), big(-23.4, -20.4, -15.2, -12.2) + win(0, [(27, 29), (32, 34)], (G + .1, 4.3)), None, "floor", 1.)
 a, b, c, e, h = -23.4, 28.6, -14.4, 33.6, .5                # raised pool with a wide marble edge
 r.at = front()
 for q in ((a - .5, b - .5, c + .5, b), (a - .5, e, c + .5, e + .5), (a - .5, b, a, e), (c, b, c + .5, e)):
@@ -255,7 +255,7 @@ lamp(cx, cy, C1 - .3, 90, .8)
 
 # ================================================================== cinema
 x0, x1 = .1, 9.1
-r = room("cinema", x0, x1, P[2], G, (.23, .02, .035), (), RED, "parquet", 0, rail=False)
+r = room("cinema", x0, x1, P[2], G, (.23, .02, .035), (), RED, "parquet", 0)
 r.on_ceiling(C1)
 r.tint = (.03, .03, .07)
 r.quad(x0, -R1, x1, -R0, 0, "plaster")
@@ -378,7 +378,7 @@ for x in (11.5, 15.8, 22.6):
 
 # ================================================================== library and office
 x0, x1 = XL, -13.2
-r = room("library", x0, x1, Q[0], U, (.05, .13, .09), up(-23.6, -19.4, -15.2) + win(0, [(27.2, 29.2)], (U + .65, 8.4)), EMERALD, "parquet", 1.)
+r = room("library", x0, x1, Q[0], U, (.05, .13, .09), up(-23.6, -19.4, -15.2) + win(0, [(27.2, 29.2)], (U + .1, 9.)), EMERALD, "parquet", 1.)
 west, north, east, south = [r.side(i)[0] for i in range(4)]
 r.rug(-22.6, 28.6, -16.2, 33.4, U, [YELLOW, (.18, RED), (.06, YELLOW), (.4, NAVY), (.05, YELLOW), (1, RED)])
 
@@ -610,7 +610,7 @@ r.picture(east, 8.6, U + 2.3, 1.1, "sheru"), r.picture(west, 1.4, U + 2.3, 1.1, 
 
 # ================================================================== trophy hall
 x0, x1 = 8.5, XR
-r = room("trophy_hall", x0, x1, Q[3], U, (.1, .11, .2), up(10.6, 21.5) + win(2, [(27, 29), (32, 34)], (U + .65, 8.4)), NAVY, "floor", 1.)
+r = room("trophy_hall", x0, x1, Q[3], U, (.1, .11, .2), up(10.6, 21.5) + win(2, [(27, 29), (32, 34)], (U + .1, 9.)), NAVY, "floor", 1.)
 west, north, east, south = [r.side(i)[0] for i in range(4)]
 cx, cy = 16.05, 30.8
 for a, b, mat, z in ((0, 2.9, "gold", .003), (0, 2.8, "marble", .006), (2.45, 2.52, "gold", .009)):

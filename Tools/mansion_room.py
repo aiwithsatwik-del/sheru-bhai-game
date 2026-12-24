@@ -38,7 +38,7 @@ SLOTS = {                                                  # left, top, width, h
     "family": (0, 960, 1024, 640), "coast": (1024, 960, 1024, 576), "bike": (1024, 1536, 512, 512), "car": (1536, 1536, 512, 512),
     "tv": (0, 1600, 796, 448), "arcade": (796, 1600, 228, 448),
 }
-blocks, ramps, lamps, places, rooms, doorways = [], [], [], [], [], []
+blocks, ramps, lamps, places, rooms, doorways, windows = [], [], [], [], [], [], []
 unity = lambda x, y, z: [round(-x, 3), round(z, 3), round(-y, 3)]
 
 
@@ -84,43 +84,50 @@ class Room(Part):
         f.info = (0, 0, 0, math.degrees(math.atan2(t[1], t[0])))
         return f, long, p, t
 
-    def shell(self, panels=True, rail=True, split=None, curtains=RED, high=None):
-        """Walls with their openings, skirting, mouldings, curtains and gold panels. split is the height of a floor in between."""
+    def shell(self, panels=True, split=None, curtains=RED):
+        """Walls with their openings, a flat skirting, curtains and thin gold lines. split is the height of a floor in between."""
         for i in range(len(self.outline)):
             at, long, p, t = self.side(i)
             self.at = at
-            holes, busy = [], []
+            holes = []
             for k, a, b, lo, hi, kind, deep in self.openings:
-                if k != i:
-                    continue
-                u0, u1 = sorted(((a - p[0]) * t[0] if abs(t[0]) > .5 else (a - p[1]) * t[1], (b - p[0]) * t[0] if abs(t[0]) > .5 else (b - p[1]) * t[1]))
-                holes.append((u0, lo, u1, hi, deep))
-                busy.append((u0 - (.62 if kind != "bare" and kind not in ("door", "view", "frame") and curtains else .24), u1 + (.62 if kind != "bare" and kind not in ("door", "view", "frame") and curtains else .24), lo, hi))
-                self.opening(at, u0, lo, u1, hi, kind, curtains)
-            self.tint = self.wall_tint
-            self.wall(0, self.z0, long, self.z1, holes, "plaster")
+                if k == i:
+                    along = 0 if abs(t[0]) > .5 else 1
+                    u0, u1 = sorted(((a - p[along]) * t[along], (b - p[along]) * t[along]))
+                    holes.append((u0, lo, u1, hi, deep, kind))
+            busy = []
+            for u0, lo, u1, hi, deep, kind in holes:
+                self.opening(at, u0, lo, u1, hi, kind)
+                space = {-1: .12, 1: .12}
+                if kind in ("window", "glassdoor"):
+                    a, b = at(u0, 0, 0), at(u1, 0, 0)
+                    windows.append({"room": self.name, "from": [round(q, 3) for q in a[:2]], "to": [round(q, 3) for q in b[:2]], "low": lo, "high": hi, "kind": kind})
+                    if curtains:
+                        base = self.z0 if split is None or lo < split[0] else split[1]
+                        for s, edge in ((-1, u0), (1, u1)):    # a curtain only where the wall beside the window has room for it
+                            end = edge + s * .55
+                            taken = any(h[1] < hi and h[3] > lo and h[0] - .3 < max(edge + s * .05, end) and h[2] + .3 > min(edge + s * .05, end) for h in holes if h[0] != u0)
+                            if .02 < end < long - .02 and not taken:
+                                self.curtain(edge - s * .1, s, .6, base + .02, hi + .16, curtains)
+                                a, b = sorted((edge - s * .35, edge + s * .55))
+                                self.box(a, -.2, hi + .16, b, -.06, hi + .2, "gold", 0, "")
+                                space[s] = .62
+                busy.append((u0 - space[-1], u1 + space[1], lo, hi))
+            self.at, self.tint = at, self.wall_tint
+            self.wall(0, self.z0, long, self.z1, [h[:5] for h in holes], "plaster")
             self.tint = WHITE
-            levels = [(self.z0, self.z1)] if split is None else [(self.z0, split[0]), (split[1], self.z1)]
-            for base, top in levels:
-                cuts = sorted((max(0, a), min(long, b)) for a, b, lo, hi in busy if lo < top and hi > base)
-                doors = sorted((u0 - .2, u1 + .2) for u0, lo, u1, hi, deep in holes if lo <= base + .05 and hi > base + 1)
+            for base, top in [(self.z0, self.z1)] if split is None else [(self.z0, split[0]), (split[1], self.z1)]:
+                doors = sorted((h[0] - .08, h[2] + .08) for h in holes if h[1] <= base + .15 and h[3] > base + 1)
                 for a, b in free(doors, long):
-                    self.mould([(.05, base), (.05, base + .2), (.03, base + .24), (.03, base + .27), (0, base + .29)], [self.uv2(p, t, a), self.uv2(p, t, b)], "trim") if b - a > .1 else None
+                    if b - a > .1:
+                        self.box(a, -.02, base, b, 0, base + .1, "black", 0, "kb"), self.box(a, -.024, base + .1, b, 0, base + .115, "gold", 0, "kb")
+                cuts = sorted((max(0, a), min(long, b)) for a, b, lo, hi in busy if lo < top and hi > base)
                 for a, b in free(cuts, long):
-                    if rail and b - a > .1:
-                        self.at = front()
-                        self.mould([(0, base + .93), (.035, base + .96), (.045, base + 1.), (.03, base + 1.03), (0, base + 1.04)], [self.uv2(p, t, a), self.uv2(p, t, b)], "gold")
-                        self.at = at
-                    if panels and b - a > .75:
-                        n = max(1, round((b - a) / 1.9))
-                        w = (b - a) / n
-                        for k in range(n):
-                            l, r = a + w * k + .13, a + w * (k + 1) - .13
-                            self.at = at
-                            self.panel(l, base + 1.2, r, top - .62, "gold", .05, .025)
-                            self.panel(l, base + .38, r, base + .84, "trim", .05, .025)
-                self.at = front()
-            self.at = at
+                    if panels and b - a > .75:                 # large plain panels with thin gold lines between them
+                        n = max(1, round((b - a) / 1.6))
+                        for k in range(0 if a > .1 else 1, n + (1 if b < long - .1 else 0)):
+                            u = min(max(a + (b - a) * k / n, a + .02), b - .02)
+                            self.box(u - .009, -.01, base + .115, u + .009, 0, top - .2, "gold", 0, "ktb")
         self.at = front()
 
     @staticmethod
@@ -133,55 +140,34 @@ class Room(Part):
         self.at = keep
 
     def cornice(self, z, path=None, closed=True, big=1.):
-        s = big
-        self.mould([(0, z - .36 * s), (.05, z - .33 * s), (.05, z - .25 * s), (.13, z - .16 * s), (.2, z - .1 * s), (.24, z - .03 * s), (.24, z)], path or self.outline, "trim", closed)
-        self.mould([(.0, z - .43 * s), (.03, z - .42 * s), (.03, z - .385 * s), (0, z - .375 * s)], path or self.outline, "gold", closed)
+        """Flat band under the ceiling with a gold line, and a strip of hidden light above it."""
+        path = path or self.outline
+        self.mould([(0, z - .24), (.15, z - .24), (.15, z - .1), (0, z - .1)], path, "trim", closed)
+        self.mould([(.15, z - .2), (.157, z - .2), (.157, z - .182), (.15, z - .182)], path, "gold", closed)
+        self.mould([(0, z - .1), (.012, z - .1), (.012, z - .02)], path, "light", closed)
 
-    def opening(self, at, u0, lo, u1, hi, kind, curtains):
+    def opening(self, at, u0, lo, u1, hi, kind):
+        """Thin black metal frames with a gold edge."""
         self.at = at
-        if kind in ("door", "view"):
-            self.frame(u0 - .2, lo, u1 + .2, hi + .2, .2, -.06, 0, "trim", .015, False)
-            self.frame(u0 - .06, lo, u1 + .06, hi + .06, .035, -.085, -.06, "gold", 0, False)
-            c = (u0 + u1) / 2
-            self.box(u0 - .28, -.12, hi + .2, u1 + .28, 0, hi + .3, "trim", .02, "k")
-            if kind == "door":
-                emblem(self, .5, c, -.06, hi + .48, .04)
+        if kind in ("door", "view", "frame"):
+            self.frame(u0 - .07, lo, u1 + .07, hi + .07, .07, -.035, 0, "black", 0, False)
+            self.frame(u0 - .09, lo, u1 + .09, hi + .09, .02, -.045, 0, "gold", 0, False)
             return
-        if kind == "arch":
-            return
-        if kind == "frame":
-            self.frame(u0 - .2, lo, u1 + .2, hi + .2, .2, -.05, 0, "trim", .015, False)
-            self.frame(u0 - .05, lo, u1 + .05, hi + .05, .03, -.07, -.05, "gold", 0, False)
-            return
-        self.frame(u0, lo, u1, hi, .07, .0, .1, "wood" if kind == "glassdoor" else "black", 0)
-        if u1 - u0 > 1.25:
-            c = (u0 + u1) / 2
-            self.box(c - .04, 0, lo + .07, c + .04, .1, hi - .07, "wood" if kind == "glassdoor" else "black", 0, "ktb")
-        self.frame(u0 - .1, lo - .02, u1 + .1, hi + .1, .1, -.035, 0, "trim", 0, kind != "glassdoor")
-        if curtains and kind != "bare":
-            base = self.z0 if lo < C1 else U
-            for s, edge_ in ((-1, u0 + .1), (1, u1 - .1)):
-                self.curtain(edge_, s, .5, base + .03, hi + .2, curtains)
-            self.tint = curtains
-            self.box(u0 - .5, -.24, hi + .1, u1 + .5, 0, hi + .42, "cloth", .02, "k")
-            self.tint = WHITE
-            for z in (hi + .1, hi + .39):
-                self.box(u0 - .51, -.25, z, u1 + .51, 0, z + .035, "gold", 0, "k")
+        self.frame(u0, lo, u1, hi, .05, -.01, .08, "black", 0, kind != "glassdoor")
+        n = max(1, round((u1 - u0) / 1.4))
+        for i in range(1, n):
+            c = u0 + (u1 - u0) * i / n
+            self.box(c - .025, 0, lo + .05, c + .025, .08, hi - .05, "black", 0, "ktb")
 
     def curtain(self, u, s, wide, z0, z1, tint, d=-.13):
-        """Gathered cloth, tied back at hand height. s is the side it hangs on."""
+        """Straight pleated cloth from ceiling to floor. s is the side it hangs on."""
         self.tint = tint
-        n, levels = 9, [(z1, 1), (z0 + 1.9, .92), (z0 + 1.25, .5), (z0 + 1.1, .5), (z0 + .5, .72), (z0, .78)]
-        rows = []
-        for z, k in levels:
-            rows.append([(u + s * (wide - wide * k * (1 - i / n)), d + (.05 if i % 2 else -.05) * (.5 + .5 * k), z) for i in range(n + 1)])
-        for a, b in zip(rows, rows[1:]):
-            for i in range(n):
-                f = [b[i], b[i + 1], a[i + 1], a[i]]
-                self.poly(f if s > 0 else f[::-1], "cloth")
+        n = 12
+        p = [(u + s * wide * i / n, d + (.045 if i % 2 else -.045)) for i in range(n + 1)]
+        for (a, b), (c, e) in zip(p, p[1:]):
+            f = [(a, b, z0), (c, e, z0), (c, e, z1), (a, b, z1)]
+            self.poly(f if s > 0 else f[::-1], "cloth")
         self.tint = WHITE
-        lo, hi = sorted((u + s * (wide - wide * .52), u + s * (wide + .02)))
-        self.box(lo, d - .06, z0 + 1.13, hi, d + .06, z0 + 1.2, "gold", 0, "k")
 
     # floors and ceilings
     def on_floor(self, z):
@@ -210,9 +196,8 @@ class Room(Part):
         for a, b, c, e in trays:
             self.quad(a, -e, c, -b, deep, "plaster")
             self.tint = WHITE
-            self.panel(a - .12, -e - .12, c + .12, -b + .12, "gold", .1, .03)
-            self.panel(a + .05, -e + .05, c - .05, -b - .05, "light", .07, .02, deep)
-            self.panel(a + .35, -e + .35, c - .35, -b - .35, "gold", .06, .025, deep)
+            self.panel(a - .03, -e - .03, c + .03, -b + .03, "gold", .03, .012)
+            self.panel(a + .04, -e + .04, c - .04, -b - .04, "light", .08, .02, deep)
             self.tint = IVORY
         self.tint = WHITE
         self.at = front()
@@ -263,7 +248,7 @@ class Room(Part):
         self.at = front()
 
     # things on walls
-    def picture(self, at, u, z, wide, slot, d=0., mat="pictures", frame="gold", border=.12):
+    def picture(self, at, u, z, wide, slot, d=0., mat="pictures", frame="gold", border=.035):
         l, t, w, h = SLOTS[slot]
         tall = wide * h / w
         self.at = at
@@ -272,15 +257,15 @@ class Room(Part):
         self.poly([(a, d - .03, b), (c, d - .03, b), (c, d - .03, e), (a, d - .03, e)], mat, uv)
         if frame:
             self.box(a - border * .5, d - .028, b - border * .5, c + border * .5, d, e + border * .5, "black", 0, "kf")
-            self.panel(a - border, b - border, c + border, e + border, frame, border, .07, d)
+            self.panel(a - border, b - border, c + border, e + border, frame, border, .05, d)
 
     def sconce(self, at, u, z, power=7):
+        """Upright bar of light in a gold holder."""
         self.at = at
-        self.box(u - .05, -.03, z - .16, u + .05, 0, z + .16, "gold", .01, "k")
-        self.box(u - .012, -.14, z - .06, u + .012, -.02, z - .035, "gold", 0, "k")
-        self.lathe([(.02, -.1), (.05, -.05)], 8, "gold", u, -.15, z)
-        self.lathe([(.05, -.05), (.085, .2)], 8, "light", u, -.15, z)
-        self.lathe([(.09, .2), (.09, .215), (0, .215)], 8, "gold", u, -.15, z)
+        self.box(u - .035, -.03, z - .34, u + .035, 0, z + .34, "gold", 0, "k")
+        self.box(u - .02, -.075, z - .3, u + .02, -.03, z + .3, "light", 0, "k")
+        for h in (-.32, .3):
+            self.box(u - .027, -.085, z + h, u + .027, -.03, z + h + .02, "gold", 0, "k")
         lamp(*at(u, -.3, z + .1), power, .1)
 
     def lion_wall(self, at, u, z, wide, tall, size):
@@ -293,32 +278,21 @@ class Room(Part):
 
     # lamps
     def chandelier(self, x, y, top, drop, r, power, tiers=2):
+        """Floating gold rings with light inside, each a little lower and smaller, on thin wires."""
         self.at = front()
         z = top - drop
-        self.lathe([(0, -.08), (.16, -.06), (.2, 0)], 12, "gold", x, y, top)
-        self.tube([(x, y, top), (x, y, z - .1)], .02, "gold", 5)
-        self.lathe([(0, -.5 * r), (.05, -.45 * r), (.09, -.3 * r), (.05, -.12 * r), (.1, .05 * r), (.05, .3 * r), (.03, .7 * r), (0, .8 * r)], 10, "gold", x, y, z)
-        for t in range(tiers):
-            big = r * (1 - t * .42)
-            h = z + t * .52 * r
-            n = max(6, int(big * 11))
-            self.hoop(x, y, h, big, .022 + .008 * r, "gold", 24, 5)
-            self.hoop(x, y, h - .1 * r - .05, big * .93, .014, "gold", 24, 4)
-            for i in range(n):
-                a = 2 * math.pi * i / n
-                c, s = math.cos(a), math.sin(a)
-                if i % 2 == 0:
-                    self.tube([(x + c * .04, y + s * .04, h + .1 * r), (x + c * big * .5, y + s * big * .5, h - .12 * r), (x + c * big, y + s * big, h)], .012, "gold", 4)
-                self.lathe([(.035, .0), (.04, .05), (.012, .06)], 6, "gold", x + c * big, y + s * big, h + .02)
-                self.lathe([(.022, .07), (.028, .12), (0, .2)], 6, "light", x + c * big, y + s * big, h + .02)
-            for i in range(n * 2):
-                a = 2 * math.pi * (i + .5) / (n * 2)
-                q = big * (.93 if i % 2 else 1)
-                long = (.17 if i % 2 else .11) * (.7 + .3 * r)
-                self.lathe([(0, -long), (.028, -long * .4), (0, 0)], 4, "crystal", x + q * math.cos(a), y + q * math.sin(a), h - .06 - (.1 * r if i % 2 else 0))
-        for i in range(12):
-            a = 2 * math.pi * i / 12
-            self.lathe([(0, -.2 * r), (.03, -.08 * r), (0, 0)], 4, "crystal", x + .14 * r * math.cos(a), y + .14 * r * math.sin(a), z - .28 * r)
+        self.lathe([(0, -.05), (.05 + .16 * r, -.05), (.05 + .16 * r, 0)], 20, "gold", x, y, top)
+        turn = .7
+        for t in range(tiers + 1):
+            big, h = r * (1 - .27 * t), z + (tiers - t) * .34 * r
+            cx, cy = x + .16 * r * t * math.cos(turn + 2.1 * t), y + .16 * r * t * math.sin(turn + 2.1 * t)
+            wide, high = .035 + .02 * r, .05 + .035 * r
+            n = 36 if big > .6 else 24
+            self.lathe([(big, 0), (big + .012, 0), (big + .012, high), (big - wide, high), (big - wide, high - .012)], n, "gold", cx, cy, h)
+            self.lathe([(big - wide, high - .012), (big - wide, .008), (big, .0)], n, "light", cx, cy, h)
+            for i in range(3):
+                a = turn + 2 * math.pi * i / 3 + t
+                self.tube([(cx + big * math.cos(a) * .98, cy + big * math.sin(a) * .98, h + high), (x + .1 * r * math.cos(a), y + .1 * r * math.sin(a), top - .04)], .004, "gold", 3)
         lamp(x, y, z - .1, power, r * .8)
 
     def table_lamp(self, at, z, s=1., power=10):
@@ -459,15 +433,17 @@ class Room(Part):
         self.tint = WHITE
 
     def column(self, x, y, z0, z1, r=.27, solid=True):
+        """Square pillar of black marble with gold corners."""
         self.at = front(x, y)
-        self.box(-r * 1.5, -r * 1.5, z0, r * 1.5, r * 1.5, z0 + .28, "marble", .02, "b")
-        h = z1 - z0
-        self.lathe([(r * 1.3, .28), (r * 1.35, .33), (r * 1.15, .4)], 18, "gold", 0, 0, z0)
-        self.lathe([(r * 1.15, .4), (r * 1.02, .46), (r, h * .35), (r * .86, h - .62)], 18, "trim", 0, 0, z0)
-        self.lathe([(r * .86, h - .62), (r * 1.02, h - .6), (r * 1.02, h - .55), (r * .9, h - .53), (r * .95, h - .4), (r * 1.15, h - .24), (r * 1.4, h - .14)], 18, "gold", 0, 0, z0)
-        self.box(-r * 1.45, -r * 1.45, z1 - .14, r * 1.45, r * 1.45, z1, "trim", .02, "t")
+        self.box(-r, -r, z0, r, r, z1, "marble", 0, "tb")
+        g = .022
+        for a in (-1, 1):
+            for b in (-1, 1):
+                self.box(a * r - g, b * r - g, z0, a * r + g, b * r + g, z1, "gold", 0, "tb")
+        self.box(-r - .035, -r - .035, z0, r + .035, r + .035, z0 + .08, "gold", 0, "b")
+        self.box(-r - .035, -r - .035, z1 - .28, r + .035, r + .035, z1 - .24, "gold", 0, "")
         if solid:
-            block(place(x, y, 0), -r * 1.4, -r * 1.4, z0, r * 1.4, r * 1.4, z1)
+            block(place(x, y, 0), -r - .03, -r - .03, z0, r + .03, r + .03, z1)
 
     def rail(self, p, q, gap=.16, posts=1.3):
         """Gold railing from p to q, also on a slope. p and q are floor points (x, y, z)."""
@@ -486,7 +462,6 @@ class Room(Part):
         for i in range(n + 1):
             u = long * i / n
             self.box(u - .035, -.035, 0, u + .035, .035, 1.07, "gold", 0, "b")
-            self.lathe([(.03, 1.07), (.055, 1.12), (0, 1.18)], 6, "gold", u, 0, 0)
         yaw = math.degrees(math.atan2(w[1], w[0]))
         if abs(slope) < .01:
             block(place(p[0], p[1], p[2], yaw), 0, -.05, 0, long, .05, 1.1)
@@ -597,6 +572,6 @@ def save(parts, out, name):
     print(json.dumps(report))
     json.dump({"about": "Mansion rooms in Unity coordinates, metres. Boxes: centre, size, yaw in degrees around Y. The mansion stands at 0,0,0.",
                "rooms": rooms, "doorways": doorways, "boxes": blocks, "ramps": ramps, "places": places,
-               "lamps": [{**l, "at": unity(*l["at"])} for l in lamps], "triangles": report}, open(f"{out}/{name}.json", "w"), indent=1)
+               "windows": windows, "lamps": [{**l, "at": unity(*l["at"])} for l in lamps], "triangles": report}, open(f"{out}/{name}.json", "w"), indent=1)
     json.dump(lamps, open(f"{out}/lamps_blender.json", "w"))
     bpy.ops.wm.save_as_mainfile(filepath=f"{out}/{name}.blend")
