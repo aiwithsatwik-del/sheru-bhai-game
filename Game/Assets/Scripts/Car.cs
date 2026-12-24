@@ -30,8 +30,10 @@ namespace SheruBhai
         {
             base.Update();
             if (door == null || !DoorMoving) return;
+            if (doorOpen <= 0) Game.Instance.Door(.35f);
             doorOpen = Mathf.MoveTowards(doorOpen, doorGoal, Time.deltaTime / .42f);
             door.localRotation = Quaternion.AngleAxis(doorAngle * Mathf.SmoothStep(0, 1, doorOpen), doorAxis) * doorRest;
+            if (doorOpen <= 0) Game.Instance.Door(.8f);
         }
 
         readonly float[] squash = new float[4];

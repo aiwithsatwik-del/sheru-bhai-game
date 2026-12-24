@@ -46,7 +46,7 @@ namespace SheruBhai
         public Vector3 Handle(Vector3 from)
         {
             float side = transform.InverseTransformPoint(from).z >= box.center.z ? 1 : -1;
-            return transform.TransformPoint(new Vector3(box.center.x + Mathf.Sign(box.center.x) * (box.size.x / 2 - .13f), HandleHeight, box.center.z + side * box.size.z / 2));
+            return transform.TransformPoint(new Vector3(box.center.x + Mathf.Sign(box.center.x) * (box.size.x / 2 - .2f), HandleHeight, box.center.z + side * box.size.z / 2));
         }
 
         /// <summary>From this place straight into the door.</summary>
@@ -81,6 +81,7 @@ namespace SheruBhai
         public void Use(bool open, Vector3 from)
         {
             float side = Mathf.Sign((Quaternion.Inverse(shut) * (from - transform.position)).z) * Mathf.Sign(box.center.x);
+            if (open) Game.Instance.Door(.3f);
             goal = open ? side * Wide : 0;
             driven = true;
             giveUp = Time.time + 1.6f;
@@ -101,6 +102,7 @@ namespace SheruBhai
             rb.angularVelocity = Vector3.zero;
             closeAt = Time.time + (goal == 0 ? 0 : 12);                     // left open, it stays open for a while
             if (goal != 0) return;
+            Game.Instance.Door(.7f);
             closeAt = 0;
             hinge.useSpring = true;
         }

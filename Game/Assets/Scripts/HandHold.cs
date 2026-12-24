@@ -115,6 +115,13 @@ namespace SheruBhai
             reachAsked[h] = true;
         }
 
+        /// <summary>His arms are a little short for a handle, so his back leans in with them.</summary>
+        void LeanIn()
+        {
+            float w = Mathf.SmoothStep(0, 1, Mathf.Max(reach[0], reach[1]));
+            bones[Spine].rotation = Quaternion.AngleAxis(12 * w, transform.right) * bones[Spine].rotation;
+        }
+
         void ReachOut(int h)
         {
             int s = h == 0 ? Left : Right;
@@ -195,6 +202,7 @@ namespace SheruBhai
             Remember();
             if (!holds)
             {
+                LeanIn();
                 for (int h = 0; h < 2; h++) if (reach[h] > 0) ReachOut(h);
                 return;
             }
