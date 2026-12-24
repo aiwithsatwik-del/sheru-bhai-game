@@ -249,6 +249,15 @@ def skin_body(ob, rig, d, root):
     k = np.clip((P[:, 2] - (leg - .02)) / .10, 0, 1) * .55
     for s in ("Left", "Right"):
         i = ix[s + "UpperLeg"]; W[:, ix["Hips"]] += W[:, i] * k; W[:, i] *= 1 - k
+    if d.get("skirt") or "Tail1" in ix:                # a wide coat hangs close to the hands, but must not follow them
+        for s, side in (("Left", 1), ("Right", -1)):
+            for n, i in ix.items():
+                if n == s + "LowerArm" or n.startswith(s + "Hand") or any(f in n for f in FINGER) and n.startswith(s):
+                    joint = J[s + "LowerArm"] if n == s + "LowerArm" else J[s + "Hand"]
+                    W[P[:, 0] * side < joint[0] * side - .08, i] = 0
+        lost = W.sum(1) < .01
+        W[lost, ix["Hips"]] = 1
+        W /= W.sum(1, keepdims=True)
     W = smooth(W, e, 2)
     if d.get("skirt"):
         W = skirt_weights(W, P, e, ix, d, hair_vertices(ob, d, root, "skirt"))

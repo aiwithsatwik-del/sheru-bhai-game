@@ -34,7 +34,7 @@ for (const [level, target] of targets.entries()) {
     sum += r.length / 3;
     console.log(`lod${level + 1}`, I.length / 3, '->', r.length / 3, 'error', error.toFixed(4));
   }
-  await doc.transform(prune());
+  await doc.transform(prune({ keepAttributes: true }));       // or it drops the UVs, because the file has no pictures yet
   await io.write(path.join(out, `lod${level + 1}.glb`), doc);
   console.log(`lod${level + 1} total`, sum);
 }

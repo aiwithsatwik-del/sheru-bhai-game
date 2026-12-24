@@ -12,13 +12,20 @@ namespace SheruBhai.EditorTools
         /// <summary>Models on the shared skeleton, and the folder in Animations for the clips only they use.</summary>
         static readonly string[,] Characters =
         {
-            { "sheru", "" }, { "gorilla_bodyguard", "gorilla" }, { "sherini", "sherini" }, { "chhota_sheru", "chhota" }
+            { "sheru", "" }, { "gorilla_bodyguard", "gorilla" }, { "sherini", "sherini" }, { "chhota_sheru", "chhota" },
+            { "tiger_bhai", "tiger" }, { "kaal_bhai", "kaal" }, { "black_panther", "panther" }
         };
 
         public static string ClipsOf(string character)
         {
             for (int i = 0; i < Characters.GetLength(0); i++) if (Characters[i, 0] == character) return Characters[i, 1] == "" ? character : Characters[i, 1];
             return character;
+        }
+
+        public static bool IsCharacterName(string name)
+        {
+            for (int i = 0; i < Characters.GetLength(0); i++) if (Characters[i, 0] == name) return true;
+            return false;
         }
 
         static bool IsCharacter(string path)
