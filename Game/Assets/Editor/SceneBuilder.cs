@@ -1677,7 +1677,7 @@ namespace SheruBhai.EditorTools
                 car.roomFront = WheelRoom(model, car.frontWheels, frontRadius, 28f);
                 car.roomRear = WheelRoom(model, car.rearWheels, rearRadius, 0f);
                 if (car.roomFront < .01f || car.roomRear < .01f)
-                    throw new InvalidOperationException($"{name}: insufficient measured tyre clearance (front {car.roomFront:F3}m, rear {car.roomRear:F3}m)");
+                    throw new System.InvalidOperationException($"{name}: insufficient measured tyre clearance (front {car.roomFront:F3}m, rear {car.roomRear:F3}m)");
                 car.wheelCorner = new Vector3(Mathf.Abs(car.frontWheels[0].localPosition.x), Mathf.Max(frontRadius, rearRadius) + .12f,
                     (car.frontWheels[0].localPosition.z - car.rearWheels[0].localPosition.z) / 2);
             }
@@ -1686,7 +1686,7 @@ namespace SheruBhai.EditorTools
         static float WheelRadius(Transform pivot)
         {
             var renderer = pivot.GetComponentInChildren<Renderer>();
-            if (renderer == null) throw new InvalidOperationException($"Wheel {pivot.name} has no renderer");
+            if (renderer == null) throw new System.InvalidOperationException($"Wheel {pivot.name} has no renderer");
             return Mathf.Max(renderer.bounds.extents.x, renderer.bounds.extents.y, renderer.bounds.extents.z);
         }
 
@@ -1715,7 +1715,7 @@ namespace SheruBhai.EditorTools
                     }
                 }
             }
-            if (float.IsPositiveInfinity(room)) throw new InvalidOperationException("No body mesh found above tyre");
+            if (float.IsPositiveInfinity(room)) throw new System.InvalidOperationException("No body mesh found above tyre");
             return Mathf.Max(.01f, room);
         }
 
@@ -2294,3 +2294,4 @@ namespace SheruBhai.EditorTools
         }
     }
 }
+
