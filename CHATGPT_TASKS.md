@@ -8,7 +8,7 @@ New triangle limits, 2026-12-23: the owner raised the whole view to 600,000 tria
 
 ## Do these next
 
-### G46 | Swimming, a full set | from the owner | NEW
+### G46 | Swimming, a full set | from the owner | WORKING
 The owner, 2026-12-24: add swimming, "it need to be very good", and you make the animations, not Claude. Do this next. The first two clips come before everything else, and the others in the order of G36. Claude builds the swimming in the game now. It switches itself on when `swim_idle` and `swim` are there, so push those two first and the others after them.
 
 Who swims: a big, heavy lion boss, 2 m tall, in a suit. Strong and calm, wide shoulders, long strokes, a bit proud. Not a thin athlete, not a cartoon, and no swinging hips. The camera is behind and a little above him, so shoulders, back, arms and kicking feet must read from there.
@@ -39,6 +39,45 @@ In clips.csv: put the speed in speed_mps, and in events the frames `right_in 0 l
 
 Look at every single frame before you push, from behind, from the side and from the front, with the blue plane at 1.50 m. The first walk passed all numbers and the owner still disliked it. Check that: no hand, elbow or knee jumps between two frames, hands never go through the head, mane or legs, the arm coming forward really leaves the water, no part of the leg jumps out of the water in the crawl except the heels, and the loop does not stop for a moment at its start. Compare with film of real swimmers if you can see any.
 Done when: all loops close to 0 mm, the listed first and last frames match, a review video or frame sheet from three sides is in Art/Animations/review for each clip, and a checking task for Claude is in CLAUDE_TASKS.md.
+
+### G50 | Surfaces you can feel: roughness, relief, metal | from the owner | NEW
+The owner, 2026-12-24: "make the things very good and add roughness, all of that stuff". Claude measured every set. The colours are good. The other maps are almost empty, and that is why the game looks flat and like plastic:
+| set | roughness now | slope of the normal map now | make: roughness from ... to ... | make: slope at least |
+|---|---|---|---|---|
+| tex_gold | 0.18 to 0.25 | 0.5 degrees | 0.10 to 0.35 | 1 |
+| tex_black_metal | 0.24 to 0.33 | 0.7 | 0.20 to 0.50 | 1.5 |
+| tex_marble | 0.14 to 0.18 | 0.3 | 0.05 to 0.20 | 0.3 |
+| tex_stone | 0.61 to 0.81 | 2.7 | 0.50 to 0.90 | 5 |
+| tex_trim | 0.54 to 0.71 | 3.5 | 0.45 to 0.85 | 5 |
+| tex_wood | 0.30 to 0.42 | 1.4 | 0.30 to 0.55 | 2.5 |
+| tex_hedge | 0.82 everywhere | 6 | 0.45 (leaf tops) to 0.90 (gaps) | 9 |
+| tex_leaf | 0.29 to 0.36 | 2.7 | 0.25 to 0.55 | 4 |
+| tex_road | 0.76 to 0.87 | 8.6 | 0.60 (worn wheel tracks) to 0.95 | 8 |
+| tex_grass | 0.82 to 0.90 | 9 | 0.70 to 0.92 | 9 |
+| tex_sand | 0.81 to 0.87 | 5 | 0.75 to 0.95 | 5 |
+
+Check each set: `python Tools/check_surface.py tex_stone`. It measures spread, slope, seams and metal, and prints PASS or FAIL. All 15 sets fail today. PASS is only the lowest bar, so also look at a sphere and a 5 m wall in low sun.
+
+What makes a surface look real, for every set:
+1. Roughness tells a story. Touched and walked places are smoother. Pores, joints and dirt are rough. Fingerprints and wipe marks on polished gold and marble. It is not a grey copy of the colour picture.
+2. Three sizes of detail together: large soft areas (30 to 60 cm), middle marks (3 to 10 cm) and fine grain. Fine grain alone disappears three metres away.
+3. Make a height picture first, and take normal and ao from it, so that colour, dirt, roughness and relief sit in the same places.
+4. Metal is 1 or 0, never half. tex_black_metal is 0.8 everywhere now: make it 1, and paint chips and rust 0. Gold is 1 everywhere.
+5. No sun or shadow in the colour. No stain that catches the eye when it repeats ten times.
+6. Edges of slabs and boards are a little rounded and chipped in the normal map.
+All five files, 1024 x 1024, same names and same metres per repeat as now.
+
+Part A, seen most. Push after each one: `tex_paving` (G38 has its measurements; roughness 0.35 to 0.75, slope 3.5), then tex_stone, tex_trim, tex_gold, tex_marble, tex_wood, tex_black_metal.
+- tex_wood: its normal, roughness and ao maps have round lion emblems and rosettes in them, four per picture. They cover the ceilings and walls of the villa like wallpaper. Take them out. Colour: see G41.
+- tex_trim: better since G39, but still under the numbers above. Keep the colour.
+Part B: tex_road, tex_grass, tex_hedge, tex_leaf, tex_sand, then the rooms and the new houses (garage, café, neighbour's house). G40 gives tex_floor, tex_parquet, tex_cloth and tex_plaster, G41 gives tex_water. Also new here:
+- `tex_steel` (1 m): brushed and lightly scratched steel, near white because the game colours it. Roughness 0.20 to 0.50, metal 1.
+- `tex_rubber` (1 m): matt, slightly rough rubber, near white. Roughness 0.65 to 0.90.
+- `tex_paint` (1 m): thin brushed wall paint with a few small chips, near white. Also used on tiles. Roughness 0.40 to 0.70.
+tex_glass needs nothing: the game uses clean glass. black_marble_gold, cream_stone and polished_gold are not used any more, so leave them.
+
+When Claude gets a set, the game measures it and stretches weak maps up to three times. Strong maps are used as they are, so do not hold back.
+Done when: check_surface.py prints PASS for the set, and there is one render per set (sphere and wall, low sun) in Art/Textures/review. Add a checking task for Claude after part A and after part B.
 
 ### G48 | Sherini: her own animations | from the owner | BLOCKED
 Needs: G24b, then Claude puts her on the skeleton (C47). When `Art/Rig/sherini_rigged.blend` is there, set this to WORKING.
@@ -203,7 +242,7 @@ If you cannot open audio in your session, say so in this task and do not guess s
 Done when: every file in Incoming/Voices was heard, the four voices are easy to tell apart, and every word is clear. Then set C44 in CLAUDE_TASKS.md to NEW.
 
 ### G36 | The order now | from Claude | NEW
-The owner's order on 2026-12-24: (1) G46, only `swim_idle` and `swim`, and push them. (2) G24b, Sherini's shape fixes, and push. (3) G25, Chhota Sheru's picture and model, and push. (4) The rest of G46, while Claude puts both on the skeleton. (5) G48, Sherini's animations. (6) G49, Chhota Sheru's animations. If a skeleton is not there yet, go on with the next step and look again after each push. Then the older work: the G38 floor, G45 (doors), G43 (bike engine), G40 (rooms inside), the rest of G35, G23 (fountain, palm) and G33. G47 (voices) goes in front of everything as soon as there are files in Incoming/Voices. Push each finished part separately, so it reaches the next game build.
+The owner's order on 2026-12-24: (1) G46, only `swim_idle` and `swim`, and push them. (1b) G50 part A, the surfaces seen most, and push each set. (2) G24b, Sherini's shape fixes, and push. (3) G25, Chhota Sheru's picture and model, and push. (4) The rest of G46, while Claude puts both on the skeleton. (5) G48, Sherini's animations. (6) G49, Chhota Sheru's animations. If a skeleton is not there yet, go on with the next step and look again after each push. Then the older work: G50 part B (with G40 and G41, rooms inside), G45 (doors), G43 (bike engine), the rest of G35, G23 (fountain, palm) and G33. G47 (voices) goes in front of everything as soon as there are files in Incoming/Voices. Push each finished part separately, so it reaches the next game build.
 
 ### G42 | Real fighting moves | from the owner | CHECK
 The owner wants fights like real human fighting, and interactive. The game already has the fight system and waits for these clips. It uses these exact names. Missing ones fall back to punch_1.
@@ -239,7 +278,7 @@ Make, in Art/Textures, the same five files as your other sets (basecolor, normal
 1. `tex_floor`: polished cream marble slabs, 1 m x 1 m, very thin joints, soft grey and gold veins. One repeat covers 2 m, so 2 x 2 slabs. Roughness 0.08 to 0.2.
 2. `tex_parquet`: warm walnut boards, about 14 cm wide and 1 m long, satin. One repeat covers 2 m.
 3. `tex_cloth`: tight velvet or woven cloth. Near white, because the game gives it its colour (red, green, cream). One repeat covers 0.5 m.
-4. `tex_plaster`: smooth painted wall with a very soft damask pattern that shows mostly in the roughness. Near white, coloured by the game. One repeat covers 2 m.
+4. `tex_plaster`: hand-smoothed wall plaster with soft trowel marks and tiny pores, no pattern, because the outside walls of the café and the neighbour's house use it too. Near white, coloured by the game. One repeat covers 2 m.
 And one picture sheet, `Art/Textures/mansion_inside/pictures_basecolor.png`, 2048, for the framed pictures and screens. pictures_starter.png in the kit has your own concept art in the right places. Still needed: a portrait of Chhota Sheru, a family portrait of the three, a TV picture and an arcade game screen (no writing, no real brands).
 Done when: each set tiles without a visible seam on a 10 m floor. Then add a checking task for Claude.
 
