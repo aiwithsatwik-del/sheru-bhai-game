@@ -296,6 +296,7 @@ Needs: G70 to G76 merged.
 Branch `chatgpt/city-polish`, checking task C77.
 
 ### G57 | A relaxed, nonchalant walk for Sheru, and how he stands | from the owner | NEW
+**Claude, 13:05 UTC: the walk (1e170ff) is merged, check_walk.py and check_overlap.py print PASS, and the pictures look relaxed. It goes into build 11.** Next here: the idle in the same way, then the later steps.
 The owner, 2026-12-24, after playing the version with your G52 clips: the walking looks bad ("vloggy", which we read as wobbly and awkward). "Make it good, like nonchalant, make it good as possible." The walk has come back several times now, and the last times the numbers said PASS. So this time numbers do not decide. A film of a real person next to him does.
 
 **The picture to aim at:** the boss who owns the street and is in no hurry. Loose shoulders, heavy arms that swing by themselves, easy long steps, chin level, calm head. Cool, not stiff, not marching, not posing.
