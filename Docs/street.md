@@ -1,6 +1,6 @@
 # People, traffic and police
 
-The owner asked for this on 2026-12-24: people walk beside the road, and when we hit them, police stars come up and police come after us. ChatGPT builds it (tasks G80 to G88 in CHATGPT_TASKS.md). Claude checks each step (C80 to C88). This page holds the rules and numbers for all steps. Where a task and this page differ, the task wins.
+The owner asked for this on 2026-12-24: people walk beside the road, and when we hit them, police stars come up and police come after us. ChatGPT builds it (tasks G80 to G89 in CHATGPT_TASKS.md). Claude checks each step (C80 to C89). This page holds the rules and numbers for all steps. Where a task and this page differ, the task wins.
 
 ## What it should feel like
 
@@ -18,6 +18,7 @@ Places: `Game/Assets/Scripts/Street/`, `Game/Assets/Editor/Street/`, `Game/Asset
 |---|---|
 | `Street.cs` | The one component in the scene. Holds the prefabs and the lines, fills and empties the street around the player, owns the pools. |
 | `Walker.cs` | One person: walks, waits, steps aside, flies, sits dizzy, gets up, shouts, runs away. |
+| `Traffic.cs` | Fills the roads, owns the pool, knows who is in which lane. |
 | `TrafficCar.cs` | One car or bike of the town that follows a lane. |
 | `Wanted.cs` | Heat, stars, who sees Sheru, getting away, being caught. |
 | `RoadDriver.cs` | Drives any `Vehicle` through its pilot. Police and the bodyguards' car share it. |
@@ -40,14 +41,14 @@ Rules for the code:
 | | Low | Medium | High |
 |---|---|---|---|
 | People at once | 10 | 16 | 24 |
-| Traffic at once | 3 | 5 | 8 |
+| Traffic at once | 6 | 10 | 16 |
 | Police cars at once, at most | 2 | 3 | 4 |
 | Officers on foot at once, at most | 2 | 3 | 4 |
 | Triangles for all of them together | 45,000 | 75,000 | 110,000 |
 
 Read the level with `QualitySettings.GetQualityLevel()` (0, 1, 2) and follow it when it changes. When police come, traffic makes room: traffic and police cars together never go over the traffic number plus two.
 
-- Only the two nearest people use the close version. Traffic never uses the close version. Beyond 30 m people cast no shadow.
+- Only the two nearest people use the close version. Traffic uses the close version only for one car within 8 m. Beyond 30 m people cast no shadow.
 - Beyond 40 m a person moves only every second frame, beyond 70 m every fourth, with the time added up.
 - All the street code together stays under 1 ms per frame on the PC, seen in the Profiler.
 
@@ -63,6 +64,41 @@ They notice things:
 - A roar within 8 m: they jump and run away for 4 seconds. No stars for that.
 - Somebody is hit within 20 m: they run away from Sheru, and one of them holds a phone to the ear.
 
+## Traffic
+
+- **Place:** cars appear on lanes 80 to 180 m away, out of sight, and go away beyond 220 m. Most drive on highways and avenues, some on streets, only autos and scooters in lanes. Never on the estate.
+- **Speed:** the speed of the road, each driver between 85% and 110% of it. Pull 2.5 m/s2, normal brake 3, hard brake 8. Slower in corners, so that the sideways pull stays under 3 m/s2.
+- **Gap:** 2 m plus 1.2 seconds of driving to whoever is in front, and Sheru, his vehicle, the police and the bodyguards' car count too. A row of cars starts one after the other, half a second apart, not all at once.
+- **Changing lanes:** only where the road has two lanes in that direction, with an indicator for one second first, and when the other lane is free 12 m behind and 8 m ahead. Autos and scooters keep to lane 0.
+- **Lamps:** brake lights when braking, indicators before turning, front lights at night (glowing faces, no real lamps).
+- **Horn:** short honk when somebody stands in the way for 2 seconds or cuts in, at most one honk per second in the whole town and three different horns.
+- **Sheru's driving:** they brake for him if they can. Coming at them on the wrong side they flash, honk and steer to the edge.
+- **After a crash:** the car stands for 4 seconds, honks, then drives on at half speed to the next junction. If it lies on its side or stands across the road, it goes away when nobody looks, or after 25 seconds with a small fade. Cars behind it drive around or wait at most 6 seconds.
+- **A siren behind them:** they move to the edge and let the police pass.
+- **Never a jam that stays:** a car that has not moved for 20 seconds without a red light goes away when out of sight.
+
+## Crossroads
+
+- Where a car goes is decided 60 m before the junction, so it is in the right lane: left turn from lane 0, right turn from the inner lane.
+- **signal:** green only for one arm at a time, and 2 seconds of red for everyone in between. A car enters only if there is room for it behind the junction, so the middle never fills up. Left turns also wait for their green.
+- **stop:** halt at the line, then the one who came first drives first.
+- **merge:** the smaller road waits for a gap of 4 seconds.
+- **roundabout:** who is inside goes first. Clockwise, because we drive on the left.
+- Every junction has a small list of reserved paths. Two cars whose paths cross are never in the junction together.
+- **Crossings:** people go with the light of the road they cross at red. Without a light a car stops 3 m before the crossing when somebody is on it or waits at its kerb. After 15 seconds the group lets some cars through.
+
+## When the bodyguards help
+
+The bodyguards are the task of G100 and up. They hold the police up. They never hurt anybody, and their gun stays down on the strap and is never pointed at police or people.
+- `Officer.HoldBack(by, seconds)`: a guard stands in the officer's way with open arms. The officer stops, argues with him and can neither run nor catch. At most 5 seconds, then he slips past, and the same officer cannot be held again for 15 seconds. It returns false when that is not possible.
+- `PoliceCar.Block(seconds)`: the guards' car stands across in front of it. The police car brakes, honks and finds a way around. At most 6 seconds, and not again for 20 seconds.
+- Being held stops the caught ring, and it runs back. So the guards win Sheru time, but he has to get away himself.
+- It gives no heat, and the police never catch or chase the guards.
+
+## Swapping models
+
+`Tools/street/people.json` lists everybody who can appear: `name` (folder in Game/Assets/Art), `kind` (walker, officer), `clips` (people, ladies or police), `share` (how often), `size`, and `colours` for the dye picture. `StreetPart` reads it. A name whose model is not in the project is skipped, and without any walker the stand-in is used. So a new person needs one line and no code. The same list has `traffic` with name, share, and `only` (kinds of road). Models that the owner brings can have up to 18,000 triangles. Claude makes the light versions, and only those are used in the crowd.
+
 ## Being hit
 
 By a vehicle, measured against its box and not only its middle, using the way it moved since the last step, so nothing is skipped at 60 m/s:
@@ -77,7 +113,7 @@ By Sheru's punch or kick: he staggers one metre back, sits down dizzy, and the r
 
 `Wanted` counts heat from 0 to 520.
 
-Only what Sheru does himself counts: his punches and kicks, and the vehicle he drives (`Game.Instance.player.Vehicle`). The bodyguards and their car never give him heat. Police and officers ignore the bodyguards, and the bodyguards never touch, block or point anything at police or people.
+Only what Sheru does himself counts: his punches and kicks, and the vehicle he drives (`Game.Instance.player.Vehicle`). The bodyguards and their car never give him heat. How the bodyguards help is in "When the bodyguards help".
 
 | What Sheru did | Heat |
 |---|---|
@@ -130,4 +166,7 @@ Follow the owner's look: plain, white icons, no gold frames, middle of the scree
 3. Heat and stars after each deed in the table, blinking, and stars out after the right time.
 4. A chase of 3 minutes at each star level: police never more than 8 seconds stuck, never in the sea, never on the estate.
 5. Caught on foot, on the bike and in the car: place, fine, health, controls work again.
-6. FPS, triangles of the street, memory allocated for each frame (must be 0) and the time of the street code.
+6. The bodyguards' two doors: held officers and blocked cars go on after the right time, and Sheru can still be caught when he just stands there.
+7. Traffic for 10 minutes: no car inside another one, on a pavement or on the wrong side, gaps kept, nobody stands longer than 20 seconds without a reason, and a car that Sheru leaves standing in the lane is driven around.
+8. The five busiest junctions for 10 minutes: no two cars with crossing paths inside together, nobody drives at red, every arm empties, and no person is touched by traffic.
+9. FPS, triangles of the street, memory allocated for each frame (must be 0) and the time of the street code.

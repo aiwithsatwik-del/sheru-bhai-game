@@ -15,7 +15,7 @@ The owner, 2026-12-24, wants you to build the new features yourself, game code i
 2. **G70, G71, G72, G73** the city: roads with many routes, then a thousand simple buildings, very good road surfaces, skyscrapers.
 3. **G60**, then **G61, G62, G63**: the garage, the cafe and the neighbour's house, really good. Then **G100**: two bodyguards follow Sheru on foot.
 4. **G90 to G94** the villa, richer inside.
-5. People beside the road, and police stars when Sheru hits one, in this order: **G80, G81, G83, G82, G84**, then the models and clips **G85, G86, G87**, then **G88**. Between their steps, take turns with **G74, G75, G76** (bazaar, homes, harbour, village, trees), and then **G77** (last polish).
+5. People beside the road, and police stars when Sheru hits one, in this order: **G80, G81, G83, G82, G89, G84**, then the models and clips **G85, G86, G87**, then **G88**. Between their steps, take turns with **G74, G75, G76** (bazaar, homes, harbour, village, trees), and then **G77** (last polish).
 6. **G101 to G104** the rest of the bodyguards. Their car uses the same driving code as the police cars, so this comes after the police.
 7. **G95 to G99** sitting and sleeping.
 8. **G53** more fighting styles.
@@ -564,11 +564,11 @@ pitch is in semitones, speed 1.1 is ten percent faster, eq gain is in dB and wid
 If you cannot open audio in your session, say so in this task and do not guess settings.
 Done when: every file in Incoming/Voices was heard, the four voices are easy to tell apart, and every word is clear. Then set C44 in CLAUDE_TASKS.md to NEW.
 
-### Rules for G80 to G88 | people, traffic, police | from the owner | NEW
+### Rules for G80 to G89 | people, traffic, police | from the owner | NEW
 The owner, 2026-12-24: "add npcs, they are walking beside the road. When we hit them, police stars will come and police will come for us", and he wants you to build it, game code included. All rules, numbers and file names are in **Docs/street.md**. Read it first, all of it.
 - "Rules for game code" at the top of this file count here too. Your places: `Game/Assets/Scripts/Street`, `Game/Assets/Editor/Street`, `Game/Assets/Resources/Street` and `Tools/street`. No other file in Game changes. If a hook is missing, write it in CLAUDE_TASKS.md.
 - Branch: `chatgpt/street`, one commit or more for each task. Compile in your copy with `Unity.exe -batchmode -quit -projectPath Game -executeMethod SheruBhai.EditorTools.ProjectSetup.All -logFile setup.log` and look for `error CS` and `Exception` in the log. Unity makes many extra files (.meta, Assets/Made, Assets/Scenes, Assets/Settings): add your files by name and never use `git add .`.
-- Push after each task. Set it to CHECK and set the matching task C80 to C88 to NEW, with what you tested, what is not tested, pictures in `Docs/Art/street`, and the report of the test. Go on with the next task without waiting. FIX goes first.
+- Push after each task. Set it to CHECK and set the matching task C80 to C89 to NEW, with what you tested, what is not tested, pictures in `Docs/Art/street`, and the report of the test. Go on with the next task without waiting. FIX goes first.
 
 ### G80 | People walk beside the road | from the owner | NEW
 Needs: G70 (roads and `CityMap`). Everything about the road plan is in `Docs/city/README.md`.
@@ -588,13 +588,24 @@ Needs: G80.
 5. Test 2.
 Done when: test 2 is all PASS at every speed, and it looks funny and never cruel. Look at every frame of three hits: no body goes through the car, the ground or a wall.
 
-### G82 | Traffic | from the owner | NEW
-Needs: G81.
-1. `TrafficCar.cs` follows the lanes on the left, keeps the speed limit, slows for corners, stops for people on a crossing, for Sheru, for a car in front and at junctions of kind `signal` and `stop`, gives way at `merge` and `roundabout`, and turns its wheels. Ask `CityLights.Green(int junction, int road)` for the lights. It comes in G72. Until then use a timer of your own behind one method, so it is swapped in one line.
-2. Stand-ins: `car_white_gold`, medium and far versions only, in five plain paints (never gold, that is Sheru's). Every new car the owner brings joins by adding its name to one list.
-3. More than 60 m away it moves along the lane without physics. Closer it is a normal body of 1200 kg that steers along the lane, so ramming pushes it away. After a crash it stands for 4 seconds, honks, and drives on or goes away out of sight.
-4. Nobody can get into it: it is not a `Vehicle`.
-Done when: 5 minutes at the busiest junction without a jam, no car drives through another one, and the triangle limit holds.
+### G82 | Traffic that drives like a real town | from the owner | NEW
+Needs: G81. The owner, 2026-12-24: "the traffic system should be very good". Read "Traffic" in Docs/street.md. This step is driving along the roads, G89 is the crossroads.
+1. `TrafficCar.cs`: lanes, speed, gaps, corners, overtaking, brake lights and indicators, the horn, breakdowns and crashes, as in "Traffic".
+2. `Traffic.cs`: fills the roads around the player, owns the pool, and knows for each lane who drives there in which order. Cars ask it for the one in front. No car searches all others, and no physics rays are needed for that.
+3. Stand-ins: `car_white_gold`, medium and far versions only, in five plain paints (never gold, that is Sheru's), at most 8 at once. The numbers in "How many" count when the light vehicles of G86 are there.
+4. More than 60 m away it moves along the lane without physics. Closer it is a normal body of 1200 kg that steers along the lane, so ramming pushes it away. The change between both is not visible.
+5. Nobody can get into it: it is not a `Vehicle`.
+6. Test 7.
+Done when: test 7 is all PASS, and two videos of 60 seconds, one from a bike in the traffic of an avenue and one from a roof, look like a real town.
+
+### G89 | Crossroads | from the owner | NEW
+Needs: G82. The owner asked for "crossroads, traffic system" and people there.
+1. Signals, stop signs, giving way, roundabouts, turning lanes and queues, as in "Crossroads" in Docs/street.md. Ask `CityLights.Green(int junction, int road)` for the lights (G72). Until it is there use a timer of your own behind one method, so it is swapped in one line.
+2. People wait at the kerb in a loose group, look at the traffic, cross together, and hurry when the light changes. At busy crossings without lights they lift a hand, and the cars stop.
+3. A traffic policeman stands on a small round stand at three big crossroads and waves the cars through (a normal officer, stand-in as in G84). He is a real officer: he sees what Sheru does within 40 m and whistles, and then the first star comes at once.
+4. Driving over a red light gives Sheru no star. Cars honk and brake for him, and people shout.
+5. Test 8.
+Done when: test 8 is all PASS for 10 minutes at the five busiest junctions, and one video from above shows two full rounds of the lights.
 
 ### G83 | Heat and stars | from the owner | NEW
 Needs: G81. Can come before G82.
@@ -611,10 +622,12 @@ Needs: G82 and G83.
 3. `Officer.cs`: gets out when the car is within 12 m and Sheru is on foot or slower than 2 m/s, runs around walls and cars (short feelers to both sides are enough), runs out of breath after 20 seconds for 3 seconds with police_004, gets back in when Sheru drives off. A hit or punch makes him dizzy like everybody else, and costs heat.
 4. Being caught and getting away, with the ring, the officer's line, the fine and the place, as in "Being caught".
 5. Stand-ins: `car_white_gold` in white with a dark blue band and two small lights that blink red and blue (unlit boxes, no real lamps), and the gorilla in khaki tint.
+6. The owner: "the bodyguards will try to save us, and we have to escape". Give the bodyguards (G100 and up) two doors into your code, and nothing else: `Officer.HoldBack(Transform by, float seconds)` and `PoliceCar.Block(float seconds)`, as in "When the bodyguards help" in Docs/street.md. Try them with a test key until the guards use them.
 Done when: tests 3 to 6 are all PASS. Then play 15 minutes yourself: on foot, bike and car, escape at least five times and get caught at least five times. Write down what was unfair or boring, and tune the numbers in one table at the top of `Wanted.cs`.
 
 ### G85 | Four people of the town: pictures, models, textures | from the owner | NEW
 Needs: G80 pushed. Same way as G25: picture first, then model, UVs, textures.
+**The owner may bring models of people himself: 8 to 10 adults and one police officer.** Look into `Incoming/Models/people` before you start each model. If there are enough, make only the kinds that are missing, and skip the rest. They replace yours by one line each in `Tools/street/people.json` (see "Swapping models" in Docs/street.md).
 Animal people like the rest of the cast, all grown-ups, all original. Each needs a different outline:
 | Name | Who |
 |---|---|
@@ -631,6 +644,7 @@ Done when: you can tell all four apart at 40 m on a phone, in black and white to
 Needs: G85, at least town_uncle.
 1. `police_officer`: German shepherd man, 1.85 m, upright, a bit too proud of his moustache. Khaki shirt and trousers, brown belt, brown shoes, dark blue beret with a gold sun badge that you invent. A whistle on a cord. No gun, stick, handcuffs, holster, real rank signs or real police emblem. 7,000 triangles, one 1024 set, same rules as G85. He must not look like Dog Don.
 2. `car_police`: your own design of a small, high SUV, no real brand. White with a dark blue band, POLICE in plain white letters on the band on both sides and on the bonnet (this text may be painted on). Light bar on the roof as its own object with two materials, `light_red` and `light_blue`, that the game switches. At most 12,000 / 5,000 / 1,400 triangles, clear windows, two seats, dashboard and steering wheel, wheels as separate objects, no engine. UVs by Docs/uv-guide.md.
+3. Light vehicles for the traffic, your own designs, no real brands: `traffic_hatchback`, `traffic_sedan` (also as a taxi with a yellow roof), `traffic_auto` (three-wheeled auto rickshaw, yellow and green), `traffic_van`, `traffic_bus` (town bus), `traffic_scooter` with a rider as one piece. At most 6,000 / 2,400 / 500 triangles each, the bus 8,000 / 3,000 / 700. One shared 1024 texture set for all six and one material, with a `traffic_dye.png` for the paint. Dark windows with a simple driver behind them. Wheels as separate objects in the close version only. Brake lights and indicators are small faces of their own material `lamp`, which the game switches. Push the hatchback and the auto first.
 Done when: it reads as police from 60 m and on a small phone screen, and it cannot be taken for the real police of any state.
 
 ### G87 | Clips for people and police | from the owner | NEW
@@ -658,7 +672,7 @@ Push people walk, idle, fly, land_sit and get_up first.
 
 ### G88 | Everything together | from the owner | NEW
 Needs: G84, and C85 and C87 done, so that the finished models and clips are in the game.
-Take out the stand-ins (keep them only for a missing model), look at every state again with the real people, tune the speeds so feet do not slide, run all six tests on Low, Medium and High, and make one video of a full story: people walk, one is hit, stars come, chase, escape, and a second one with being caught.
+Take out the stand-ins (keep them only for a missing model), look at every state again with the real people, tune the speeds so feet do not slide, run all nine tests on Low, Medium and High, and make one video of a full story: people walk, one is hit, stars come, chase, escape, and a second one with being caught.
 Done when: all tests PASS and the owner can play it.
 
 ### Rules for G100 to G104 | two bodyguards who follow Sheru | from the owner | NEW
