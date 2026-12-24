@@ -800,7 +800,8 @@ namespace SheruBhai.EditorTools
             if (levels[1] == null) return;
             var group = o.AddComponent<LODGroup>();
             bool big = name == "mansion";
-            float[] switches = big ? new[] { .55f, .2f, .01f } : new[] { .42f, .14f, .015f };
+            // The cafe is 41 m wide with its garden, so it would stay at its full detail up to 85 m. This is about 47 m.
+            float[] switches = big ? new[] { .55f, .2f, .01f } : name == "cafe" ? new[] { .75f, .25f, .015f } : new[] { .42f, .14f, .015f };
             group.SetLODs(Enumerable.Range(0, 3).Where(i => levels[i] != null).Select(i => new LOD(switches[i], levels[i].ToArray())).ToArray());
             group.RecalculateBounds();
         }
@@ -869,10 +870,25 @@ namespace SheruBhai.EditorTools
                     if (name == "cloth") m.SetFloat("_Cull", 0);
                     if (Get("basecolor") == null || Get("normal") == null || Get("mask") == null) break;
                     m.SetTexture("_DetailMap", Get("basecolor"));
+                    m.SetTextureScale("_DetailMap", Vector2.one * (name == "cloth" ? 2 : name == "plaster" ? .5f : 1));     // the first UVs are in metres
                     m.SetTexture("_BumpMap", Get("normal"));
                     m.SetTexture("_MaskMap", Get("mask"));
                     m.SetFloat("_UseDetail", 1);
                     m.EnableKeyword("_DETAIL");
+                    break;
+                case "town_pictures":                    // posters, menus, tiles and labels of the town buildings
+                    m = New(own, "Universal Render Pipeline/Lit");
+                    m.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/Textures/town_pictures_basecolor.png"));
+                    m.SetColor("_BaseColor", Color.white);
+                    m.SetFloat("_Smoothness", .4f);
+                    break;
+                case "town_decals":                      // rain streaks, scuffs and leaves with soft edges, just in front of walls and floors
+                    m = SeeThrough(own, Color.white, .2f);
+                    m.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/Textures/town_decals_basecolor.png"));
+                    m.SetFloat("_BlendModePreserveSpecular", 0);         // no shine where the picture is empty
+                    m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+                    m.DisableKeyword("_ALPHAPREMULTIPLY_ON");
+                    m.SetShaderPassEnabled("ShadowCaster", false);
                     break;
                 case "clear": m = SeeThrough(own, new Color(.05f, .07f, .08f, .2f), .95f); break;
                 case "glow":                             // coloured light strips: the colour is in the mesh, brighter than white so they shine
