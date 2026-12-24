@@ -705,12 +705,13 @@ for level in (0, 1, 2):
     # walls with their windows
     fh = [(a, lo, b, hi, 0) for a, b, lo, hi in FRONT] + [(ENTRY[0], F, ENTRY[1], F + 2.3, 0)]
     sides = [(f, -W, W, fh), (left(-W), -D, 0, [(-b, lo, -a, hi, 0) for a, b, lo, hi in WEST]), (right(W), 0, D, [(a, lo, b, hi, 0) for a, b, lo, hi in EAST]), (back(D), -W, W, [(-BACK[1], BACK[2], -BACK[0], BACK[3], 0)])]
-    for q, u0, u1, holes in sides:
+    for side, (q, u0, u1, holes) in enumerate(sides):
         p.at, p.tint = q, OCHRE
         p.wall(u0, 0, u1, TOPZ, holes, "plaster")
         p.tint = WHITE
         for z0, z1, o, t in ((0, F, .06, OXIDE), (C + .02, C + .2, .05, IVORY), (TOPZ - .4, TOPZ - .2, .06, IVORY)):
-            box(p, q, u0 - o, -o, z0, u1 + o, 0, z1, "paint", t, soft, "kb")
+            e = .003 * (side % 2)                          # corners overlap, but never in the same plane
+            box(p, q, u0 - o + e, -o + e, z0, u1 + o - e, 0, z1 - e, "paint", t, soft, "kb")
         if level == 0:                                     # red and white stripes on the base, as on village homes
             n = round((u1 - u0) / .7)
             for i in range(n):
@@ -758,7 +759,7 @@ for level in (0, 1, 2):
     soffit(p, -W - .7, W + .7, (-EY, EZ), (RY, RZ)), soffit(p, -W - .7, W + .7, (D + EY, EZ), (RY, RZ))
     for q, u0, u1 in ((left(-W), -D, 0), (right(W), 0, D)):   # gable ends
         z1 = EZ + (RZ - EZ) * EY / (RY + EY)
-        flat(p, q, [(u0, 0, TOPZ - .3), (u1, 0, TOPZ - .3), (u1, 0, z1 - .03), ((u0 + u1) / 2, 0, RZ - .05), (u0, 0, z1 - .03)], "plaster", OCHRE)
+        flat(p, q, [(u0, 0, TOPZ), (u1, 0, TOPZ), (u1, 0, z1 - .03), ((u0 + u1) / 2, 0, RZ - .05), (u0, 0, z1 - .03)], "plaster", OCHRE)
         if level < 2:
             m = (u0 + u1) / 2
             turned(p, q, [(0, -.03), (.42, -.03), (.42, 0)], "paint", m, 0, 7.9, 20, BLUE, "d")

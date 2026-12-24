@@ -1876,7 +1876,8 @@ namespace SheruBhai.EditorTools
             foreach (var (name, at, look) in new[]
             {
                 ("plaza", new Vector3(3, 2.4f, 33), new Vector3(0, 3, 0)), ("gate", new Vector3(3, 2.6f, 76), new Vector3(0, 2.5f, 40)),
-                ("road", new Vector3(-60, 2.4f, 82), new Vector3(60, 2, 82)), ("balcony", new Vector3(0, 8, 8), new Vector3(0, 2, 90))
+                ("road", new Vector3(-60, 2.4f, 82), new Vector3(60, 2, 82)), ("balcony", new Vector3(0, 8, 8), new Vector3(0, 2, 90)),
+                ("garage", new Vector3(105, 2.4f, 86), new Vector3(99, 3, 60)), ("cafe", new Vector3(-114, 2.4f, 86), new Vector3(-121, 3, 60)), ("house", new Vector3(-252, 2.4f, -13), new Vector3(-232, 3.4f, -21))
             })
             {
                 camera.transform.position = at;

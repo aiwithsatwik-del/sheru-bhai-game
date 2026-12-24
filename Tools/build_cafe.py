@@ -511,12 +511,14 @@ for level in (0, 1, 2):
                 flat(p, q_, [(a, -.01, b) for a, b in pts], "paint", TEAL)
     box(p, f, -W, -.05, 0, W, 0, F + .0, "stone", WHITE, 0, "kb")
     for z0, z1, o, t in ((T - .28, T - .12, .1, IVORY), (T - .12, T + .02, .18, CORAL)):         # bands under the terrace
-        for q_, u0, u1 in ((f, -W - o, W + o), (left(-W), -D - o, o), (right(W), -o, D + o), (back(D), -W - o, W + o)):
-            box(p, q_, u0, -o, z0, u1, 0, z1, "paint", t, 0, "k")
+        for i, (q_, u0, u1) in enumerate(((f, -W - o, W + o), (left(-W), -D - o, o), (right(W), -o, D + o), (back(D), -W - o, W + o))):
+            e = .003 * (i % 2)                             # corners overlap, but never in the same plane
+            box(p, q_, u0 + e, -o + e, z0 + e, u1 - e, 0, z1 - e, "paint", t, 0, "k")
     # terrace: wall, floor, pergola, tables
     for q_, u0, u1, cut in ((f, -W, W, None), (left(-W), -D, 0, None), (right(W), 0, D, (SY1 + .05, SY1 + 1.45)), (back(D), -W, W, None)):
         for a, b in free([cut], u1) if cut else [(u0, u1)]:
-            box(p, q_, a, 0, T, b, .22, T + P - .08, "plaster", WALL, 0, "bt" if cut or q_ is f else "btlr"), box(p, q_, a - (0 if cut else .05), -.05, T + P - .08, b + (0 if cut else .05), .27, T + P, "paint", IVORY, soft, "")
+            e = 0 if u0 == -W else .003
+            box(p, q_, a + e, e, T, b - e, .22, T + P - .08, "plaster", WALL, 0, "bt"), box(p, q_, a - (0 if cut else .05) + e, -.05 + e, T + P - .08 + e, b + (0 if cut else .05) - e, .27, T + P - e, "paint", IVORY, soft, "")
     if level < 2:
         slabs(p, -W + .2, .2, W - .2, D - .2, T + .012, .85 if level == 0 else 2.2, (.62, .33, .2), .008, 9, .1, "paint")
     else:
