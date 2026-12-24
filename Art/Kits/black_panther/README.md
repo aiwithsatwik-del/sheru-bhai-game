@@ -1,11 +1,9 @@
 # Painting kit: Black Panther
 
-Made by Claude from the owner's Meshy model with `Tools/bring_character.py` and `Tools/paint_kit.py`.
+Made by Claude from the owner's Meshy model with `Tools/bring_character.py` and `Tools/paint_kit.py`. How to paint it: G150 in CHATGPT_TASKS.md.
 
-- `black_panther_lod0.glb`: the light model, 16,400 triangles, with its **final UVs**. Do not unwrap it again, the skeleton and the face are being made on it.
-- `guides_clay`: the five views to paint over. `guides_id`: the same views with one flat colour for each material.
-- `black_panther_uv_layout.png`, `black_panther_id.png`: the flat layout and the material map. The pink square in the layout belongs to the inside of the mouth. Leave it empty.
-- `black_panther_normal.png`, `black_panther_ao.png`: baked from the heavy model.
-- `texels.npz` is not in git. `python Tools/paint_kit.py black_panther` makes it again.
-
-The material borders are drawn roughly. Where the shape and the map differ, the shape wins.
+- `black_panther_lod0.glb`: the light model, 16,400 triangles, with its **final UVs** in large named parts. Do not unwrap it again.
+- On the UV sheet: `black_panther_uv_labels.png` (names), `_uv_edges.png` (edge map), `_uv_relief.png` (shapes), `_basecolor_starter.png` (flat colours), `_normal.png`, `_ao.png`, `_id.png` (materials).
+- `Tools/uv_crop.py` cuts one part out for painting and lays it back.
+- `guides_clay`, `guides_id`: how he looks from five sides. Only for looking, not for painting.
+- `_regions.json`, `_marks.json`, `_parts.json`, `_patch.json`, `_uv_mask.png`, `views.json`: for the tools.

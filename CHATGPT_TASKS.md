@@ -18,29 +18,40 @@ The owner, 2026-12-24: animations "very very good", rooms "very very good instea
 6. **Fast stays fast.** The triangle limits of each task and the 600,000 and 300,000 for the whole view stay. Quality comes from shape, light and texture, not from more triangles where nobody looks.
 7. **Every seat works.** The owner, 2026-12-24: Sheru must be able to sit on "every chair or bed or anything". Whatever looks like a seat or a bed, indoors, outdoors and in the city, gets its place and passes `Tools/check_seats.py`. See G109.
 
-### G150 | Paint Tiger Bhai, Kaal Bhai and Black Panther with your image generation | from the owner | NEW
-The owner, 2026-12-24: "give a task to ChatGPT to texture it using image gen". This comes before everything else in G36. Claude has made the owner's three models light and is giving them skeletons and talking faces now, so **do not change the models or their UVs**. Only paint.
+### G150 | Paint Tiger Bhai, Kaal Bhai and Black Panther on their UV sheets | from the owner | FIX
+**Changed on 2026-12-24, 19:40 UTC. The owner does not want pictures of the characters from the front, side and back.** Stop making those. Paint the texture itself, on the UV sheet, one named part at a time. The UVs are new too: a few large parts, like a sewing pattern, that a person can read. Pull main first, because older copies of the models no longer fit.
+What you already have is not wasted: your finished `face.png` and `front.png` of Tiger Bhai are the **colour reference**. Match their orange, stripes, eyes, velvet and shirt.
 
-Kits: `Art/Kits/tiger_bhai`, `kaal_bhai` and `black_panther`, read the README there. Branch: `chatgpt/rivals-paint`. Finish Tiger Bhai first, push, then Kaal Bhai, then Black Panther.
+Kits: `Art/Kits/tiger_bhai`, `kaal_bhai`, `black_panther`. Branch: `chatgpt/rivals-paint`. Tiger Bhai first, push, then Kaal Bhai, then Black Panther. Do not change the models or their UVs, because Claude is making the skeletons and faces on them.
 
-1. Run `python Tools/paint_kit.py tiger_bhai` once. It makes `texels.npz`, which step 4 needs.
-2. Give `guides_clay/face.png` to your image generation as the picture to edit: "colour this exact picture", with the colours below. Then `front`, `back`, `left` and `right`, each time with the finished face picture as the reference, so that he is the same person in all five. "Left" is his own left side.
-3. **Nothing may move.** Same outline, pose, framing and square shape, on plain white, 2048 px. Lay each picture over its guide at half strength: eyes, nose, mouth line, fingers and hems must lie within 6 px. Generate again if they do not. Paint colour only, with no cast shadows, no strong light and no shine.
-4. Save them as `Art/Textures/tiger_bhai/painted/face.png` and so on, then put them on the model:
-   `python Tools/project_views.py Art/Kits/tiger_bhai Art/Textures/tiger_bhai/painted Art/Textures/tiger_bhai/tiger_bhai_basecolor.png`
-5. Repair by hand on the flat picture what no view shows: under the arms, between the legs, inside the ears and collar, soles. No seams, no white edges, no doubled stripes. Leave the pink square of the UV layout alone.
-6. Make `tiger_bhai_orm.png`: red is `tiger_bhai_ao.png` from the kit, green is roughness, blue is metal. Different for each material, with fine variation, see G50. Copy `tiger_bhai_normal.png` from the kit and add only fine weave, leather grain and fur to it. All three 2048 x 2048, in `Art/Textures/tiger_bhai`.
-7. Look at the finished model from all sides and close to the face, and repair what you see. Pictures go in `Docs/Art/G150/`.
+**The guides, all 2048 x 2048 on the same UV sheet**
+| File | What it shows |
+|---|---|
+| `NAME_uv_labels.png` | Every part with its name, in its material colour |
+| `NAME_uv_edges.png` | Edge map: seams, folds, pockets, buttons, eyes, mouth and carved stripes as dark lines |
+| `NAME_uv_relief.png` | The same shapes in grey, like a plaster model laid flat |
+| `NAME_basecolor_starter.png` | Flat real colours. Your starting sheet |
+| `NAME_normal.png`, `NAME_ao.png` | Baked from the heavy model |
 
-| Tiger Bhai | Colour in guides_id | Paint |
+**How to make the colour sheet**, for each part:
+1. `python Tools/uv_crop.py list tiger_bhai` shows the parts. Start with `face`, then `head back`, jacket or coat, sleeves, legs, hands, tail, shoes, and the linings last.
+2. `python Tools/uv_crop.py cut tiger_bhai "face" WORK/face` makes `starter.png`, `relief.png`, `edges.png` and `mask.png` of only this part, 1536 px square.
+3. Give `relief.png` and `edges.png` to your image generation together with the colour reference: "Paint this flat texture part. Keep every line, the outline and the size exactly where they are. Flat colour texture for a game, even light, no shadows, no shine, plain white outside the outline, no red line." It looks like a face or a jacket pulled flat. That is right. Do not turn it back into a normal picture.
+4. `python Tools/uv_crop.py paste tiger_bhai "face" PAINTED.png Art/Textures/tiger_bhai/tiger_bhai_basecolor.png` lays it on the sheet and touches no other part. It prints how well the outline fits: both numbers must be under 3%. Lay the picture over `edges.png` too: eyes, mouth, buttons and pockets within 6 px. If not, generate it again.
+5. Look at it on the model after every few parts: `python Tools/paint_kit.py tiger_bhai --check Art/Textures/tiger_bhai/tiger_bhai_basecolor.png Docs/Art/G150/tiger_bhai`. These five pictures are only for checking.
+6. Repair the seams on the sheet: where two parts meet (jacket front and back, sleeves, legs, cheeks and back of the head, tail) colour, weave and stripes must go on. Small bits of a wrong colour in the labels at the rim of a part are rough borders: the name of the part and the shape in the edge map win. Use plain matching cloth for the linings. Leave the pink "keep empty" square alone.
+
+**Then the other two sheets**, in the same folder: `NAME_orm.png` (red is `NAME_ao.png`, green is roughness, blue is metal, different for each material and with fine variation, see G50) and `NAME_normal.png` (the kit's picture plus fine weave, leather grain and fur). All 2048 x 2048.
+
+| Tiger Bhai | Colour in the labels | Paint |
 |---|---|---|
 | Fur, tail, hands | #C8A060, #40B060, #30D0D0 | Bright orange with black stripes that follow the carved ones, white muzzle, cheeks, chin, throat and above the eyes. Rings on the tail with a black tip. Dark claws |
 | Eyes, nose | in the fur, #FF6000 | Warm amber eyes with round black pupils, a small light spot and black rims. Pink-brown nose, dark lip line, whisker dots |
 | Blazer | #E05050 | Emerald green velvet, with slightly darker satin lapels and dark buttons |
-| Shirt | #E8E8FF | White cotton, small white buttons |
+| Shirt | #E8E8FF | White cotton, small white buttons. The throat above the collar is white fur |
 | Trousers, shoes | #4060E0, #804020 | Cream wool with a crease. Brown leather with darker soles and laces |
 
-| Kaal Bhai | Colour in guides_id | Paint |
+| Kaal Bhai | Colour in the labels | Paint |
 |---|---|---|
 | Mane, tip of the tail | #404040 | Black with dark brown roots and **one red streak** in the big lock above his right eye. Black beard |
 | Face, hands, tail | #C8A060, #30D0D0, #40B060 | Dark brown fur, a little lighter round the muzzle. Black claws |
@@ -50,7 +61,7 @@ Kits: `Art/Kits/tiger_bhai`, `kaal_bhai` and `black_panther`, read the README th
 | Chain | #FFD000 | Heavy aged bronze, metal 1 |
 | Trousers, boots | #4060E0, #804020 | Black cloth. Black leather with bronze buckles and dark rubber soles |
 
-| Black Panther | Colour in guides_id | Paint |
+| Black Panther | Colour in the labels | Paint |
 |---|---|---|
 | Fur, tail, forearms and hands | #C8A060, #40B060, #30D0D0 | Smooth dark navy fur, nearly black, with faint darker spots and a slightly lighter muzzle and inner ears. Dark claws |
 | Eyes, nose | in the fur, #FF6000 | Bright green eyes with round black pupils, a small light spot and black rims. Black nose |
@@ -60,7 +71,7 @@ Kits: `Art/Kits/tiger_bhai`, `kaal_bhai` and `black_panther`, read the README th
 
 She wears no mask, no suit with a necklace and no symbol: nothing that recalls a known film hero.
 Whiskers were taken off the models, so paint only a few fine ones flat on the cheek, or none. No writing, brands or logos.
-Done when the three pictures of each are pushed and set to CHECK. Claude then adds the mouth colours and puts them into the races and the auction (C240). If G28 or G29 name these three, this task replaces them there.
+Done when the three sheets of a character are pushed with its five checking pictures, and it is set to CHECK. Claude then adds the mouth colours and puts them into the races and the auction (C240). If G28 or G29 name these three, this task replaces them there.
 
 ### G36 | The order now | from Claude | NEW
 The owner, 2026-12-24, wants you to build the new features yourself, game code included. Since 05:52 UTC on 2026-12-24 Claude builds nothing new at all: Claude checks, merges and makes the builds, and everything else is yours. This list replaces every older order. A step whose task is not written yet, or is BLOCKED, is skipped until it is there.
