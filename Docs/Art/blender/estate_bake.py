@@ -39,6 +39,11 @@ for i in np.setdiff1d(np.arange(len(U)),np.unique(who)):
  for col,row in np.vstack([U[i].mean(0),vals]).astype(int):
   if not seeds[row,col]:who[row,col]=i;st[row,col]=[1/3,1/3];seeds[row,col]=True
 out=np.zeros((N,N,3),np.float32);y,x=np.where(seeds)
+patch='--treads' in sys.argv
+if patch:
+ sel=(x>1718)&(x<1910)&(y>204)&(y<416)
+ y,x=y[sel],x[sel]
+ seeds[:]=False;seeds[y,x]=True
 rng=np.random.default_rng(723)
 rays=48 if name=='mansion' else 64
 print(name,len(x),'receivers',rays,'samples each',flush=True)
@@ -65,9 +70,18 @@ for start in range(0,len(x),49152):
   line=np.linalg.norm(np.cross(ab,ap),axis=1)/np.maximum(1.e-9,np.linalg.norm(ab,axis=1))
   edge=np.minimum(edge,np.where(sharp[idx,j]>.5,line,99))
  grain=.73+.18*np.sin(p[:,0]*137+p[:,1]*192)*np.sin(p[:,2]*123+p[:,0]*52)+.14*rng.random(len(idx))
- stone=M[idx]=='stone';gold=np.char.startswith(M[idx],'gold')
+ trim=M[idx]=='trim'
+ stone=(M[idx]=='stone')|trim;gold=np.char.startswith(M[idx],'gold')
  wear=np.where(stone,.58,np.where(gold,.42,.08))*np.exp(-edge/np.where(stone,.045,.017))*grain*(1-tight)
  dirt=(tight*.54+shade*.21+np.exp(-np.maximum(p[:,1],0)*4)*.19)*grain
+ # The moulded plinth and capital joints collect more dirt than the shafts.
+ # This is contact and curvature detail only. It is independent of sun direction.
+ if name=='mansion':
+  rim=np.minimum(abs(p[:,1]-.75),abs(p[:,1]-5.65))
+  joint=trim*np.exp(-rim/.245)
+  wear=np.where(trim,(.21+.34*joint)*grain*np.exp(-edge/.039)*(1-tight),wear)
+  dirt=np.where(trim,(.52*tight+.17*shade+.135*joint*(.32+shade))*grain,dirt)
+  ao=np.maximum(.22,ao-.16*joint*tight)
  out[y[s],x[s]]=np.stack((ao,wear,dirt),axis=1)
  if start%491520==0:print('samples',start,flush=True)
 # Fill every padding texel from an adjacent surface, then soften only AO and dirt.
@@ -75,6 +89,9 @@ nearest=distance_transform_edt(~seeds,return_distances=False,return_indices=True
 out=out[tuple(nearest)]
 for ch,sigma in [(0,.85),(1,.32),(2,.66)]:out[:,:,ch]=gaussian_filter(out[:,:,ch],sigma)
 pix=np.rint(np.clip(out,0,1)*255).astype(np.uint8)
+if patch:
+ original=np.array(Image.open(folder/(name+'_bake.png')))
+ original[206:413,1719:1907]=pix[206:413,1719:1907]
+ pix=original
 Image.fromarray(pix).save(folder/(name+'_bake.png'))
 print('ranges',pix.min((0,1)),pix.max((0,1)),'DONE')
-

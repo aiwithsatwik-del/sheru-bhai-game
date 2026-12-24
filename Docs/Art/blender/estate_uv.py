@@ -57,6 +57,7 @@ def emit(g,blob,parts,lod):
    _,idx,inv=np.unique(pairs,axis=0,return_index=True,return_inverse=True)
    new=ids.ravel()[idx]
    for k,a in attributes.items():
+    if k=='TEXCOORD_1':continue  # G41 supersedes the temporarily carried shadows
     assert a.dtype==np.float32,(k,a.dtype)
     ref=g['accessors'][p['attributes'][k]]
     p['attributes'][k]=accessor(a[new],ref['type'])
@@ -151,6 +152,28 @@ def charts(data):
       other.copy=c;other.lods.append(lod);continue
     if not lod:match[key]=c
     allcharts.append(c)
+ # LOD1 removes bevels. Match the broad faces by world plane and surface,
+ # preserving each island's aspect and keeping the two gate leaves independent.
+ if name in ('mansion','gate_lion','wall_piece'):
+  def rect(c):
+   return c.size>.045 and c.size/np.prod(c.dims)>.989 and len(c.ids)==2
+  bases=[c for c in allcharts if c.lods==[0] and rect(c)]
+  for c in list(allcharts):
+   if c.lods!=[1] or not rect(c):continue
+   pts=c.o.p[c.ids];normal=c.o.normal[c.ids[0]]
+   for old in bases:
+    if old.copy or old.o.label!=c.o.label or old.o.mat[old.ids[0]]!=c.o.mat[c.ids[0]]:continue
+    orig=old.o.p[old.ids]
+    if normal@old.o.normal[old.ids[0]]<.9999:continue
+    if np.max(abs(c.dims/old.dims-1))>.17:continue
+    if np.linalg.norm(pts.mean((0,1))-orig.mean((0,1)))>.08:continue
+    project=np.linalg.lstsq(orig[0,1:]-orig[0,0],old.xy[0,1:]-old.xy[0,0],rcond=None)[0]
+    uv=pts@project
+    uv-=uv.min((0,1))
+    dims=uv.max((0,1));scale=(old.dims/dims).min()
+    if scale<.84:continue
+    c.xy=uv*scale+(old.dims-dims*scale)/2
+    old.copy=c;old.lods.append(1);allcharts.remove(c);break
  print('charts',len(allcharts),'shared',sum(len(c.lods)==2 for c in allcharts),'areas',[round(sum(c.size for c in allcharts if l in c.lods),2) for l in (0,1)],flush=True)
  return allcharts
 def pack(cs):
@@ -159,7 +182,7 @@ def pack(cs):
   kind=c.o.label.split('.')[0]
   if name=='mansion':
    w=(1.48 if abs(x)<7 and z>=1.9 else 1.04 if z>=-.2 else .62 if z>-15 else .49)
-   if kind=='door':w=2.
+   if kind.startswith('door'):w=1.8
    if c.dims[0]>32:w=.36
   else:w=1.22 if z>=0 else .78
   if len(c.lods)==1:w*=.64
@@ -168,8 +191,9 @@ def pack(cs):
  A=np.array([c.size for c in cs]);D=np.array([c.dims for c in cs]);weights=np.array([c.density for c in cs])
  flags=np.array([[l in c.lods for c in cs] for l in range(2)])
  B=N-1
+ gap=8.02 if name=="mansion" else 4.1
  def trial(scale):
-  boxes=np.ceil(D*scale[:,None]+8.02).astype(int)
+  boxes=D*scale[:,None]+gap if name=='mansion' else np.ceil(D*scale[:,None]+gap).astype(int)
   if np.max(boxes)>B:return
   shelves=[];remaining=B;loc=[None]*len(cs)
   # Place by short dimension first. Re-use the tightest existing shelf.
@@ -183,12 +207,15 @@ def pack(cs):
    if not pick:
     if remaining<h:return
     pick=[B,h,B-remaining];shelves.append(pick);remaining-=h
-   loc[idx]=(B-pick[0]+4.5,pick[2]+4.5);pick[0]-=w
+   loc[idx]=(B-pick[0]+gap*.5+.48,pick[2]+gap*.5+.48);pick[0]-=w
   return loc
  best=None
- for boost in [1,1.7,3.,5.,9.,14.,22.,35.]:
+ for boost in ([4.,6.,9.,12.,18.,25.,35.,50.] if name=='mansion' else [1,1.7,3.,5.,9.,14.,22.,35.]):
   density=weights.copy()
   density[flags.all(0)&(D[:,1]>.12)&(A/np.prod(np.maximum(D,.00001),1)>.96)]*=boost
+  if name=='mansion':
+   columns=np.array([c.o.mat[c.ids[0]]=='trim' and c.dims[0]>.39 and c.dims[1]>.05 for c in cs])
+   density[columns]=np.maximum(density[columns],weights[columns]*min(3.,boost*.36))
   density=np.minimum(density, (18 if name=='mansion' else 6)/np.maximum(D[:,0],.001)*boost)
   lo,hi=0,N/(D*density[:,None]).max()
   for _ in range(15):

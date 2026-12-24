@@ -15,7 +15,7 @@ for name in names:
      with contextlib.redirect_stdout((tmp/(name+'import.log')).open('w')) as dummy:
       import io
       output=io.StringIO()
-      with contextlib.redirect_stdout(output):runpy.run_path(str(root/'Tools/check_uv.py'),run_name='__main__')
+      with contextlib.redirect_stdout(output):runpy.run_path(str(Path(os.environ.get("SHERU_SYNC",str(root)))/'Tools/check_uv.py'),run_name='__main__')
      print('\n'.join(x for x in output.getvalue().splitlines() if 'INFO' not in x),flush=True)
      if i==2:
       images=[im for im in bpy.data.images if im.source=='FILE' and im.filepath]
@@ -24,4 +24,3 @@ for name in names:
      break
     except SystemExit as e:print(e,file=log,flush=True)
     except BaseException:traceback.print_exc(file=log);break
-
