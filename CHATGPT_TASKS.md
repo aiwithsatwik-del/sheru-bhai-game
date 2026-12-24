@@ -864,6 +864,54 @@ Done when: he sits in a cafe booth, on a cafe chair and on a bar stool, and no l
 4. Try to break it: phone while sitting down, a cheat number while he sleeps, giant and tiny size, a bodyguard in the way, leaving through a teleport, the sprint button held all the time, E pressed ten times a second.
 Done when: rest.csv, 12 good pictures in `Docs/Art/rest/` and the list of seats that still fail are pushed, and C95 to C97 are filled in.
 
+### G106 to G108 | The bathroom | from the owner | NEW
+The owner, 2026-12-24: "do all animations like all of that bathroom animations", and the bodyguards follow Sheru everywhere except into the bathroom. You make clips and code, Claude checks. They come after G96, because they use its walking, buttons, camera and `Leave()`. Same files and branch rules as G95 to G99, branch `chatgpt/bath`. Sounds that you make yourself may go into `Game/Assets/Resources/Rest/`.
+
+**Good manners, fixed.** The game is for 13 and up. Sheru keeps his whole suit on, always, and everybody finds that normal: he showers in his suit and comes out dripping. That is the joke. No bare body, no undone trousers, no toilet sounds except the flush. The camera never goes into the shower or the toilet room while he is in there.
+
+**The places** come from the villa's room `bathroom` through `SceneBuilder.Places()`, kind `bath`: `bath_wash`, `bath_brush`, `bath_towel` (standing points, yaw is the way he looks), `bath_shower` (middle of the shower floor, looking at the shower head), `bath_toilet` (on top of the seat, 0.45 m high). Outside the main door the guards wait at `bath_guard_left` and `bath_guard_right`. Doors: `door_bath_main`, `door_bath_toilet`, `door_bath_shower`. If the room is not there yet, make the clips, and test the code with plain blocks in your own Unity copy.
+
+### G106 | Clips for the bathroom | from the owner | NEW
+Rules as in G95: same rig, 30 fps, feet planted, no face keys, no hand through the mane, events in clips.csv, frame sheets from three sides.
+Block for Blender: a basin whose front edge is 0.30 m in front of his origin, rim 0.90 m high, bowl 0.15 m deep, the water falls 0.50 m in front of him from 1.05 m.
+
+| Clip | Length | Loop | What he does |
+|---|---|---|---|
+| `wash_hands` | 4.0 s | no | From idle: he pushes both sleeves back a little, takes the soap, rubs palm on palm, then the back of each hand, holds both under the water and flicks the drops off. Events `water 20`, `off 105`. |
+| `wash_face` | 3.5 s | no | From idle: he bends 35 degrees from the hips, fills both hands, brings them to his face twice, comes up and wipes his eyes once. Hands stop 2 cm in front of the face. Events `water 10`, `splash N` twice, `off 85`. |
+| `brush_teeth` | 3.0 s | yes | Right hand with the brush at the mouth, small quick strokes, the elbow moves and not the whole arm. Left hand on the basin's edge. He looks into the mirror and turns his head 15 degrees to each side to admire himself. |
+| `brush_teeth_end` | 2.0 s | no | He bends and rinses, comes up, puts the brush away, and points at himself in the mirror like a film hero. Ends in idle. Event `rinse 12`, `hide 30`. |
+| `towel_dry` | 3.5 s | no | From idle: he takes the towel 0.45 m in front of him at 1.20 m, dries his face, rubs the mane with both hands, hangs it back. Events `take 12`, `back 95`. |
+| `shower` | 6.0 s | yes | Under the water: face up, both hands through the mane from front to back, scrubs his shoulders, sways and sings with one hand as a microphone. Seen only as a shape through frosted glass, so the movements are big and clear. |
+
+The clips from standing start and end in frame 0 of idle. `brush_teeth` starts from idle with a blend of 0.4 s.
+Models, no brand: toothbrush (200 triangles), soap (80), towel (400, one folded and one open shape) in Art/Models/bath_props, with the grip at the origin.
+Done when: you looked at every frame, the sheets are in Art/Animations/review, and C98 has a line that the clips are ready.
+
+### G107 | The bathroom code | from the owner | NEW
+Needs: G96 and G106.
+1. `Scripts/Rest/Bath.cs`, called by `Resting` for places of kind `bath`. It has `public static bool Bath.Private`: true while Sheru is inside the room `bathroom`, false when he has left it. The bodyguards read it. Set it to false in `OnDestroy` and when `Player.Moved` fires.
+2. E, or the same touch button as for a seat, within 1.2 m of a place. He walks onto the standing point like in G96, and the controller stays on in standing actions.
+
+| Place | What happens |
+|---|---|
+| `bath_wash` | `wash_hands`, then `wash_face`. Water runs from `water` to `off`. |
+| `bath_brush` | Brush in his right hand (hang it on the hand bone, like HandHold does with the phone), `brush_teeth` for 6 s, then `brush_teeth_end`. |
+| `bath_towel` | `towel_dry`, then `player.Swim.Dry()`. |
+| `bath_shower` | The door opens (`SwingDoor.Use`), he walks in, it shuts. Water, steam and `shower` for 8 s or until E. After 1 s `player.Swim.Soak(1)`. Then the door opens, he walks out and drips. Health is full. |
+| `bath_toilet` | He walks into the small room and the door shuts. The camera stays outside, looking at the door. 4 s of nothing, the flush, the door opens and he walks out, pulling his jacket straight. No clip is needed inside: he only stands there. Then `Toast("Wash your hands, boss")`, until he has done it. |
+
+3. `Soak` and `Dry` are small connections in Swimming.cs that Claude adds. If they are not on main yet, leave the calls out and write it in C99.
+4. The stick or E ends every action early: the water stops, things leave his hands, doors open, and he is never locked in. If a door does not open within 1.5 s, or he is stuck for 3 s, put him in front of it.
+5. Water: one thin stream at the tap with small drops, at most 60 particles. Shower: at most 150 particles, steam 20 large soft ones. Everything is off when nobody uses it. Low graphics gets half.
+6. Camera in the shower: outside the frosted glass, looking at it. At the basin: a little to the side, so that both he and the mirror can be seen. Do not build a real mirror picture.
+Done when: every place works 10 times in a row, also when it is broken off at each second, he is never locked in, and the guards' switch `Bath.Private` is right on every way in and out, also by teleport.
+
+### G108 | The bathroom in the villa, all together | from the owner | NEW
+Needs: G107 and the finished bathroom in the villa (G90 to G94).
+Play it as the owner would: walk from the bed to the bathroom with both guards behind you, they stay outside, toilet, wash, brush, shower, towel, out again. Look for hands inside the basin, feet in the shower wall, doors through his body and a camera that sees too much. Add the bathroom places to RestTest (G99), and push 8 pictures to `Docs/Art/rest/bath/` and one 60 second video.
+Done when: all PASS and C99 is filled in.
+
 ### G42 | Real fighting moves | from the owner | CHECK
 The owner wants fights like real human fighting, and interactive. The game already has the fight system and waits for these clips. It uses these exact names. Missing ones fall back to punch_1.
 - fight_idle: guard up, weight on both feet, small bounce. Loops. Every attack starts and ends in this pose.
