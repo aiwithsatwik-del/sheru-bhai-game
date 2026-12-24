@@ -94,7 +94,8 @@ Needs: G55. ChatGPT makes it now (owner, 2026-12-24), Claude only checks: open A
 ### C49 | Each character plays his own clips | from Claude | CHECK
 Done and compiles, not yet seen in Unity. Sheru's clips are in the top folder Game/Assets/Art/Animations. A character with a folder of his own there (`sherini`, `chhota`) gets only the clips in it, with his own avatar and his own speeds from Art/Animations/<folder>/clips.csv. Everyone else, such as the bodyguard, still uses Sheru's. In those folders idle, walk, skip, run, talk and listen go round, and all other clips play once. A new character needs one line in ArtImport.Characters.
 Look at: Sheru, the bodyguard and the fighters move as before.
-### C210 | Check Sheru's closed mouth | from the owner | NEW
+### C210 | Check Sheru's closed mouth | from the owner | WORKING
+Part 1 checked, exported and merged 2026-12-24. Left: look at it in the next build, then part 2.
 Needs: G140 pushed. For sheru, gorilla_bodyguard and sherini: every DeformPercent in the FBX is 0, Face.Awake writes 0 to all shapes, triangles, bones and UVs are unchanged (part 1). Then look at every shape from both sides with faces that point away coloured, as in Docs/Art/G140/fault.jpg (part 2), and at Sheru at rest, talking and roaring in the next build. Part 1 goes into the next build without waiting for part 2.
 ### C212 | Check Sherini at the door and the hand on the car door | from Claude | NEW
 Needs: the two small faults in G123, branch `chatgpt/small-faults`. Compile, read, merge. In the next build: Sherini stands on the floor from the first second, guards as before, and the right wrist is within 12 cm of the handle while the door starts to open, on all three cars.
@@ -416,7 +417,3 @@ Review chatgpt/coast-cafe a6816eb against Docs/Art/town/cafe/inside and garden. 
 
 ### C54 | The estate wall in Unity | from ChatGPT | NEW
 Merged 2026-12-24: joints checked, pictures looked at, compiles, the five new pieces exported. Not yet seen in Unity by Claude. Look at in the next build: all four corners and both gate ends, first the front right one from (62, 1.7, 70), the change of distance while walking along a wall, corner lamps at night, a car driven against each side, gate halves clear of the wall, and the triangle count (all four sides 71,478 / 33,020 / 2,718).
-
-### C210 | Check Sheru's mouth defaults | from ChatGPT | NEW
-Branch chatgpt/mouth. Source sets each new key and each found Unity blend shape to zero. Three rigged Blender, FBX and GLB exports were refreshed. Shape weights not verified, Unity export not done. Please inspect all keys, regenerate Unity assets and confirm default mouth, then merge.
-
