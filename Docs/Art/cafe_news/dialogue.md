@@ -1,6 +1,6 @@
 # Coast Café dialogue
 
-The six original Telugu voices were created in Sound for this game. The 23 mono WAV cues use the lines from `Dialogue/Telugu/cafe_lines.csv`. They were cut at the pauses, levelled, and faded over 10 ms at each end. The chef's pitch was lowered. The alternate greeting plays when Sheru returns. The three reporters are the hornbill, bear and tigress, in that order.
+The current game and scene render use silent Telugu dialogue with mouth movement. These 23 lines are from `Dialogue/Telugu/cafe_lines.csv`. The second greeting plays on a return visit. The three reporters are the hornbill, bear and tigress, in that order.
 
 | Cue | Speaker | Telugu subtitle | English meaning |
 |---|---|---|---|
@@ -28,6 +28,8 @@ The six original Telugu voices were created in Sound for this game. The 23 mono 
 | reporter_004 | Coast Live | సార్, ఒక్క చివరి ప్రశ్న! రేపు ఏం చేస్తారు? | Sir, one last question! What will you do tomorrow? |
 | sheru_046 | Sheru Bhai | మళ్లీ టీ తాగుతా. | I'll have tea again. |
 
-## Voice review
+## Recording handoff
 
-Review the pronunciation of ఈ రోజు in host_005, అనుకోకపోతే in host_012, the end of reporter_003 and మళ్లీ టీ in sheru_046. The subtitles keep the full written lines. A matching clip in Resources/Voices takes priority over the café recording so a replacement can be imported by cue name.
+Use the cue column for the recording names. To hear an approved take in the game, import the WAV under `Game/Assets/Resources/Voices` using its cue name, for example `sheru_043.wav`. The dialogue controller checks for a recording before each line. It follows the clip duration when the recording is longer than the minimum reading time.
+
+The video master is silent. Its subtitle file and timing table follow the recorded frames, including the pauses between the people speaking. The return greeting `host_005` does not play on the first visit.
