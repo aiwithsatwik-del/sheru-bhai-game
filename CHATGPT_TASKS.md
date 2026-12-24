@@ -1430,7 +1430,8 @@ You may change: `Game.cs`, `Hud.cs`, `PhoneScreen.cs`, `Quests.cs`, `QuestBook.c
 
 Done when: the test is all PASS, a search for "coin" in the scripts finds only the reading of the old save, pictures of the screen, the bank, a quest reward and a repair at 1600 x 720 and 640 x 360 are in `Docs/Art/money/`, and C200 is filled in.
 
-### G131 | Café people and food: pictures, models, textures | from the owner | NEW
+### G131 | Café people and food: pictures, models, textures | from the owner | WORKING
+Owner update for G131 and G136. The owner makes the people in Tripo from [seven front views](Incoming/character_pictures.zip). Use stand-ins until the models arrive in Incoming/Models. The current host and chef are temporary. Retopologize the supplied models to under 30,000 triangles up close, make lighter versions for group scenes, bake details and rig on the shared skeleton. Keep the scene budgets and check planted feet and clearance in motion.
 Needs: G62 on CHECK. Same way as G25 and G85: picture first, then model, UVs, textures. All original, grown-ups, animal people like the rest of the cast.
 1. **The two people of the café**, each at most 9,000 / 3,000 / 700 triangles, one 1024 texture set and one material each, with a head that can talk (see the note for G24b). The camera comes close to both:
    | Name | Who |
