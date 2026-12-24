@@ -627,6 +627,7 @@ In the store, 45 tyres and many boxes use the triangles: give tyres in the rack 
 6. The ground belongs to the building: a border, beds, drains, kerbs, lamps, and an edge to the grass that is not a straight cut.
 
 ### G60 | Pictures and surfaces for the three buildings | from the owner | WORKING
+G62 surface tex_paint | CHECK. Brush-painted walls and tiles, 1 m repeat, roughness 0.42 to 0.68. check_surface.py PASS. Reviewed at grazing light.
 G62 surface tex_plaster | CHECK. Hand-smoothed plaster with trowel edges and pores, 2 m repeat, roughness 0.54 to 0.78. check_surface.py PASS. Reviewed at grazing light.
 Do this first, because most of the plain look is walls without a surface.
 1. `tex_plaster` (G40), `tex_paint`, `tex_steel`, `tex_rubber` (G50 part B) and `tex_cloth` (G40), as described there. If they are done, go on.
