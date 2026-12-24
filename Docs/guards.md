@@ -1,12 +1,13 @@
 # Two bodyguards who follow Sheru
 
-The owner asked for this on 2026-12-24: two bodyguards with guns, like real security. They follow Sheru wherever he goes, and when he drives, they follow in their own car. ChatGPT builds it (G100 to G104 in CHATGPT_TASKS.md). Claude checks each step (C160 to C164). Where a task and this page differ, the task wins.
+The owner asked for this on 2026-12-24: two bodyguards with guns, like real security. They follow Sheru wherever he goes, and when he drives, they follow in their own car. ChatGPT builds it (G100 to G105 in CHATGPT_TASKS.md). Claude checks each step (C160 to C164). Where a task and this page differ, the task wins.
 
 ## What it should feel like
 
 Sheru is the boss, and everybody can see it: two big, serious gorillas in black suits, always a few steps behind, a black car always in his mirror. They are calm and good at their job, and a little funny when they speak. They must never be in the way. If the player has to walk around them once, push past them in a door, or cannot see Sheru because of them, it is wrong.
 
 - **The guns are for show.** Nobody ever shoots, aims at anybody or threatens with them. No shots, flashes, bullets, magazines on the ground or reloading. No button for the gun. The game is 13+.
+- **They save the boss.** When police chase Sheru, they hold the police back so he can escape. The owner asked for this on the same day. See "Saving the boss".
 - They are two new gorillas. The four guards at the gate and the door stay where they are.
 - What they say is Telugu, from `Dialogue/Telugu/guard_lines.csv`. Labels are English: "Bodyguard".
 
@@ -42,7 +43,9 @@ They walk along this track, so they use the same doors and stairs as he did. If 
 - **Never in the way:** they never stop his body. Use `Physics.IgnoreCollision` between his CharacterController and theirs, and set it again every time either of them was switched off and on (getting off a vehicle and `Teleport` do that to his), because Unity forgets it. When he comes closer than 1.1 m, they step aside at 2.5 m/s, sideways to the way he goes.
 - **Never in the picture:** nobody stands inside a wedge of 12 degrees to each side of the line from the camera to Sheru. If one is nearer than 1.3 m to the camera, switch his renderers off until he is out again.
 - **Doors:** they never stop within 1.3 m of a `SwingDoor`, `RollDoor` or `Rooms.Doorway`. A door that is shut on their way they open with `Use(true, own place)`, and in `OnControllerColliderHit` they push it like Player does. The first one through waits until the second is through as well.
-- **Inside a house** (`Rooms.At(place) >= 0`, look up all `Rooms` once in `Start`): they stay 3.5 m behind on the track, and stand with their back to a wall. If the room's bounds are smaller than 5 x 5 m, they wait outside its door, one on each side, facing away. So nobody stands beside him in the bathroom.
+- **Inside a house** (`Rooms.At(place) >= 0`, look up all `Rooms` once in `Start`): they stay 3.5 m behind on the track, and stand with their back to a wall. They follow him into every room, because the owner wants them with him at all times. In a room smaller than 5 x 5 m only one comes in and stands beside the door, and the other one waits outside it.
+- **Not into the bathroom:** when Sheru is in the bathroom, both wait outside until he comes out. The villa gets a room named `bathroom` with two places outside its door, `bath_guard_left` and `bath_guard_right` (from `SceneBuilder.Places()`; yaw is the way they look, away from the door). They go there, stand with their backs to the door, and leave the way out free. `Bath.Private` (Scripts/Rest/Bath.cs) is true while he is in there. As long as that file is not there, test the bounds of the room yourself. A guard who is inside when Sheru goes in leaves first. Other bathrooms, without such places: one on each side of the door.
+- **Seats:** 0.9 m in front of a seat stays free while Sheru sits there or goes there.
 - **Far behind:** more than 45 m along the track, or stuck for 4 seconds: put them on a track point 10 to 20 m behind him that the camera does not see. Check both the camera's view and a free line. If there is no such point, wait. Nobody ever appears or disappears in the picture.
 - **Jumping:** where the track goes up or down more than 0.4 m between two points, they jump it (`jump_start`, `jump_air`, `jump_land`) if it is less than 1.6 m, and otherwise count as stuck.
 
@@ -56,13 +59,40 @@ They walk along this track, so they use the same doors and stairs as he did. If 
 | fights (`player.Fight.Target`) | They go 5 m back and watch. They never help, because it is his fight and the quests count on that. After a win: escort_012. |
 | punches or kicks one of them | `Punched`: he staggers one step (`hit_light`), escort_007, and goes on. He never hits back. |
 | drives into one of them | `Hit`: he jumps aside (`dodge`), from 6 m/s he sits dizzy, gets up, escort_008. No stars and no fine, because he is family. |
-| has police stars | They follow as always. They never touch, stop or block an officer or a police car, and hold their guns down. Officers do not look at them. Once for each chase: escort_009. |
+| has police stars | They hold the police back so he can get away. See "Saving the boss". Until G105 is built they only follow him. |
 | was caught or was put somewhere else | The track is cleared, and they come back as in "Far behind". |
 | is in photo mode | They stay in the picture. That is what the owner wants to show. |
 | starts "Everyone dances" | They dance too: add both to `game.crowd` in `Connect`. Do not change their clip while `game.EveryoneDances` is on and they stand. |
 | gives himself a giant or tiny body | Distances times `player.Size`, but at least the normal ones. |
 
 If `Guards.Now.On` is false, both of them and their car go away, out of the picture first. It is saved in PlayerPrefs as "guards" and is on at the start. Claude adds the switch to the phone's Settings.
+
+## Saving the boss
+
+When the stars come up, the guards work for his escape. It is film comedy: big, polite gorillas who are suddenly very much in the way. **No shot, no aiming, no punch, nobody hurt.** The guns stay on their straps, pointing down, because both hands are needed. Nobody falls into water, off a roof or in front of a car.
+
+**On foot**
+- Each guard takes the officer who is nearest to Sheru, never both the same one, if that officer is within 15 m of Sheru and 20 m of the guard. He runs between them and spreads his arms (`block`). An officer who runs into him loses 1.5 seconds.
+- If the officer comes within 3 m of Sheru, the guard takes him around the middle from behind or from the side, lifts him a little and carries him 2 to 4 m away from Sheru (`grab`, `hold`). `officer.Hold(guard, 5)`. The officer kicks with his legs and scolds. After 5 seconds the guard puts him down gently, straightens his cap and says sorry (`put_down`). The same officer cannot be held again for 10 seconds.
+- **If an officer is already catching Sheru** (the ring is filling), this comes before everything else: the guard pulls him off, the ring runs back, line escort_017. That works once for each guard in every 20 seconds.
+- Both feet of the officer stay above free ground: check the way with the same sphere as on the track, and hold him on the spot if there is no room.
+
+**With the car**
+- If Sheru drives and a police car is within 60 m behind him, their SUV drops back between them, stays in front of the police car for up to 6 seconds, and drives a little slower than it, never under 8 m/s. Then it lets it pass and catches up again. It may take the place of a police car's way, but it never rams: at most 3 m/s difference when they touch.
+- If they are far enough ahead (30 m) on a street, it may stop across the lane for up to 6 seconds, then clear the road. Never on a crossing with people on it.
+- One police car at a time, and 8 seconds of rest between two blocks.
+- If Sheru gets out, they get out too and help on foot.
+
+**Then back to him.** When no officer or police car is near him, or he is more than 60 m away, they let go and catch up as in "Far behind". When the stars are gone: escort_020.
+
+**So that it stays a game**
+- They help, but Sheru has to get away himself. The time for getting away in Docs/street.md does not change. A held officer cannot catch him, but he still sees him.
+- They hold at most two officers and block one car. So with 1 star they nearly always save him, and from 3 stars somebody always gets through.
+- They give Sheru no heat, whatever they do. They themselves are never arrested. If Sheru is caught, they stand beside him with their heads down, escort_021.
+- In the 3 minutes of test 8 Sheru stands still in the open: caught within 60 seconds at 3 stars and more, even with their help.
+- Nothing of this happens in quests where police are off.
+
+Use from the police side, made in G84: `Officer.All`, `officer.Hold(by, seconds)`, `Wanted.Now.Stars`. If one is missing, add it there, because Scripts/Street is yours too. If `Guards.Now` is off, police work as before.
 
 ## Their car
 
@@ -105,3 +135,4 @@ Short lines over the head, with the same speech as in `Street/StreetHud.cs` (mak
 5. Getting in and out ten times quickly, at the villa, on the road, at the beach, and from the bike.
 6. Sea, pool, fight, punch, being hit, police stars, being caught, cheats for size and speed, and guards off and on.
 7. FPS, triangles, memory for each frame (must be 0) and the time of the guard code.
+8. Chases at 1, 3 and 5 stars, on foot, on the bike and in the car, each once with the guards and once without. Write down how often he got away and how long it took. With them he gets away clearly more often, but not always. No officer in a wall, in water or held longer than 5 seconds, no gun raised, no heat from the guards, everybody back at his place 15 seconds after the stars are gone. Also a bathroom: both wait outside, and nobody stands in the door when he comes out.

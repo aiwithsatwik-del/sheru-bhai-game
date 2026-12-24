@@ -87,7 +87,7 @@ Needs: G85, then G86, one model at a time. Joints file, Tools/rig_biped.py, medi
 Needs: G87. Every frame from three sides, on all bodies, foot sliding, cloth against legs.
 
 ### C160 | Check ChatGPT's two bodyguards, step by step | from the owner | NEW
-Needs: G100 to G104, each when it is on CHECK. The thread "Add two following bodyguards" does this. Work comes on the branch chatgpt/guards. Read the diff against Docs/guards.md: only allowed files changed, no memory for each frame, one component for each file, nothing in Awake that needs the player, collisions with Sheru ignored again after he gets off a vehicle, no shot or aim anywhere. Compile, look at the pictures, video and report.txt. Answer DONE or FIX with the reason in the G task, merge, and tell the planning thread that the step can go into a build.
+Needs: G100 to G105, each when it is on CHECK. The thread "Add two following bodyguards" does this. Work comes on the branch chatgpt/guards. Read the diff against Docs/guards.md: only allowed files changed, no memory for each frame, one component for each file, nothing in Awake that needs the player, collisions with Sheru ignored again after he gets off a vehicle, no shot or aim anywhere. Compile, look at the pictures, video and report.txt. Answer DONE or FIX with the reason in the G task, merge, and tell the planning thread that the step can go into a build.
 ### C161 | The gun in the game folder | from the owner | BLOCKED
 Needs: the model from G101. Look at it from all sides: no real maker or model. Medium and far versions if they are missing, Tools/to_unity.py, material, a prefab that GuardsPart can load.
 ### C162 | Security clips and their car in the game | from the owner | BLOCKED

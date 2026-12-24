@@ -661,9 +661,10 @@ Needs: G84, and C85 and C87 done, so that the finished models and clips are in t
 Take out the stand-ins (keep them only for a missing model), look at every state again with the real people, tune the speeds so feet do not slide, run all six tests on Low, Medium and High, and make one video of a full story: people walk, one is hit, stars come, chase, escape, and a second one with being caught.
 Done when: all tests PASS and the owner can play it.
 
-### Rules for G100 to G104 | two bodyguards who follow Sheru | from the owner | NEW
+### Rules for G100 to G105 | two bodyguards who follow Sheru | from the owner | NEW
 Read `Docs/guards.md` first. All rules, distances and numbers are there. Branch: `chatgpt/guards`. After each step: push, set it to CHECK, add your video or pictures and report.txt under `Docs/reference/guards/`, write triangles, frame time and open questions in C160 of CLAUDE_TASKS.md, and go on without waiting. Your place in the order is in G36.
 Three things matter most: they are never in the way, they never appear or disappear in the picture, and nobody ever shoots.
+New on 2026-12-24 from the owner, already in Docs/guards.md: they follow him at all times, also inside houses and into every room, only not into the bathroom, and they hold the police back so he can escape (G105).
 
 ### G100 | They follow on foot | from the owner | NEW
 Needs: nothing new. If its turn comes before the city or the police are ready, do it anyway.
@@ -722,6 +723,23 @@ Needs: G102 and G103, and Claude's C161 and C162.
 4. Tests 6 and 7, then all seven tests on Low, Medium and High.
 5. One video of a full story: they walk out of the villa behind him, he takes the car, they follow, he stops at the beach and swims, they wait, he drives home.
 Done when: all tests PASS, the triangle limit holds, and the owner can play it.
+
+### G105 | They save the boss from the police | from the owner | NEW
+Needs: G84 and G102, and the stand-in clips are enough. The owner, 2026-12-24: when the police chase us, "the bodyguards will try to save us, and we have to escape".
+1. `GuardRescue.cs` in Scripts/Guards: decides who helps where. Everything in "Saving the boss" in Docs/guards.md, on foot and with the car. All numbers in one table at the top of the file.
+2. More clips in Art/Animations/guards, made with two gorilla rigs in the scene so that hands really touch:
+| Clip | Length | Loop | What |
+|---|---|---|---|
+| block | 2 s | yes | Arms wide, knees bent, small steps from side to side, like a goalkeeper |
+| grab | 0.6 s | no | From behind, both arms around the officer's middle. Contact in events as `touch N` |
+| hold | 2 s | yes | Holds him 15 cm above the ground, leans back, turns his face away from the kicking |
+| carry | 32 frames | yes | The same, walking 1.2 m/s |
+| put_down | 1.2 s | no | Puts him down, straightens his cap, open palms: sorry |
+And in Art/Animations/police: `held` (2 s, loop, legs kick, arms wave) and `put_down` (1.2 s), in step with the guard's clips.
+Until they are there: fight_idle with open arms for block, and the officer stands and scolds.
+3. Lines escort_009 and escort_017 to escort_021 from guard_lines.csv.
+4. Test 8, and a 90 second video of an escape on foot and one by car.
+Done when: test 8 is all PASS, it is funny and never brutal, and after ten chases you feel that they helped you but that you got away yourself.
 
 ### G95 to G99 | Sitting and sleeping: E at a chair, a sofa or a bed | from the owner | NEW
 The owner, 2026-12-24: go to a chair or a bed, press E, and Sheru sits down, lies down, sleeps, "all of that stuff". You make the clips and the code, Claude checks and puts it in the build. Do the steps in order: G95 clips for sitting, G96 the code, G97 lying and sleeping, G98 seats at tables, G99 a last look. After G96 the game already has something to show.
