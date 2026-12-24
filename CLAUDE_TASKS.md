@@ -36,8 +36,9 @@ Made for Sheru and the bodyguard: Tools/face, Art/Rig/*_face.json, Face.cs, Talk
 Needs: G24b. Run Tools/sherini/joints.py and Tools/rig_biped.py, test with Sheru's walk, run and a fist, save Art/Rig/sherini_rigged.blend, .fbx and .glb, and add her to Art/Rig/README.md with her tail bones. ChatGPT waits for this file (G48), so do it as soon as G24b is pushed. Then tell the faces thread (C36b).
 ### C48 | Chhota Sheru on the skeleton | from Claude | BLOCKED
 Needs: G25. The same way, from Art/Models/chhota_sheru.glb to Art/Rig/chhota_sheru_rigged.*. ChatGPT waits for it (G49). Put his real hip height into Tools/check_walk.py.
-### C49 | Each character plays his own clips | from Claude | NEW
-SceneBuilder.Clips() gives every character every clip under Assets/Art/Animations, and ClipPlayer.ShortName drops the name in front. So sherini_walk would replace Sheru's walk. Before the first clip of G48 or G49 is copied into Game: load only the character's own folder (`sherini`, `chhota`, and the top folder without subfolders for Sheru and the bodyguard), keep ClipSpeeds for each character instead of static, and let ArtImport take the avatar of the right character.
+### C49 | Each character plays his own clips | from Claude | CHECK
+Done and compiles, not yet seen in Unity. Sheru's clips are in the top folder Game/Assets/Art/Animations. A character with a folder of his own there (`sherini`, `chhota`) gets only the clips in it, with his own avatar and his own speeds from Art/Animations/<folder>/clips.csv. Everyone else, such as the bodyguard, still uses Sheru's. In those folders idle, walk, skip, run, talk and listen go round, and all other clips play once. A new character needs one line in ArtImport.Characters.
+Look at: Sheru, the bodyguard and the fighters move as before.
 ### C36b | A face for every new character | from the owner | BLOCKED
 Needs: the character on the skeleton (C16b), first Sherini after G24b. Draw the mouth line with Tools/face/unwrap.py, write Art/Rig/NAME_face.json, run Tools/face/face.py, look at every shape from the front and the side, then add a Talker and conversations.
 ### C5 | Shared skeleton, put on Sheru | from Claude | DONE
