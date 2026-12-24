@@ -12,7 +12,7 @@ New triangle limits, 2026-12-23: the owner raised the whole view to 600,000 tria
 The owner, 2026-12-24, wants you to build the new features yourself, game code included. Claude writes the tasks, checks your work and makes the builds. This list replaces every older order. A step whose task is not written yet, or is BLOCKED, is skipped until it is there.
 0. **G47** voices. In front of everything as soon as there are files in Incoming/Voices.
 1. The swim clip you are working on now, then **G52**: wider legs in Sheru's walk and run, nothing overlapping.
-2. **G70, G71, G72, G73** the city: roads with many routes, then a thousand simple buildings, very good road surfaces, skyscrapers.
+2. **G70, G71, G78, G72, G73** the city: roads with many routes, a thousand simple buildings, the small and the big map, very good road surfaces, skyscrapers.
 3. **G60**, then **G61, G62, G63**: the garage, the cafe and the neighbour's house, really good. Then **G100**: two bodyguards follow Sheru on foot.
 4. **G90 to G94** the villa, richer inside.
 5. People beside the road, and police stars when Sheru hits one, in this order: **G80, G81, G83, G82, G89, G84**, then the models and clips **G85, G86, G87**, then **G88**. Between their steps, take turns with **G74, G75, G76** (bazaar, homes, harbour, village, trees), and then **G77** (last polish).
@@ -46,7 +46,7 @@ You may write C# now. Several people work in the game at once, so this keeps any
 9. What people say is Telugu. Menus and signs of the game are English. No real brands on buildings.
 
 ### G70 | The city: roads and land you can drive | from the owner | NEW
-The owner, 2026-12-24: "add skyscrapers ... so many buildings and make the road very good, and like so many different routes". You build all of it, models and code. Read `Docs/city/README.md` first: it has the map, all measurements, the districts, the limits and how it stays fast. The road plan is ready in `Game/Assets/Resources/City/city.json` (185 pieces, 30 km). "Rules for game code" above count for every step from G70 to G77.
+The owner, 2026-12-24: "add skyscrapers ... so many buildings and make the road very good, and like so many different routes". You build all of it, models and code. Read `Docs/city/README.md` first: it has the map, all measurements, the districts, the limits and how it stays fast. The road plan is ready in `Game/Assets/Resources/City/city.json` (185 pieces, 30 km). "Rules for game code" above count for every step from G70 to G78.
 
 This step: the whole road network, solid and smooth, with the materials the game has now (`Mat("road")`, `"paving"`, `"paint"`, `"grass"`, `"sand"`). No buildings yet.
 1. **`Scripts/City/CityMap.cs`**: the only reader of city.json, also used by the people and police (G80 to G89). `CityMap.Now` loads it once. Other tasks rely on exactly these:
@@ -56,6 +56,8 @@ This step: the whole road network, solid and smooth, with the materials the game
    - `List<int> Exits(int junction)` and `List<int> Route(int fromJunction, int toJunction)`: shortest driving time, junction ids, empty if there is none.
    - `float WalkLength(int walk)` and `Vector3 Walk(int walk, float along, out Vector3 way)`: on the pavement, y is the real floor, so 0.15 above the road. Loops go round.
    - The lists junctions, roads, walks, crossings, blocks, stations and places are readable too.
+   - `Vector3 Turn(int junction, int fromRoad, int toRoad, int lane, float share, out Vector3 way)`: the curve a car drives through the junction, from the end of its lane to the start of the next one, share 0 to 1. `float TurnLength(...)` with the same first four. Curves stay on the asphalt, go round Lion Circle clockwise as in India, and do not cut over a kerb.
+   - `float StopAt(int road, bool forward)`: where the stop line is, measured like `along`.
    No memory is allocated in any of them except Exits and Route. Nearest uses a grid and does not look at all roads.
 2. **`Editor/City/CityPart.cs`**: a class from `MapPart` with `Joined => false` and `World => new Rect(-960, -1210, 1920, 1660)`. It builds everything below in cells of 100 m. A mesh that belongs to a cell is saved with SceneBuilder.Save.
 3. **Roads.** Every junction is one clean surface with round kerb corners (radius 6 m, lanes 3 m, highway links 14 m), and no road mesh lies inside another one. No gaps, no flicker, no step a wheel can feel. Where the Coast Highway becomes the Ring Road at (-180, 80) and (180, 80), it narrows from 19 to 12 m over 40 m. Curves lean at most 3 degrees on the highway and the hill road. Lion Circle at (0, -500) is a real roundabout: island 18 m radius, 11 m of road around it.
@@ -63,7 +65,8 @@ This step: the whole road network, solid and smooth, with the materials the game
 5. **Markings** as thin meshes 0.02 m above the road: white dashes between lanes (3 m, gap 6 m), solid edge lines, yellow line in the middle of two-way streets, zebra crossings at `crossings`, stop lines, turn arrows on avenues.
 6. **Bridges.** Flyover and Lighthouse Bridge with a deck 0.9 m thick, railings 1.1 m, and pillars every 32 m. A flyover pillar never stands on a road, a pavement or a crossing. Railings are solid for vehicles. Under the Lighthouse Bridge a ship can pass.
 7. **Land.** Everything between the roads and up to the edge of the world. Blocks are flat, at 0.10 m. The old grass reaches x -268 to 268 and z -208 to 92 at -0.06, so stay above it there. Temple Hill rises to meet its road: the road never floats and is never buried, with slopes of at most 40 degrees beside it. Outside the Coast Highway: 60 m of land, then hills up to 45 m that hide the edge of the world. On the sea side: beach, and sea bed under the bridge down to -7.5 m. The old beach, sea bed and sea end at x -380 and 380 and at x -700 and 700, so go on from there with the same height (`SceneBuilder.Height`) and the same materials.
-8. **`Scripts/City/CityStream.cs`**: shows and hides the cells as the plan says, and sets `World.Sight` (450 m times this number) from the graphics level: 2.9, 2.0 and 1.45.
+8. **`Scripts/City/CityLights.cs`**: `CityLights.Green(int junction, int road)` and `Yellow` with the same arguments. Only one arm is green at a time, as Docs/street.md says: 10 s green, 2.5 s yellow, 2 s red for all. Junctions start at different moments. `Walk(int crossing)` tells people when they may cross. Only the timing now, the lamps come in G72. Traffic, police and people use it at once.
+9. **`Scripts/City/CityStream.cs`**: shows and hides the cells as the plan says, and sets `World.Sight` (450 m times this number) from the graphics level: 2.9, 2.0 and 1.45.
 
 Test and report, all of it in your checking task C70:
 - `python Tools/city/plan_city.py` prints PASS and changes no file.
@@ -90,9 +93,10 @@ Needs: G70. The owner wants the road "very good", and the road fills half the sc
 2. One picture `city_street`, 2048, with normal and orm, for all road things: markings with worn paint, arrows, zebra, manhole covers, drains, oil spots, skid marks, repair patches, road signs, name signs. Markings use it with cut-out edges.
 3. Road furniture in one kit, `Art/Kits/city_street`, close / medium / far: lamp post for the highway with two arms and for the street with one (350 / 90 / 12), traffic light on a mast and on a post (400 / 100 / 12), crash rail 4 m (60 / 20), green direction sign over the road (500 / 80), signs (60 / 12), bollard, manhole, concrete divider with plants 4 m (250 / 60), bus stop (900 / 200 / 30), police barrier, bench, bin, electric pole with cables (300 / 60 / 10), advertising board (300 / 60 / 12).
 4. Place them along the roads from code, with their right distance: lamps every 32 m on both sides of highways and avenues and every 28 m on one side of streets. Posts stand 0.35 m behind the kerb, and the middle of the pavement stays free with 0.5 m on each side, because people walk there. Every road gets its name on a sign at its junctions, and the big signs show the right districts.
-5. Traffic lights change by themselves, all arms of a junction in turn, with one script for the whole city: `CityLights.Green(int junction, int road)`. The police and traffic tasks use it.
-6. At night: lamp heads glow and a soft light circle lies on the road. No real lights except the nearest four.
-7. Wet roads in rain work already through Surfaces.cs. Check that the puddles look right on the new asphalt.
+5. Traffic lights and little walking-man lights show what `CityLights` says (G70), on every arm of every `signal` junction.
+6. At night the city must be beautiful: warm lamp heads with a soft glow, light circles on road and pavement, shop windows that light the pavement in front of them, long coloured reflections on wet asphalt, red blinking lights on the towers, a row of lights along both bridges. All of it in pictures and simple shapes, with real lights only for the nearest four lamps.
+7. The road never looks copied: worn tracks, patches, cracks, leaves and dust at the kerb, drains and tyre marks before junctions lie in different places. From the driving camera no repeat may be seen over 200 m.
+8. Wet roads in rain work already through Surfaces.cs. Check that the puddles look right on the new asphalt.
 Branch `chatgpt/city-street`, art to main, checking task C72.
 
 ### G73 | The city: skyscrapers | from the owner | NEW
@@ -122,12 +126,25 @@ Branch `chatgpt/city-coast`, art to main, checking task C75.
 
 ### G76 | The city: trees, parked cars and small life | from the owner | NEW
 Needs: G74.
+The owner, 2026-12-24: the map must be "very good", improved "significantly". The ground and the green count as much as the towers.
+**Ground.** No large flat green anywhere. `tex_city_grass`, `tex_dry_grass` and `tex_soil` (1024, they pass check_surface.py) are blended by mesh colours, with worn footpaths, leaves under trees and dust at the edges. Grass blades as cards within 25 m on High and 15 m on Medium, none on Low, at most 20,000 triangles, moving in the wind. Flower beds, trimmed hedges and lawns with edges in Lion Heights, dry shrubs and red earth in the village, rocks and forest floor on Temple Hill.
+**Trees** stand in planted rows along every avenue and in groups elsewhere, never two alike side by side, with soft movement in the wind.
 Trees with cut-out leaves: neem, rain tree, mango, coconut palm (use your palm), banana, bougainvillea, hedge (close 1,500, medium 350, far 8 as two crossed cards). Lake with lotus, park at Lion Circle with a lion statue and fountain, food carts, scooters and cars at the roadside, using cars that are in the game already (far version only, solid). Birds that fly up in front of a car, kites over Mango Colony, flags with a gold crown along Palace Avenue, sea birds at the harbour. One script moves all of them, and only near ones.
 Branch `chatgpt/city-life`, art to main, checking task C76.
 
+### G78 | The small map and the big map | from the owner | NEW
+Needs: G70. The owner wants a map that is "very good". Now it is a photo from above, and too rough for a city this big.
+1. **The picture.** `Tools/city/draw_map.py` draws it from city.json, so a new road is on the map by itself: 4096 x 4096, the square x -1000 to 1000, z -1380 to 620, north up. Clean like the map of a good phone app, in the colours of the GUI (G35). Roads in three widths with a fine dark edge, highway in gold, bridges on top with a shadow, blocks in a soft colour for each district, buildings as slightly darker shapes from the plots of G71 once they exist, parks, lake, beach, sea with a light edge. No words in the picture. Below 6 MB on the phone.
+2. **In the game.** `DrawnMap(out Rect area)` in your CityPart gives the picture and its square to the game.
+3. **Small map.** `Scripts/City/SmallMap.cs` sets `Hud.Now.MapScale`: 1.3 on foot, 1 when slow, going down softly to 0.55 at 120 km/h. Roads stay easy to see at each size on a phone of 6 inches. The name of the road he is on stands below it, small.
+4. **Big map.** `Scripts/City/BigMap.cs`, on the whole screen, opened by `PhoneScreen.BigMap = Open` (set it to null in OnDestroy). Drag to move, two fingers or the mouse wheel to zoom from the whole city to 200 m, a button that goes back to Sheru, a close button. Names of districts and roads are real text over the picture, and more names come while zooming in. Pins with icons for home, garage, café, police stations, his vehicles, quests and landmarks, and a row to switch kinds on and off. A tap on a pin or anywhere sets the goal with `Hud.Now.SetGoal`, and shows its name and the way in kilometres (CityMap.Route). The game stands still while it is open.
+5. The line of the route itself belongs to the waypoint task. Leave a layer for it over the picture in both maps: `Hud.Now.MapSheet` with `Hud.Now.MapPoint(place)` on the small one, and `BigMap.Sheet` with `BigMap.Point(place)` on the big one.
+Done when: pictures at 1600 x 720 of the small map on foot and at speed, and of the big map at three sizes. A finger-sized pin is easy to hit. Opening takes under 0.3 s, and dragging stays at 30 FPS on Low.
+Branch `chatgpt/city-map`, checking task C78.
+
 ### G77 | The city: last polish | from the owner | NEW
 Needs: G70 to G76 merged.
-1. The map in the phone and the small map: a clean drawn picture made from city.json, 4096, in the colours of the GUI, with names of districts and the big roads. A gold mark set on the phone map shows a **route along the roads**, using CityMap.Route.
+1. The view from every road is composed: at least one landmark (crown tower, clock tower, lighthouse, gopuram, crane, stadium) is in sight from each big junction, and far hills and haze give depth at sunset. Compare the ten pictures with your goal pictures side by side, and go on until a stranger would call both the same place.
 2. When Sheru enters a district or a big road, its name appears for three seconds at the bottom left, small and calm.
 3. Six races, one each on Coast Highway, flyover, bazaar, harbour, Temple Hill and Lighthouse Bridge, as data in `Resources/City/races.json`. Claude connects them to the quests. Thirty gold crowns hidden in the city, on roofs one can reach, under bridges and on Temple Hill.
 4. Drive all 30 km once by day and once at night. List and repair everything ugly: repeats, floating things, seams, buildings that look the same side by side, places where the triangle or draw limit is passed.
@@ -630,7 +647,7 @@ Done when: test 7 is all PASS, and two videos of 60 seconds, one from a bike in 
 
 ### G89 | Crossroads | from the owner | NEW
 Needs: G82. The owner asked for "crossroads, traffic system" and people there.
-1. Signals, stop signs, giving way, roundabouts, turning lanes and queues, as in "Crossroads" in Docs/street.md. Ask `CityLights.Green(int junction, int road)` for the lights (G72). Until it is there use a timer of your own behind one method, so it is swapped in one line.
+1. Signals, stop signs, giving way, roundabouts, turning lanes and queues, as in "Crossroads" in Docs/street.md. Ask `CityLights.Green(int junction, int road)` for the lights and `CityMap.Turn` for the way through a junction. Both come in G70, the lamps in G72.
 2. People wait at the kerb in a loose group, look at the traffic, cross together, and hurry when the light changes. At busy crossings without lights they lift a hand, and the cars stop.
 3. A traffic policeman stands on a small round stand at three big crossroads and waves the cars through (a normal officer, stand-in as in G84). He is a real officer: he sees what Sheru does within 40 m and whistles, and then the first star comes at once.
 4. Driving over a red light gives Sheru no star. Cars honk and brake for him, and people shout.

@@ -121,9 +121,18 @@ namespace SheruBhai
             grid.Add(b);
         }
 
+        /// <summary>Opens a map on the whole screen in place of the small page below.</summary>
+        public static System.Action BigMap;
+
         /// <summary>The whole map. A tap puts a gold mark there, and the small map shows the way.</summary>
         void Map()
         {
+            if (BigMap != null)
+            {
+                Close();
+                BigMap();
+                return;
+            }
             Page("map");
             var frame = Hud.Box("big-map", screen);
             frame.pickingMode = PickingMode.Position;

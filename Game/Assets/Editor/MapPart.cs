@@ -26,6 +26,13 @@ namespace SheruBhai.EditorTools
         /// <summary>False for big parts: Unity then does not join their meshes, which would fill the memory of a phone.</summary>
         public virtual bool Joined => true;
 
+        /// <summary>A drawn picture for the small map and the phone, with north (+z) up, and the part of the world it shows. Without one, the game takes a photo from above.</summary>
+        public virtual Texture2D DrawnMap(out Rect area)
+        {
+            area = default;
+            return null;
+        }
+
         /// <summary>Puts everything under map. It is called after the land, the mansion and the shops.</summary>
         public abstract void Build(Transform map);
 
