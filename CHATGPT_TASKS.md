@@ -13,10 +13,10 @@ The owner, 2026-12-24, wants you to build the new features yourself, game code i
 0. **G47** voices. In front of everything as soon as there are files in Incoming/Voices.
 1. The swim clip you are working on now, then **G52**: wider legs in Sheru's walk and run, nothing overlapping.
 2. **G70, G71, G72, G73** the city: roads with many routes, then a thousand simple buildings, very good road surfaces, skyscrapers.
-3. **G60**, then **G61, G62, G63**: the garage, the cafe and the neighbour's house, really good.
+3. **G60**, then **G61, G62, G63**: the garage, the cafe and the neighbour's house, really good. Then **G100**: two bodyguards follow Sheru on foot.
 4. **G90 to G94** the villa, richer inside.
 5. People beside the road, and police stars when Sheru hits one, in this order: **G80, G81, G83, G82, G84**, then the models and clips **G85, G86, G87**, then **G88**. Between their steps, take turns with **G74, G75, G76** (bazaar, homes, harbour, village, trees), and then **G77** (last polish).
-6. **G100 to G104** two bodyguards who follow Sheru. Their car uses the same driving code as the police cars, so this comes after the police.
+6. **G101 to G104** the rest of the bodyguards. Their car uses the same driving code as the police cars, so this comes after the police.
 7. **G95 to G99** sitting and sleeping.
 8. **G53** more fighting styles.
 9. **G51** the owner's super bike.
