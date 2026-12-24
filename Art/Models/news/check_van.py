@@ -30,9 +30,9 @@ for i in range(3):
 bpy.ops.wm.open_mainfile(filepath=str(root/'Docs/Art/cafe_news/van/arrival.blend'))
 sc=bpy.context.scene
 cars=[o for o in sc.objects if o.name.startswith('Van_')]
-assert len(cars)==10
+assert len(cars)==3
 for f in [1,47,96,140,174]:
  sc.frame_set(f)
- print('TEST frame',f,sc.camera.name,[tuple(round(x,1) for x in o.location[:2]) for o in cars[:2]],flush=True)
-assert len({o.material_slots[0].material.name for o in sc.objects if o.name.startswith('Coachwork') and not o.hide_render})==5
-print('PASS three levels, hubs, slide, ten vans, five colours')
+ print('TEST frame',f,sc.camera.name,[tuple(round(x,1) for x in o.location[:2]) for o in cars],flush=True)
+assert len({o.material_slots[0].material.name for o in sc.objects if o.name.startswith('Coachwork') and not o.hide_render})==3
+print('PASS three levels, hubs, slide, three vans, three colours')

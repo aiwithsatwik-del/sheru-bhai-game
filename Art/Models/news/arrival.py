@@ -60,33 +60,28 @@ def key(o,f):
  o.keyframe_insert('location',frame=f);o.keyframe_insert('rotation_euler',frame=f)
 # Negative Y is vehicle forward. Lanes approach from both sides.
 def evaluate(i,f):
- s=-1 if i<5 else 1
- j=i if s<0 else 9-i
- theta=radians((i-4.5)*17.2)
- dest=Vector((21.5*sin(theta),21.5*cos(theta),0))
- stop=76+5*(4-j)+(1 if s<0 else 3)
- t=max(0,min(1,(f-1)/(stop-1)))
- remaining=(1-t)**1.68
- d=(25.8+1.2*(4-j))*remaining
- p=dest+Vector((s*d,-2.2*remaining+1.04*sin(remaining*pi),0))
- initial=-s*1.571
- drift=ease((t-.305)/.534)
- angle=radians(53+2.7*j+(i%2)*3)
- yaw=initial-s*(angle*drift+.074*sin(t*pi))
- settle=max(0,(f-stop)/30)
- roll=s*(.089*sin(pi*drift)-.043*sin(17.3*settle)*math.exp(-4.3*settle))
- steer=s*(-.342*sin(drift*pi)+.047*drift)
- pitch=.031*sin(pi*drift)-.029*sin(17.4*settle)*math.exp(-4*settle)
- return p,yaw,roll,pitch,steer,d,stop
+ s=1 if i==0 else -1
+ x,y,angle,seconds=[(-7,12.3,26,3.85),(.2,17.9,-21,4.56),(7.2,11.92,-30,4.16)][i]
+ stop=round(seconds*30)+1
+ t=min(1,(f-1)/(30*seconds))
+ remaining=(1-t)**1.72
+ d=30*remaining
+ p=Vector((x-s*d,y+.46*sin(remaining*pi),0))
+ drift=ease((t-.29)/.64)
+ yaw=radians(90*s+(angle-90*s)*drift)
+ settle=max(0,(f-1)/30-seconds)
+ roll=s*radians(4.4*sin(pi*drift)-2.8*sin(17*settle)*math.exp(-4*settle))
+ steer=s*radians(22*sin(drift*pi))
+ return p,yaw,roll,0,steer,d,stop
 centres=[]
-for i in range(10):
+for i in range(3):
  baseobj=empty('Van_%02d'%(i+1))
  shell=empty('Suspension_%02d'%i);shell.parent=baseobj
  objs=[]
  for src in models:
   o=src.copy();sc.collection.objects.link(o)
   o.hide_render=False;o.hide_set(False)
-  o.material_slots[0].link='OBJECT';o.material_slots[0].material=variants[i%5]
+  o.material_slots[0].link='OBJECT';o.material_slots[0].material=variants[i]
   o.parent=baseobj if o.name.startswith('Wheel') else shell
   objs.append((o,o.location.copy()))
  track=[]
@@ -99,7 +94,7 @@ for i in range(10):
   opening=ease((f-stop-7)/17)
   for o,rest in objs:
    if o.name.startswith('Wheel'):
-    o.rotation_euler=((d-25.8-1.2*abs(abs(i-4.5)-.5))/.38,0,steer if 'Front' in o.name else 0)
+    o.rotation_euler=((d-30)/.38,0,steer if 'Front' in o.name else 0)
    elif o.name.startswith('Sliding'):
     o.location=rest+Vector((.168*ease((f-stop-3)/5),1.585*opening,0))
    elif o.name.startswith('Dish'):
@@ -152,7 +147,7 @@ for f in range(1,sc.frame_end+1):
  h=48-9*zoom
  cam.location=(44*sin(angle),12+44*cos(angle),h)
  cam.rotation_euler=(Vector((0,11.45,1.02))-cam.location).to_track_quat('-Z','Y').to_euler()
- cam.data.ortho_scale=68-18*zoom
+ cam.data.ortho_scale=41-10*zoom
  key(cam,f);cam.data.keyframe_insert('ortho_scale',frame=f)
 # The first camera remains available for the wide layout review.
 sc.frame_set(130)
@@ -164,7 +159,7 @@ insert=bpy.context.object
 insert.data.lens=31;insert.data.clip_start=.05
 sc.timeline_markers.new("Crew door",frame=96).camera=insert
 for f in [96,110,130,150,174]:
- p,h,*_=evaluate(9,f)
+ p,h,*_=evaluate(0,f)
  t=(f-96)/78
  q=Euler((0,0,h)).to_matrix()
  insert.location=p+q@Vector((6.82-t*1.39,-4.61+4.82*t,1.18+.95*t))
@@ -174,5 +169,5 @@ sc.frame_set(1);sc.camera=cam
 sc.render.filepath='//frames/'
 bpy.ops.wm.save_as_mainfile(filepath=str(docs/'arrival.blend'),compress=True)
 if 'movie' in sys.argv:
- sc.render.filepath=tempfile.gettempdir()+'/van_blocking/'
+ sc.render.filepath=tempfile.gettempdir()+'/van_three_frames/'
  bpy.ops.render.render(animation=True)

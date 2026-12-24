@@ -1505,7 +1505,7 @@ Needs: G131's host on the skeleton, and G95. "Rules for every clip in G48 and G4
 Things in hands never go through fingers, table or body. A pose at 98 percent is not finished here, because the camera is 3 m away.
 Done when: frame sheets from three sides are in the review folders, and C202 is filled in. Push sprint, skid_stop, sprint_tray_one, serve_one, no_way and cook_pan first.
 
-### G133 | The café works: receptionist, chef and guests | from the owner | NEW
+### G133 | The café works: receptionist, chef and guests | from the owner | WORKING
 Needs: G130 merged, G62 merged and exported. Read `Docs/cafe.md` first, all of it: files, places, numbers. Until the models and clips of G131 and G132 are there, use the gorilla with `_Tint` and the nearest clip that exists.
 1. `CafePart.cs`, the walking grid, `Cafe.cs`, `Worker.cs`: the receptionist and the chef do real work the whole day, as in "The day in the café".
 2. `Guest.cs`: guests sit, order, get their food, eat, pay. No guest ever takes the last free seat Sheru could use in the tea room.
@@ -1513,7 +1513,7 @@ Needs: G130 merged, G62 merged and exported. Read `Docs/cafe.md` first, all of i
 4. `CafeTest.cs` with tests 1 to 3.
 Done when: tests 1 to 3 are all PASS, and a 60 second video, half from a table and half in the kitchen, looks like a busy café. Watch it without sound: can you say at each moment what each person is doing? If not, go on.
 
-### G134 | Sheru orders, and she runs | from the owner | NEW
+### G134 | Sheru orders, and she runs | from the owner | WORKING
 Seated menu art and interactive preview are in [Art/UI/cafe/selection](Art/UI/cafe/selection). [Screens and controls](Docs/Art/cafe_life/selection/README.md). The owner wants all ten choices visibly numbered 1 through 10. Keep the seat and order integration in G134.
 Needs: G133, and G96 and G98 merged.
 1. He sits down with E. The receptionist runs to him, asks what he needs, the player picks from 10 things, she runs to the kitchen, shouts, the chef cooks, she runs back with a plate or tray of the right size. It stands on his table **at most 30 seconds after ORDER**. Every step with its times is in "Sheru's order" in Docs/cafe.md.
@@ -1526,9 +1526,11 @@ Done when: tests 4 to 7 are all PASS, and a video of the whole visit at a booth,
 Needs: G131 to G134 and G136. All stand-ins out. Run all tests on Low, Medium and High. Then play 15 minutes: order ten times on ten seats, walk away in the middle, open the phone, stand in the way, bring the bodyguards if G100 is in, hit the receptionist, drive a bike to the door, come at night and in rain. Write down everything that looked wrong or took too long, and repair it. Give triangles, draw calls, memory and time.
 Done when: every line of the list in Docs/cafe.md is true, one video of a full visit is in `Docs/Art/cafe_life/`, and C205 is filled in.
 
-### G136 | Cutscene: ten news vans | from the owner | WORKING
+### G136 | Cutscene: three news vans | from the owner | WORKING
+The latest request sets the count to three vans with three people each. This supersedes the original ten-van plan. [Telugu dialogue and English meanings](Docs/Art/cafe_news/dialogue.md).
+
 [Eight Tripo rigs and motion checks](Docs/Art/cafe_news/README.md). Fourteen press clips and six pieces of field equipment are ready for review. Shot assembly and game tests remain.
-Needs: G134. Do it before G135. The owner, 2026-12-24: 10 vans "really cool fastly drifts and come", 3 people in each, one of them with a camera, "crowded", "like in movies", they set up, Sheru goes outside, they praise the 1 crore tip and ask questions, and he is nonchalant and has aura. "I need the cutscene need to be very good." The whole scene with every shot is in **Docs/cafe_news.md**. Read it first.
+Needs: G134. Do it before G135. The owner, revised request: 3 vans "really cool fastly drifts and come", 3 people in each, one of them with a camera, "crowded", "like in movies", they set up, Sheru goes outside, they praise the 1 crore tip and ask questions, and he is nonchalant and has aura. "I need the cutscene need to be very good." The whole scene with every shot is in **Docs/cafe_news.md**. Read it first.
 1. **Draw it first:** a storyboard with one picture for each shot in `Docs/Art/cafe_news/board/`, painted over real pictures of the café and the road from the game. Change what does not work there, before you build.
 2. **Models:** `news_van` (6,000 / 1,500 / 300 triangles, own design, dish on the roof, sliding door as its own object, `NEWS` and a sign that you invent, never a real station; dye picture for five colours), `news_reporter` (hornbill woman, 35, blazer, 1.68 m), `news_camera` (buffalo calf man, 30, headphones, vest, 1.80 m), `news_sound` (heron man, 40, long and thin, cap, 1.85 m), each 7,000 / 2,500 / 500 and with a head that can talk and a dye picture, so 30 people do not look like three, and camera, tripod, microphone, sound pole, lamp on a stand, cable roll (one set, at most 400 each).
 3. **Clips** as listed in the document.
