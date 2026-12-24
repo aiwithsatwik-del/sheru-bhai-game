@@ -249,9 +249,9 @@ namespace SheruBhai
                 }
                 if (bid && !Leads)
                 {
-                    if (game.Rupees < Next) Hud.Now.Toast("Not enough rupees");
-                    else
+                    if (game.Rupees >= Next)
                     {
+                        out_ = false;
                         Aura = Mathf.Min(1, Aura + (called == 2 ? .5f : called == 1 ? .25f : .08f));
                         Price = Next;
                         Leader = "Sheru Bhai";

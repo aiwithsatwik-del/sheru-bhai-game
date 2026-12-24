@@ -132,7 +132,7 @@ namespace SheruBhai
             for (float t = 0; t < total + .4f && !skip; t += Time.deltaTime)
             {
                 Stroll(spot.position, Time.deltaTime);
-                if (t > total * .36f && t < total * .68f) view = () => new Shot(P(8.6f, 2.1f, 9.5f), Eyes, 27);
+                if (t > total * .36f && t < total * .68f) view = () => new Shot(P(8.6f, 2.8f, 11), Eyes, 27);
                 else if (t >= total * .68f) view = () => new Shot(Body + transform.TransformDirection(new Vector3(-.5f, 2, 3.3f)), P(0, 1.7f, -8), 46);
                 if (Clock > next)
                 {
@@ -215,7 +215,7 @@ namespace SheruBhai
             // 3. The one who was so sure sits down
             var loser = rivals.FirstOrDefault(r => r.lovesCars == Lot.IsCar) ?? rivals[0];
             loser.clips.Play(.15f, "dizzy_sit", "idle");
-            view = () => new Shot(loser.root.position + loser.root.forward * 3.2f + Vector3.up * 1.1f, loser.root.position + Vector3.up * .8f, 42);
+            view = () => new Shot(loser.root.position + loser.root.right * 2.6f + loser.root.forward * .5f + Vector3.up * 1.3f, loser.root.position + Vector3.up * .75f, 42);
             yield return For(1.8f);
             // 4. From the side, slowly. He still looks straight ahead.
             sheru.LookAt(null);

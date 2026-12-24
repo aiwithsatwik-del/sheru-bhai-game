@@ -101,7 +101,7 @@ namespace SheruBhai
             Write(leader, a.Leader);
             leader.EnableInClassList("his", a.Leads);
             Write(bank, "Bank " + Money.Short(Game.Instance.Rupees));
-            Write(next, a.Leads ? "You have the highest bid" : "Your next bid " + Money.Short(a.Next));
+            Write(next, a.Leads ? "You have the highest bid" : Game.Instance.Rupees < a.Next ? "Not enough rupees" : "Your next bid " + Money.Short(a.Next));
             Write(auraWords, a.Aura >= 1 ? "AURA FULL" : "AURA  (wait for GOING TWICE)");
             bar.style.width = Length.Percent(Mathf.Round(a.Aura * 100));
         }

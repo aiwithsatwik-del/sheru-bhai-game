@@ -144,7 +144,7 @@ namespace SheruBhai.EditorTools
             Put("floor", floor, hall, Vector3.zero, true);
             // The way in is a slope, so that he can also drive his new car out
             Put("paving", new Shapes().Quad(V(15.5f, -.08f, 15.5f), V(15.5f, Floor, 13), V(-15.5f, Floor, 13), V(-15.5f, -.08f, 15.5f)).Make("slope"), hall, Vector3.zero, true);
-            Put(Colour("carpet", "paint", "#8E1020", 0, .15f), Boxes((V(0, Floor + .012f, 3.6f), V(2.6f, .024f, 18.8f))), hall, Vector3.zero);
+            Put(Colour("carpet", "paint", "#8E1020", 0, .15f), Boxes((V(0, Floor + .005f, 3.6f), V(2.6f, .01f, 18.8f))), hall, Vector3.zero);
             Put("gold", Boxes((V(-1.36f, Floor + .016f, 3.6f), V(.1f, .032f, 18.8f)), (V(1.36f, Floor + .016f, 3.6f), V(.1f, .032f, 18.8f))), hall, Vector3.zero);
 
             var posts = new List<(Vector3, Vector3)>();
@@ -173,6 +173,8 @@ namespace SheruBhai.EditorTools
         static readonly Dictionary<char, string> Font = new Dictionary<char, string>
         {
             ['A'] = "01110 10001 10001 11111 10001 10001 10001", ['C'] = "01111 10000 10000 10000 10000 10000 01111", ['I'] = "01110 00100 00100 00100 00100 00100 01110",
+            ['E'] = "11111 10000 10000 11110 10000 10000 11111", ['G'] = "01111 10000 10000 10011 10001 10001 01111", ['H'] = "10001 10001 10001 11111 10001 10001 10001",
+            ['K'] = "10001 10010 10100 11000 10100 10010 10001", ['P'] = "11110 10001 10001 11110 10000 10000 10000",
             ['L'] = "10000 10000 10000 10000 10000 10000 11111", ['N'] = "10001 11001 10101 10101 10011 10001 10001", ['O'] = "01110 10001 10001 10001 10001 10001 01110",
             ['R'] = "11110 10001 10001 11110 10100 10010 10001", ['T'] = "11111 00100 00100 00100 00100 00100 00100", ['U'] = "10001 10001 10001 10001 10001 10001 01110",
             ['Y'] = "10001 10001 01010 00100 00100 00100 00100"
@@ -215,8 +217,8 @@ namespace SheruBhai.EditorTools
             Put("black", FromTop(56, R(0, 0), R(3.05f, 0), R(3.05f, 0), R(3.05f, -.14f)), a.table, Vector3.zero);
             Put("gold", FromTop(56, R(2.95f, .006f), R(3.06f, .006f), R(3.06f, .006f), R(3.06f, -.04f)), a.table, Vector3.zero);
 
-            a.spot = Empty("Sheru stands here", hall, V(0, Floor + .05f, 1.3f), 180);
-            a.door = Empty("Way in", hall, V(0, Floor + .05f, 12), 180);
+            a.spot = Empty("Sheru stands here", hall, V(0, Floor + .01f, 1.3f), 180);
+            a.door = Empty("Way in", hall, V(0, Floor + .01f, 12), 180);
             a.marker = Empty("Gold ring", hall, V(0, Floor + .03f, 12));
             SceneBuilder.KeepMoving(a.marker);
             Put("light", FromTop(40, R(.95f, 0), R(1.1f, .05f), R(1.1f, .05f), R(1.25f, 0)), a.marker, Vector3.zero).GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
@@ -357,10 +359,15 @@ namespace SheruBhai.EditorTools
                 Person("kaal_bhai", "Kaal Bhai", V(-4.6f, Floor, -2.4f), 160, "#8A6A70"),
                 Person("black_panther", "Black Panther", V(6.8f, Floor, -.4f), 200, "#6A62A0")
             };
+            // Their suits are black in any colour, so the desks with their names tell them apart
+            var signs = new Dictionary<string, (string word, string colour)> { ["tiger_bhai"] = ("TIGER", "#E07A18"), ["kaal_bhai"] = ("KAAL", "#8E1020"), ["black_panther"] = ("PANTHER", "#5A3A9A") };
             foreach (var r in a.rivals)
             {
+                var (word, colour) = signs[r.id];
                 var desk = r.root.localPosition + r.root.localRotation * V(0, 0, .75f);
-                var o = Put("black", Boxes((V(0, .5f, 0), V(.8f, 1, .35f))), hall, desk, true);
+                var o = Put(Colour(r.id, "paint", colour, .1f, .5f), Boxes((V(0, .5f, 0), V(.8f, 1, .35f))), hall, desk, true);
+                var plate = Put("gold", Letters(word, .017f, .02f), hall, desk + r.root.localRotation * V(0, .68f, .18f));
+                plate.transform.localRotation = r.root.localRotation;
                 o.transform.localRotation = r.root.localRotation;
                 var edge = Put("gold", Boxes((V(0, 1.02f, 0), V(.88f, .05f, .43f)), (V(0, .08f, 0), V(.84f, .05f, .39f))), hall, desk);
                 edge.transform.localRotation = r.root.localRotation;
