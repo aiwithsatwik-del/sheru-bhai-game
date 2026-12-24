@@ -292,6 +292,10 @@ def details(name, start=None):
 
 def main():
     want = sys.argv[1:] or [*STATIC, *CHARACTERS]
+    if "cafe_food" in want or (not sys.argv[1:] and os.path.isdir(os.path.join(ROOT, "Art/Models/cafe_food"))):
+        from cafe.food_export import export
+        export(ROOT, OUT, details)
+        want = [n for n in want if n != "cafe_food"]
     some = [n for n in want if n not in CHARACTERS and n.startswith(("tex_", "city_", "town_"))]        # surfaces by name
     if some:
         surfaces(some)
