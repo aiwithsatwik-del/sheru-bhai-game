@@ -595,7 +595,7 @@ namespace SheruBhai.EditorTools
         static readonly (string name, Vector3 at, float turn, Rect land)[] Town =
         {
             ("garage", new Vector3(100, 0, 66), 0, Rect.MinMaxRect(87, 50, 114, 79)),
-            ("cafe", new Vector3(-120, 0, 66), 0, Rect.MinMaxRect(-133, 52, -108, 79)),
+            ("cafe", new Vector3(-120, 0, 66), 0, Rect.MinMaxRect(-142, 46, -98, 79)),
             ("house", new Vector3(-235, 0, -20), -90, Rect.MinMaxRect(-243, -31, -222, -9)),
         };
 
