@@ -183,17 +183,21 @@ for s in (-1, 1):
     y0, y1 = -12.4, -8.6
     for q in ((x0, y0, x1, y0 + .35), (x0, y1 - .35, x1, y1), (x0, y0 + .35, x0 + .35, y1 - .35), (x1 - .35, y0 + .35, x1, y1 - .35)):
         b.box(*q[:2], 0, *q[2:], .42, "marble", .02, "b")
-    b.poly([(x0 + .35, y0 + .35, .34), (x1 - .35, y0 + .35, .34), (x1 - .35, y1 - .35, .34), (x0 + .35, y1 - .35, .34)], "water")
-    solid(x0, y0, 0, x1, y1, 1.1)
+    b.basin("pool_left" if s < 0 else "pool_right", x0 + .35, y0 + .35, x1 - .35, y1 - .35, .34, .42, .35, 0, ("l" if s > 0 else "r", y0 + .35, y1 - .35), light=LOD == 0)
     if LOD < 2:
+        b.at = front()
         b.box(x0 + .3, y0 + .3, .42, x1 - .3, y0 + .34, .435, "gold", 0, "b"), b.box(x0 + .02, y0 - .012, .06, x1 - .02, y0, .1, "light", 0, "ktb")
-    if LOD == 0:                                           # row of small fountains
+    if LOD == 0:                                           # row of small jets on the rim by the terrace, falling into the pool
         for i in range(5):
             x = x0 + 13 * (i + .5) / 5
-            b.at = front(x, (y0 + y1) / 2)
-            b.lathe([(.16, .3), (.16, .4), (.05, .42), (.05, .47)], 10, "gold")
-            b.lathe([(.035, .45), (.02, 1.15), (.05, 1.3), (0, 1.42)], 7, "water")
-            b.lathe([(.22, .345), (.3, .36), (.36, .345)], 12, "water")
+            b.at = front(x, y1 - .17)
+            b.lathe([(.1, .42), (.1, .45), (.045, .47), (.045, .56), (0, .56)], 12, "gold")
+            b.tube([(0, -.02, .54), (0, -.2, .82), (0, -.42, .95), (0, -.66, .88), (0, -.86, .66), (0, -1., .33)], .028, "water", 7)
+        for d in (y0 + 1.1, y1 - 1.1):                     # hand rails over the steps
+            e = 1 if s > 0 else -1
+            h = s * 11.6 + e * .15
+            b.at = front()
+            b.tube([(h, d, .4), (h, d, 1.2), (h + e * .5, d, 1.25), (h + e * 1.25, d, .75), (h + e * 1.25, d, -.5)], .022, "gold", 8)
         b.at = front()
     a, c = sorted((s * 9.6, s * (26.4 if s > 0 else 28.4)))      # low planter with a hedge along the terrace
     b.box(a, DY - .02, 0, c, DY + .75, G + .32, "marble", .02, "b"), b.puff(a + .08, DY + .06, G + .25, c - .08, DY + .67, G + .85, "hedge", .1, 0, LOD == 0) if LOD < 2 else b.box(a, DY + .06, G + .3, c, DY + .67, G + .85, "hedge", 0, "b")
@@ -445,7 +449,7 @@ report["all"] = sum(report.values())
 print("LOD", LOD, json.dumps(report))
 if LOD == 0:
     json.dump({"about": "Outside of the mansion in Unity coordinates, metres. Boxes: centre, size, yaw in degrees around Y. The walls are in mansion_inside.json and mansion_wing.json.",
-               "boxes": mr.blocks, "doors": doors, "places": mr.places + [{"name": "car_" + n, "kind": "vehicle", "at": mr.unity(x, y, 0), "yaw": a} for n, x, y, a in (("left", -13, -16.5, 60), ("right", 13, -16.5, -60))],
+               "boxes": mr.blocks, "doors": doors, "pools": mr.pools, "places": mr.places + [{"name": "car_" + n, "kind": "vehicle", "at": mr.unity(x, y, 0), "yaw": a} for n, x, y, a in (("left", -13, -16.5, 60), ("right", 13, -16.5, -60))],
                "size": {"min": mr.unity(28.6, 36.8, 0), "max": mr.unity(-28.6, -12.4, 18.8)}, "triangles": report}, open(f"{OUT}/mansion.json", "w"), indent=1)
 bpy.ops.wm.save_as_mainfile(filepath=f"{OUT}/mansion_lod{LOD}.blend")
 for o in objects:                                          # the outside has no colours in the mesh

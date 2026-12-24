@@ -13,7 +13,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from building import HERE, Part, add_curve, emblem, front, materials  # noqa: E402
+from building import HERE, Part, add_curve, back, emblem, front, left, materials, right  # noqa: E402
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 rng = np.random.default_rng(5)
@@ -38,7 +38,7 @@ SLOTS = {                                                  # left, top, width, h
     "family": (0, 960, 1024, 640), "coast": (1024, 960, 1024, 576), "bike": (1024, 1536, 512, 512), "car": (1536, 1536, 512, 512),
     "tv": (0, 1600, 796, 448), "arcade": (796, 1600, 228, 448),
 }
-blocks, ramps, lamps, places, rooms, doorways, windows = [], [], [], [], [], [], []
+blocks, ramps, lamps, places, rooms, doorways, windows, pools = [], [], [], [], [], [], [], []
 unity = lambda x, y, z: [round(-x, 3), round(z, 3), round(-y, 3)]
 
 
@@ -187,7 +187,8 @@ class Room(Part):
             for i in range(4):
                 j = (i + 1) % 4
                 self.poly([(a[i][0], 0, a[i][1]), (a[j][0], 0, a[j][1]), (b[j][0], 0, b[j][1]), (b[i][0], 0, b[i][1])], mat)
-        self.quad(x0, y0, x1, y1, 0, middle)
+        if middle:
+            self.quad(x0, y0, x1, y1, 0, middle)
         self.at = front()
 
     def ceiling(self, x0, y0, x1, y1, z, trays=(), deep=.24, inner="wood"):
@@ -300,6 +301,42 @@ class Room(Part):
                     self.poly([(x1 - p, -.0015, y0 + min(max(v, 0), h)) for p, v in q], "cloth")
                 else:
                     self.poly([(x0 + p, -.0015, y0 + min(max(v, 0), h)) for p, v in q][::-1], "cloth")
+
+    def basin(self, name, x0, y0, x1, y1, top, rim, edge, foot, steps, mat="trim", tint=WHITE, light=True):
+        """Swimming pool, 1.9 m deep, open at the top: the game draws the water itself. The rim around it is `edge` wide, stands on `foot` and is made elsewhere.
+        steps is (side, from, to): the side they start from (l, r, f or k) and the part of that side."""
+        low = top - 1.9
+        walls_ = (front(0, y1), [(x0, x1)]), (back(y0), [(-x1, -x0)]), (right(x0), [(y0, y1)]), (left(x1), [(-y1, -y0)])
+        for at, [(a, b)] in walls_:                        # they look into the pool
+            self.at, self.tint = at, tint
+            self.quad(a, low, b, foot, 0, mat)
+            self.tint = WHITE
+            if light:
+                self.box(a, -.02, top - .16, b, 0, top - .12, "gold", 0, "klr"), self.box(a + .3, -.015, top - .5, b - .3, 0, top - .45, "light", 0, "klr")
+        self.on_floor(low)
+        self.tint = tint
+        self.quad(x0, y0, x1, y1, 0, mat)
+        self.tint = WHITE
+        if light:                                          # dark lines on the bottom, like lanes
+            self.on_floor(low + .006)
+            for i in (1, 2):
+                y = y0 + (y1 - y0) * i / 3
+                self.quad(x0 + .8, y - .06, x1 - .8, y + .06, 0, "marble")
+        self.at = front()
+        side, p, q = steps
+        n = 6
+        high = (rim - low) / (n + 1)
+        for i in range(n):                                 # the first one lies deepest and reaches out farthest
+            far, z = .34 * (n - i), low + high * (i + 1)
+            box = {"l": (x0, p, x0 + far, q), "r": (x1 - far, p, x1, q), "f": (p, y0, q, y0 + far), "k": (p, y1 - far, q, y1)}[side]
+            self.tint = tint
+            self.box(box[0], box[1], z - high, box[2], box[3], z, mat, 0, "b")
+            self.tint = WHITE
+            block(place(0, 0, 0), box[0], box[1], low, box[2], box[3], z)
+        for a, b, c, e in ((x0 - edge, y0 - edge, x1 + edge, y0), (x0 - edge, y1, x1 + edge, y1 + edge), (x0 - edge, y0, x0, y1), (x1, y0, x1 + edge, y1)):
+            block(place(0, 0, 0), a, b, low, c, e, rim)
+        block(place(0, 0, 0), x0 - edge, y0 - edge, low - .2, x1 + edge, y1 + edge, low)
+        pools.append({"name": name, "min": unity(x1, y1, low), "max": unity(x0, y0, top), "rim": round(rim, 3)})
 
     def disc(self, x, y, z, r0, r1, mat, sides=40, squash=1.):
         self.on_floor(z)
@@ -762,6 +799,6 @@ def save(parts, out, name):
     print(json.dumps(report))
     json.dump({"about": "Mansion rooms in Unity coordinates, metres. Boxes: centre, size, yaw in degrees around Y. The mansion stands at 0,0,0.",
                "rooms": rooms, "doorways": doorways, "boxes": blocks, "ramps": ramps, "places": places,
-               "windows": windows, "lamps": [{**l, "at": unity(*l["at"])} for l in lamps], "triangles": report}, open(f"{out}/{name}.json", "w"), indent=1)
+               "windows": windows, "pools": pools, "lamps": [{**l, "at": unity(*l["at"])} for l in lamps], "triangles": report}, open(f"{out}/{name}.json", "w"), indent=1)
     json.dump(lamps, open(f"{out}/lamps_blender.json", "w"))
     bpy.ops.wm.save_as_mainfile(filepath=f"{out}/{name}.blend")

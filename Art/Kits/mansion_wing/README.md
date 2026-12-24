@@ -1,12 +1,12 @@
 # Back wing of the mansion
 
-Two galleries and eight rooms behind a courtyard, 162,580 triangles together, one mesh for each room.
+Two galleries and eight rooms behind a courtyard, 162,706 triangles together, one mesh for each room.
 
 | Room | Triangles |
 |---|---|
 | room_gallery_low | 19,946 |
 | room_gallery_high | 21,590 |
-| room_pool | 10,156 |
+| room_pool | 10,282 |
 | room_gym | 8,055 |
 | room_cinema | 12,444 |
 | room_showroom | 13,876 |
