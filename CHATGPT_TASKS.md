@@ -12,10 +12,10 @@ New triangle limits, 2026-12-23: the owner raised the whole view to 600,000 tria
 The owner, 2026-12-24, wants you to build the new features yourself, game code included. Claude writes the tasks, checks your work and makes the builds. This list replaces every older order. A step whose task is not written yet, or is BLOCKED, is skipped until it is there.
 0. **G47** voices. In front of everything as soon as there are files in Incoming/Voices.
 1. The swim clip you are working on now, then **G52**: wider legs in Sheru's walk and run, nothing overlapping.
-2. **G70 to G79** the city: very good roads with many routes first, then the skyscrapers.
+2. **G70, G71, G72, G73** the city: roads with many routes, then a thousand simple buildings, very good road surfaces, skyscrapers.
 3. **G60**, then **G61, G62, G63**: the garage, the cafe and the neighbour's house, really good.
 4. **G90 to G94** the villa, richer inside.
-5. People beside the road, and police stars when Sheru hits one, in this order: **G80, G81, G83, G82, G84**, then the models and clips **G85, G86, G87**, then **G88**.
+5. People beside the road, and police stars when Sheru hits one, in this order: **G80, G81, G83, G82, G84**, then the models and clips **G85, G86, G87**, then **G88**. Between their steps, take turns with **G74, G75, G76** (bazaar, homes, harbour, village, trees), and then **G77** (last polish).
 6. **G100 to G104** two bodyguards who follow Sheru. Their car uses the same driving code as the police cars, so this comes after the police.
 7. **G95 to G99** sitting and sleeping.
 8. **G53** more fighting styles.
@@ -27,10 +27,11 @@ Push each finished part separately, so it reaches the next game build. Before ea
 ### Rules for game code | from Claude | READ FIRST
 You may write C# now. Several people work in the game at once, so this keeps anyone from overwriting the others.
 1. **New features live in new files, in your own folders:**
-   - City: `Game/Assets/Scripts/City/`, `Game/Assets/Editor/City/`, `Game/Assets/Resources/City/`, `Tools/city/` and `Art/Kits/city_*`.
+   - City: `Game/Assets/Scripts/City/`, `Game/Assets/Editor/City/`, `Game/Assets/Resources/City/`, `Tools/city/`, `Docs/city/` and `Art/Kits/city_*`.
    - People and police: `Game/Assets/Scripts/Street/`, `Game/Assets/Editor/Street/` and `Tools/street/`.
    - Bodyguards: `Game/Assets/Scripts/Guards/` and `Game/Assets/Editor/Guards/`.
-   - Fighting styles, sitting and sleeping, the villa: the files that their tasks name. Buildings: the files that G60 to G63 name.
+   - Sitting and sleeping: `Game/Assets/Scripts/Rest/` and `Game/Assets/Editor/Rest/`.
+   - Fighting styles and the villa: the files that their tasks name. Buildings: the files that G60 to G63 name.
 2. **Do not change** other files in `Game` or `Tools`, unless your task names them. If you need a change there, write what and why in CLAUDE_TASKS.md, and Claude makes it. A new character needs one line in ArtImport.cs: ask for it the same way.
 3. **The hooks are ready:**
    - `MapPart` (Game/Assets/Editor/MapPart.cs): make a class from it, and the map finds and builds it by itself. `FlatLand()` keeps the ground flat, `World` makes the world bigger, `Joined => false` is for big parts, `Build(map)` places things, `Connect(game)` gives you the player, the camera and the prefabs. Tools you may call in SceneBuilder: Height, Show, Solid, Model, Block, Mat, Character, KeepMoving.
@@ -43,6 +44,153 @@ You may write C# now. Several people work in the game at once, so this keeps any
 7. **Whole view:** at most 600,000 triangles on High and 300,000 on Low. The estate already takes most of that near the villa. So far things need light versions, many equal things share one mesh and one material, and nothing far away may run code every frame. Give each task's numbers in your checking task.
 8. The game is for ages 13 and up. A person who is hit jumps aside or tumbles in a funny way, gets up and complains. Nobody dies or bleeds. Police have no guns: they chase, whistle and stop Sheru, and he pays a fine or gets away. Never real police names or badges.
 9. What people say is Telugu. Menus and signs of the game are English. No real brands on buildings.
+
+### G70 | The city: roads and land you can drive | from the owner | NEW
+The owner, 2026-12-24: "add skyscrapers ... so many buildings and make the road very good, and like so many different routes". You build all of it, models and code. Read `Docs/city/README.md` first: it has the map, all measurements, the districts, the limits and how it stays fast. The road plan is ready in `Game/Assets/Resources/City/city.json` (185 pieces, 30 km). "Rules for game code" above count for every step from G70 to G77.
+
+This step: the whole road network, solid and smooth, with the materials the game has now (`Mat("road")`, `"paving"`, `"paint"`, `"grass"`, `"sand"`). No buildings yet.
+1. **`Scripts/City/CityMap.cs`**: the only reader of city.json, also used by the people and police (G80 to G88). `CityMap.Now` loads it once. Other tasks rely on exactly these:
+   - `float Length(int road)`
+   - `Vector3 Lane(int road, bool forward, int lane, float along, out Vector3 way)`: middle of a lane, on the left side for that direction, forward is from a to b. Lane 0 is the outer one. `along` is always measured in the direction of driving. The table "Lane middles" in the plan has the distances.
+   - `bool Nearest(Vector3 at, out int road, out float along, out bool leftSide)`: `along` from a, leftSide seen from a to b. It must tell the flyover from the street below by height.
+   - `List<int> Exits(int junction)` and `List<int> Route(int fromJunction, int toJunction)`: shortest driving time, junction ids, empty if there is none.
+   - `float WalkLength(int walk)` and `Vector3 Walk(int walk, float along, out Vector3 way)`: on the pavement, y is the real floor, so 0.15 above the road. Loops go round.
+   - The lists junctions, roads, walks, crossings, blocks, stations and places are readable too.
+   No memory is allocated in any of them except Exits and Route. Nearest uses a grid and does not look at all roads.
+2. **`Editor/City/CityPart.cs`**: a class from `MapPart` with `Joined => false` and `World => new Rect(-960, -1210, 1920, 1660)`. It builds everything below in cells of 100 m. A mesh that belongs to a cell is saved with SceneBuilder.Save.
+3. **Roads.** Every junction is one clean surface with round kerb corners (radius 6 m, lanes 3 m, highway links 14 m), and no road mesh lies inside another one. No gaps, no flicker, no step a wheel can feel. Where the Coast Highway becomes the Ring Road at (-180, 80) and (180, 80), it narrows from 19 to 12 m over 40 m. Curves lean at most 3 degrees on the highway and the hill road. Lion Circle at (0, -500) is a real roundabout: island 18 m radius, 11 m of road around it.
+4. **Kerbs and pavements** 0.15 m high, with a sloped kerb face 0.12 m wide, so that bikes and cars roll over it. The kerb goes down to 0.02 m at every crossing and driveway. Also along both sides of the present Ring Road: there it stays low in front of the gate (x -9 to 9), the garage (x 87 to 114), the café (x -133 to -108) and the neighbour's house (z -31 to -9). The present Ring Road surface stays, so build only its pavements, and its junctions with the new roads on top of it.
+5. **Markings** as thin meshes 0.02 m above the road: white dashes between lanes (3 m, gap 6 m), solid edge lines, yellow line in the middle of two-way streets, zebra crossings at `crossings`, stop lines, turn arrows on avenues.
+6. **Bridges.** Flyover and Lighthouse Bridge with a deck 0.9 m thick, railings 1.1 m, and pillars every 32 m. A flyover pillar never stands on a road, a pavement or a crossing. Railings are solid for vehicles. Under the Lighthouse Bridge a ship can pass.
+7. **Land.** Everything between the roads and up to the edge of the world. Blocks are flat, at 0.10 m. The old grass reaches x -268 to 268 and z -208 to 92 at -0.06, so stay above it there. Temple Hill rises to meet its road: the road never floats and is never buried, with slopes of at most 40 degrees beside it. Outside the Coast Highway: 60 m of land, then hills up to 45 m that hide the edge of the world. On the sea side: beach, and sea bed under the bridge down to -7.5 m. The old beach, sea bed and sea end at x -380 and 380 and at x -700 and 700, so go on from there with the same height (`SceneBuilder.Height`) and the same materials.
+8. **`Scripts/City/CityStream.cs`**: shows and hides the cells as the plan says, and sets `World.Sight` (450 m times this number) from the graphics level: 2.9, 2.0 and 1.45.
+
+Test and report, all of it in your checking task C70:
+- `python Tools/city/plan_city.py` prints PASS and changes no file.
+- A small test, `Scripts/City/CityTest.cs`, that starts with `-citytest FOLDER`: a car follows Lane over **every** road in both directions at the road's speed (put it on the lane and cast rays down, no real driving needed). It writes to `city_test.csv` every hole, every step over 3 cm that is not a kerb, every slope over 10 percent and every place where a box as big as a car touches something. The list must be empty.
+- Then really drive bike and car over five routes from the plan, and off the road and back over kerbs.
+- Walk from the gate to Lion Circle. Nothing to get stuck on.
+- Ten pictures at 1600 x 720 in `Art/City/review`, with triangles and draw calls for each: plaza, gate, Palace Avenue, Lion Circle, under the flyover, on it, bazaar lane, top of Temple Hill, Lighthouse Bridge, and the whole city from 400 m above. Compare with the limits.
+- The old quests still work: ring road race, beach race, Golden delivery.
+Branch `chatgpt/city-roads`. Push as soon as CityMap compiles, because the people and police need it, and again when the roads are done.
+
+### G71 | The city: a thousand simple buildings | from the owner | NEW
+Needs: G70 on its branch. Do not wait for the check.
+Now the city gets its real shape, with plain stand-ins, so that the owner can drive through a skyline early.
+1. **`Editor/City/Plots.cs`** cuts every block into plots along its roads. Fixed random number, the same result each time. Plot fronts: towers 28 to 45 m, offices 35 to 60, bazaar 7 to 12, beach 30 to 50, harbour 30 to 60, homes 16 to 26, village 18 to 35 with gaps. Depth at most half of the block. Corners get their own corner plot. Keep the plots in `places` free, 25 m around each police station for the station itself, and 12 m under and beside the flyover for parking and food stalls.
+2. Count and height as in the table "Districts" of the plan. In Lion Heights the height grows towards Lion Circle: 25 to 50 m at the edge, 90 to 180 m around the circle. Neighbours differ by at least 3 m, and the skyline from Sheru's balcony has two or three clear peaks and is not a flat wall.
+3. Every plot asks for a building by district, size and corner or not, from a list `Art/City/buildings.json` (name, district, width, depth, height, corner, weight). Until the real ones exist, a stand-in is made in code: base, middle and set-back top, roof edge, window rows from one simple picture, 8 calm colours for each district. No plain boxes. Same building never within 80 m of itself, unless turned or in another colour.
+4. Near group, far mesh, colliders and shadows as in the plan. The far mesh of one building has 12 to 60 triangles and the same colours as the near one, so nobody sees the change.
+Test: pictures and numbers from the same ten places and from the villa's balcony. No building on a road, a pavement or in another building: the test checks all boxes against all roads. Loading takes at most 6 seconds longer than before on the PC. Write the size of the scene file and of the build.
+Branch `chatgpt/city-buildings`, checking task C71.
+
+### G72 | The city: roads that look very good | from the owner | NEW
+Needs: G70. The owner wants the road "very good", and the road fills half the screen, so this comes before the skyscrapers. First one picture of each road kind as the goal, in `Art/Concepts/city`.
+1. Surfaces, 1024, five files each, following G50 (they must pass `Tools/check_surface.py`): `tex_asphalt` (8 m: dark, fine stones, soft wheel tracks, a few repaired patches, hair cracks), `tex_concrete` (6 m, for the highway and decks), `tex_lane_paving` (3 m, worn stone for the bazaar lanes), `tex_kerb` (4 m, yellow and black painted kerb with chips and dirt), `tex_red_earth` (4 m, roadside and village). The pavement uses tex_paving.
+2. One picture `city_street`, 2048, with normal and orm, for all road things: markings with worn paint, arrows, zebra, manhole covers, drains, oil spots, skid marks, repair patches, road signs, name signs. Markings use it with cut-out edges.
+3. Road furniture in one kit, `Art/Kits/city_street`, close / medium / far: lamp post for the highway with two arms and for the street with one (350 / 90 / 12), traffic light on a mast and on a post (400 / 100 / 12), crash rail 4 m (60 / 20), green direction sign over the road (500 / 80), signs (60 / 12), bollard, manhole, concrete divider with plants 4 m (250 / 60), bus stop (900 / 200 / 30), police barrier, bench, bin, electric pole with cables (300 / 60 / 10), advertising board (300 / 60 / 12).
+4. Place them along the roads from code, with their right distance: lamps every 32 m on both sides of highways and avenues and every 28 m on one side of streets. Posts stand 0.35 m behind the kerb, and the middle of the pavement stays free with 0.5 m on each side, because people walk there. Every road gets its name on a sign at its junctions, and the big signs show the right districts.
+5. Traffic lights change by themselves, all arms of a junction in turn, with one script for the whole city: `CityLights.Green(int junction, int road)`. The police and traffic tasks use it.
+6. At night: lamp heads glow and a soft light circle lies on the road. No real lights except the nearest four.
+7. Wet roads in rain work already through Surfaces.cs. Check that the puddles look right on the new asphalt.
+Branch `chatgpt/city-street`, art to main, checking task C72.
+
+### G73 | The city: skyscrapers | from the owner | NEW
+Needs: G71. First two pictures as the goal: Lion Heights from the ground at Lion Circle, and the skyline behind the villa at sunset. Original designs, no copy of a real tower.
+1. One facade picture for the whole city, `Art/Textures/city/city_facade`, 4096 x 4096, basecolor, normal, orm, and `glow` for windows at night. It is cut into rows that repeat from left to right without a seam: 8 kinds of window rows for towers, 4 for offices, 6 for flats and hotels, 4 for the bazaar, 2 for warehouses, 4 shop fronts, roof edges, stone, plaster, metal strips, gold strip, glass, roof tiles, sheet metal. Every row is 3.5 m high (shops 4.5 m), with 16 pixels free above and below. Write the rows into `Docs/city/facade.md` with their place in the picture. All city buildings use only this picture and one material.
+2. Twelve towers and four office blocks in `Art/Kits/city_towers`, as `.glb` with `_LOD0`, `_LOD1`, `_LOD2`:
+| | Close | Medium | Far |
+|---|---|---|---|
+| Tower, 90 to 180 m | 5,000 | 1,200 | 60 |
+| Tower, 25 to 90 m | 3,000 | 800 | 40 |
+| Office | 2,500 | 700 | 40 |
+   They need different outlines: twisted, stepped, round, with a hole, twin towers with a sky bridge, a crown-shaped top on the tallest (180 m, the landmark at Lion Circle, with a gold lion head in relief like the villa's). Balconies, fins and columns are real shapes on the lowest 15 m and come from the normal map above that. Every tower has a base with an entrance, glass doors, canopy and shops, so that it looks good from two metres away. Roofs have machines, a tank, a helipad or a garden, because one sees them from the flyover and Temple Hill.
+3. The wall colour comes from mesh colours (white means the picture as it is), so each building can have 4 colours. One vertex colour set, two UV sets: UVMap for the rows, UV_bake is not needed.
+4. Glass mirrors the sky. At night 30 to 40 percent of the windows are lit, in warm and cool light, not in a regular pattern. Claude adds the light of `glow` to the shader (C73a).
+Test: the ten pictures again by day, at sunset and at night, and the numbers. Branch `chatgpt/city-towers`, art to main, checking task C73.
+
+### G74 | The city: bazaar and homes | from the owner | NEW
+Needs: G73, because it uses the same facade picture.
+`Art/Kits/city_bazaar`: 10 shop houses of 2 to 4 floors that stand wall to wall (1,800 / 450 / 24), 3 corner houses, a covered market, a clock tower (3,000 / 700 / 60), the bazaar gate over the road, a small cinema, a tea stall, fruit, flower and bangle stalls (500 / 120 / 12), awnings, cables with bulbs, painted shop boards. `Art/Kits/city_homes`: 6 blocks of flats (2,200 / 550 / 32), 6 family houses with compound wall and gate (2,000 / 500 / 28), a school, the stadium (6,000 / 1,500 / 150), a water tower, the police station (3,500 / 800 / 50), a petrol station, a small hospital.
+Signs are in English with invented, funny names, such as "Double Dosa", "Raja Hair Palace" and "No Tension Tyres". Write them as pictures on one sheet of 48 signs. Life is in small things: washing on lines, plants on balconies, tanks and dishes on roofs, stairs outside, old and new paint.
+Branch `chatgpt/city-bazaar`, art to main, checking task C74.
+
+### G75 | The city: beach, harbour, village and temple hill | from the owner | NEW
+Needs: G74.
+`Art/Kits/city_coast`: 5 beach hotels and 4 villas (2,500 / 600 / 32), warehouse in 3 sizes (1,200 / 300 / 20), container in 4 colours and stacks (60 / 12), harbour crane (3,000 / 700 / 80), ferry, 3 fishing boats, pier, lighthouse on its island at (480, 400) (2,500 / 600 / 50), stunt ground at (480, -50) with 6 ramps, one very big jump and containers to ride over. `Art/Kits/city_land`: 5 village houses with tiled roofs (1,500 / 400 / 24), well, windmill, haystack, paddy field in squares with thin water, bullock cart, fence, rocks in 4 shapes, the gate tower on Temple Hill as a grand coloured gopuram with patterns, lions, elephants and flowers and no gods (6,000 / 1,500 / 150), viewpoint with railing and telescope.
+Branch `chatgpt/city-coast`, art to main, checking task C75.
+
+### G76 | The city: trees, parked cars and small life | from the owner | NEW
+Needs: G74.
+Trees with cut-out leaves: neem, rain tree, mango, coconut palm (use your palm), banana, bougainvillea, hedge (close 1,500, medium 350, far 8 as two crossed cards). Lake with lotus, park at Lion Circle with a lion statue and fountain, food carts, scooters and cars at the roadside, using cars that are in the game already (far version only, solid). Birds that fly up in front of a car, kites over Mango Colony, flags with a gold crown along Palace Avenue, sea birds at the harbour. One script moves all of them, and only near ones.
+Branch `chatgpt/city-life`, art to main, checking task C76.
+
+### G77 | The city: last polish | from the owner | NEW
+Needs: G70 to G76 merged.
+1. The map in the phone and the small map: a clean drawn picture made from city.json, 4096, in the colours of the GUI, with names of districts and the big roads. A gold mark set on the phone map shows a **route along the roads**, using CityMap.Route.
+2. When Sheru enters a district or a big road, its name appears for three seconds at the bottom left, small and calm.
+3. Six races, one each on Coast Highway, flyover, bazaar, harbour, Temple Hill and Lighthouse Bridge, as data in `Resources/City/races.json`. Claude connects them to the quests. Thirty gold crowns hidden in the city, on roofs one can reach, under bridges and on Temple Hill.
+4. Drive all 30 km once by day and once at night. List and repair everything ugly: repeats, floating things, seams, buildings that look the same side by side, places where the triangle or draw limit is passed.
+Branch `chatgpt/city-polish`, checking task C77.
+
+### G52 | Walk, run and sprint: wider legs, nothing overlapping, natural from behind | from the owner | NEW
+The owner played the game on 2026-12-24: make his legs a little wider when he walks and runs, fix every overlap, and it must look natural from behind, because the player sees him from there all the time. Its place in the order is in G36: right after the swim clip you are on now.
+
+What Claude measured on the real model (Tools/check_overlap.py, new):
+- His hands go through his jacket in every step: 9 cm deep in the walk, 13 in the run, 11 in the sprint. The bones pass the hip only 25 to 30 cm from the middle, but jacket and hand need about 40.
+- His lower legs touch in the run (0.0 cm) and in the sprint (0.5 cm). In the walk 4.6 cm are left.
+- His hips do not move sideways at all, so from behind he slides along on a rail. The model and its skin are fine: in the rest pose nothing touches.
+Keep what is good: the knees, the timing, the speeds 1.5, 4.9 and 7.5 m/s, and the heavy look. New numbers, they replace those in G34c:
+
+| | walk | run | sprint |
+|---|---|---|---|
+| foot from the middle line, on the ground | 13 to 16 cm | 10 to 13 cm | 10 to 13 cm |
+| space between the lower legs, always | 9 cm or more | 7 cm or more | 7 cm or more |
+| wrist from the middle line while it passes the hip | 40 cm or more | 39 cm or more | 39 cm or more |
+| hips travel side to side | 2 to 4 cm | 1 to 2.5 cm | 1 to 2.5 cm |
+
+- Move the whole leg out from the hip, so the knee stays over the foot. No bow legs and no waddle.
+- Hold the elbows a little away from the ribs, as a man with a broad back does. The hand swings around the hip and not through it. In front it may come back in to where it is now.
+- The hips move over the foot that carries him, and are farthest out when the other foot passes it. That is weight and not a catwalk: hips twist and hips drop stay inside the numbers of G34c. If the owner asked you himself for no hip movement at all, use the lowest number.
+- From behind the player must see: shoulders that turn against the hips, the back of the jacket following a moment later, heels that lift and show the sole, and the mane swinging 2 to 3 frames after the head. Now the mane hardly moves.
+Judge it from the game camera: 4.4 m behind him, aimed at a point 1.55 m high, looking down 11 degrees. Look at every frame from there, then from the front and the side. Art/Animations/review/wider_legs_test.jpg shows Claude's quick test: left is now, right is wider. It is only a measuring test, so make yours better.
+
+Then give the same legs and arms to the clips that begin or end in them, or he will jump between two ways of standing: walk_start, walk_stop, run_start, run_stop, walk_to_run, run_to_walk, turn_left, turn_right. All eight fail now, some from frame 0 on.
+Overlaps in other clips, after that: keys_spin (left hand 11 cm in the body), case_pick_up and case_put_down (8 cm), get_up (legs, 5 cm), kick_2 (right forearm, 5 cm), jump_land (2.5 cm).
+
+Done when: `python Tools/check_walk.py walk|run|sprint FILE` and `python Tools/check_overlap.py FILE ...` both print PASS, you looked at every frame from the game camera, the clips are in Art/Animations and Game/Assets/Art/Animations, clips.csv is right, and C53 in CLAUDE_TASKS.md is set to NEW. Push walk, run and sprint first and alone, so they reach the next game build.
+
+### G53 | Fighting like a real person: combos on C, styles and reactions | from the owner | NEW
+Its place in the order is in G36. The clips go to main as always, the code on the branch `chatgpt/fighting`. Read "Rules for game code" first. The owner, 2026-12-24: more fighting styles, like a real human. Press C once: a hit with the right hand. C again: the left hand. And so on. You make the clips and also write the game code.
+
+**What is there.** Clips of G42, and Moves.cs, PlayerFight.cs, Fighter.cs. C already makes a chain, but it is always the same three hits, left jab, right cross, left hook, and then it begins again. Each clip goes all the way back to the guard, so it feels like three single hits.
+
+**Your files:** Moves.cs, PlayerFight.cs, Fighter.cs and a new FightStyles.cs in Game/Assets/Scripts. Start from the newest main. In other scripts add only this: in GameInput.cs the key B with a TakeStyle() made like TakeKick(), and a way to read that C is held; in Hud.cs one small round button beside PUNCH that shows only in a fight. SceneBuilder.cs needs nothing, because every new `sheru_` clip loads by itself. The lines with ICanBeHit in PlayerFight.Land must stay, they let him bump people on the street. ClipPlayer.cs plays any clip by its name, so do not change it. Keep these public names, because other scripts use them: PlayerFight Begin, Tick, Stop, TakeHit, Roar, Target, Blocking, Dizzy, Busy, Dash, Jolt, Lost, and Fighter All, Best, TakeHit, Warn, Parried, Health, Beaten, Weak, title, skill, Tint.
+
+**How C works**
+- First press right hand, second press left hand, and always the other one after that. Five hits make a chain, and the fifth is the big one. If he waits longer than 0.45 s the chain begins again.
+- A press during a hit is remembered. The next hit starts at the `chain` frame of the clip that is playing, never before the contact.
+- The kick button inside a chain gives a kick that ends it, and which kick depends on how many hits came before. Holding C for 0.35 s gives one slow, heavy hit.
+- Every hit steps to the opponent if he is near, turns to him, and can miss. No endless chain: after the fifth hit there is 0.4 s of rest, so the other one can answer.
+
+**Clips flow into each other.** This makes it look human. Hit 1 turns hips and shoulders to the left, and that is the start of hit 2. So the pose of clip N at its `chain` frame is the first pose of clip N+1. After the `chain` frame each clip goes back to the guard of its style, for when no press comes. In events write for example `hit 5 chain 9 reach 0.88 side R high`. Side is L or R. The height is high, mid or low. Read `chain`, side and height in Moves.Read.
+
+**Styles.** The player changes them with B, or with the small button that is only there in a fight. The name shows for a moment. Names of the clips: `sheru_box_1` to `sheru_box_5` and so on, 0.4 to 0.6 s each, the fifth up to 0.9 s, contact after 0.13 to 0.2 s, and one `_idle` loop for each style except boxing, which uses fight_idle.
+| Style | Prefix | 1 right | 2 left | 3 right | 4 left | 5 right, big |
+|---|---|---|---|---|---|---|
+| Boxer | `box` | straight | hook | uppercut | hit to the body | overhand |
+| Kickboxer | `kb` | cross | elbow | low kick with the right leg | knee | spinning back fist |
+| Street hero, like in a Telugu mass film | `hero` | wide open slap | backhand slap | shove with the shoulder | hammer fist | wind-up punch with a pose held for 0.3 s |
+| Lion | `lion` | paw swipe | paw swipe | double paw | low sweep with the arm | leap and both paws |
+Kicks that end a chain: use kick_1 and kick_2, and add `sheru_kick_3` (spinning kick) and `sheru_kick_4` (jumping knee).
+Boxer is fast and light, kickboxer has reach, hero is slow and strong, lion pushes far. The strength of a whole chain is about the same in all four.
+
+**The one who is hit** answers the hit he got: `hit_head_left`, `hit_head_right` (named after the side his head goes to), `hit_up`, `hit_body`, `hit_leg` (0.35 to 0.5 s), `stagger_back` (0.9 s, three real steps), `fall_back` (1.0 s, lands on his bottom and goes into dizzy_sit). Choose them from side and height. Hits in a chain do not restart him from the guard, he goes on from where he is. Write how far the body moves in the clip on the spot, and the game does the moving.
+Opponents fight in styles too: bodyguards box, Kaal Bhai's men use the street style. They make chains of two hits, and of three when their skill is above 0.6. Warn before the first hit as now.
+
+**Rules.** Weight comes from the ground: foot, hip, shoulder, hand. The free hand stays at the chin. Planted feet do not slide. All of it reads from behind him. The clips also play on the gorilla bodyguard. Game for 13 and older: no blood, no wounds, no killing, no weapons, nobody is hit while he sits dizzy, and Chhota Sheru and Sherini never fight.
+**Order:** (A) boxer clips and the new C, and push. (B) reactions, and push. (C) kickboxer, street hero and lion, one push for each.
+Done when: the project compiles in Unity without errors in your own copy, you played a fight with each style, `python Tools/check_overlap.py` was run on every new clip (a hand at the chin may touch), clips.csv is right, the clips are in both animation folders, and C54 in CLAUDE_TASKS.md is set to NEW. If you cannot open Unity, say so in C54.
 
 ### G46 | Swimming, a full set | from the owner | CHECK
 The owner, 2026-12-24: add swimming, "it need to be very good", and you make the animations, not Claude. Do this next. The first two clips come before everything else, and the others in the order of G36. Claude builds the swimming in the game now. It switches itself on when `swim_idle` and `swim` are there, so push those two first and the others after them.
@@ -254,6 +402,9 @@ python Tools/look_town.py DIR garage OUT_DIR front dusk corner side workshop
 - Push the scripts, your pictures in `Art/Textures`, and before and after pictures in `Docs/Art/town/<building>/`. Do not touch Art/Kits or Game. The room light only fits the exact model it was made from, so Claude builds, bakes and exports after your CHECK.
 - Metres, front to -Y. Building a room: `r.side(i)[0]` gives a wall, u goes along it, d is minus into the room, z is the height. Keep all meshes called room_*, *_LOD*, shutter_*, door_* and shade_windows, and everything in rooms, doorways, places and ramps.
 - Everything Sheru can bump into needs a `block(...)`. Small things on walls and tables do not. Keep 1.2 m free on the way to every door, stair, seat and counter, the way of the cars into both garage bays, and the space under the shutters.
+- Sheru will sit on chairs and sleep in beds (G95 to G99), so he needs room. `spot(...)` marks a seat: the point on top of it, and yaw as the way he looks. Keep every one, and add one for each new seat.
+  - Chairs with arms (`r.chair`) at a desk or table: 0.80 m free in front of the seat point, as if somebody just got up. They may be turned up to 40 degrees. The boss chair in the garage lounge has only 0.42 m today.
+  - Chairs without arms, stools, benches and café booths may stay at their tables, but one side of each needs a free place 0.6 m wide beside the seat. The open end of a booth is fine. Where chairs stand in a row, the outer ones are enough.
 - Stay on the flat land, in the script's own metres (x, y): garage x -13 to 13, y -12 to 15.5. Café x -11.5 to 12.5, y -12 to 13.5. House inside its garden wall. The road is in front of y -12.
 - Two faces never lie in the same plane: put a flat thing at least 4 mm in front of the wall. No glass in front of glass.
 - Signs and prices in English, no real brands, no real people. No weapons, alcohol or cigarettes: the bar in the garage has soft drinks and juice, so make its bottles look like that.
@@ -315,8 +466,8 @@ Needs: G60. What looks plain today:
 3. Back and sides: a back door (closed) with a step and lamp, water tank on a stand, pipes, firewood, wash stone and tap, a broom.
 4. Hall: tall white walls. Add a carved wooden panel or a long hanging cloth on the high wall, a wall border along the stairs, a mirror with hooks, an umbrella stand, a runner on the floor, a niche with a lamp, a wooden frame around the ceiling.
 5. Living room: the wall around the television and the wall over the sofa are bare. Add a carved wall shelf around the television, a wall hanging or masks over the sofa, wall lamps, plates, a corner cupboard, floor cushions, a radio, knitting, newspapers and glasses on the table.
-6. Kitchen: the dining side. Add a plate rail, shelves with spice tins, a clock, hanging onions and pans, a fruit basket, a grinder on the floor, a calendar, towels on the oven, magnets and a child's drawing on the fridge.
-7. Bedroom: a big empty floor and white walls. Add a bench or a trunk at the foot of the bed, a canopy or a cloth behind the head board, a hanging lamp, a desk with a sewing machine, a second small rug, folded blankets, a clothes stand, pictures in a group.
+6. Kitchen: the dining side. At least the outer dining chairs need 0.6 m free beside them. Add a plate rail, shelves with spice tins, a clock, hanging onions and pans, a fruit basket, a grinder on the floor, a calendar, towels on the oven, magnets and a child's drawing on the fridge.
+7. Bedroom: a big empty floor and white walls. Sheru is 2.0 m tall and will sleep here: leave a flat place 2.05 m long and 0.9 m wide on the side of the bed towards the room, with one flat pillow 0.12 m high at its head end. Change the place `house_bed` to kind "sleep": a point on top of the mattress in the middle of that flat place, yaw from the head to the feet. Add a bench or a trunk at the foot of the bed, a canopy or a cloth behind the head board, a hanging lamp, a desk with a sewing machine, a second small rug, folded blankets, a clothes stand, pictures in a group.
 8. Children's room: walls and the back half. Add a mural (hills, sun, a kite), a low table with crayons, a tent or reading corner, glowing stars on the ceiling, a school bag, a height chart, toy train on the floor (block), books lying about.
 9. The pictures in this house show Sheru's family. Replace them with the neighbours' own photos from G60, except one signed poster of Sheru in the children's room.
 Mood: warm, bright, loved for years. Yellow, blue, red oxide, brass, teak.
@@ -413,7 +564,7 @@ The owner, 2026-12-24: "add npcs, they are walking beside the road. When we hit 
 - Push after each task. Set it to CHECK and set the matching task C80 to C88 to NEW, with what you tested, what is not tested, pictures in `Docs/Art/street`, and the report of the test. Go on with the next task without waiting. FIX goes first.
 
 ### G80 | People walk beside the road | from the owner | NEW
-Needs: the first city step (roads and `CityMap`, in G70 to G79).
+Needs: G70 (roads and `CityMap`). Everything about the road plan is in `Docs/city/README.md`.
 1. `Editor/Street/StreetPart.cs`: a `MapPart`. `Build` does nothing. `Connect(game)` puts one object "Street" at the top of the scene, not under the map, because everything under the map stands still. It has the `Street` component with the prefabs and the lines. Save your prefabs in `Assets/Made/street_*.prefab`, and copy `../Dialogue/Telugu/street_lines.csv` to `Assets/Made/street_lines.txt` as a TextAsset.
 2. Every person has the root component `Walker`, which is an `ICanBeHit`, and one capsule collider set to **trigger** on layer 2. Then a car drives through him instead of stopping as at a wall, and a punch still finds him.
 3. Stand-in for a person: `Character("gorilla_bodyguard", ...)`, coloured with `_Tint` like `Fighter.Tint` in six calm colours, so nobody takes him for a guard, and with a height from 0.92 to 1. Give his `ClipPlayer` only the clips he needs (idle, idle_look_around, walk, run, phone_use, phone_call, dizzy_sit, get_up, dodge, hit_heavy), because each clip costs time. Remove `Face`.
@@ -424,7 +575,7 @@ Done when: test 1 is all PASS on the stand-in, they walk without sliding feet on
 ### G81 | Hit, fly, sit dizzy, get up | from the owner | NEW
 Needs: G80.
 1. Jumping aside, freezing, being pushed, flying and getting up as in "People" and "Being hit". Until the clips of G87 are there: `dodge` for the jump, `dizzy_sit` while flying with the body turned by code, then `dizzy_sit` and `get_up`.
-2. A trigger gets no `OnCollisionEnter`, so `Walker` finds the vehicles itself each `FixedUpdate`: every one in `Vehicle.All` near him, box against capsule, along the way it moved since the last step. Then it calls its own `Hit`. `Punched` is called by the game already.
+2. A trigger gets no `OnCollisionEnter`, so `Walker` finds the vehicles itself each `FixedUpdate`: every one in `Vehicle.All` near him, box against capsule, along the way it moved since the last step. Then it calls its own `Hit`. Anyone's vehicle can knock a person over, but heat counts only if it is `Game.Instance.player.Vehicle`. `Punched` is called by the game already.
 3. Roar: listen to `player.Did` for "roar". Subscribe in `Start`.
 4. `StreetHud.cs` shows the words over a head, in Telugu, in `Hud.Now.Extra`. Listen to `Hud.Now.Built` too.
 5. Test 2.
@@ -432,7 +583,7 @@ Done when: test 2 is all PASS at every speed, and it looks funny and never cruel
 
 ### G82 | Traffic | from the owner | NEW
 Needs: G81.
-1. `TrafficCar.cs` follows the lanes on the left, keeps the speed limit, slows for corners, stops for people on a crossing, for Sheru, for a car in front and at signals and stop signs if `CityMap` has them, and turns its wheels.
+1. `TrafficCar.cs` follows the lanes on the left, keeps the speed limit, slows for corners, stops for people on a crossing, for Sheru, for a car in front and at junctions of kind `signal` and `stop`, gives way at `merge` and `roundabout`, and turns its wheels. Ask `CityLights.Green(int junction, int road)` for the lights. It comes in G72. Until then use a timer of your own behind one method, so it is swapped in one line.
 2. Stand-ins: `car_white_gold`, medium and far versions only, in five plain paints (never gold, that is Sheru's). Every new car the owner brings joins by adding its name to one list.
 3. More than 60 m away it moves along the lane without physics. Closer it is a normal body of 1200 kg that steers along the lane, so ramming pushes it away. After a crash it stands for 4 seconds, honks, and drives on or goes away out of sight.
 4. Nobody can get into it: it is not a `Vehicle`.
@@ -448,8 +599,8 @@ Done when: test 3 is all PASS, and pictures at 1920 x 1080, 2400 x 1080 and 640 
 
 ### G84 | Police cars and officers | from the owner | NEW
 Needs: G82 and G83.
-1. The police car is a normal `Car` with `locked = true` and a `Vehicle.Pilot`, which is ready in Vehicle.cs. Your `PoliceCar` component on the same object sets gas, brake and steer each `FixedUpdate`, and takes the pilot away when it waits. The speed cheat is one number for all vehicles, so set `topSpeed` and `power` to the wanted value divided by `Vehicle.SpeedCheat`.
-2. It takes `CityMap.Route` to him, and with a free line under 40 m it drives straight at the place where he will be in half a second. It never drives at people on the pavement: it brakes for them. Stuck for 4 seconds, or more than 140 m away: it is put back on a lane out of sight, 70 to 100 m from him. `Repair()` when it goes back into the pool.
+1. The police car is a normal `Car` with `locked = true` and a `Vehicle.Pilot`, which is ready in Vehicle.cs. The driving goes in its own file, `Scripts/Street/RoadDriver.cs`, a component for any `Vehicle` that only fills `Vehicle.pilot` each `FixedUpdate`. The bodyguards' car (G100 to G104) uses it too, so nothing about stars, sirens or Sheru belongs in it. It has `Follow(List<Vector3> way, float speed)` for a list of points, `DriveAt(Vector3 place, float speed)`, `Stop()`, which takes the pilot away, `Stuck` (seconds without getting on) and `PutOnLane(Vector3 near, float least, float most)`, which puts the car on a free lane out of sight. It slows for corners and brakes for people and for a car in front. `PoliceCar` on the same object only decides where to go and how fast. The speed cheat is one number for all vehicles, so set `topSpeed` and `power` to the wanted value divided by `Vehicle.SpeedCheat`.
+2. `PoliceCar` takes `CityMap.Route` to him, and with a free line under 40 m it drives straight at the place where he will be in half a second. It never drives at people on the pavement: it brakes for them. Stuck for 4 seconds, or more than 140 m away: it is put back on a lane out of sight, 70 to 100 m from him. `Repair()` when it goes back into the pool.
 3. `Officer.cs`: gets out when the car is within 12 m and Sheru is on foot or slower than 2 m/s, runs around walls and cars (short feelers to both sides are enough), runs out of breath after 20 seconds for 3 seconds with police_004, gets back in when Sheru drives off. A hit or punch makes him dizzy like everybody else, and costs heat.
 4. Being caught and getting away, with the ring, the officer's line, the fine and the place, as in "Being caught".
 5. Stand-ins: `car_white_gold` in white with a dark blue band and two small lights that blink red and blue (unlit boxes, no real lamps), and the gorilla in khaki tint.

@@ -14,7 +14,7 @@ namespace SheruBhai
 
         const float MapZoom = 1.5f;                              // screen pixels for each metre
 
-        VisualElement safe, walk, drive, frame, map, arrow, healthBar, boostBar, speedRow, toast, homePin, coastPin;
+        VisualElement safe, stick, walk, drive, frame, map, arrow, healthBar, boostBar, speedRow, toast, homePin, coastPin;
         readonly List<VisualElement> bikePins = new List<VisualElement>(), carPins = new List<VisualElement>();
         float shownHealth = -1;
         Label coins, speed, toastText, taskText, taskClock, bannerTitle, bannerText, badge;
@@ -54,6 +54,10 @@ namespace SheruBhai
         public event System.Action<VisualElement> Built;
         public VisualElement Extra { get; private set; }
 
+        /// <summary>Hides the buttons for walking and fighting, but not the joystick. Used while he sits.</summary>
+        public bool HideWalk { get; set; }
+        bool wasHidden;
+
         void Start()
         {
             game = Game.Instance;
@@ -78,8 +82,9 @@ namespace SheruBhai
             safe = Box("safe", root);
             lastSafe = default;
 
+            stick = Box("layer", safe);
+            stick.Add(new Joystick());
             walk = Box("layer", safe);
-            walk.Add(new Joystick());
             walk.Add(punch = new RoundButton("punch", "PUNCH", GameInput.PressPunch).At(-375, 452, 170).Key("C"));
             walk.Add(jump = new RoundButton("jump", "JUMP", GameInput.PressJump).At(-163, 605, 182).Key("SPACE"));
             // In the water these two take their places: down, and up or out over the edge
@@ -320,9 +325,11 @@ namespace SheruBhai
 
             var player = game.player;
             bool driving = player.Vehicle != null;
-            if (first || driving != wasDriving)
+            if (first || driving != wasDriving || HideWalk != wasHidden)
             {
-                walk.style.display = driving ? DisplayStyle.None : DisplayStyle.Flex;
+                wasHidden = HideWalk;
+                stick.style.display = driving ? DisplayStyle.None : DisplayStyle.Flex;
+                walk.style.display = driving || HideWalk ? DisplayStyle.None : DisplayStyle.Flex;
                 drive.style.display = driving ? DisplayStyle.Flex : DisplayStyle.None;
                 drive.EnableInClassList("in-car", driving && player.Vehicle is Car);
                 speedRow.style.display = boostBar.parent.style.display = driving ? DisplayStyle.Flex : DisplayStyle.None;

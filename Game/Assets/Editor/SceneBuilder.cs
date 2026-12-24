@@ -579,6 +579,21 @@ namespace SheruBhai.EditorTools
             }
         }
 
+        /// <summary>Every spot from the data files of the villa and the town, in the world: seats (sit), beds (sleep), the throne and more.</summary>
+        internal static List<(string building, string name, string kind, Vector3 at, float yaw)> Places()
+        {
+            var all = new List<(string, string, string, Vector3, float)>();
+            var kits = new[] { ("mansion", Vector3.zero, 0f), ("mansion_inside", Vector3.zero, 0f), ("mansion_wing", Vector3.zero, 0f) }.Concat(Town.Select(t => (t.name, t.at, t.turn)));
+            foreach (var (name, at, turn) in kits)
+            {
+                bool town = Town.Any(t => t.name == name);
+                if (!File.Exists(Kit(name)) || Load(name) == null || town && Load(name + "_inside") == null) continue;
+                foreach (var s in JsonUtility.FromJson<HouseData>(File.ReadAllText(Kit(name))).places ?? new Spot[0])
+                    all.Add((name, s.name, s.kind, at + Quaternion.Euler(0, turn, 0) * V(s.at), turn + s.yaw));
+            }
+            return all;
+        }
+
         static bool Moves(string part) => part.StartsWith("door_") || part.StartsWith("shutter_") || part.StartsWith("shade_");
 
         /// <summary>Puts the panels shutter_1_1, shutter_1_2 ... on one rolling door each.</summary>

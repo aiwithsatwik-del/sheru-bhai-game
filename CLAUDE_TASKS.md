@@ -4,6 +4,12 @@ Status: NEW, WORKING, CHECK, FIX, DONE or BLOCKED. Claude does rigging, the UV g
 
 ## Do these next
 
+### C70 to C77 | Check each step of the city | from the owner | BLOCKED
+Needs: G70 to G77. Plan, map and limits: `Docs/city/README.md`. ChatGPT builds the city, code included, on branches `chatgpt/city-...`. Claude's thread "Build the city and roads" compiles, reads and merges each step, compares the numbers with the limits, looks at the ten pictures and then says that it can go into a build.
+Ready for it: `World.Sight` (how far one sees) moves the fog and the camera's far end. Compiles, not yet seen in Unity.
+### C73a | Lit windows in the city | from Claude | BLOCKED
+Needs: G73. Add the `glow` picture of `city_facade` to Finish.shader (the free blue channel of the mask, used by the building version), switched on by the time of day in World.cs, and let mesh colours tint city buildings. Tools/to_unity.py must bring in `Art/Kits/city_*` and `Art/Textures/city`.
+
 ### C42 | Doors opened and closed by hand | from the owner | WORKING
 Written, compiles, not yet seen in Unity. House doors: the door button (F) near a handle opens or closes them, both hands on a double door, and his hand lies on a door he walks against. Car doors: he walks round to the driver's door on the right, opens it, slides in and pulls it shut, and the way back (Player.Board, Player.CarDoor, Car.MoveDoor). Needs a part named door_right in the car, with its origin on the hinge. Until then he hops in as before.
 Look at: hands on the handles from both sides, the way round the car, a car parked against a wall, and that nothing gets stuck when the stick is moved.
@@ -49,6 +55,10 @@ Needs: G47, so raw files in Incoming/Voices and settings in Audio/Settings/voice
 
 ### C36 | Talking faces, and talking to characters | from the owner | WORKING
 Made for Sheru and the bodyguard: Tools/face, Art/Rig/*_face.json, Face.cs, Talks.cs, TalkBook.cs. Compiles. 2026-12-24: the owner wants all speech in Telugu, so the guards now talk Telugu and the mouth reads Telugu letters (Face.Spell, also English and mixed lines). Every new line of speech goes in Telugu. Left: look at it in Unity (mouth, blinks, Talk button, text box), and check the speed on a budget phone.
+### C53 | Check the wider walk, run and sprint | from Claude | BLOCKED
+Needs: G52. Run Tools/check_walk.py and Tools/check_overlap.py, look at every frame from the game camera, then from front and side. Then the eight clips that begin or end in them.
+### C54 | Check fighting: combos, styles, reactions | from Claude | BLOCKED
+Needs: G53, branch `chatgpt/fighting`. Compile, read the changes, check that C begins with the right hand and alternates, that the clips flow at the chain frame, overlaps, and the 13+ rules. Then play it in the next build.
 ### C51 | The super bike: check, pose, game | from the owner | BLOCKED
 Needs: G51. The files are on the PC in Art/Private/bike_super, not in the repository. Check the counts (close under 18,000), flipped faces, UVs and names. RiderFit has one set of places now, so give each bike its own, like Car.cabin, from bike_super.json. Add it as a second bike, test version only, with the credit line on the Credits page (the text is in its license.txt) and in CREDITS.md. Without the folder the game must work as before.
 ### C47 | Sherini on the skeleton | from Claude | DONE

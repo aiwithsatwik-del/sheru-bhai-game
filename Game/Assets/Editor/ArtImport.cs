@@ -98,7 +98,8 @@ namespace SheruBhai.EditorTools
 
         static bool Loops(string clip)
         {
-            foreach (var word in new[] { "_start", "_stop", "_to_", "jump_land", "turn_", "roar", "punch", "kick", "get_", "door_", "case_", "keys_", "phone_take", "phone_put", "wave", "look_around", "dizzy", "hit_", "finisher", "throw", "dodge", "swim_dive", "swim_up", "splash_in", "climb_out", "shake_dry" })
+            if (clip.EndsWith("_idle")) return true;
+            foreach (var word in new[] { "_start", "_stop", "_to_", "jump_land", "turn_", "roar", "punch", "kick", "get_", "door_", "case_", "keys_", "phone_take", "phone_put", "wave", "look_around", "dizzy", "hit_", "finisher", "box_", "kb_", "hero_", "lion_", "stagger", "fall_back", "throw", "dodge", "swim_dive", "swim_up", "splash_in", "climb_out", "shake_dry", "sit_down", "seat_turn", "lie_down", "wake_up" })
                 if (clip.Contains(word)) return false;
             return true;
         }
