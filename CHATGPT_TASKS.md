@@ -24,7 +24,7 @@ The owner, 2026-12-24, wants you to build the new features yourself, game code i
 
 In front of every step: **G123** when it says FIX, because these are faults in the game the owner plays now. Open now, in this order: **G141** tyres through the car body (G140 part 1, the open mouth, is merged), the two small ones (Sherini in the floor, hand on the car door), then G140 part 2.
 0. G62 the Coast Cafe and G54 the estate wall are DONE and in the game. Next is **G57** steps 1 and 2: how Sheru stands and walks, relaxed and nonchalant. The owner sees it all the time and is still unhappy with it. Then **G130**: rupees and Sheru's bank account, which later tasks use. Then **G142**: test the whole game once. **G47** voices come in between as soon as there are files in Incoming/Voices, but nothing waits for them.
-1. The rest of **G57**, steps 3 to 6. Then **G51** the owner's super bike, **G51b** his riding clips for it and **G56** trying them in the game, which the owner asked for again. Then life in the cafe: **G95 to G99** sitting down and lying down on every chair, sofa and bed, with the cafe and the search for missing seats from **G109**, and **G131 to G135** cooks, guests and quick service for Sheru. Then **G90** surfaces, pictures and rugs, which make every building look less plain.
+1. The rest of **G57**, steps 3 to 6. Then **G51** the owner's super bike, **G51b** his riding clips for it and **G56** trying them in the game, which the owner asked for again. Then life in the cafe: **G95 to G99** sitting down and lying down on every chair, sofa and bed, with the cafe and the search for missing seats from **G109**, and **G131 to G134, G136, G135** receptionist, chef, quick service for Sheru and the news van cutscene. Then **G90** surfaces, pictures and rugs, which make every building look less plain.
    After that **G110, G111, G112**: characters who give missions by talking, and the short beginning of the game.
 2. The city: **G70** roads with many routes, then at once **G72**, road surfaces ten times better than today. Then **G71** a thousand simple buildings, **G78** the small and the big map, **G113, G114** the route line to a chosen place, and **G73** skyscrapers. The benches of the city belong to **G109**, with G70 to G77.
 3. The rest of **G60**, then **G61** and **G63**: the garage and the neighbour's house, really good, each with its seats and beds from **G109**. Then **G125** the hole in the black and blue car's roof and **G124** the damage on cars, and **G100**: two bodyguards follow Sheru on foot.
@@ -1387,9 +1387,9 @@ OUTSIDE=EXT/mansion_lod1.blend SAMPLES=50 THREADS=2 python Tools/bake_inside_lig
 2. check_inside_walk.py prints PASS.
 3. In your Unity copy all rooms have their light by day and by night, and the triangle counts on the plaza and in the hall are in the checking task C90.
 
-### Rules for G130 to G135 | money in rupees, and life in the café | from the owner | NEW
-The owner, 2026-12-24: people work in the kitchen of the café, Sheru sits down, a man comes and talks very nicely to him because he is rich, he chooses from about 10 things, they hurry because it is Sheru Bhai and bring it within 30 seconds, and they serve the other guests too. Then they ask for a tip and Sheru gives 1 crore. He has a bank account with 10 trillion rupees, written the Indian way, in crores.
-- "Rules for game code" and the quality bar count here too. G130 is on the branch `chatgpt/money`, G133 to G135 on `chatgpt/cafe-service`. Models, clips and pictures (G131, G132) go to main as before.
+### Rules for G130 to G136 | money in rupees, and life in the café | from the owner | NEW
+The owner, 2026-12-24, with the full story at 12:05 UTC, which replaces the earlier one with waiters: two people work in the café, a receptionist at the register and a chef in the kitchen. Sheru sits down, she runs to him very fast and excited and asks in Telugu what he needs. The player chooses from 10 things, as many as he likes, in a menu in the style of a modern open-world game. She runs to the kitchen and shouts "Sheru Bhai is here!", the chef cannot believe it, and it is ready in 30 seconds, on a plate or tray that fits the size of the order. Sheru really eats and drinks it. She asks for the bill, he pays, she asks for a tip, he gives 1 crore. When he goes outside, about 30 news vans race up, and reporters with cameras and microphones praise him, while he stays calm. He has a bank account with 10 trillion rupees, written the Indian way, in crores.
+- "Rules for game code" and the quality bar count here too. G130 is on the branch `chatgpt/money`, G133 to G136 on `chatgpt/cafe-service`. Models, clips and pictures (G131, G132) go to main as before.
 - Your places for the café: `Game/Assets/Scripts/Cafe`, `Game/Assets/Editor/Cafe`, `Game/Assets/Resources/Cafe` and `Tools/cafe`. You may also add to your own `Scripts/Rest`.
 - What people say is Telugu and comes only from `Dialogue/Telugu/cafe_lines.csv`. Menus, buttons and the bank are English.
 
@@ -1425,15 +1425,13 @@ Done when: the test is all PASS, a search for "coin" in the scripts finds only t
 
 ### G131 | Café people and food: pictures, models, textures | from the owner | NEW
 Needs: G62 on CHECK. Same way as G25 and G85: picture first, then model, UVs, textures. All original, grown-ups, animal people like the rest of the cast.
-1. **Three people of the café**, each at most 7,000 / 2,500 / 600 triangles, one 1024 texture set and one material each:
+1. **The two people of the café**, each at most 9,000 / 3,000 / 700 triangles, one 1024 texture set and one material each, with a head that can talk (see the note for G24b). The camera comes close to both:
    | Name | Who |
    |---|---|
-   | `cafe_waiter` | Mongoose man, about 35, slim and quick, very polite. White shirt, teal waistcoat, coral bow tie, long cream apron, cloth over the left forearm. 1.74 m |
-   | `cafe_cook` | Red panda man, about 50, round and strong, proud of his food. White cook's jacket with rolled sleeves, low cream cap that leaves the ears free, checked trousers, a stained apron. 1.70 m |
-   | `cafe_barista` | Civet woman, about 30, calm and fast, makes chai and coffee. Teal kurti, cream apron, cloth headband, flat shoes. 1.65 m |
-   A `NAME_dye.png` as in G85 for waistcoat, apron and kurti, so the second waiter is the same model in coral with a different height.
+   | `cafe_host` | The receptionist. Civet woman, about 28, bright eyes, quick, bubbling over with joy. Teal kurti with a coral border, short cream apron, narrow trousers, flat shoes to run in, a flower behind one ear, name badge without a readable name. 1.65 m |
+   | `cafe_chef` | Red panda man, about 50, round and strong, proud of his food. White chef's jacket with rolled sleeves, low cream cap that leaves the ears free, checked trousers, a used apron. 1.70 m |
 2. **Two guests first from G85:** make `town_uncle` and `town_girl` now, exactly as G85 says. They sit here as guests, and G85 then has two fewer to do. If the owner's own people are in `Incoming/Models/people`, use those.
-3. **Skeleton:** put all five on the shared skeleton yourself, the way G55 describes, with its traps and its test pictures. Lungi, apron and kurti must allow sitting on a 0.50 m seat and a 60 cm step.
+3. **Skeleton:** put all four on the shared skeleton yourself, the way G55 describes, with its traps and its test pictures. Lungi, apron and kurti must allow sitting on a 0.50 m seat and a 60 cm step.
 4. **Food**, `Art/Models/cafe_food/`, one model each, origin in the middle of the bottom, at most 450 triangles each, together one 1024 set and one material. It must make people hungry: golden edges, steam holes, wet shine on chutney, no plain discs. These are 10 of the 12 things on the board in the café, with the prices of the board:
    | Id | On the menu | Price | Looks like |
    |---|---|---|---|
@@ -1448,62 +1446,82 @@ Needs: G62 on CHECK. Same way as G25 and G85: picture first, then model, UVs, te
    | `jalebi` | Jalebi | ₹20 | Orange spirals, shiny with syrup |
    | `kaju_katli` | Kaju katli | ₹40 | Six diamonds with silver leaf |
    Each also as eaten: `NAME_empty`, the plate or glass with a few crumbs. And a picture of each for the menu, 256 x 256 with a see-through background, `Art/UI/cafe/food_<id>.png`, made from the finished model in one light.
-5. **Things for hands:** `tray` (round, brass edge, 0.42 m), `menu_card`, `order_pad`, `pan`, `ladle`, `knife_kitchen` (only for the board, never in a hand that points at anybody), `cloth`, `milk_jug`, `chai_glass`. At most 250 triangles each, in the same set.
-Done when: all are in the project through `Tools/to_unity.py`, the review pictures show each person from four sides and all food together at 1.2 m, and C201 is filled in. Push `cafe_waiter` first.
+5. **Things for hands**, in the same set, at most 250 triangles each. To serve: `plate_small` (0.22 m, for 1 thing), `tray_medium` (0.34 m, for 2 or 3), `tray_large` (0.46 m, for 4 to 6) and `tray_feast` (0.60 m with two handles, for 7 to 10), wood and brass. For work: `order_pad`, `bill_folder`, `pan`, `ladle`, `knife_kitchen` (only for the board, never in a hand that points at anybody), `cloth`, `milk_jug`.
+Done when: all are in the project through `Tools/to_unity.py`, the review pictures show each person from four sides and all food together at 1.2 m, and C201 is filled in. Push `cafe_host` first.
 
 ### G132 | Clips for the café | from the owner | NEW
-Needs: G131's waiter on the skeleton, and G95. "Rules for every clip in G48 and G49" count here. Look at every frame.
-**Café people**, `Art/Animations/cafe/cafe_<clip>.fbx` with its own clips.csv, made on `cafe_waiter`, checked on all three. Blocks in Blender: worktop 0.90 m high, its edge 0.25 m in front of his origin. Table 0.75 m high.
-| Clip | Length | Loop | What |
+Needs: G131's host on the skeleton, and G95. "Rules for every clip in G48 and G49" count here. Look at every frame.
+**Café people**, `Art/Animations/cafe/cafe_<clip>.fbx` with its own clips.csv. The first part made on `cafe_host`, the second on `cafe_chef`, both checked on both. Blocks in Blender: worktop 0.90 m high, its edge 0.25 m in front of the origin. Table 0.75 m high.
+| Clip, host | Length | Loop | What |
 |---|---|---|---|
-| idle | 4 s | yes | Straight, hands folded in front of the apron, eyes on the guests |
-| walk | 32 frames | yes | 1.4 m/s, light and quick steps |
-| walk_tray, hurry_tray | 32, 20 frames | yes | 1.4 and 3.4 m/s, tray level on the right hand at shoulder height, left hand free. In the hurry the legs fly and the tray stays calm: at most 2 cm up and down, 3 degrees tilt |
-| hurry | 20 frames | yes | 3.4 m/s, apron flying, one hand holds the bow tie |
-| namaste | 1.6 s | no | Hands together, deep bow from the hips, warm look |
-| talk_polite | 4 s | yes | Bent forward 10 degrees, one hand on the chest, the other opens towards the guest |
-| listen_write | 3 s | yes | Writes on the pad, looks up, nods |
-| menu_give | 1.2 s | no | Offers the card with both hands, event `give N` |
-| serve | 2.2 s | no | Takes from the tray and sets down in front of the guest, never over his head, events `put N` for up to three things |
-| ask_tip | 2.5 s | no | Looks left and right, rubs his hands shyly, small smile |
-| tip_shock | 3 s | no | Freezes, eyes on his phone, knees give way, both hands on the head, then a jump of joy |
+| idle, register | 4 s | yes | Behind the register: sorts coins, types, looks up at the door |
+| walk, walk_tray | 32 frames | yes | 1.4 m/s, light quick steps, with and without a tray |
+| spot_boss | 1.2 s | no | Sees Sheru sit: freezes, eyes wide, both hands to the cheeks, a small jump on the spot, and off she goes |
+| sprint | 18 frames | yes | 4.5 m/s, very fast and full of joy: leans forward, arms pump, apron and hair fly. Quick, never clumsy or a catwalk |
+| skid_stop | 0.8 s | no | Slides 0.6 m on both feet into the stop, catches her balance, stands straight, smooths the apron. Event `stand N` |
+| namaste | 1.4 s | no | Hands together, deep bow, out of breath, beaming |
+| ask_order | 4 s | yes | Leans in, pad and pen ready, bounces on her toes |
+| shout_door | 1.6 s | no | One hand on the door frame or hatch, the other waves, whole body behind the shout |
+| hop_wait | 3 s | yes | Hops from foot to foot at the hatch, claps softly, looks back at Sheru |
+| whisper | 3 s | yes | Bent to the chef, hand beside the mouth, giggles. The chef has `whisper_back` of the same length |
+| sprint_tray_one, sprint_tray_two | 18 frames | yes | 4.5 m/s, small plate or medium tray on one hand, large trays with both. The legs fly and the tray stays calm: at most 2 cm up and down, 3 degrees tilt |
+| serve_one, serve_two | 1.6 s | no | Sets plate or tray on the table from the side, never over his head, event `put N`, then shows it off with open hands |
+| bill | 2 s | no | Opens the folder with a small bow |
+| ask_tip | 2.5 s | no | Looks left and right, draws a circle with one toe, shy smile |
+| tip_shock | 3.5 s | no | Stares at her phone, counts zeros with one finger, knees give way, both hands on the head, jump of joy |
 | wipe_table | 4 s | yes | Circles with the cloth, the body goes along |
+
+| Clip, chef | Length | Loop | What |
+|---|---|---|---|
+| idle, walk | 4 s, 32 frames | yes | Heavy and content |
+| no_way | 2.4 s | no | Turns round, drops the ladle into the pot, both hands to the cap: "are you kidding me?", then rolls up his sleeves |
 | cook_stir, cook_pan, cook_dosa, cook_chop | 3 to 4 s | yes | Stirs the pot; shakes the pan and throws the food up 20 cm; spreads the batter in circles and turns the dosa; cuts vegetables with the finger tips drawn back |
-| cook_bell | 1 s | no | Puts the plate on the hatch, hits the bell with the flat hand, event `ding N` |
 | chai_pour | 3 s | yes | Pours chai from high up, 0.8 m between jug and glass, and does not look at it |
+| plate_up | 1.5 s | no | Puts food on the tray with a last pinch of herbs, like an artist |
+| cook_bell | 1 s | no | Hits the bell with the flat hand, event `ding N`, and points at the food |
 | wash_up | 4 s | yes | Washes a plate, holds it against the light, puts it in the rack |
-**Sheru**, `Art/Animations/sheru_<clip>.fbx`, all from and to frame 0 of sit_idle, seat rules of G95, table edge 0.40 m in front of S. The left hand stays free in sit_eat and sit_drink, because on some seats the game puts the plate into it:
+
+**Sheru**, `Art/Animations/sheru_<clip>.fbx`, all from and to frame 0 of sit_idle, seat rules of G95, table edge 0.40 m in front of S. The left hand stays free in all of sit_eat and sit_drink, because on some seats the game puts the plate into it:
 | Clip | Length | What |
 |---|---|---|
-| sit_menu | 4 s, loop | Holds the card in his left hand, a finger of the right one goes down the list |
-| sit_order | 2 s | Points at the card and gives it back like a king |
+| sit_menu | 4 s, loop | Leans back, one hand strokes the beard, looks over what there is, in no hurry |
+| sit_order | 1.5 s | One small nod and two fingers: bring it |
 | sit_wait | 4 s, loop | Drums his fingers on the table, looks at the kitchen |
-| sit_eat | 3 s, loop | Takes a bite with the right hand, chews, enjoys it. The hand stops 3 cm in front of the mouth |
-| sit_drink | 2.5 s | Lifts the glass, drinks, wipes the foam from his beard |
-| sit_pay | 2.5 s | Phone out, one proud tap, puts it away, waves the waiter off, event `pay N` |
+| sit_eat_pick, sit_eat_bread, sit_eat_sweet | 3 s each | Three ways to eat with the right hand: samosa, vada and pakora dipped and bitten; dosa torn off and dipped; laddu, jalebi and kaju katli in one bite with closed eyes. Chews and enjoys it. The hand stops 3 cm in front of the mouth, events `take N`, `bite N` |
+| sit_drink_hot, sit_drink_cold | 3 s each | Blows, sips from glass or tumbler, a deep breath of pleasure; or a long drink from the tall glass and foam wiped from the beard. Events `take N`, `sip N`, `back N` |
+| sit_pay | 2.5 s | Phone out, one proud tap, puts it away without looking at the screen, event `pay N` |
 **Guests** (on town_uncle, checked on town_girl), `Art/Animations/people`: sit_idle, sit_eat, sit_drink, sit_talk, and sit_look (turns to Sheru, mouth hand, nudges the other one), 3 to 4 s each, loops.
 Things in hands never go through fingers, table or body. A pose at 98 percent is not finished here, because the camera is 3 m away.
-Done when: frame sheets from three sides are in the review folders, and C202 is filled in. Push idle, walk, hurry_tray, serve, cook_pan and chai_pour first.
+Done when: frame sheets from three sides are in the review folders, and C202 is filled in. Push sprint, skid_stop, sprint_tray_one, serve_one, no_way and cook_pan first.
 
-### G133 | The café works: cooks, waiters and guests | from the owner | NEW
+### G133 | The café works: receptionist, chef and guests | from the owner | NEW
 Needs: G130 merged, G62 merged and exported. Read `Docs/cafe.md` first, all of it: files, places, numbers. Until the models and clips of G131 and G132 are there, use the gorilla with `_Tint` and the nearest clip that exists.
-1. `CafePart.cs`, the walking grid, `Cafe.cs`, `Worker.cs`: cook, barista and two waiters do real work the whole day, as in "The day in the café".
+1. `CafePart.cs`, the walking grid, `Cafe.cs`, `Worker.cs`: the receptionist and the chef do real work the whole day, as in "The day in the café".
 2. `Guest.cs`: guests sit, order, get their food, eat, pay. No guest ever takes the last free seat Sheru could use in the tea room.
 3. Everybody greets Sheru once when he comes in, and works a little faster while he is there.
 4. `CafeTest.cs` with tests 1 to 3.
 Done when: tests 1 to 3 are all PASS, and a 60 second video, half from a table and half in the kitchen, looks like a busy café. Watch it without sound: can you say at each moment what each person is doing? If not, go on.
 
-### G134 | Sheru orders, and they run | from the owner | NEW
+### G134 | Sheru orders, and she runs | from the owner | NEW
 Needs: G133, and G96 and G98 merged.
-1. He sits down with E, as in G96 and G98. The waiter comes and talks very politely, brings the menu, takes 1 to 3 of the 10 things, runs, and it stands on Sheru's table **at most 30 seconds after ORDER**. Every step with its times is in "Sheru's order" in Docs/cafe.md.
-2. `CafeMenu.cs`: the menu on the screen.
-3. Eating and drinking, then the bill, the tip of ₹1 crore and what the waiter does then. Money only through `Game.Pay`.
+1. He sits down with E. The receptionist runs to him, asks what he needs, the player picks from 10 things, she runs to the kitchen, shouts, the chef cooks, she runs back with a plate or tray of the right size. It stands on his table **at most 30 seconds after ORDER**. Every step with its times is in "Sheru's order" in Docs/cafe.md.
+2. `CafeMenu.cs`: the big menu. Paint it first with your image tool, three different ideas, take the best, then build it. Save the ideas in `Docs/Art/cafe_life/menu/`.
+3. He eats and drinks exactly what was chosen, each thing with its own clip, then the bill, then the tip of ₹1 crore. Money only through `Game.Pay`.
 4. Tests 4 to 7.
 Done when: tests 4 to 7 are all PASS, and a video of the whole visit at a booth, at a chair and on the veranda, with the touch buttons at 1600 x 720, makes somebody smile who sees it for the first time.
 
 ### G135 | The café, everything together | from the owner | NEW
-Needs: G131 to G134. All stand-ins out. Run all tests on Low, Medium and High. Then play 15 minutes: order ten times on ten seats, walk away in the middle, open the phone, stand in the way, bring the bodyguards if G100 is in, hit the waiter, drive a bike to the door, come at night and in rain. Write down everything that looked wrong or took too long, and repair it. Give triangles, draw calls, memory and time.
+Needs: G131 to G134 and G136. All stand-ins out. Run all tests on Low, Medium and High. Then play 15 minutes: order ten times on ten seats, walk away in the middle, open the phone, stand in the way, bring the bodyguards if G100 is in, hit the receptionist, drive a bike to the door, come at night and in rain. Write down everything that looked wrong or took too long, and repair it. Give triangles, draw calls, memory and time.
 Done when: every line of the list in Docs/cafe.md is true, one video of a full visit is in `Docs/Art/cafe_life/`, and C205 is filled in.
+
+### G136 | Cutscene: thirty news vans | from the owner | NEW
+Needs: G134. Do it before G135. The owner, 2026-12-24: vans come fast, "like 30", with microphones and camera men, "like in movies", they set up, Sheru goes outside, they praise the 1 crore tip and ask questions, and he is nonchalant and has aura. "I need the cutscene need to be very good." The whole scene with every shot is in **Docs/cafe_news.md**. Read it first.
+1. **Draw it first:** a storyboard with one picture for each shot in `Docs/Art/cafe_news/board/`, painted over real pictures of the café and the road from the game. Change what does not work there, before you build.
+2. **Models:** `news_van` (6,000 / 1,500 / 300 triangles, own design, dish on the roof, sliding door as its own object, `NEWS` and a sign that you invent, never a real station; dye picture for six colours), `news_reporter` (hornbill woman, 35, blazer, 1.68 m), `news_camera` (buffalo calf man, 30, headphones, vest, 1.80 m), each 7,000 / 2,500 / 500 and with a head that can talk, and camera, tripod, microphone, sound pole, lamp on a stand, cable roll (one set, at most 400 each).
+3. **Clips** as listed in the document.
+4. **Code:** `Scripts/Cafe/NewsScene.cs`, `NewsVans.cs`, `CutCamera.cs`, and `Resources/Cafe/news.json` with places and shots.
+5. Tests 8 to 10.
+Done when: the tests are all PASS, the film runs at 30 pictures a second on Low, and you have watched it 10 times on a big screen and once on a 640 x 360 window, written down the three weakest moments and repaired them, twice. C206 is filled in.
 
 ### G95 to G99 | Sitting and sleeping: E at a chair, a sofa or a bed | from the owner | NEW
 The owner, 2026-12-24: go to a chair or a bed, press E, and Sheru sits down, lies down, sleeps, "all of that stuff". You make the clips and the code, Claude checks and puts it in the build. Do the steps in order: G95 clips for sitting, G96 the code, G97 lying and sleeping, G98 seats at tables, G99 a last look. After G96 the game already has something to show.
