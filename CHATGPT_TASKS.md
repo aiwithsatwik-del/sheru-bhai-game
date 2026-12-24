@@ -20,9 +20,9 @@ The owner, 2026-12-24: animations "very very good", rooms "very very good instea
 
 ### G36 | The order now | from Claude | NEW
 The owner, 2026-12-24, wants you to build the new features yourself, game code included. Since 05:52 UTC on 2026-12-24 Claude builds nothing new at all: Claude checks, merges and makes the builds, and everything else is yours. This list replaces every older order. A step whose task is not written yet, or is BLOCKED, is skipped until it is there.
-In front of every step: **G123** when it says FIX, because these are faults in the game the owner plays now. Open now, in this order: **G140** part 1 the open mouth, **G141** tyres through the car body, the two small ones (Sherini in the floor, hand on the car door), then G140 part 2. After them **G142**, testing the whole game once.
-0. G62 the Coast Cafe and G54 the estate wall are DONE and in the game. Next is **G130**: rupees and Sheru's bank account, which later tasks use. **G47** voices come in between as soon as there are files in Incoming/Voices, but nothing waits for them.
-1. **G52** what is still open in Sheru's walk, run and sprint: the owner is not happy with the walk yet. Then **G51** the owner's super bike, **G51b** his riding clips for it and **G56** trying them in the game, which the owner asked for again. Then life in the cafe: **G95 to G99** sitting down and lying down on every chair, sofa and bed, with the cafe and the search for missing seats from **G109**, and **G131 to G135** cooks, guests and quick service for Sheru. Then **G90** surfaces, pictures and rugs, which make every building look less plain.
+In front of every step: **G123** when it says FIX, because these are faults in the game the owner plays now. Open now, in this order: **G140** part 1 the open mouth, **G141** tyres through the car body, the two small ones (Sherini in the floor, hand on the car door), then G140 part 2.
+0. G62 the Coast Cafe and G54 the estate wall are DONE and in the game. Next is **G57** steps 1 and 2: how Sheru stands and walks, relaxed and nonchalant. The owner sees it all the time and is still unhappy with it. Then **G130**: rupees and Sheru's bank account, which later tasks use. Then **G142**: test the whole game once. **G47** voices come in between as soon as there are files in Incoming/Voices, but nothing waits for them.
+1. The rest of **G57**, steps 3 to 6. Then **G51** the owner's super bike, **G51b** his riding clips for it and **G56** trying them in the game, which the owner asked for again. Then life in the cafe: **G95 to G99** sitting down and lying down on every chair, sofa and bed, with the cafe and the search for missing seats from **G109**, and **G131 to G135** cooks, guests and quick service for Sheru. Then **G90** surfaces, pictures and rugs, which make every building look less plain.
    After that **G110, G111, G112**: characters who give missions by talking, and the short beginning of the game.
 2. The city: **G70** roads with many routes, then at once **G72**, road surfaces ten times better than today. Then **G71** a thousand simple buildings, **G78** the small and the big map, **G113, G114** the route line to a chosen place, and **G73** skyscrapers. The benches of the city belong to **G109**, with G70 to G77.
 3. The rest of **G60**, then **G61** and **G63**: the garage and the neighbour's house, really good, each with its seats and beds from **G109**. Then **G125** the hole in the black and blue car's roof and **G124** the damage on cars, and **G100**: two bodyguards follow Sheru on foot.
@@ -59,7 +59,7 @@ You and Claude write the faults of new builds here, each with place, picture and
 - **Sheru's hand hangs at his side while the car door opens**, so the door seems to open alone (build 8: the right wrist never gets nearer to the handle than 0.82 m on `car_roadster`, 0.59 m on `car_white_gold`, 0.73 m on `car_black_blue`). Likely cause, not proven: `HandHold.LateUpdate` lets a place go when it is 1.35 arm lengths away or more, and the handles are low while he stands at `Car.DoorStep`. Find out first which it is. What should be there: he bends his knees and back a little, takes the handle, and his hand goes up with the door until it is open. The body does not go through the car. If he cannot follow the handle to the top, he lets go in a natural way. The same when he shuts the door from outside. House doors stay as they are. You may change `HandHold.cs`, `Car.cs` (`DoorStep`, `Handle`), `Player.Board` and the closing part of `Player.cs`, and make a better `car_door_open` clip. Pictures of all three cars at shut, half and open. Same branch and checking task, its own commit.
 
 ### G142 | Test the game in Unity | from the owner | NEW
-The owner wants the deep testing done by you as well. Claude only makes the versions and looks whether they start. So test your own work in your Unity copy before every push, and go through this list once now, after the faults in G123. Repair what is yours to repair, one commit for each fault, and write the others as lines into G123. Never use or change the owner's saved game, and never close a game the owner has open: give your test copy its own product name.
+The owner wants the deep testing done by you as well. Claude only makes the versions and looks whether they start. So test your own work in your Unity copy before every push, and go through this list once, at its place in G36. Repair what is yours to repair, one commit for each fault, and write the others as lines into G123. Never use or change the owner's saved game, and never close a game the owner has open: give your test copy its own product name.
 Not looked at on a screen yet:
 1. **Cafe** (C52): outside, garden, tea room, kitchen, day and night, chairs close up, sharp menus, the change to the medium version at about 47 m, triangles in front of it, walking in and through.
 2. **Estate wall** (C54): four corners and both gate ends, day and night, the corner lamp. Driving against it.
@@ -287,7 +287,60 @@ Needs: G70 to G76 merged.
 4. Drive all 30 km once by day and once at night. List and repair everything ugly: repeats, floating things, seams, buildings that look the same side by side, places where the triangle or draw limit is passed.
 Branch `chatgpt/city-polish`, checking task C77.
 
-### G52 | Walk, run and sprint: wider legs, nothing overlapping, natural from behind | from the owner | WORKING
+### G57 | A relaxed, nonchalant walk for Sheru, and how he stands | from the owner | NEW
+The owner, 2026-12-24, after playing the version with your G52 clips: the walking looks bad ("vloggy", which we read as wobbly and awkward). "Make it good, like nonchalant, make it good as possible." The walk has come back several times now, and the last times the numbers said PASS. So this time numbers do not decide. A film of a real person next to him does.
+
+**The picture to aim at:** the boss who owns the street and is in no hurry. Loose shoulders, heavy arms that swing by themselves, easy long steps, chin level, calm head. Cool, not stiff, not marching, not posing.
+
+**What is wrong now** (seen from behind, from the front and from the side)
+1. **The arms are the main fault.** They are held away from the body like a man who carries two buckets. The wrist passes the hip 44 to 45 cm from the middle, the elbow is never straighter than 32 degrees, and the back of the hand faces forward, like a gorilla. That was Claude's mistake: G34c asked for elbows pushed out and G52 for 40 cm. With the palm to the thigh and the thumb forward, the hand is thin and clears the jacket at 36 to 38 cm. `Docs/Art/G57/arms_now_and_test.jpg` shows now and a rough test side by side. Only the arms were changed there, and he already looks like a different man.
+2. **He bounces.** Hips and head both go up and down 5.5 cm. The spine takes nothing away, so the whole body moves as one block.
+3. **The steps are too wide:** 14.9 cm on each side, while the hips move only 2.1 cm. A real man with so wide a track would tip over at each step, and that reads as wobbly.
+4. **Nothing arrives late.** Head and chest turn almost together, both halves are nearly the same mirror image, and the head hardly moves by itself. A real body moves from the hips up: chest after the hips, arms after the chest, hands after the arms.
+5. **He leans back a little** (chest up to 4 degrees) with a stiff neck, as if somebody pushes him.
+6. **Standing is worse than walking.** In `sheru_idle` the feet are 27 and 23 cm from the middle, both knees bent, arms half raised with open fingers, like a cowboy before a duel. From there to the walk, feet and hands jump.
+7. `turn_left` is a robot: elbows fixed at 23.2 degrees in every frame, and the chest never tilts. `turn_right` is probably the same, look at it.
+8. **The joins do not fit:** `walk_start` ends with feet at 11 and hands at 28 to 31 cm, the walk begins with feet at 15 and hands at 35 to 45.
+9. The game plays none of the start, stop and turn clips. It goes from standing to full walk in about a seventh of a second and turns him just as fast. That alone looks nervous.
+
+**Start from a real person, do not key it by formula**
+- Take the 100STYLE recordings by Ian Mason (https://zenodo.org/record/8127870, `100STYLE.zip`, 1.5 GB, BVH, 60 pictures a second). Licence CC BY 4.0, so use in a game is fine with a credit. Look at `Neutral`, `Proud`, `Strutting`, `SwingShoulders` and `Heavyset`: `_FW` is walking, `_FR` running, `_ID` standing, `_TR1` the changes between them. Claude knows only the list and has not seen them. Mostly Neutral, with some shoulders from SwingShoulders or Proud, is probably right. Strutting alone will be too much.
+- Put the recording onto his skeleton: turn the bones, plant the feet with the leg IK, and fit the length of the step to 1.5 m/s. Choose one clean pair of steps, close the loop, and then style it by hand. Keep the small differences between left and right, up to 1.5 cm and 2 degrees, and the small delays. They are what makes it alive.
+- Write a line for the Credits page into your checking task: "Movement based on the 100STYLE Dataset - Ian Mason, CC BY 4.0", with the link and "changed".
+- If you cannot download it, write that here at once and use the recordings of CMU (https://mocap.cs.cmu.edu). Their page says they may be copied, modified and redistributed without permission.
+
+**1. `sheru_idle`, first of all,** because about twenty other clips and the sitting clips begin in its frame 0. Weight on one leg, that knee almost straight (3 to 8 degrees), the other soft (12 to 20). Feet 11 to 15 cm from the middle, one a little in front. Hips 3 to 5 cm over the carrying foot. Arms hang, elbows 10 to 18, palms to the thighs, fingers lightly curled. Slow breathing in chest and shoulders, one small shift of weight, a slight tilt of the head. 4 to 6 seconds.
+
+**2. `sheru_walk`,** 34 frames at 1.5 m/s (32 to 36 if the recording wants it)
+| | now | make |
+|---|---|---|
+| wrist from the middle, passing the hip | 44 to 45 cm | 35 to 39 |
+| elbow bend, passing the hip | about 36 deg | 8 to 22, a little more in front |
+| foot from the middle | 14.9 cm | 11 to 13.5, lower legs never closer than 6 cm |
+| hips up and down | 5.5 cm | 2.5 to 4.5 |
+| head up and down | 5.6 cm | 2 to 4 |
+| hips side to side | 2.1 cm | 3 to 5 |
+
+The hips still twist only 3 to 7 degrees, so it is no catwalk. Chest upright to 2 degrees forward. The arm swings from the shoulder and drops by its weight, the forearm follows 2 frames later and the hand 1 to 2 after that. The shoulder over the standing leg sinks slightly. Mane, medallion and jacket follow last.
+
+**3. `walk_start`, `walk_stop`, `turn_left`, `turn_right`,** made from the same recordings and the new idle and walk. The start: the weight shifts first, then the first step grows out of it. The stop: one step to catch the weight, the other foot joins, the arms swing out and settle for half a second. Turns: head first, then chest, then hips and feet, and he ends in frame 0 of idle. All joins within 1 cm and 2 degrees, hands too.
+
+**4. The game plays them.** Branch `chatgpt/walk`. You may change `Animate`, the acceleration and the turning in Player.cs, and `Move` in ClipPlayer.cs (it may start at a given moment of the step). Only while walking: speed up at about 4 m/s² and slow down at about 5 instead of 11 and 16, and turn with a smoothing of 0.16 s instead of 0.09. He still answers a short tap within 0.1 s. Start and stop clips are left at once when he runs, jumps, fights or changes his mind. Running, fighting, water, stairs and guards stay as they are. No sliding feet.
+
+**5. `sheru_run`, then `sheru_sprint`** in the same spirit: wrists 35 to 41 and 35 to 43 cm, elbows 70 to 100 degrees and close to the ribs, loose shoulders, open hands. Then `run_start`, `run_stop`, `walk_to_run`, `run_to_walk`.
+
+**6. Fit the clips that stand in the old idle:** idle_look_around, phone_take_out, phone_use, phone_call, phone_put_away, keys_spin, case_pick_up, case_put_down, lion_roar, dance_1, jump_start, jump_land, shake_dry. Feet, hips and hands at their first and last frame. Until then the game blends over it.
+
+**How it is judged, and only this makes it DONE**
+- A video for each of idle, walk and start-walk-stop in `Docs/Art/G57/`: the **recording of the real person** on the left as a simple figure, **Sheru now** in the middle, **Sheru new** on the right, in step with each other. From the game camera (4.4 m behind him, aimed at 1.55 m, looking down 11 degrees), then from the front and the side. Each view 6 seconds at full speed and once at quarter speed.
+- Watch it and answer in the checking task, in words: Would you know from behind, without colour and mane, that this is a relaxed man? Which part moves least naturally? Fix that part and look again, at least twice. Then name what is still weakest.
+- The blind test: turn him into a plain grey figure next to the real one. If it is clear at once which one was made by a computer, go on.
+- Only then the tools: `Tools/check_walk.py` (it has the new numbers, so pull first) and `Tools/check_overlap.py`. If a number stops something that looks better and comes from the recording, keep the better look and write down which number and why. Claude then changes the number.
+
+Push idle and walk together, first and alone, with their video, also into Game/Assets/Art/Animations, and set C57 to NEW. They go into the very next build. Then 3 and 4, then 5, then 6.
+
+### G52 | Walk, run and sprint: wider legs, nothing overlapping, natural from behind | from the owner | DONE
+Replaced by G57. What was still open here is done there with the new poses, and the overlap list at the end belongs to its step 6. The numbers for wrists and feet below are no longer valid.
 The owner played the game on 2026-12-24: make his legs a little wider when he walks and runs, fix every overlap, and it must look natural from behind, because the player sees him from there all the time. Its place in the order is in G36: right after the swim clip you are on now.
 
 What Claude measured on the real model (Tools/check_overlap.py, new):

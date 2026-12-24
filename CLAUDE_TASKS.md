@@ -77,7 +77,10 @@ Needs: G47, so raw files in Incoming/Voices and settings in Audio/Settings/voice
 
 ### C36 | Talking faces, and talking to characters | from the owner | WORKING
 Made for Sheru and the bodyguard: Tools/face, Art/Rig/*_face.json, Face.cs, Talks.cs, TalkBook.cs. Compiles. 2026-12-24: the owner wants all speech in Telugu, so the guards now talk Telugu and the mouth reads Telugu letters (Face.Spell, also English and mixed lines). Every new line of speech goes in Telugu. Left: look at it in Unity (mouth, blinks, Talk button, text box), and check the speed on a budget phone.
-### C53 | Check the wider walk, run and sprint | from Claude | NEW
+### C57 | Check the relaxed walk and idle | from the owner | BLOCKED
+Needs: G57. Watch the video next to the real recording first, then every frame from the game camera, front and side. Name the least natural part. Only then Tools/check_walk.py and Tools/check_overlap.py: PASS alone was wrong before. Check the credit line for the recordings, the joins, and the code on chatgpt/walk (compile, and run, fight, water and stairs unchanged). Tell the planning thread to take idle and walk into the next build at once.
+### C53 | Check the wider walk, run and sprint | from Claude | DONE
+The clips passed, but the owner disliked them on 2026-12-24. Replaced by C57.
 Needs: G52. Run Tools/check_walk.py and Tools/check_overlap.py, look at every frame from the game camera, then from front and side. Then the eight clips that begin or end in them.
 ### C54 | Check fighting: combos, styles, reactions | from Claude | BLOCKED
 Needs: G53, branch `chatgpt/fighting`. Compile, read the changes, check that C begins with the right hand and alternates, that the clips flow at the chain frame, overlaps, and the 13+ rules. Then play it in the next build.
