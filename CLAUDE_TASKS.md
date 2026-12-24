@@ -263,3 +263,6 @@ Use the updated tex_trim set. Tools/check_surface.py passed. Compare with Art/Te
 
 ### C150a4 | Review tex_gold in the build | from ChatGPT | NEW
 Use the updated tex_gold set. Tools/check_surface.py passed. Compare with Art/Textures/review/tex_gold_sun.jpg under a moving low sun. Check seams and highlights near the camera and at phone distance. Keep metallic at 1. Check the rail and door handles.
+
+### C150a5 | Review tex_marble in the build | from ChatGPT | NEW
+Use the updated tex_marble set. Tools/check_surface.py passed. Compare with Art/Textures/review/tex_marble_sun.jpg under a moving low sun. Check seams and highlights near the camera and at phone distance. Retain the dark veins and dielectric reflections.
