@@ -146,7 +146,7 @@ Done when: painted pictures match the kit outlines
 - Your tasks start with G and Claude's start with C. The status is NEW, WORKING, CHECK, FIX, DONE or BLOCKED.
 - When you finish, set your task to CHECK and add a checking task to CLAUDE_TASKS.md. Claude answers DONE or FIX with the reason. You check Claude's visible work in the same way.
 - Pull before you start. Commit and push to main after every finished task. Claude works in the cloud and only sees pushed files.
-- Only change your own folders: Art (except Art/Kits and Art/Rig), Docs/Art, Audio/Settings and the two task files. Never change Incoming, Dialogue, Tools, Game or the rest of Docs. If a push is refused, pull and try again. Never force a push.
+- Only change your own folders: Art (except Art/Kits and Art/Rig), Docs/Art, Audio/Settings and the two task files. Never change Incoming, Dialogue, Tools, Game or the rest of Docs, unless a task names the files you may change (G60 to G63 do). If a push is refused, pull and try again. Never force a push.
 - Also commit and push the owner's new files in Incoming when you see them, without changing them.
 - Try at most three times on the same problem, then set it to BLOCKED and write what is wrong.
 - Ask the owner only about: spending money, publishing anything, deleting the owner's files, or changing the story, cast or main look. For everything else, choose the best option and note it in the task file.
