@@ -254,3 +254,6 @@ Verify idle → phone_take_out → phone_use → phone_put_away → idle. Tap fr
 
 ### C150a1 | Review tex_paving in the build | from ChatGPT | NEW
 Use the updated tex_paving set. Tools/check_surface.py passed. Compare with Art/Textures/review/tex_paving_sun.jpg under a moving low sun. Check seams and highlights near the camera and at phone distance. Use a 3.6 × 4.8 m repeat in the plaza. The slabs are 1.2 × 0.8 m with staggered joints.
+
+### C150a2 | Review tex_stone in the build | from ChatGPT | NEW
+Use the updated tex_stone set. Tools/check_surface.py passed. Compare with Art/Textures/review/tex_stone_sun.jpg under a moving low sun. Check seams and highlights near the camera and at phone distance. Check the block edges at the 3 m repeat.
