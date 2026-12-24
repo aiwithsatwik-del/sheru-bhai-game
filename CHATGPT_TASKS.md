@@ -53,8 +53,8 @@ Goal: never more than 600,000 triangles on High, 450,000 on Medium and 300,000 o
 5. Measured in build 8: on High, ViewKeeper saves little, at most 8,500 triangles in one view and often none, and nothing goes missing. On Low the numbers with it on and off differ both ways, once 125,243 with it on against 35,447 without, at the garage. Find out why. Let the picture settle before you count.
 You may change ViewKeeper.cs, DetailKeeper.cs and the quality numbers in ProjectSetup.cs. Branch `chatgpt/speed`. Checking task C181 with the table before and after.
 
-### G123 | Faults in the newest build | from Claude | CHECK
-The two small faults are patched on chatgpt/small-faults. Unity batch compile passed. In-game runtime pose and door reach were not exercised on this PC.
+### G123 | Faults in the newest build | from Claude | FIX
+The two small faults (Sherini, hand on the car door) are patched and merged, and are looked at in the next build. **Open for you: G141**, see "First review" there.
 You and Claude write the faults of new builds here, each with place, picture and what should be there. When the status is FIX, repair them before anything else, one push or branch for each, and delete the line when Claude has seen it repaired. Open now:
 - **Sheru's mouth hangs open all the time**, everywhere in the game, also when he does not talk. It must be closed at rest. Cause, picture and exact repair: **G140**. Part 1 is merged with the Unity export; Claude looks at it in the next build. Left for you: point 4 of part 1, and part 2.
 - **The tyres come up through the bodywork** of the cars, beside the windscreen. A wheel must never pass through the body, in any situation. Cause, picture, repair and test: **G141**. Do it right after G140.
@@ -130,6 +130,11 @@ Whole car close up stays at or under 20,000 triangles. Keep part names, origins 
 Done when: pictures from above, front, side and through the open door are in `Docs/Art/G125/`, there is no hole from any side, and there is a checking task C192 for Claude.
 
 ### G141 | Tyres come out through the car's body | from the owner | FIX
+**First review by Claude, branch `chatgpt/wheels` c808f83: not merged, cars would be thrown into the air.** Placing the wheel from the hit point and one radius for each axle are right, keep them. Repair these on the same branch:
+1. `Car.cs`, bump stop: `press * reach` is counted from the fully hanging wheel. A standing car already has about 21 cm of it (press .31 x reach .68), which is more than `roomFront` and `roomRear`. So the stop pushes at full force while the car only stands: up to 576 m/s2, against 9.8 of gravity. Count the stop from how far the wheel centre is above its place in the model (`wheelHome`), which is about zero when standing: from two thirds of the room on it starts softly, at the full room it is hard. No force from it at rest.
+2. `SceneBuilder.WheelRoom`: the tyre is a disc that stands upright, but the code measures the distance in the flat x and z directions and leaves out the height. So it finds any point beside the tyre and gives 1 cm for every car. Measure in the plane of the wheel: height and length after steering, only points within half the tyre's width sideways, and only those above the wheel centre. Raise the wheel in steps of 5 mm until it touches, and check triangles, not only their corners. It must give about what is measured below: front 1 to 3, 4.5 and 12 cm, rear 7, 7 and 13.5 cm.
+3. `Mathf.Max(.01f, room)` hides a car without room, so the message can never come. Return the real number.
+4. Then run the tests below in Unity's Play mode in your own copy. At least: standing 5 s, driving to top speed, braking, one kerb, one jump, for all three cars, with the numbers. Without them set it to WORKING and not to CHECK.
 The owner, 2026-12-24, with a picture from the game: "the tires are coming out, add collision between them". Picture: `Docs/Art/G141/fault.jpg`. 1 is the game. 2, 3, 4 and 6 are our models in Blender with the wheels raised as far as the code allows, tyres in red: the same two patches beside the windscreen. 5 is how it must look.
 **What must be true:** a wheel never goes through the body, and never into the road, in every situation: standing, bumps, kerbs, landing, hard braking, a crash, full steering. For all three cars and every later one, such as the police car (G84, G86) and the bodyguards' car (G102).
 
