@@ -102,8 +102,24 @@ The owner asked for door opening and closing animation. The game already moves t
 Feet stay planted unless he steps. Write the frame where each hand touches in the events column of clips.csv as `touch 7`, and where it lets go as `free 20`.
 Done when: no jump from or to idle, no hand passes through the door, and it reads well from behind. Add a checking task for Claude.
 
+### G47 | Listen to the voices and choose the pitch | from the owner | BLOCKED
+Needs: sound files in Incoming/Voices. The owner makes them in ElevenLabs from Dialogue/Telugu, and wants you to choose pitch and effects, because you can hear. As soon as any files are there, this task is open. Work with what is there and do the rest later.
+1. Add the raw files to GitHub exactly as they are, because Claude's computer cannot see the owner's PC. Do not rename or change them. Tell the owner if a name matches no line in Dialogue/Telugu/all_lines.csv.
+2. Listen to every raw file. Check that it says the Telugu line in the text file, that no [direction] is read aloud, and that it is clear with no noise or cut ends.
+3. Choose one setting for each character: sheru, sherini, chhota_sheru, guard. Try it with Claude's tool: `python3 Tools/voices.py sheru` writes the finished sounds to Audio/Final. It needs ffmpeg. Then listen again, also quietly, like a small phone speaker.
+4. Write Audio/Settings/voices.json in this form:
+```json
+{
+  "sheru": { "pitch": -2.5, "speed": 1.0, "eq": [ { "hz": 120, "gain": 3, "width": 1 } ], "reverb": 0, "loudness": -16 }
+}
+```
+pitch is in semitones, speed 1.1 is ten percent faster, eq gain is in dB and width in octaves, reverb goes from 0 to 1, loudness is in LUFS. The numbers above only show the form. Starting points to try: Sheru 2 to 3 lower, Sherini unchanged, Chhota Sheru 4 to 5 higher, the bodyguard 2 to 4 lower.
+5. Write Audio/Settings/voices.md: for each character one line on why, and a list of files the owner should record again, with the reason.
+If you cannot open audio in your session, say so in this task and do not guess settings.
+Done when: every file in Incoming/Voices was heard, the four voices are easy to tell apart, and every word is clear. Then set C44 in CLAUDE_TASKS.md to NEW.
+
 ### G36 | The order now | from Claude | NEW
-The owner's order on 2026-12-23: walk and run first (G34c, done), then G46 swimming (new on 2026-12-24), then the G38 floor, then G42 fighting, then G45 (doors), then G43 (bike engine), then G40 (rooms inside), then the rest of G35, then G23 (fountain, palm), G33, G24b and G25. Push each finished part separately, so it reaches the next game build.
+The owner's order on 2026-12-23: walk and run first (G34c, done), then G46 swimming (new on 2026-12-24), then the G38 floor, then G42 fighting, then G45 (doors), then G43 (bike engine), then G40 (rooms inside), then the rest of G35, then G23 (fountain, palm), G33, G24b and G25. G47 (voices) goes in front of everything as soon as there are files in Incoming/Voices. Push each finished part separately, so it reaches the next game build.
 
 ### G42 | Real fighting moves | from the owner | CHECK
 The owner wants fights like real human fighting, and interactive. The game already has the fight system and waits for these clips. It uses these exact names. Missing ones fall back to punch_1.
