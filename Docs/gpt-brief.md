@@ -245,7 +245,7 @@ UI is one of the two most important things in this game, together with speed on 
 ## Voice rules
 
 - Raw Telugu voices arrive in Incoming/Voices. Never change the raw files.
-- For each character, listen to at least five lines. Write pitch in semitones, speed, and any equaliser or reverb settings in Audio/Settings/voices.json, using one setting for all of that character's lines.
+- For each character, listen to at least five lines. Write pitch in semitones, speed, and any equaliser or reverb settings in Audio/Settings/voices.json, using one setting for all of that character's lines. Task G47 has the exact form, and Tools/voices.py applies it.
 - Starting points to test: Sheru 2 to 3 semitones lower, Sherini unchanged, Chhota Sheru 4 to 5 semitones higher.
 - Words must stay clear on a small phone speaker. If a line is unclear or badly spoken, tell the owner its file name so they can redo it.
 - If you cannot open audio in this Codex session, say so. Do not guess settings.

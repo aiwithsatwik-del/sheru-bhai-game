@@ -1,5 +1,6 @@
 """Checks a walk, run or sprint clip against the numbers of a good one.
 Usage: python Tools/check_walk.py walk Art/Animations/sheru_walk.fbx     (or run, or sprint)
+For others: python Tools/check_walk.py walk Art/Animations/sherini/sherini_walk.fbx sherini     (or chhota)
 Needs: pip install bpy numpy. The clip stays on the spot, faces -Y in Blender and has two steps.
 It measures. It cannot see style, so always look at a front and a side view too."""
 import sys
@@ -37,12 +38,45 @@ GOOD = {
     "head turns": ("deg", (0, 6), (0, 7), (0, 8)),
 }
 
+# What is different for the others, as (walk, run). They have no sprint. Without a line here Sheru's number counts.
+OTHERS = {
+    "sherini": ({"walk": 1.4, "run": 4.2}, {
+        "speed the feet are made for": ((1.3, 1.5), (3.8, 4.6)),
+        "lowest height of the hips": ((.86, .92), (.81, .91)),
+        "foot from the middle line, on the ground": ((7, 9), (4, 7)),
+        "hips twist": ((6, 8), (6, 9)),
+        "hips drop to the side": ((3, 4), (2, 4)),
+        "hips travel side to side": ((0, 3), (0, 2)),
+        "toes point outwards": ((5, 7), (3, 6)),
+        "hand from the middle line, in front": ((22, 27), (17, 24)),
+        "chest turns against the hips": ((8, 14), (15, 26)),
+    }),
+    "chhota": ({"walk": 1.1, "run": 3.6}, {
+        "speed the feet are made for": ((1.0, 1.2), (3.2, 4.0)),
+        "knee sideways of the line hip to ankle": ((0, 3), (0, 3.5)),
+        "knee bend at the most": ((55, 85), (85, 130)),
+        "knee: biggest jerk between frames": ((0, 13), (0, 28)),
+        "toe jerk while the foot is in the air": ((0, 3.5), (0, 6)),
+        "lowest height of the hips": (None, None),          # after he is on the skeleton
+        "ankle lift": ((7, 14), (15, 32)),
+        "foot from the middle line, on the ground": ((5, 7), (3, 5)),
+        "hips up and down": ((2, 4), (3, 7)),
+        "hips twist": ((5, 8), (6, 10)),
+        "hips drop to the side": ((2, 4), (2, 5)),
+        "hips travel side to side": ((0, 2), (0, 1.5)),
+        "hand from the middle line, in front": ((14, 20), (13, 20)),
+        "planted foot slides at the game's speed": ((0, 1), (0, 1)),
+        "chest turns against the hips": ((10, 20), (18, 32)),
+    }),
+}
+
 
 def bend(a, b):
     return np.degrees(np.arccos(np.clip((a * b).sum(1), -1, 1)))
 
 
-def main(kind, path):
+def main(kind, path, who="sheru"):
+    pace, own = OTHERS.get(who, (PACE, {}))
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.context.scene.render.fps = FPS
     bpy.ops.import_scene.fbx(filepath=path, anim_offset=0)
@@ -97,7 +131,7 @@ def main(kind, path):
         hand = at(s + "Hand")
         out["hand from the middle line, in front"].append(abs(hand[hand[:, 1].argmin(), 0] - at("Hips")[:, 0].mean()) * 100)
         flat_now = [i for i in ground if toe[i, 2] < toe[:, 2].min() + .01 and toe[(i + 1) % n, 2] < toe[:, 2].min() + .01]
-        out["planted foot slides at the game's speed"].append(sum(abs(toe[(i + 1) % n, 1] - toe[i, 1] - PACE[kind] / FPS) for i in flat_now) * 100)
+        out["planted foot slides at the game's speed"].append(sum(abs(toe[(i + 1) % n, 1] - toe[i, 1] - pace[kind] / FPS) for i in flat_now) * 100)
         elbow = bend(along(s + "UpperArm"), along(s + "LowerArm"))
         out["elbow bend changes by"].append(np.ptp(elbow))
     out["time with both feet in the air"] = [air.mean() * 100]
@@ -116,7 +150,10 @@ def main(kind, path):
     bad = 0
     print(f"{kind}: {n} frames, {n / FPS:.2f} s")
     for name, row in GOOD.items():
-        low, high = row[which]
+        good = own[name][which - 1] if name in own else row[which]
+        if good is None:
+            continue
+        low, high = good
         ok = all(low - .5 * (row[0] in ("cm", "deg", "%")) <= v <= high + .5 * (row[0] in ("cm", "deg", "%")) for v in out[name])
         bad += not ok
         print(f"  {'ok ' if ok else 'FIX'} {name:42s} {' / '.join(f'{v:.{2 if row[0] == 'm' else 1}f}' for v in out[name]):>14s} {row[0]:4s} good: {low} to {high}")
@@ -125,6 +162,7 @@ def main(kind, path):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3 or sys.argv[1] not in ("walk", "run", "sprint"):
+    who = sys.argv[3] if len(sys.argv) == 4 else "sheru"
+    if len(sys.argv) not in (3, 4) or who not in ("sheru", *OTHERS) or sys.argv[1] not in OTHERS.get(who, (PACE,))[0]:
         sys.exit(__doc__)
-    sys.exit(bool(main(sys.argv[1], sys.argv[2])))
+    sys.exit(bool(main(sys.argv[1], sys.argv[2], who)))

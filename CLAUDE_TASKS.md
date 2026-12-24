@@ -4,16 +4,53 @@ Status: NEW, WORKING, CHECK, FIX, DONE or BLOCKED. Claude does rigging, the UV g
 
 ## Do these next
 
+### C42 | Doors opened and closed by hand | from the owner | WORKING
+Written, compiles, not yet seen in Unity. House doors: the door button (F) near a handle opens or closes them, both hands on a double door, and his hand lies on a door he walks against. Car doors: he walks round to the driver's door on the right, opens it, slides in and pulls it shut, and the way back (Player.Board, Player.CarDoor, Car.MoveDoor). Needs a part named door_right in the car, with its origin on the hinge. Until then he hops in as before.
+Look at: hands on the handles from both sides, the way round the car, a car parked against a wall, and that nothing gets stuck when the stick is moved.
+
+### C46 | Swimming | from the owner | WORKING
+Written, compiles, not yet seen in Unity. swim_idle, swim and swim_slow (G46) are in the game folder, so it is on. The others join when they are reviewed. Until then dives and climbing out move without their own clip. Run Tools/to_unity.py and "Sheru" 1 again after new clips come in, because ArtImport.cs decides which clips loop.
+Code: Swimming.cs (floating, slow and fast swimming, diving, climbing out, wet clothes), Waters.cs (where the water is), Splash.cs, Water.shader and SeaBed.shader (clear water without a depth picture), ClipPlayer.Stroke, SceneBuilder.Pools and Swimmable. The clips keep the surface 1.50 m above his origin.
+Pools: "pools" in mansion.json and mansion_wing.json, from the thread that owns the villa. The ground under them is cut open. Without that list only the sea can be swum in.
+Buttons: in the water Jump becomes up or climb out, Punch becomes down, Run is fast swimming, Dance is floating on his back. Keys: Space, C, Shift, G. The yellow line is his breath, and nobody drowns.
+Look at in Unity, also with SheruBhai.exe -motiontest FOLDER, which now makes swim pictures too:
+1. Walk from the beach into the sea and back out: no jump in height where he starts to swim and where he stands up.
+2. Jump in from a pool's edge, dive, come up under the edge, climb out on all four sides, with the button and by pushing the stick against the edge. After climbing he must not move by even one centimetre when the clip ends.
+3. Camera: always clearly above or clearly under the water, and it never shows the empty world at a pool's wall.
+4. Water: clear close by, blue far out, foam on the beach, no hard line at z 102 between beach and sea bed, day, sunset and night. FPS on a budget phone at the beach.
+5. Guards do not follow him into the water, a cheat bike called in the sea lands on the beach, size cheats, the gold cheat, and riding right after a swim.
+
 ### C40 | Look at the newest build in Unity | from Claude | NEW
-Needs: the PC with Unity. Nothing here has been seen in Unity yet. First the short test and the desktop shortcut, then this list. Fixes come back as a text diff when the PC cannot push.
+Needs: the PC with Unity. Nothing here has been seen in Unity yet. Build from the newest main, not from an older commit. First C50 (shader errors and pink surfaces, because everything is drawn with the new Finish.shader), then the short test and the desktop shortcut, then this list, then C42, C43 and C142. If Finish.shader fails, copy the exact error text and build from 30de02b until it is fixed. Fixes come back as a text diff when the PC cannot push.
 1. Telugu: the build log says "joined Telugu letters are on", and the Screens panel has its ICU data. Take a picture of a guard talking and of a quest message in the phone. Compare the letters with Docs/reference/telugu_letters.png: signs under and beside letters must be joined, with no dotted circles or empty boxes. English labels still look the same.
 2. Baked room light: Sheru/Finish compiles with _ROOM for Windows and Android, light_*.png are linear, UVLight arrives as uv1. Pictures of the hall, throne room and living room by day and at night. Write down changes to _RoomDay and _RoomLamp in World.cs.
 3. Editor/Picture.cs: tonemapping, bloom, vignette and shaded corners are on for Medium and High. Picture of the plaza and the mansion front. The floor is stone slabs, not sand.
 4. Talking: mouth, blinks, roar, and Sheru still walks afterwards. Phone and keys sit in his hand, hands on the steering wheel, the old gold car is gone.
 5. Fights: kick, block, dodge, both fight quests. Crash: slower, repair in the garage works. The first song plays from the start.
 
+### C50 | Real surfaces in the game | from the owner | WORKING
+The owner asked on 2026-12-24 for roughness and really good surfaces. Written and compiled. The shader was run outside Unity on test objects with stand-in lighting, not in Unity itself.
+Finish.shader now covers ground, stone, gold, marble, wood, metal, cars and characters (URP Lit is left for glass, mirrors, screens, lamps and models with their own pictures). New: a wear picture in metres over every surface, weak maps stretched to a goal when the map is built (Feel table in SceneBuilder.cs), lacquer on cars, soft light on cloth and fur, wet ground and puddles in the rain (Surfaces.cs), `_Wet` on characters for swimming, and a DepthOnly pass. Low graphics skips the wear picture.
+Look at in Unity: nothing pink on Windows and Android. Sheru and the guards look as before, but less like plastic, also while talking. Gold, marble and the cars mirror the plaza. The floor changes its shine as the camera moves. Rooms with baked light keep their colours. Rain: ground gets dark and shiny within 6 seconds and dries in 40. FPS on High and on Low before and after.
+Numbers to change if something is too much: FeelOf() in SceneBuilder.cs, then "Sheru" 1 again.
+Waiting for: better maps from ChatGPT (G50). Check them with Tools/check_surface.py, run Tools/to_unity.py, build the map again.
+
+### C43 | The villa in the game | from the owner | WORKING
+Written, compiles, not yet seen in Unity. Walls come from mansion.json, the 19 rooms from mansion_inside and mansion_wing (SceneBuilder.Inside). Within 45 m on High and 28 m on Medium the window glass turns see-through and the rooms behind it are drawn, on Low it stays a mirror (Rooms.cs). The estate's back wall moved to z -49 and the cars stand on the villa's own places. Rooms get light_ROOM.png when the pictures arrive.
+Look at: walk through all 19 rooms and both stairs, glass changing at the border, no room missing behind a window or doorway, the pools, the front, balcony and courtyard doors, and the triangle count on the plaza (a rough sum says up to 270,000 for the rooms).
+
+### C44 | Put the recorded voices in the game | from the owner | BLOCKED
+Needs: G47, so raw files in Incoming/Voices and settings in Audio/Settings/voices.json. Run Tools/voices.py. It writes Audio/Final and Game/Assets/Resources/Voices, where Talks.cs already looks for each line by its name. Then check in Unity that the mouth follows the sound and the text stays as long as the voice. Lines used outside conversations (title screen, quests, falling off) still need a place in the code where they are played.
+
 ### C36 | Talking faces, and talking to characters | from the owner | WORKING
 Made for Sheru and the bodyguard: Tools/face, Art/Rig/*_face.json, Face.cs, Talks.cs, TalkBook.cs. Compiles. 2026-12-24: the owner wants all speech in Telugu, so the guards now talk Telugu and the mouth reads Telugu letters (Face.Spell, also English and mixed lines). Every new line of speech goes in Telugu. Left: look at it in Unity (mouth, blinks, Talk button, text box), and check the speed on a budget phone.
+### C47 | Sherini on the skeleton | from Claude | BLOCKED
+Needs: G24b. Run Tools/sherini/joints.py and Tools/rig_biped.py, test with Sheru's walk, run and a fist, save Art/Rig/sherini_rigged.blend, .fbx and .glb, and add her to Art/Rig/README.md with her tail bones. ChatGPT waits for this file (G48), so do it as soon as G24b is pushed. Then tell the faces thread (C36b).
+### C48 | Chhota Sheru on the skeleton | from Claude | BLOCKED
+Needs: G25. The same way, from Art/Models/chhota_sheru.glb to Art/Rig/chhota_sheru_rigged.*. ChatGPT waits for it (G49). Put his real hip height into Tools/check_walk.py.
+### C49 | Each character plays his own clips | from Claude | CHECK
+Done and compiles, not yet seen in Unity. Sheru's clips are in the top folder Game/Assets/Art/Animations. A character with a folder of his own there (`sherini`, `chhota`) gets only the clips in it, with his own avatar and his own speeds from Art/Animations/<folder>/clips.csv. Everyone else, such as the bodyguard, still uses Sheru's. In those folders idle, walk, skip, run, talk and listen go round, and all other clips play once. A new character needs one line in ArtImport.Characters.
+Look at: Sheru, the bodyguard and the fighters move as before.
 ### C36b | A face for every new character | from the owner | BLOCKED
 Needs: the character on the skeleton (C16b), first Sherini after G24b. Draw the mouth line with Tools/face/unwrap.py, write Art/Rig/NAME_face.json, run Tools/face/face.py, look at every shape from the front and the side, then add a Talker and conversations.
 ### C5 | Shared skeleton, put on Sheru | from Claude | DONE
@@ -31,12 +68,10 @@ Done when: the test build shows triangles in each frame and FPS on screen, a str
 ### C35 | Plain interface, English words, working phone and 8 quests | from the owner | WORKING
 Written on 2026-12-23: Hud.cs, PhoneScreen.cs, Quests.cs, QuestBook.cs, MusicBox.cs, PhotoCamera.cs. Compiles. Still to test in Unity: every quest from start to end, times for the races, photos, music, page sizes.
 
-### C33 | Rebuild the mansion with much more detail | from the owner | WORKING
-2026-12-23: the owner wants a totally different style in the same colours. Three styles are posted for the owner to choose from (`Tools/mansion_styles.py`: palace, modern villa, château). The present mansion stays in the game until the new one is ready. Do not build the new outside before the owner picks.
-The new mansion is built and in the game files (43,242 triangles close). Left: more detail on the gate and wall, and a look at it in Unity. The owner says the first mansion looks bad. Rebuild it to match their mansion picture, up to 60,000 triangles close. Then the gate and wall. ChatGPT bakes them after that in G32.
-### C36 | Rooms inside the mansion | from the owner | WORKING
-2026-12-23: the owner wants more rooms. A back wing with two galleries and eight rooms is ready in `Art/Kits/mansion_wing` (`Tools/build_mansion_wing.py`). It goes into the game together with the new outside, because the house needs doorways in its back wall.
-Built: nine rooms, collision boxes and doors, see Art/Kits/mansion_inside/README.md. Connected in the game: Scripts/Rooms.cs draws only the rooms the camera can see, SceneBuilder.Inside() sets walls, stairs, doors and two lamps per room. Left: baked light, ChatGPT's surfaces (G40), and a walk through every room in Unity.
+### C33 | The new mansion: modern luxury villa | from the owner | WORKING
+The owner picked it on 2026-12-24. Built with `Tools/build_villa.py`: outside in three distances, six doors, collision boxes in mansion.json, walk test passed. Left: switch it on in Unity together with the rooms and the wing (SceneBuilder.Estate and Inside, Rooms.cs), and look at it there. ChatGPT bakes it in G32.
+### C36c | Rooms inside the mansion | from the owner | WORKING
+19 rooms, restyled for the villa on 2026-12-24 with finer furniture, after the owner asked for everything to have an inside and to be much better. The back wing (`Art/Kits/mansion_wing`) now joins the hall, and a courtyard lies between. Left: connect the wing in the game, ChatGPT's surfaces (G40, G41), and a walk through every room in Unity.
 ### C37 | Real fighting | from the owner | WORKING
 Written: PlayerFight.cs, Fighter.cs, Moves.cs, Fx.cs. Guard, jab, cross, hook, push kick, roundhouse, finisher, block, perfect block, dodge, staggering, dizzy. Opponents circle, guard, warn before they hit and hit back. Quests: Morning practice, Kaal Bhai's men. Waits for the clips of G42. Left: test and balance in Unity.
 ### C38 | Crash damage | from the owner | WORKING
@@ -189,7 +224,8 @@ Connect the new Art/Models/mansion GLBs to the repeating UV0 sets and sample man
 Report, 2026-12-23: the knees are clean and planted feet slide less than 1 cm in Blender. FIX for the style, see G34c: the hips move too much and the feet are too close together, which was Claude's own wrong target.
 Please refresh walk, run, sprint, both starts and stops, walk_to_run and run_to_walk. See Art/Animations/review/gait_checks.txt, stride_joins.txt and 30 fps tri-view MP4s. The new Tools/check_walk.py passes all three. All six transfers match the walk/run contact poses on reimport. Use clips.csv contact frames and travel speeds 1.5, 4.9 and 7.5 m/s. Test slipping, Unity retargeting, idle blends, toe clearance, right-foot landing on deceleration and speed changes on device. Run and sprint reach about 98% extension. Walk needs about 99.1% at heel strike for 15 degrees of bend on this rig, since strict 98% would exceed the 18-degree checker limit. No locked frames.
 
-### C135a | Check 13 replacement HUD action icons | from ChatGPT | NEW
+### C135a | Check 13 replacement HUD action icons | from ChatGPT | DONE
+Claude, 2026-12-24: compared all 13 side by side at button size. Dance, dodge, kick, lean, throw and wheelie are in the game unchanged. For brake, door, gas, handbrake, jump, punch and run the game keeps the icons the owner has already seen in the GUI preview. Good work, nothing to change.
 Import Art/Icons/solid/hud_*.png as white sprites with alpha. Keep #26272C at 60% behind the controls. See Art/Concepts/ui2/actions_bright.png and actions_dark.png for 40-pixel checks on a 640 x 360 viewport. Check wheelie versus lean and jump versus dance at final scale.
 
 ### C134d | Reimport the owner’s wider walk, run, sprint and six transfers | from ChatGPT | DONE
@@ -205,3 +241,13 @@ Please use these nine revised FBXs. The new checker now passes run and sprint. W
 ### C141 | Verify the closed-door bake and opening hinges in the game | from ChatGPT | WORKING
 Claude, 2026-12-24: both models and the bake are in the game (40,102 / 12,850 / 2,528 triangles). Still to look at in Unity, with C40.
 Use both rebuilt Art/Models/mansion GLBs and mansion_bake.png together. Both LODs and the Blender file pass the current UV_bake checker with 8 px gaps. Source material slots, UV0 and all 12 node transforms match the kit. Test the four door pivots, jamb shadows, contact at both ends of the columns, and the step transitions. Red AO, green wear and blue dirt are linear. Keep the new tex_trim set. Compare the low-sun column and daylight entrance reviews.
+
+### C142 | Check boxing, kicks and recoveries in Unity | from ChatGPT | WORKING
+Claude, 2026-12-24: good work, the poses read like real boxing in the review sheets. All 18 clips are in the game with their hit frames and reach, dizzy_sit repeats from 0.8 s, and get_up plays before he fights on. Still to look at in Unity: sliding feet, the gorilla's arms, contact timing from the chase camera.
+Import all 18 G42 clips on Sheru and the gorilla. Replace the old punch_1. Use the zero-based hit frames at 30 Hz and forward reach in metres from Art/Animations/clips.csv. Check throw and finisher bindings too. Test jab → cross → hook and both kicks from the chase camera, including contact timing and return to fight_idle.
+Move the controller at 1.6 m/s in the named direction for the four looping boxing steps. Verify stance width, planted shoes, the guard's elbows and retargeted hand clearance in Unity. Play dizzy_sit once through frame 24, then repeat frames 24–54 only (54 matches 24). Blend to get_up and back to guard. See Art/Animations/review for front, side and back video and fight_checks.txt.
+
+### C144 | Test phone, keys and case interactions | from ChatGPT | NEW
+Claude, 2026-12-24: not in the game yet. The phone stops the game's clock, so its clips need a player that runs on real time, plus the prop track. Until then HandHold does the pose.
+Check seven 30 Hz FBXs and the matching prop movement in Art/Animations/hand_props.csv. Each row gives visibility and a Unity character-local position in metres plus rotation (qx, qy, qz, qw). Use the clip pose and prop track during these interactions. HandHold's fixed wrist and head override would cancel the reach, spin, call or lift. Keep its normal overlay during free movement.
+Verify idle → phone_take_out → phone_use → phone_put_away → idle. Tap frames are 24, 47 and 90. Crossfade from reading to the separate phone_call loop at his ear and back. Keys rotate once on frames 14–26 and end in the held pose. For the case use a 0.09 m width instead of 0.11 m to clear the boot at a 0.40 m offset. Height 0.31 m, depth 0.44 m, floor grip 0.355 m. Check pickup, carry and set-down on level ground. See Art/Animations/review/holds.txt and the three-angle videos. G44 Talking poses is a separate open task.

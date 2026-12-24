@@ -1,0 +1,31 @@
+phone_take_out 25 samples, planted ankle and toe drift mm 0.0
+phone_use 121 samples, planted ankle and toe drift mm 0.0
+  left index on display at frames 24 47 90
+phone_call 121 samples, planted ankle and toe drift mm 0.0
+phone_put_away 22 samples, planted ankle and toe drift mm 0.0
+keys_spin 37 samples, planted ankle and toe drift mm 0.0
+case_pick_up 31 samples, planted ankle and toe drift mm 0.0
+  case minimum floor clearance mm 0.0
+case_put_down 31 samples, planted ankle and toe drift mm 0.0
+  case minimum floor clearance mm 0.0
+phone_take_out join matrix error 2.5e-06
+phone_put_away join matrix error 2.5e-06
+case_pick_up join matrix error 2.5e-06
+case_put_down join matrix error 2.5e-06
+keys_spin join matrix error 2.5e-06
+Case body 0.090 x 0.310 x 0.440 m. Grip 0.200 m above centre.
+Keys finish in the right hand. The call loop starts at the ear. Crossfade from the reading loop.
+phone_take_out 25 FBX reimport matrix error 6.6e-06
+phone_use 121 FBX reimport matrix error 5.2e-06
+phone_call 121 FBX reimport matrix error 6.6e-06
+phone_put_away 22 FBX reimport matrix error 4.2e-06
+keys_spin 37 FBX reimport matrix error 5.4e-06
+case_pick_up 31 FBX reimport matrix error 5.3e-06
+case_put_down 31 FBX reimport matrix error 4.2e-06
+rig phone_take_out 25 frames, intersecting pairs 0 []
+rig phone_use 121 frames, intersecting pairs 0 []
+rig phone_call 121 frames, intersecting pairs 0 []
+rig phone_put_away 22 frames, intersecting pairs 0 []
+rig keys_spin 37 frames, intersecting pairs 0 []
+rig case_pick_up 31 frames, intersecting pairs 0 []
+rig case_put_down 31 frames, intersecting pairs 0 []

@@ -35,7 +35,7 @@ namespace SheruBhai
         float headSize = 1, slow = 1;
         bool paused, everyoneDances;
         float danceUntil, momentUntil, moment = 1;
-        AudioClip ding, thump, crash;
+        AudioClip ding, thump, crash, door;
 
         void Awake()
         {
@@ -49,7 +49,6 @@ namespace SheruBhai
             Coins = PlayerPrefs.GetInt("coins", 500);
             if (clipTable != null)
             {
-                ClipSpeeds.Read(clipTable.text);
                 Move.Read(clipTable.text);
             }
             Vehicle.SpeedCheat = 1;
@@ -65,6 +64,7 @@ namespace SheruBhai
             ding = Resources.Load<AudioClip>("Music/ding");
             thump = Resources.Load<AudioClip>("Music/thump");
             crash = Resources.Load<AudioClip>("Music/crash");
+            door = Resources.Load<AudioClip>("Music/door");
         }
 
         /// <summary>First choice of graphics from the phone's memory. The player can change it in Settings.</summary>
@@ -106,6 +106,7 @@ namespace SheruBhai
         }
 
         public void Thump(float loud) => Sound(thump, loud);
+        public void Door(float loud) => Sound(door, loud);
         public void Crash(float loud) => Sound(crash, loud);
 
         void Sound(AudioClip clip, float loud)
@@ -215,6 +216,7 @@ namespace SheruBhai
             var from = player.Vehicle != null ? player.Vehicle.transform : player.transform;
             var place = from.position + from.right * 3.2f + from.forward * 1.5f;
             if (Physics.Raycast(place + Vector3.up * 6, Vector3.down, out var hit, 20, ~0, QueryTriggerInteraction.Ignore)) place = hit.point;
+            if (player.Swim.InWater) place = player.LastDry;             // not into the sea
             called.Add(Instantiate(prefab, place + Vector3.up * .4f, Quaternion.Euler(0, from.eulerAngles.y, 0)));
         }
 

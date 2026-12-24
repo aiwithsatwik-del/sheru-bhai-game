@@ -11,7 +11,7 @@ namespace SheruBhai
         public enum Mood { Day, Sunset, Night }
 
         public Light sun;
-        public Material sky, water;
+        public Material sky;
         public ParticleSystem rain;
         public Material sparkMaterial;
         public Light[] lamps;
@@ -45,6 +45,9 @@ namespace SheruBhai
         Transform eye;
 
         public Mood CurrentMood { get; private set; }
+        /// <summary>The camera is under water. FollowCamera sets it.</summary>
+        public static bool UnderWater;
+
         public bool Raining => rainGoal > 0;
 
         void Start()
@@ -105,6 +108,13 @@ namespace SheruBhai
             RenderSettings.fogColor = fog;
             RenderSettings.fogStartDistance = Mathf.Lerp(120, 40, rainAmount);
             RenderSettings.fogEndDistance = Mathf.Lerp(430, 260, rainAmount);
+            if (UnderWater)
+            {
+                var deep = new Color(.05f, .34f, .42f) * Mathf.Lerp(.25f, 1, Mathf.Clamp01(now.power));
+                RenderSettings.fogColor = deep;
+                RenderSettings.fogStartDistance = -2;
+                RenderSettings.fogEndDistance = 24;
+            }
             if (sky != null)
             {
                 sky.SetColor("_Top", now.skyTop * wet);
@@ -114,12 +124,10 @@ namespace SheruBhai
                 sky.SetFloat("_Stars", Mathf.Clamp01(.6f - now.power) * 2 * (1 - rainAmount));
                 sky.SetFloat("_Clouds", Mathf.Lerp(.45f, 1, rainAmount));
             }
-            if (water != null)
-            {
-                water.SetColor("_Sky", fog);
-                water.SetColor("_SunColor", now.sun * now.power * wet);
-                water.SetVector("_SunDirection", -sun.transform.forward);
-            }
+            // For the sea, the pools and the drops
+            Shader.SetGlobalColor("_WaterSky", fog);
+            Shader.SetGlobalColor("_WaterSun", now.sun * now.power * wet);
+            Shader.SetGlobalVector("_WaterSunWay", -sun.transform.forward);
         }
 
         void Burst()

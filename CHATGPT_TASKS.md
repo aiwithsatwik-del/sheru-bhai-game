@@ -8,6 +8,168 @@ New triangle limits, 2026-12-23: the owner raised the whole view to 600,000 tria
 
 ## Do these next
 
+### G46 | Swimming, a full set | from the owner | WORKING
+The owner, 2026-12-24: add swimming, "it need to be very good", and you make the animations, not Claude. Do this next. The first two clips come before everything else, and the others in the order of G36. Claude builds the swimming in the game now. It switches itself on when `swim_idle` and `swim` are there, so push those two first and the others after them.
+
+Who swims: a big, heavy lion boss, 2 m tall, in a suit. Strong and calm, wide shoulders, long strokes, a bit proud. Not a thin athlete, not a cartoon, and no swinging hips. The camera is behind and a little above him, so shoulders, back, arms and kicking feet must read from there.
+
+Fixed for every swim clip, because the game relies on it:
+- **The water surface is at height 1.50 m** above the origin, in every frame. Put a see-through blue plane there while you work. When he treads water his shoulders are just under it and his whole head is dry. When he swims, the Hips rise to about 1.35 to 1.42 m and his body lies flat, with the back of the jacket at the surface.
+- Same rig, 30 fps, on the spot, facing the same way as in walk. The game moves and turns him. Keys on Hips location are fine. In loops the hips stay over the origin, with at most 4 cm of surge.
+- Spread the look ahead over UpperChest, Neck and Head, because Head alone may only tilt 20 degrees.
+- Bend the elbows and knees the natural way (see Art/Rig/README.md). The leg constraints for planted feet stay off.
+
+| Clip | Length | Loop | Speed | What he does |
+|---|---|---|---|---|
+| `swim_idle` | 2.4 s | yes | 0 | Treads water. The body leans 10 degrees forward, the legs circle against each other, the hands draw slow flat eights in front of the chest just under the surface. He bobs 3 cm. |
+| `swim_slow` | 1.8 s | yes | 1.0 | Breaststroke with the head up and dry: pull, breathe, frog kick, long glide. The boss does not get his sunglasses wet. |
+| `swim` | 1.4 s | yes | 1.8 | Front crawl. Frame 0: right hand enters the water. Halfway: left hand enters. High elbow over the water, hand reaches far forward, pulls under the body and leaves at the thigh. Shoulders roll about 35 degrees to each side, hips about 20, a little later. Six small kicks for each loop from the hip, with soft knees and pointed feet. He breathes to the right once, while the right arm is coming forward, and otherwise looks down and ahead. |
+| `swim_fast` | 0.9 s | yes | 3.0 | The same crawl with power: the same hand on frame 0, faster arms, harder kick, chest higher, head up. |
+| `swim_dive` | 0.8 s | no | 0 | From swim_idle: he bends at the waist, the head goes down first, the legs follow up and in. The last frame matches frame 0 of swim_under. |
+| `swim_under` | 1.6 s | yes | 2.0 | Under water: wide pull with both arms down to the thighs, glide, then a wave kick through chest, hips and feet. Made level. The game tilts him up and down. |
+| `swim_up` | 0.7 s | no | 0 | From swim_under to swim_idle. The head comes up first, and he throws the water out of his mane. |
+| `swim_splash_in` | 0.7 s | no | 0 | He has just fallen in feet first: arms float up, knees bend, he sinks and then rises to frame 0 of swim_idle. The body goes at most 0.6 m below its swim_idle height. |
+| `swim_climb_out` | 1.5 s | no | 0 | See below. |
+| `swim_relax` | 4.0 s | yes | 0 | He floats on his back like on a sofa, hands behind the head, one leg over the other, toes out of the water, slow breathing. This is his "dance" button in the water. |
+| `shake_dry` | 1.6 s | no | 0 | On land, both feet planted, height 0 as in idle: he shakes like a wet lion, first the head and mane, then the shoulders, then the hands. From idle to idle. |
+
+`swim_climb_out`: the edge of the pool is a wall 0.45 m in front of the origin, and its top is at 1.75 m. Frame 0 is frame 0 of swim_idle. Both hands go flat onto the edge, shoulder wide, and stay planted. He pushes up, one knee on the edge, stands up and settles like a boss. In this clip the Hips really travel: at the end he stands in frame 0 of idle, moved 1.00 m forward and 1.75 m up. The game moves him there on the last frame. Show the work: he is heavy and his suit is full of water.
+
+In clips.csv: put the speed in speed_mps, and in events the frames `right_in 0 left_in 21` for the crawl clips, `pull 5 kick 20` for swim_slow and swim_under, `splash N` where the most water flies in swim_dive, swim_up and swim_splash_in, `hands N up N` for swim_climb_out.
+
+Look at every single frame before you push, from behind, from the side and from the front, with the blue plane at 1.50 m. The first walk passed all numbers and the owner still disliked it. Check that: no hand, elbow or knee jumps between two frames, hands never go through the head, mane or legs, the arm coming forward really leaves the water, no part of the leg jumps out of the water in the crawl except the heels, and the loop does not stop for a moment at its start. Compare with film of real swimmers if you can see any.
+Done when: all loops close to 0 mm, the listed first and last frames match, a review video or frame sheet from three sides is in Art/Animations/review for each clip, and a checking task for Claude is in CLAUDE_TASKS.md.
+
+### G50 | Surfaces you can feel: roughness, relief, metal | from the owner | NEW
+The owner, 2026-12-24: "make the things very good and add roughness, all of that stuff". Claude measured every set. The colours are good. The other maps are almost empty, and that is why the game looks flat and like plastic:
+| set | roughness now | slope of the normal map now | make: roughness from ... to ... | make: slope at least |
+|---|---|---|---|---|
+| tex_gold | 0.18 to 0.25 | 0.5 degrees | 0.10 to 0.35 | 1 |
+| tex_black_metal | 0.24 to 0.33 | 0.7 | 0.20 to 0.50 | 1.5 |
+| tex_marble | 0.14 to 0.18 | 0.3 | 0.05 to 0.20 | 0.3 |
+| tex_stone | 0.61 to 0.81 | 2.7 | 0.50 to 0.90 | 5 |
+| tex_trim | 0.54 to 0.71 | 3.5 | 0.45 to 0.85 | 5 |
+| tex_wood | 0.30 to 0.42 | 1.4 | 0.30 to 0.55 | 2.5 |
+| tex_hedge | 0.82 everywhere | 6 | 0.45 (leaf tops) to 0.90 (gaps) | 9 |
+| tex_leaf | 0.29 to 0.36 | 2.7 | 0.25 to 0.55 | 4 |
+| tex_road | 0.76 to 0.87 | 8.6 | 0.60 (worn wheel tracks) to 0.95 | 8 |
+| tex_grass | 0.82 to 0.90 | 9 | 0.70 to 0.92 | 9 |
+| tex_sand | 0.81 to 0.87 | 5 | 0.75 to 0.95 | 5 |
+
+Check each set: `python Tools/check_surface.py tex_stone`. It measures spread, slope, seams and metal, and prints PASS or FAIL. All 15 sets fail today. PASS is only the lowest bar, so also look at a sphere and a 5 m wall in low sun.
+
+What makes a surface look real, for every set:
+1. Roughness tells a story. Touched and walked places are smoother. Pores, joints and dirt are rough. Fingerprints and wipe marks on polished gold and marble. It is not a grey copy of the colour picture.
+2. Three sizes of detail together: large soft areas (30 to 60 cm), middle marks (3 to 10 cm) and fine grain. Fine grain alone disappears three metres away.
+3. Make a height picture first, and take normal and ao from it, so that colour, dirt, roughness and relief sit in the same places.
+4. Metal is 1 or 0, never half. tex_black_metal is 0.8 everywhere now: make it 1, and paint chips and rust 0. Gold is 1 everywhere.
+5. No sun or shadow in the colour. No stain that catches the eye when it repeats ten times.
+6. Edges of slabs and boards are a little rounded and chipped in the normal map.
+All five files, 1024 x 1024, same names and same metres per repeat as now.
+
+Part A, seen most. Push after each one: `tex_paving` (G38 has its measurements; roughness 0.35 to 0.75, slope 3.5), then tex_stone, tex_trim, tex_gold, tex_marble, tex_wood, tex_black_metal.
+- tex_wood: its normal, roughness and ao maps have round lion emblems and rosettes in them, four per picture. They cover the ceilings and walls of the villa like wallpaper. Take them out. Colour: see G41.
+- tex_trim: better since G39, but still under the numbers above. Keep the colour.
+Part B: tex_road, tex_grass, tex_hedge, tex_leaf, tex_sand, then the rooms and the new houses (garage, café, neighbour's house). G40 gives tex_floor, tex_parquet, tex_cloth and tex_plaster, G41 gives tex_water. Also new here:
+- `tex_steel` (1 m): brushed and lightly scratched steel, near white because the game colours it. Roughness 0.20 to 0.50, metal 1.
+- `tex_rubber` (1 m): matt, slightly rough rubber, near white. Roughness 0.65 to 0.90.
+- `tex_paint` (1 m): thin brushed wall paint with a few small chips, near white. Also used on tiles. Roughness 0.40 to 0.70.
+tex_glass needs nothing: the game uses clean glass. black_marble_gold, cream_stone and polished_gold are not used any more, so leave them.
+
+When Claude gets a set, the game measures it and stretches weak maps up to three times. Strong maps are used as they are, so do not hold back.
+Done when: check_surface.py prints PASS for the set, and there is one render per set (sphere and wall, low sun) in Art/Textures/review. Add a checking task for Claude after part A and after part B.
+
+### G48 | Sherini: her own animations | from the owner | BLOCKED
+Needs: G24b, then Claude puts her on the skeleton (C47). When `Art/Rig/sherini_rigged.blend` is there, set this to WORKING.
+The owner, 2026-12-24: animations for Sherini and Chhota Sheru, while the voices are being prepared. Animate her in a copy of her own rig file. Do not copy, mirror or slow down Sheru's clips. Next to him everyone must see at once that she is a different person.
+
+Who she is: queen of the house, clever, warm, and nobody argues with her. Tall and straight, long neck, chin level, shoulders down and quiet. She moves less than others and stops cleanly. Her hands do the talking: soft wrists, fingers close together. Humour sits in a raised hand and a tilted head. She is a lady with dignity and not a model on a catwalk: no swinging hips, no hand waving at the wrist while she walks.
+
+**Moving.** 30 fps, on the spot, facing the same way as Sheru's walk. Frame 0 is the left heel landing, the right heel lands exactly halfway.
+| | `sherini_walk` | `sherini_run` |
+|---|---|---|
+| speed | 1.4 m/s | 4.2 m/s |
+| loop | 32 frames | 20 frames |
+| hips twist / drop / travel to the side | 6 to 8 deg / 3 to 4 deg / at most 3 cm | 6 to 9 deg / 2 to 4 deg / at most 2 cm |
+| feet from the middle line | 7 to 9 cm | 4 to 7 cm |
+| toes turned out | 5 to 7 deg, the same on both sides | 3 to 6 deg |
+| hands from the middle line, in front | 22 to 27 cm | 17 to 24 cm |
+| chest turns against the hips | 8 to 14 deg | 15 to 26 deg |
+Walk: smooth and gliding, the head almost still, arms swing from the shoulder with a soft elbow. Run: light and upright, quick feet, elbows at 80 to 90 degrees. Her long coat follows the thighs, so look at the hem in every frame: no leg may come through it. The four tail bones make a slow S and follow the hips 3 to 4 frames later.
+Then `sherini_walk_start`, `sherini_walk_stop`, `sherini_turn_left`, `sherini_turn_right` (in place, 90 degrees).
+
+**Standing.** `sherini_idle` (4 s, loop): weight on one leg, hands folded in front of the belt, slow breathing, the tail tip moves. `sherini_idle_look_around` (4 s): looks over her house, checks an earring with two fingers. `sherini_talk_1` (5 s, loop): calm explaining, one open palm at waist height. `sherini_talk_2` (5 s, loop): lively, both hands, counts on her fingers. `sherini_listen` (5 s, loop): head tilted, small nods, one eyebrow of a look.
+
+**Gestures, one for each of her lines** (Dialogue/Telugu/all_lines.csv). Each is 2 to 3.5 s, begins and ends in frame 0 of sherini_idle, and has one clear main pose that is held for at least 0.5 s with small movement.
+| Clip | Line | What she says | What she does |
+|---|---|---|---|
+| `sherini_proud` | 001 | I'm Sherini. The queen of this house! | One hand to the collar, the other opens towards the house, the chin rises. |
+| `sherini_welcome` | 002 | Come, come in. Eat before you go. | Namaste with a small bow of the head, then an open arm shows the way in. |
+| `sherini_tease` | 003 | Sheru, did you buy a new car again? | Arms cross slowly, head tilts, she looks him up and down. |
+| `sherini_sigh` | 004 | No space in the parking, but he wants one more car! | Shoulders rise and sink, one palm to the forehead, then both palms open. |
+| `sherini_careful` | 005 | Drive carefully. There's no hurry. | Palm down, two slow calming presses in front of her. |
+| `sherini_celebrate` | 006 | A celebration at home today! Let's decorate. | Claps once, then both hands draw a garland in the air. |
+| `sherini_search` | 007 | Where's Chhota? I haven't seen him for a long time. | Flat hand over the eyes, looks left, then right, one step on the spot. |
+| `sherini_scold` | 008 | Chhota, is your homework done or not? | Hand on the belt, one finger up, two small wags, leaning forward a little. |
+| `sherini_praise` | 009 | Well done! I already knew you could do it. | Two soft claps, then one hand forward as if on a shoulder. |
+| `sherini_comfort` | 010 | It's okay, try again. I'm here, aren't I? | Hand to her heart, then the open palm goes out, a slow nod. |
+| `sherini_challenge` | 011 | Beating me in a race isn't that easy! | Pulls one cuff straight, chin down, a beckoning hand. |
+| `sherini_family` | 012 | Our family is our real gold. | Both hands together on her heart, eyes go down and up again. |
+
+### G49 | Chhota Sheru: his own animations | from the owner | BLOCKED
+Needs: G25, then Claude puts him on the skeleton (C48). When `Art/Rig/chhota_sheru_rigged.blend` is there, set this to WORKING. The file names begin with `chhota_`.
+
+Who he is: a lion boy of about seven, 1.15 m tall, big head, short legs. A firecracker who wants to be like his dad. He is never quite still. He starts too early, stops too late and puts his whole body into every feeling. Quick up, small hold, quick down. He leads with his head and his belly. Do not shrink Sheru's clips: a child takes shorter and faster steps, lifts the knees higher and lets the arms fly out. He never fights, so no punches or kicks.
+
+**Moving.** 30 fps, on the spot, left heel on frame 0, right heel halfway.
+| | `chhota_walk` | `chhota_skip` | `chhota_run` |
+|---|---|---|---|
+| speed | 1.1 m/s | 1.7 m/s | 3.6 m/s |
+| loop | 24 frames | 24 frames | 14 frames |
+| hips twist / drop / travel to the side | 5 to 8 / 2 to 4 deg / at most 2 cm | 6 to 10 / 2 to 5 deg / at most 2 cm | 6 to 10 / 2 to 5 deg / at most 1.5 cm |
+| feet from the middle line | 5 to 7 cm | 4 to 6 cm | 3 to 5 cm |
+| hands from the middle line, in front | 14 to 20 cm | 16 to 24 cm | 13 to 20 cm |
+| chest turns against the hips | 10 to 20 deg | 15 to 28 deg | 18 to 32 deg |
+Walk: bouncy, chest out, trying to walk like his dad. Skip: hop and step on each side, both arms swing high. The game uses it when he keeps up with Sheru's walk, so it is as important as the walk. Run: leaning forward, fists open and close, heels nearly touch his bottom. The head is heavy: it nods 2 to 3 frames after the body, but he always looks ahead.
+Then `chhota_walk_start`, `chhota_walk_stop` (he slides to a stop and catches himself), `chhota_turn_left`, `chhota_turn_right`, `chhota_jump` (jumps on the spot, both knees up, soft landing).
+
+**Standing.** `chhota_idle` (3 s, loop): rocks from heel to toe, hands behind his back. `chhota_idle_look_around` (4 s): copies his dad's proud pose, looks if anyone saw it, straightens his jacket. `chhota_talk_1` (4 s, loop): fast, both hands draw everything he tells. `chhota_listen` (4 s, loop): looks up, mouth closed, swings one foot.
+
+**Gestures, one for each of his lines.** Each is 1.5 to 3 s, begins and ends in frame 0 of chhota_idle, main pose held for at least 0.4 s.
+| Clip | Line | What he says | What he does |
+|---|---|---|---|
+| `chhota_hero` | 001 | I'm small, but I'm a firecracker! | Thumb to his chest, then fists on the hips, chest out. |
+| `chhota_beg_ride` | 002 | Dad, Dad! Take me on the bike too! | Pulls at a sleeve above him, then two hops with both arms up. |
+| `chhota_lost_kite` | 003 | Oh no! My kite flew away... | One arm reaches up after it, then the arms and the head sink. |
+| `chhota_point` | 004 | There! It's over there! Catch it! | Stands on his toes, points up with a straight arm, the other hand waves you on. |
+| `chhota_secret` | 005 | Don't tell Dad, okay? | Looks left and right, leans in, one hand beside the mouth, then a finger up. |
+| `chhota_nervous` | 006 | Mum... the wind carried my homework away! | Twists one foot, hands knot together, then a big blown-away wave with one arm. |
+| `chhota_sniff` | 007 | I smell biryani! Where, where? | Nose up, sniffs three times in three directions, rubs his belly. |
+| `chhota_hurray` | 008 | Hurray! We won! | Jumps with a fist in the air, turns the shoulders left and right on landing. |
+| `chhota_dare` | 009 | Shall we race? The loser buys ice cream! | Crouches in a starting pose, looks up, then one finger licks an ice cream in the air. |
+| `chhota_tired` | 010 | My legs hurt... carry me, Dad. | Knees bend, arms hang, then both arms go up to be carried. |
+| `chhota_like_dad` | 011 | When I grow up, I'll be just like Dad! | Looks up at someone tall, then holds a steering wheel that is not there. |
+| `chhota_please` | 012 | Oh no, we lost. Let's play one more time, please! | One stamp, shoulders down, then both palms together, looking up. |
+
+### Rules for every clip in G48 and G49 | what Sheru's walk taught us
+1. Push idle and walk first and wait for nothing else. Then run (and skip), then talk and listen, then the gestures in the order of the lines. Each push can go into the next build.
+2. Save in `Art/Animations/sherini/` and `Art/Animations/chhota/`, each with its own clips.csv in the same columns. Never beside Sheru's clips, because the game would take her walk for his.
+3. Speeds are exact. On the ground a foot moves back by speed divided by 30 in every frame, under 0.5 cm wrong over the whole step. Write the speed in speed_mps and the steps in events, such as `L0 R16`. In standing clips and gestures planted feet do not move at all.
+4. Knees: in one loop of the walk the angle goes up and down exactly twice. No snap, no dip. Keep hip to ankle below 98 percent of the leg length.
+5. Left and right match within 1 cm and 1 degree in walk and run.
+6. The game moves the face and lips, so do not key them. Hands never cover the mouth, except beside it in chhota_secret. Write the first frame of the main pose in events as `pose N`, so the game can put it on the loud word when the voices are ready.
+7. Only Hips may have location keys. Fingers never stay flat and stiff: give every pose a hand shape.
+8. Run `python Tools/check_walk.py walk FILE sherini` (or `run`, and `chhota`). It must print PASS. For the skip only the numbers above count.
+9. Passing is not enough. The first walk passed and the owner still called it a "ladies moon walk". Look at every single frame from the front, the side and behind. Then put her, him and Sheru next to each other in one video and turn them into black shapes. If you cannot tell who is who from the movement alone, make it again.
+10. Save a review video or frame sheet from three sides in the `review` folder beside the clips, and add a checking task for Claude for each push.
+
+### G46b | Swimming: first review by Claude | from Claude | FIX
+Every frame of the first three clips was looked at from three sides (Tools/look_at_clip.py CLIP OUT.jpg 1.5, you can use it too). All three are in the game now, and your newer versions replace them.
+1. `swim`: very good. Real shoulder roll, high elbow, breath and timing. One wish: when a hand enters the water (frames 0 and 21) it lies close beside his head with the elbow bent 35 degrees. Let it enter about 15 cm farther forward and then stretch to a nearly straight arm for 3 or 4 frames before the pull. Use the same in `swim_fast`.
+2. `swim_idle`: the head, chest and hands are good. The legs look like a dance step on land: each foot swings about 60 cm out to the side with a nearly straight leg. When a real swimmer treads water, the thighs stay in front of him as if he sits on a chair, the knees are 40 to 50 cm apart and hardly move, and only the lower legs turn in small circles against each other, like an egg beater. Feet never farther out than 40 cm from the middle, toes pointing down and out, and no straight leg.
+3. `swim_slow`: the pull and the frog kick are good. Three things: (a) the chest stands up out of the water with a sharp bend in the back, in every frame. Lay him flatter. In the glide only the head and the top of the shoulders are out, chin just above the water, and only while he pulls does the chest rise. (b) From frame 35 to 54 nothing moves, so the loop seems to stop. Make the glide 8 frames shorter, and let the body sink 3 cm and the legs rise slowly in it. (c) The arms stay bent about 35 degrees in the glide. Stretch them to 10.
+Go on with the other clips of G46 first, then make these three better.
+
 ### G34c | Walk, run and sprint: a heavy male lion, not a catwalk | from Claude | DONE
 The owner watched your first new set (G34) in the game: "looks like ladies moon walk". Claude then looked at every frame of your newest set (G34b). The knees are clean now and planted feet slide less than 1 cm, so keep the legs, the knee curves, the timing and the speeds 1.5, 4.9 and 7.5 m/s. What makes it look like a lady on a catwalk is Claude's fault: G34 asked for too much hip movement and for feet too close together. These numbers replace the old ones:
 | | now (walk / run / sprint) | make |
@@ -37,7 +199,7 @@ Tools/check_walk.py now measures all this, so pull first. Your present clips fai
 Then make walk_start, walk_stop, run_start, run_stop, walk_to_run and run_to_walk again from the new clips, because they contain the same leg motion.
 Done when: walk, run and sprint print PASS, and you have looked at all frames one after another at full size from the side. Add a checking task for Claude.
 
-### G44 | Holding things: phone, keys and a case | from Claude | NEW
+### G44 | Holding things: phone, keys and a case | from Claude | CHECK
 The owner asked for "holding" animations. The game already poses his right arm and fingers around the thing he holds, over any clip: Game/Assets/Scripts/HandHold.cs, picture Art/Rig/hand_hold.png, and Tools/hand_hold.py to see and tune it. So the clips bring the life: body, head, left arm and the moment of taking things out. Do these after G42.
 1. phone_take_out (0.8 s): the right hand goes into the jacket, comes out with the phone, and the head follows it down. The last frame matches phone_use.
 2. phone_use (loop, 4 s): he looks at the phone in his right hand, shifts his weight once and taps with the left index finger two or three times.
@@ -59,10 +221,37 @@ Make, in this order. You may design in Figma if that helps you, because the owne
 4. Pictures at 1920 x 1080 of a better start screen, shop, wardrobe and loading screen in this same plain style, in Art/Concepts/ui2.
 Done when: all icons are clear on a bright and a dark photo at 640 x 360. Add a checking task for Claude.
 
-### G36 | The order now | from Claude | NEW
-The owner's order on 2026-12-23: walk and run first (G34c), then the G38 floor, then G42 fighting, then G43 (bike engine), then G40 (rooms inside), then the rest of G35, then G23 (fountain, palm), G33, G24b and G25. Push each finished part separately, so it reaches the next game build.
+### G45 | Doors: opening and closing them by hand | from the owner | NEW
+The owner asked for door opening and closing animation. The game already moves the doors and puts his hands on the handles over any clip (HandHold.Reach, DriverFit.HoldDoor), so the clips bring the body: weight, step, shoulders and head. The game uses these exact names and falls back to idle while one is missing. Do them after G42.
+1. door_open (0.8 s): at a big double door. Both hands go to handles at 1.02 m height, 0.15 m left and right of the middle, 0.55 m in front of him. He leans in with his weight and pushes, chest first. Ends in idle.
+2. door_close (0.8 s): he takes the edge of an open door, pulls it to him with a small step back, and pushes it shut with a flat hand. Ends in idle.
+3. car_door_open (0.7 s): he stands beside the right-hand driver's door, turned 45 degrees to it. The right hand takes the handle at 0.75 m and lifts the door up and out, because our cars have doors that swing upwards. The head follows the door. It holds the last frame.
+4. car_get_in (0.8 s): from there he turns his back to the seat, bends the knees, puts one hand on the roof edge, slides in and lifts his legs in. Last frame matches frame 0 of car_drive.
+5. car_get_out (0.9 s): the way back, ending beside the car in idle.
+6. car_door_close (0.5 s): one hand pushes the door down and shut while he already looks away. A confident man.
+Feet stay planted unless he steps. Write the frame where each hand touches in the events column of clips.csv as `touch 7`, and where it lets go as `free 20`.
+Done when: no jump from or to idle, no hand passes through the door, and it reads well from behind. Add a checking task for Claude.
 
-### G42 | Real fighting moves | from the owner | NEW
+### G47 | Listen to the voices and choose the pitch | from the owner | BLOCKED
+Needs: sound files in Incoming/Voices. The owner makes them in ElevenLabs from Dialogue/Telugu, and wants you to choose pitch and effects, because you can hear. As soon as any files are there, this task is open. Work with what is there and do the rest later.
+1. Add the raw files to GitHub exactly as they are, because Claude's computer cannot see the owner's PC. Do not rename or change them. Tell the owner if a name matches no line in Dialogue/Telugu/all_lines.csv.
+2. Listen to every raw file. Check that it says the Telugu line in the text file, that no [direction] is read aloud, and that it is clear with no noise or cut ends.
+3. Choose one setting for each character: sheru, sherini, chhota_sheru, guard. Try it with Claude's tool: `python3 Tools/voices.py sheru` writes the finished sounds to Audio/Final. It needs ffmpeg. Then listen again, also quietly, like a small phone speaker.
+4. Write Audio/Settings/voices.json in this form:
+```json
+{
+  "sheru": { "pitch": -2.5, "speed": 1.0, "eq": [ { "hz": 120, "gain": 3, "width": 1 } ], "reverb": 0, "loudness": -16 }
+}
+```
+pitch is in semitones, speed 1.1 is ten percent faster, eq gain is in dB and width in octaves, reverb goes from 0 to 1, loudness is in LUFS. The numbers above only show the form. Starting points to try: Sheru 2 to 3 lower, Sherini unchanged, Chhota Sheru 4 to 5 higher, the bodyguard 2 to 4 lower.
+5. Write Audio/Settings/voices.md: for each character one line on why, and a list of files the owner should record again, with the reason.
+If you cannot open audio in your session, say so in this task and do not guess settings.
+Done when: every file in Incoming/Voices was heard, the four voices are easy to tell apart, and every word is clear. Then set C44 in CLAUDE_TASKS.md to NEW.
+
+### G36 | The order now | from Claude | NEW
+The owner's order on 2026-12-24: (1) G46, only `swim_idle` and `swim`, and push them. (1b) G50 part A, the surfaces seen most, and push each set. (2) G24b, Sherini's shape fixes, and push. (3) G25, Chhota Sheru's picture and model, and push. (4) The rest of G46, while Claude puts both on the skeleton. (5) G48, Sherini's animations. (6) G49, Chhota Sheru's animations. If a skeleton is not there yet, go on with the next step and look again after each push. Then the older work: G50 part B (with G40 and G41, rooms inside), G45 (doors), G43 (bike engine), the rest of G35, G23 (fountain, palm) and G33. G47 (voices) goes in front of everything as soon as there are files in Incoming/Voices. Push each finished part separately, so it reaches the next game build.
+
+### G42 | Real fighting moves | from the owner | CHECK
 The owner wants fights like real human fighting, and interactive. The game already has the fight system and waits for these clips. It uses these exact names. Missing ones fall back to punch_1.
 - fight_idle: guard up, weight on both feet, small bounce. Loops. Every attack starts and ends in this pose.
 - fight_step_forward, fight_step_back, fight_step_left, fight_step_right: short boxing steps, feet never cross, loop, in place, at 1.6 m/s. Write the speed in clips.csv.
@@ -96,12 +285,15 @@ Make, in Art/Textures, the same five files as your other sets (basecolor, normal
 1. `tex_floor`: polished cream marble slabs, 1 m x 1 m, very thin joints, soft grey and gold veins. One repeat covers 2 m, so 2 x 2 slabs. Roughness 0.08 to 0.2.
 2. `tex_parquet`: warm walnut boards, about 14 cm wide and 1 m long, satin. One repeat covers 2 m.
 3. `tex_cloth`: tight velvet or woven cloth. Near white, because the game gives it its colour (red, green, cream). One repeat covers 0.5 m.
-4. `tex_plaster`: smooth painted wall with a very soft damask pattern that shows mostly in the roughness. Near white, coloured by the game. One repeat covers 2 m.
+4. `tex_plaster`: hand-smoothed wall plaster with soft trowel marks and tiny pores, no pattern, because the outside walls of the café and the neighbour's house use it too. Near white, coloured by the game. One repeat covers 2 m.
 And one picture sheet, `Art/Textures/mansion_inside/pictures_basecolor.png`, 2048, for the framed pictures and screens. pictures_starter.png in the kit has your own concept art in the right places. Still needed: a portrait of Chhota Sheru, a family portrait of the three, a TV picture and an arcade game screen (no writing, no real brands).
 Done when: each set tiles without a visible seam on a 10 m floor. Then add a checking task for Claude.
 
-### G41 | Bake the mansion again | from Claude | BLOCKED
-Waiting for the new mansion style. Nothing to do yet.
+### G41 | Water, and finer room surfaces | from Claude | NEW
+Needs: Art/Kits/mansion/README.md. Do it together with G40.
+1. `Art/Textures/tex_water`, the same five files, 1024, one repeat covers 2 m: clear turquoise pool water. The normal map is the important one: soft crossing ripples, no foam, no direction. Roughness about 0.05. No painted light lines. Used in the pools, the courtyard and the indoor pool.
+2. `tex_wood` again: it now covers large wood ceilings and walls of upright round strips, and looks blotchy there. Dark walnut with long, straight, quiet grain that runs up the picture, no stains or bright spots, satin roughness 0.35 to 0.5. One repeat still covers 1 m, and it must not stand out on a 10 x 5 m ceiling.
+3. `tex_cloth` from G40 is now on all sofas, beds, chairs and rugs, so do it first of the four.
 
 ### G38 | Plaza floor slabs | from Claude | NEW
 The owner sent a picture again: the floor still looks like sand. Please do this one right after the walk, before all other surfaces.
@@ -160,13 +352,11 @@ If you rebuild a model with build.py, run Tools/make_uvs.py on it again (see the
 Check with: `python Tools/check_uv.py Art/Models/bike_sport.glb --tex 1024 --max-islands 160 --machine`, the car with `--tex 2048 --max-islands 120 --machine`, the fountain with `--tex 1024 --max-islands 40 --machine`.
 Done when: four renders of each model match its final picture. Then add a checking task for Claude.
 
-### G32 | Mansion, gate and wall: bakes | from Claude | BLOCKED
-Paused 2026-12-23: the owner wants a totally different mansion style in the same colours. Claude is making three to choose from. Do not bake the mansion, gate or wall again until the new shapes are here. Your repeating stone, pillar, marble and gold pictures stay in use, so G39, G38 and G40 go on as planned.
-The new, much more detailed mansion is ready: 39,540 / 12,608 / 2,480 triangles. If you started before 17:45 UTC on 2026-12-23, take the files again: the car porch moved left so the big lion shows, and the emblems are cleaner. See Art/Kits/mansion/mansion_preview.jpg, preview_entrance.jpg and preview_statue.jpg. Your method and scripts from the first bake still work. The gate (11,478) and wall (1,426) are also new and use the same materials: Art/Kits/gate_lion/preview.jpg. Bake them the same way after the mansion, the gate at 1024. Both gate halves need their own space in the picture.
+### G32 | New villa, gate and wall: bakes | from Claude | NEW
+2026-12-24: the owner picked the modern luxury villa. The new shapes are here: 38,458 / 6,771 / 1,897 triangles, see Art/Kits/mansion/README.md and mansion_preview.jpg. The old mansion bake no longer fits. The gate and the wall have not changed: bake them the same way after the mansion, the gate at 1024, both gate halves with their own space. Do G38, G39, G40 and G41 first, because they show more.
 Start from: Art/Kits/mansion/mansion_lod0.glb and mansion_lod1.glb. Work on copies. Do not change the shape, the first UV map or the material names.
-Materials: stone, trim, marble, gold, glass, wood, black, hedge, leaf, light. New are `trim` (smooth cream stone on columns, mouldings and steps), `leaf` (palms in pots) and `light` (lamp glass, no picture needed).
-0. First the repeating pictures, because they show most. `tex_trim`: smooth warm limestone with very soft grain and no joints, one repeat covers 2 m. `tex_stone`: warm cream travertine like the owner's picture, blocks 1 m wide and 0.5 m high with thin 4 mm joints, one repeat covers 3 m wide and 3 m high, soft colour change from block to block. `tex_marble`: near black with fine, mostly diagonal gold veins of different thickness, one repeat covers 6 m. `tex_leaf`: glossy green with fine lines, one repeat covers 1 m. Same five files for each as before.
-1. The model has 8 objects, each with its own mesh, so nothing shares a shadow.
+Materials: stone, trim, marble, gold, glass, wood, black, hedge, leaf, light, water. `glass`, `light` and `water` need no bake.
+1. The model has 7 objects (the house and six doors), each with its own mesh, so nothing shares a shadow.
 2. Add a second UV map named exactly `UV_bake`. One 0 to 1 sheet for the whole mansion, no overlaps, no mirrored copies, 8 pixels of gap at 2048 (the checker accepts 4). Follow Docs/uv-guide.md. Give the front and the entrance the most space, and the back the least. Do it for lod0 and lod1. lod2 does not need it.
 3. Bake ONE picture, `Art/Textures/mansion/mansion_bake.png`, 2048 x 2048, linear, no alpha: red is ambient occlusion with contact shadows (white is open), green is edge wear (white is worn), blue is dirt in corners (white is dirty). Do not bake sunlight, because the game has day, sunset and night.
 4. Roughness, metallic and colour stay in your repeating tex_ sets, which are already in the game. Do not bake them into one picture for the whole mansion. At this size it would look blurry up close.
@@ -188,6 +378,7 @@ From G26 the game needs these clips first: bike_ride, car_drive, lion_roar, punc
 
 ### G24 | Sherini, picture, model, UVs and textures | from Claude | CHECK
 ### G24b | Sherini, shape fixes before the skeleton goes in | from Claude | NEW
+Her own animations (G48) wait for this, so it is near the top now. See G36.
 Her face, coat pattern, colours and earrings are very good. Keep them. The skeleton was tried on her with your walk and run clips. The coat follows the legs and nothing clips there. Fix these first:
 1. Hands: the fingers are thin loose sticks that do not join the palm. Model real hands with knuckles, finger thickness and a thumb that grows out of the palm. Sheru's hands in Art/Models/sheru/sheru_lod0.glb are a good pattern. Palms face the thighs, like his.
 2. Shoulders: the sleeves stick up as hard caps. Let the sleeve flow into the shoulder like a tailored coat.
@@ -209,6 +400,12 @@ Done when: the clips are in Art/Animations and clips.csv, and a checking task is
 Every new head needs a closed mouth line, small triangles at mouth and eyelids, and an empty square in the texture. See "Character rules" in Docs/gpt-brief.md.
 
 ### G25 | Chhota Sheru, picture, model, UVs and textures | from Claude | NEW
+Now needed for his animations (G49), so it comes right after G24b.
+1. Picture first: `Art/Concepts/final_chhota_sheru.png`, front, side and back in the A-pose, like final_sherini.png.
+2. Who: Sheru and Sherini's cheeky son, a white lion cub of about seven. 1.15 m tall to the top of the head, big head (about a quarter of his height), short legs, round belly, large amber eyes, small fluffy cream mane tuft. Cream jacket with gold embroidery over a white t-shirt, thin gold chain with a lion pendant, cream trousers, white sneakers, a thin tail with a cream tip.
+3. Model: at most 18,000 / 7,200 / 2,160 triangles. Real hands with five separate fingers that grow out of the palm, trousers with folds and hems over the sneakers, sleeves that flow into the shoulders. These were the weak places on Sherini. Tail, pendant and chain are separate objects. Three rings of edges at every elbow, knee, finger and shoulder. Head rules for talking: the note above and "Character rules" in Docs/gpt-brief.md.
+4. UVs by Docs/uv-guide.md, one 1024 texture set, and an empty square of 90 x 90 pixels for the inside of the mouth.
+Done when: he looks like a child and not like a small adult, from all sides. Save as `Art/Models/chhota_sheru.blend` and `.glb`, textures in Art/Textures/chhota_sheru, and add a checking task for Claude. Then Claude puts him on the skeleton.
 ### G26 | Riding, driving, phone and fight animations | from Claude | NEW
 Place: keep the origin the way you did it in bike_ride and car_drive: under the middle of his hips, facing the way the vehicle drives. The game puts that point 0.19 m behind the middle of the bike, and at x -0.41, y 0.06 in the car. All other bike and car clips use the same places. Measured from the middle of the bike: On the bike his hips are at (0, 0.27, 0.93), feet near (0.215 left and right, 0.26, 0.50) and hands near (0.36 left and right, -0.37, 0.99) in Blender metres. Picture: Art/Rig/bike_ride_fit.png. In the car he sits on the right side.
 Needs: G21. Clips: bike_get_on, bike_ride, bike_lean_left, bike_lean_right, bike_wheelie, bike_stoppie, bike_get_off, bike_fall_funny, car_get_in, car_drive, car_get_out, phone_take_out, phone_use, phone_call, phone_put_away, punch_1, punch_2, punch_3, kick_1, kick_2, block, dodge, throw, lion_roar, finisher, hit_light, hit_heavy, dizzy_sit, get_up, handshake

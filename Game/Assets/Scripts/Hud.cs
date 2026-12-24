@@ -28,10 +28,12 @@ namespace SheruBhai
         Label north;
         VisualElement goalMark;
         Vector3? goal;
-        RoundButton use, talk;
+        RoundButton use, talk, punch, jump, dive, rise;
+        bool wasSwimming, wasEdge;
         VisualElement speech;
         Label speechName, speechText;
         Vehicle near;
+        SwingDoor nearDoor;
         PhoneScreen phone;
         StatsPanel stats;
         Rect lastSafe;
@@ -69,8 +71,13 @@ namespace SheruBhai
 
             walk = Box("layer", safe);
             walk.Add(new Joystick());
-            walk.Add(new RoundButton("punch", "PUNCH", GameInput.PressPunch).At(-375, 452, 170).Key("C"));
-            walk.Add(new RoundButton("jump", "JUMP", GameInput.PressJump).At(-163, 605, 182).Key("SPACE"));
+            walk.Add(punch = new RoundButton("punch", "PUNCH", GameInput.PressPunch).At(-375, 452, 170).Key("C"));
+            walk.Add(jump = new RoundButton("jump", "JUMP", GameInput.PressJump).At(-163, 605, 182).Key("SPACE"));
+            // In the water these two take their places: down, and up or out over the edge
+            walk.Add(dive = new RoundButton("dive", "DOWN", null, on => GameInput.TouchDown = on).At(-375, 650, 170).Key("C"));
+            walk.Add(rise = new RoundButton("swim_up", "UP", GameInput.PressJump, on => GameInput.TouchUp = on).At(-163, 605, 182).Key("SPACE"));
+            dive.style.display = rise.style.display = DisplayStyle.None;
+            wasSwimming = wasEdge = false;
             walk.Add(new RoundButton("run", "RUN", null, on => GameInput.TouchRun = on).At(-164, 833, 176).Key("SHIFT"));
             walk.Add(new RoundButton("boost", "ROAR", GameInput.PressRoar).At(-264, 98, 132).Key("R"));
             walk.Add(new RoundButton("dance", "DANCE", GameInput.PressDance).At(166, 330, 86).Key("G"));
@@ -310,7 +317,22 @@ namespace SheruBhai
                 wasDriving = driving;
                 first = false;
             }
-            use.EnableInClassList("hidden", player.Nearby == null);
+            bool swimming = player.Swim.InWater, edge = player.Swim.EdgeNear;
+            if (swimming != wasSwimming)
+            {
+                wasSwimming = swimming;
+                punch.style.display = jump.style.display = swimming ? DisplayStyle.None : DisplayStyle.Flex;
+                dive.style.display = rise.style.display = swimming ? DisplayStyle.Flex : DisplayStyle.None;
+            }
+            if (edge != wasEdge) rise.ShowIcon((wasEdge = edge) ? "climb_out" : "swim_up");
+            if (!driving)
+            {
+                // The yellow line is his breath
+                bool air = swimming && player.Swim.Air < .99f;
+                boostBar.parent.style.display = air ? DisplayStyle.Flex : DisplayStyle.None;
+                if (air) boostBar.style.width = Length.Percent(Mathf.Round(player.Swim.Air * 100));
+            }
+            use.EnableInClassList("hidden", player.Nearby == null && player.NearDoor == null);
             talk.EnableInClassList("hidden", game.Talks.Near == null && game.Talks.With == null);
             if (speechText.text != game.Talks.Line)
             {
@@ -318,10 +340,11 @@ namespace SheruBhai
                 speechText.text = game.Talks.Line;
                 speech.EnableInClassList("show", game.Talks.Line != "");
             }
-            if (player.Nearby != near)
+            if (player.Nearby != near || player.NearDoor != nearDoor)
             {
                 near = player.Nearby;
-                if (near != null) use.ShowIcon(near is Bike ? "pin_bike" : "door");
+                nearDoor = player.NearDoor;
+                if (near != null || nearDoor != null) use.ShowIcon(near is Bike ? "pin_bike" : near != null ? "door" : "house_door");
             }
             if (driving)
             {

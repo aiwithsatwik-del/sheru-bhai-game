@@ -4,6 +4,7 @@ Usage: python Tools/music/make.py      Needs: pip install numpy, and ffmpeg
 """
 import os
 import subprocess
+import sys
 
 import numpy as np
 
@@ -213,9 +214,57 @@ def crash():
     write("crash", (x / np.abs(x).max() * .9)[:, None])
 
 
+
+def door():
+    """A latch that clicks, and a heavy, soft thud."""
+    n = int(.4 * SR)
+    t = np.arange(n) / SR
+    x = np.zeros(n)
+    for d, f, k in ((0, 2300, .5), (.045, 1700, .35)):
+        i = int(d * SR)
+        x[i:] += np.sin(2 * np.pi * f * t[:n - i]) * fall(n - i, .006) * k + soft(rng.normal(size=n - i), 5000, "high") * fall(n - i, .004) * k
+    i = int(.06 * SR)
+    x[i:] += np.sin(2 * np.pi * 78 * t[:n - i]) * fall(n - i, .06) + soft(rng.normal(size=n - i), 700) * fall(n - i, .04) * 1.5
+    write("door", (x / np.abs(x).max() * .8)[:, None])
+
+
+def water(n, low, high, size):
+    """Splashing water: noise that opens and closes, with many small bubbles that ring for a moment."""
+    t = np.arange(n) / SR
+    x = soft(soft(rng.normal(size=n), high), low, "high")
+    for _ in range(int(size * 90)):
+        i = int(rng.beta(1.3, 3) * n * .85)
+        m = min(n - i, int(.05 * SR))
+        u = np.arange(m) / SR
+        f = rng.uniform(420, 1700)
+        x[i:i + m] += np.sin(2 * np.pi * (f * u + f * 3.5 * u * u)) * np.exp(-u / rng.uniform(.006, .018)) * rng.uniform(.05, .3) * np.clip(u * 900, 0, 1)
+    return x, t
+
+
+def splashes():
+    """He falls in, he climbs out, and one hand that goes into the water."""
+    n = int(1.5 * SR)
+    x, t = water(n, 260, 5200, 1.5)
+    x = x * (np.clip(t * 60, 0, 1) * np.exp(-t / .3) + .35 * np.exp(-((t - .45) / .2) ** 2)) + np.sin(2 * np.pi * (58 * t + 2 * (1 - np.exp(-t * 30)))) * np.exp(-t / .11) * 1.1
+    write("splash_big", (x * np.clip((1.5 - t) * 6, 0, 1) / np.abs(x).max() * .9)[:, None])
+    n = int(1.1 * SR)
+    x, t = water(n, 700, 6000, 1.1)
+    x = x * (np.exp(-((t - .18) / .13) ** 2) + .5 * np.exp(-((t - .6) / .22) ** 2))
+    write("splash_small", (x / np.abs(x).max() * .7)[:, None])
+    n = int(.55 * SR)
+    x, t = water(n, 420, 3600, .5)
+    x = x * np.clip(t * 45, 0, 1) * np.exp(-t / .13)
+    write("swim_stroke", (x * np.clip((.55 - t) * 12, 0, 1) / np.abs(x).max() * .7)[:, None])
+
+
+if "splashes" in sys.argv:                               # only the water sounds
+    splashes()
+    sys.exit()
+splashes()
 king()
 beach()
 laddu()
 ding()
 thump()
 crash()
+door()

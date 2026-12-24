@@ -46,6 +46,16 @@ namespace SheruBhai
             Begin();
         }
 
+        Vector3 doorAt;
+        float doorWant, doorPull;
+
+        /// <summary>His right hand pulls the door shut or pushes it open. Call it in every Update while it should.</summary>
+        public void HoldDoor(Vector3 at)
+        {
+            doorAt = at;
+            doorWant = 1;
+        }
+
         public void Dismount()
         {
             PutBack();
@@ -72,6 +82,9 @@ namespace SheruBhai
             lastSpeed = car.Speed;
             gas = Mathf.Lerp(gas, Mathf.Clamp01(change / 8), 1 - Mathf.Exp(-6 * dt));
             brake = Mathf.Lerp(brake, Mathf.Clamp01(-change / 11), 1 - Mathf.Exp(-6 * dt));
+
+            doorPull = Mathf.MoveTowards(doorPull, doorWant, dt / .18f);
+            doorWant = 0;
 
             var axis = car.transform.TransformDirection(cabin.wheelAxis).normalized;
             var turned = Quaternion.AngleAxis(turn * MostTurn, axis);
@@ -108,7 +121,9 @@ namespace SheruBhai
                 for (int i = Shoulder; i <= Hand; i++) Turn(s + i, space, back * .5f, turn * 5, side);
                 var outward = turned * (right * (x * Cos) + up * Sin);
                 var along = turned * (up * Cos - right * (x * Sin));
-                Bend(s + UpperArm, s + LowerArm, s + Hand, centre + outward * (cabin.wheelRadius + .03f) + axis * .035f - along * .03f, space * new Vector3(x * .62f, -.75f, -.1f));
+                var grip = centre + outward * (cabin.wheelRadius + .03f) + axis * .035f - along * .03f;
+                if (s == Right) grip = Vector3.Lerp(grip, doorAt, Mathf.SmoothStep(0, 1, doorPull));
+                Bend(s + UpperArm, s + LowerArm, s + Hand, grip, space * new Vector3(x * .62f, -.75f, -.1f));
                 TurnHand(s, along * .4f - axis * .9f - outward * .12f, along - axis * .1f);
 
                 float press = s == Right ? Mathf.Max(gas, brake) : 0;

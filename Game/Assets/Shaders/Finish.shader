@@ -4,6 +4,12 @@
 // Buildings use it the other way round: the repeating picture is on the first UVs, and the second set carries
 // ChatGPT's baked picture. Rooms have their baked light there instead: red is daylight, green is lamp light.
 // Red is soft shadow, green is worn edges, blue is dirt in corners.
+// Characters use the building way too, without a bake.
+//
+// What keeps a surface from looking like plastic: "wear" is one small picture (SceneBuilder.WearPicture) laid over the
+// model in metres, not by its UVs. It varies shine and colour, so nothing is equally smooth everywhere, the repeats of
+// the big pictures don't show, and models without UVs (the cars) get it too. Low graphics skips it (_PlainSurfaces).
+// Red is large soft spots, green is fine smudges, blue and alpha are the slope of a fine grain.
 Shader "Sheru/Finish"
 {
     Properties
@@ -15,11 +21,23 @@ Shader "Sheru/Finish"
         _MeshPaint ("Rooms: use the colours in the mesh", Range(0,1)) = 1
         _UseMask ("Rooms: use the metal picture", Range(0,1)) = 1
         _Tint ("Tint for buildings", Color) = (1,1,1,1)
-        _Polish ("Least smoothness for buildings", Range(0,1)) = 0
         _DetailMap ("Detail colour (first UVs)", 2D) = "white" {}
         [Normal] _BumpMap ("Detail normal (first UVs)", 2D) = "bump" {}
         _BumpPower ("Detail normal strength", Range(0,3)) = 1
         _MaskMap ("Metal, shadow, smoothness (first UVs)", 2D) = "white" {}
+        _Baked ("There is a baked picture", Range(0,1)) = 1
+        [NoScaleOffset] _WearMap ("Wear", 2D) = "gray" {}
+        _WearSize ("Wear: metres in one repeat", Float) = 1.5
+        _Wear ("Wear: how much the shine varies", Range(0,1)) = 0
+        _Grime ("Wear: how much the colour varies", Range(0,1)) = 0
+        _Grain ("Wear: fine grain", Range(0,1)) = 0
+        _Contrast ("Contrast of the smoothness picture", Range(1,4)) = 1
+        _Middle ("Middle of the smoothness picture", Range(0,1)) = .5
+        _Goal ("Where that middle should be", Range(0,1)) = .5
+        _Coat ("Clear lacquer on top", Range(0,1)) = 0
+        _Fuzz ("Soft light on cloth and fur", Range(0,1)) = 0
+        _Outdoor ("Gets wet in the rain", Range(0,1)) = 0
+        _Wet ("Wet now", Range(0,1)) = 0
         _Metallic ("Metallic", Range(0,1)) = 0
         _Smoothness ("Smoothness", Range(0,1)) = .5
         _Cutoff ("Cut-out", Range(0,1)) = 0
@@ -35,13 +53,29 @@ Shader "Sheru/Finish"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
         TEXTURE2D(_DetailMap); SAMPLER(sampler_DetailMap); TEXTURE2D(_BumpMap); SAMPLER(sampler_BumpMap); TEXTURE2D(_MaskMap);
+        TEXTURE2D(_WearMap); SAMPLER(sampler_WearMap);
         CBUFFER_START(UnityPerMaterial)
-        float4 _BaseMap_ST;
+        float4 _BaseMap_ST, _DetailMap_ST;
         half4 _Tint;
-        half _Metallic, _Smoothness, _Cutoff, _Polish, _BumpPower, _MeshPaint, _UseMask;
+        half _Metallic, _Smoothness, _Cutoff, _BumpPower, _MeshPaint, _UseMask;
+        float _WearSize;
+        half _Baked, _Wear, _Grime, _Grain, _Contrast, _Middle, _Goal, _Coat, _Fuzz, _Outdoor, _Wet;
         CBUFFER_END
+        half _PlainSurfaces, _Rain;         // set by Surfaces.cs
         half4 _RoomDay, _RoomLamp;          // set by World.cs, so rooms follow the time of day
         struct A { float4 p : POSITION; float3 n : NORMAL; half4 c : COLOR; float4 t : TANGENT; float2 uv0 : TEXCOORD0; float2 uv : TEXCOORD1; UNITY_VERTEX_INPUT_INSTANCE_ID };
+
+        /// Lays the wear picture over the side of the model that this point faces. Also returns the grain as a direction.
+        half4 WearAt(float3 p, half3 n, float3 dx, float3 dy, float size, out half3 grain)
+        {
+            half3 a = abs(n);
+            bool top = a.y >= a.x && a.y >= a.z, side = a.x > a.z;
+            float2 uv = top ? p.xz : side ? p.zy : p.xy;
+            float2 ux = top ? dx.xz : side ? dx.zy : dx.xy, uy = top ? dy.xz : side ? dy.zy : dy.xy;
+            half4 w = SAMPLE_TEXTURE2D_GRAD(_WearMap, sampler_WearMap, uv / size, ux / size, uy / size) * 2 - 1;
+            grain = top ? half3(w.b, 0, w.a) : side ? half3(0, w.a, w.b) : half3(w.b, w.a, 0);
+            return w;
+        }
         ENDHLSL
 
         Pass
@@ -63,14 +97,15 @@ Shader "Sheru/Finish"
                 #if defined(_DETAIL)
                 float2 uv0 : TEXCOORD4; half4 t : TEXCOORD5;
                 #endif
+                float3 o : TEXCOORD6; half3 on : TEXCOORD7;
                 UNITY_VERTEX_INPUT_INSTANCE_ID };
             V vert (A v)
             {
                 V o; UNITY_SETUP_INSTANCE_ID(v); UNITY_TRANSFER_INSTANCE_ID(v, o);
                 o.w = TransformObjectToWorld(v.p.xyz); o.p = TransformWorldToHClip(o.w); o.n = TransformObjectToWorldNormal(v.n);
-                o.uv = TRANSFORM_TEX(v.uv, _BaseMap); o.c = v.c;
+                o.uv = TRANSFORM_TEX(v.uv, _BaseMap); o.c = v.c; o.o = v.p.xyz; o.on = v.n;
                 #if defined(_DETAIL)
-                o.uv0 = v.uv0; o.t = half4(TransformObjectToWorldDir(v.t.xyz), v.t.w * GetOddNegativeScale());
+                o.uv0 = TRANSFORM_TEX(v.uv0, _DetailMap); o.t = half4(TransformObjectToWorldDir(v.t.xyz), v.t.w * GetOddNegativeScale());
                 #endif
                 o.fog = half4(ComputeFogFactor(o.p.z), VertexLighting(o.w, o.n));
                 return o;
@@ -81,10 +116,10 @@ Shader "Sheru/Finish"
                 half4 c = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv);
                 clip(c.a - _Cutoff);
                 half metallic = _Metallic, smoothness = _Smoothness, shadow = 1;
-                half3 n = normalize(i.n);
+                half3 n = normalize(i.n), flat_ = n;
                 half3 paint = i.c.rgb;
                 #if defined(_BUILDING)
-                half3 bake = c.rgb;
+                half3 bake = lerp(half3(1, 0, 0), c.rgb, _Baked);
                 c = half4(_Tint.rgb, 1);
                 paint = 1;
                 #elif defined(_ROOM)
@@ -102,15 +137,43 @@ Shader "Sheru/Finish"
                 #endif
                 half3 bump = UnpackNormalScale(SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, i.uv0), _BumpPower);
                 n = normalize(TransformTangentToWorld(bump, half3x3(i.t.xyz, cross(n, i.t.xyz) * i.t.w, n)));
+                smoothness = saturate((smoothness - _Middle) * _Contrast + _Goal);
                 #endif
+                float3 dx = ddx(i.o), dy = ddy(i.o);
+                half spots = 0, smudge = 0;
+                if (_PlainSurfaces < .5)
+                {
+                    half3 grain, unused;
+                    half4 fine = WearAt(i.o, i.on, dx, dy, _WearSize, grain);
+                    spots = WearAt(i.o + 3.7, i.on, dx, dy, _WearSize * 5.3, unused).r;      // the large ones come from a much bigger repeat
+                    smudge = fine.g;
+                    half worn = spots * .55 + fine.r * .3 + smudge * .35;
+                    smoothness = saturate(smoothness - worn * _Wear);
+                    c.rgb *= 1 + (spots * .7 + fine.r * .3) * _Grime;
+                    n = normalize(n + TransformObjectToWorldDir(grain, false) * _Grain);
+                }
                 #if defined(_BUILDING)
                 c.rgb = lerp(c.rgb, c.rgb * half3(.62, .55, .47), bake.b * .55);
-                c.rgb = lerp(c.rgb, c.rgb * 1.18 + .03, bake.g * .6);
+                c.rgb = lerp(c.rgb, c.rgb * 1.18 + .03, bake.g * .6 * saturate(1 + smudge * 1.5));       // chipped, not a clean line
                 c.rgb *= lerp(.72, 1, bake.r);              // the sun is bright here, so contact shadows need a little help
                 shadow *= bake.r;
-                smoothness = max(smoothness, _Polish) * (1 - .4 * bake.b);
+                smoothness *= 1 - .4 * bake.b;
                 #endif
+                // Water: ground gets puddles in its low spots, cloth and fur get dark and shiny
+                half rain = _Rain * _Outdoor, up = saturate(flat_.y * 4 - 3);
+                half puddle = rain * up * smoothstep(-.1, .35, spots + smudge * .15);
+                half wet = max(max(rain * .7, puddle), _Wet);
+                c.rgb *= 1 - .42 * wet * (1 - metallic);
+                smoothness = lerp(smoothness, max(smoothness, .72), wet);
+                smoothness = lerp(smoothness, .95, puddle);
+                n = normalize(lerp(n, flat_, puddle * .9));
+                // Far away, bumps smaller than a pixel turn into roughness. Without this, shiny things flicker.
+                half3 nx = ddx(n), ny = ddy(n);
+                float rough = 1 - smoothness;
+                rough = sqrt(sqrt(saturate(rough * rough * rough * rough + min((float)(dot(nx, nx) + dot(ny, ny)), .36) * .5)));
+                smoothness = 1 - rough;
                 n *= IS_FRONT_VFACE(side, 1, -1);
+                flat_ *= IS_FRONT_VFACE(side, 1, -1);
                 InputData d = (InputData)0;
                 d.positionWS = i.w; d.normalWS = n; d.viewDirectionWS = GetWorldSpaceNormalizeViewDir(i.w);
                 d.shadowCoord = TransformWorldToShadowCoord(i.w);
@@ -122,6 +185,17 @@ Shader "Sheru/Finish"
                 SurfaceData s = (SurfaceData)0;
                 s.albedo = c.rgb * paint; s.metallic = metallic; s.smoothness = smoothness; s.occlusion = shadow; s.alpha = 1;
                 half4 lit = UniversalFragmentPBR(d, s);
+                half edge = 1 - saturate(dot(n, d.viewDirectionWS));
+                lit.rgb += s.albedo * d.bakedGI * (_Fuzz * edge * edge * edge * 2.5 * shadow);
+                if (_Coat > 0)
+                {
+                    half facing = saturate(dot(flat_, d.viewDirectionWS)), away = 1 - facing;
+                    half mirror = (.04 + .96 * away * away * away * away * away) * _Coat;
+                    half3 sky = GlossyEnvironmentReflection(reflect(-d.viewDirectionWS, flat_), i.w, .06, 1, d.normalizedScreenSpaceUV);
+                    Light sun = GetMainLight(d.shadowCoord);
+                    half shine = saturate(dot(flat_, normalize(sun.direction + d.viewDirectionWS)));
+                    lit.rgb = lit.rgb * (1 - mirror) + mirror * (sky + sun.color * (sun.shadowAttenuation * min(pow(shine, 900) * 60, 20)));
+                }
                 return half4(MixFog(lit.rgb, i.fog.x), 1);
             }
             ENDHLSL
@@ -151,6 +225,21 @@ Shader "Sheru/Finish"
                 return o;
             }
             half4 frag (V i) : SV_Target { clip(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).a - _Cutoff); return 0; }
+            ENDHLSL
+        }
+
+        // Used when the picture effects need the distance of every point first. Without it, walls would be missing there.
+        Pass
+        {
+            Tags { "LightMode"="DepthOnly" }
+            ColorMask R
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma multi_compile_instancing
+            struct V { float4 p : SV_POSITION; float2 uv : TEXCOORD0; };
+            V vert (A v) { V o; UNITY_SETUP_INSTANCE_ID(v); o.p = TransformObjectToHClip(v.p.xyz); o.uv = TRANSFORM_TEX(v.uv, _BaseMap); return o; }
+            half4 frag (V i) : SV_Target { clip(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).a - _Cutoff); return i.p.z; }
             ENDHLSL
         }
     }

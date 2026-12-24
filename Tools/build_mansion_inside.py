@@ -1,4 +1,4 @@
-"""Builds the rooms inside the Sheru Bhai mansion. They stand at their real place, behind the windows of build_mansion.py.
+"""Builds the rooms inside the Sheru Bhai mansion. They stand at their real place, and build_villa.py puts the windows around them.
 
 Usage: python build_mansion_inside.py [--wing] OUT_DIR
 --wing opens four doorways in the back of the hall, for the rooms of build_mansion_wing.py. Use it once the outside has the wing too.
@@ -17,10 +17,10 @@ OUT = os.path.abspath(sys.argv[-1])
 os.makedirs(OUT, exist_ok=True)
 WING = [(-9.1, -7.1), (7.1, 9.1)] if "--wing" in sys.argv else []
 # ------------------------------------------------------------------ windows of the house, as (from, to, bottom, top)
-LOW, HIGH = (.75, 3.7), (5.95, 8.4)
-LEFT = [(-24.4, -22.6), (-21.4, -19.6), (-15.9, -14.9)]
-RIGHT = [(10.35, 11.55), (15.55, 17.35)]
-SIDE = [(2.2, 4.2), (7, 9), (11.8, 13.8)]
+LOW, HIGH = (.75, 4.3), (5.95, 9.)                         # above furniture
+TALL, TALL2 = (.55, 4.3), (5.4, 9.)                        # from floor to ceiling
+LEFT = [(-25.05, -22.2), (-21.8, -18.7), (-16.3, -13.5), (-13.1, -10.55)]
+RIGHT = [(10.55, 13.4), (13.8, 16.8), (17.2, 20.2), (20.6, 23.1)]
 A_DOOR, B_DOOR = (4.4, 6.8), (11.2, 13.6)                  # doorways on both sides of the hall
 made = []
 
@@ -33,8 +33,8 @@ for edge in (0, 2):
     sides += [(edge, *A_DOOR, G, G + DOORTOP, "door", .3), (edge, *B_DOOR, G, G + DOORTOP, "door", .3)]
     sides += [(edge, *B_DOOR, U, U + DOORTOP, "door", .3)]
 sides += [(0, *A_DOOR, U, U + DOORTOP, "door", .3), (2, *A_DOOR, U, U + DOORTOP, "view", .3)]
-sides += [(3, 7.35, 8.45, .75, 3.9, "window", .08), (3, 7.35, 8.45, 5.7, 9.2, "window", .08), (7, -8.45, -7.35, .75, 3.9, "window", .08), (7, -8.45, -7.35, 5.7, 9.2, "window", .08)]
-sides += [(5, -2.55, 2.55, G, G + 4.05, "frame", .05), (5, -.95, .95, U, 8.75, "frame", .05)]
+sides += win(3, [(6.5, 9.)], TALL) + win(3, [(6.5, 9.)], TALL2) + win(7, [(-9., -6.5)], TALL) + win(7, [(-9., -6.5)], TALL2)
+sides += [(5, -2.55, 2.55, G, G + 3.9, "frame", .05)] + win(5, [(-5.4, -3.), (3., 5.4)], TALL)
 sides += [(1, a, b, z, z + DOORTOP, "door", .4) for a, b in WING for z in (G, U)]
 h = Room("hall", outline, G, C2, CREAM, sides)
 made.append(h)
@@ -62,11 +62,9 @@ h.tint = IVORY
 h.wall(-H, -15.6, H, .4, [(-HX, -15.6, HX, -HY, 0)], "plaster")
 h.wall(-5.75, .4, 5.75, 1.55, [], "plaster")
 h.tint = WHITE
-for a, b, c, e in ((-H + .45, .2, -HX - .4, 15.1), (HX + .4, .2, H - .45, 15.1), (-5.3, -1.1, 5.3, 1.5)):
-    h.panel(a, -e, c, -b, "gold", .07, .03)
 h.at = front()
 h.cornice(C1, [(HX, 15.6), *outline[2:], *outline[:2], (-HX, 15.6)], False)
-h.mould([(0, C1 - .01), (.07, C1 + .06), (.07, C1 + .16), (.1, C1 + .2), (.1, U - .08), (.14, U - .04), (.14, U + .02), (-.12, U + .02)], [(HX, 13), (HX, HY), (-HX, HY), (-HX, 13)], "trim")
+h.mould([(0, C1 - .02), (.1, C1 - .02), (.1, U + .02), (-.12, U + .02)], [(HX, 13), (HX, HY), (-HX, HY), (-HX, 13)], "trim")
 h.mould([(.1, C1 + .24), (.115, C1 + .245), (.115, C1 + .3), (.1, C1 + .305)], [(HX, 13), (HX, HY), (-HX, HY), (-HX, 13)], "gold")
 h.ceiling(-H, -.4, H, 15.6, C2, [(-5.4, 2.4, 5.4, 11.4)], .3)
 h.ceiling(-5.75, -1.55, 5.75, -.4, C2)
@@ -114,13 +112,15 @@ for s in (-1, 1):
     if not WING:
         h.palm(s * 8.7, 14.9, G, 1.1, 1.6)
         h.palm(s * 8.8, 15., U, 1., 1.5)
-    # console with flowers and a portrait between the two doorways
+    # console with flowers and a portrait between the two doorways, on a wall of wooden strips
     side = h.side(0 if s < 0 else 2)[0]
     u = 9.4 if s < 0 else 15.6 - 9.0
+    h.slats(side, u - 1.75, u + 1.75, G + .115, C1 - .26)
     x = s * (H - .28)
     at = h.table(x, 9., -90 if s > 0 else 90, 1.7, .45, .9, G)
     h.vase(place(x, 9., G), .9, 1.15)
-    h.picture(side, u, 3.0, 1.25, "sheru" if s > 0 else "family") if s > 0 else h.picture(side, u, 2.9, 1.9, "family")
+    h.rings(place(x, 9. + s * .55, G, 90), .9, 1.1), h.candles(place(x, 9. - s * .55, G), .9, 1.1)
+    h.picture(side, u, 3.0, 1.25, "sheru", -.06) if s > 0 else h.picture(side, u, 2.9, 1.9, "family", -.06)
     h.picture(side, 9.4 if s < 0 else 6.6, U + 2.1, 1.7, "bike" if s < 0 else "car")
     h.sconce(side, 7.6 if s < 0 else 8.2, 2.5), h.sconce(side, 11. if s < 0 else 5.0, 2.5)
     h.sconce(side, 2.6 if s < 0 else 13.4, 2.5), h.sconce(side, 2.6 if s < 0 else 13.4, U + 1.9)
@@ -133,14 +133,16 @@ for s in (-1, 1):
 h.downlights([(x, -.2) for x in (-4, -1.4, 1.4, 4)], C1, 12)
 h.downlights([(-2.8, 13.6), (2.8, 13.6)], C2, 20)
 spot("hall_enter", "stand", 0, .6, G, 180), spot("hall_stairs_view", "stand", 0, 13.8, MID, 0)
-door("outside", "hall", -2.55, -2.1, 2.55, -1.55, G, G + 4.05)
-door("outside", "hall", -.95, -2.1, .95, -1.55, U, 8.75)
+door("outside", "hall", -2.55, -2.1, 2.55, -1.55, G, G + 3.9)
+h.lion_wall(h.side(5)[0], 5.75, 7.2, 3.2, 3.2, 2.2)
+for q in (2.4, 9.1):
+    h.picture(h.side(5)[0], q, 7.2, 1.9, "coast")
 
 # ================================================================== living room
 L0, L1, Y0, YM, YN, Y9 = -25.65, -10., .35, 9.05, 9.35, 15.65
 D2 = (-13.4, -11.2)                                        # doorway from living to dining
 living = Room("living", rect(L0, Y0, L1, YM), G, C1, (.95, .9, .8),
-              win(3, LEFT, LOW) + [(3, -18.3, -16.7, G, 3.47, "glassdoor", .08), (2, *A_DOOR, G, G + DOORTOP, "door", .3), (1, *D2, G, G + DOORTOP, "door", .15)] + win(0, [(2.2, 4.2), (7, 8.95)], LOW))
+              win(3, LEFT, TALL) + [(3, -18.3, -16.7, G, 3.47, "glassdoor", .08), (2, *A_DOOR, G, G + DOORTOP, "door", .3), (1, *D2, G, G + DOORTOP, "door", .15)] + win(0, [(1.6, 4.2), (7, 8.6)], TALL))
 made.append(living)
 r = living
 r.shell(curtains=EMERALD)
@@ -155,13 +157,14 @@ r.sofa(cx - 2.75, 4.95, 90, 2.4, 2, IVORY, G, (YELLOW,))
 r.sofa(cx + 2.75, 4.95, -90, 2.4, 2, IVORY, G, (EMERALD,))
 at = r.table(cx, 4.9, 0, 1.7, 1., .42, G)
 r.vase(place(cx - .45, 4.9, G), .42, .6, None, IVORY)
-r.at = place(cx + .3, 4.8, G)
-for i, c in enumerate((RED, NAVY, IVORY)):
-    r.tint = c
-    r.box(-.18 + .02 * i, -.12, .42 + .035 * i, .16 + .02 * i, .13, .455 + .035 * i, "paint", 0, "b")
-r.tint = WHITE
-wall = r.side(1)[0]                                        # television on black marble
+r.tray(place(cx + .3, 4.88, G), .42, .72, .42)
+r.floor_lamp(cx - 2.95, 2.95, G, 125, 1.3, 2.3)
+for s in (-1, 1):
+    r.side_table(cx + s * 2.2, 2.75, G, .52, .22)
+r.table_lamp(place(cx + 2.2, 2.75, G), .52, .85, 8), r.rings(place(cx - 2.2, 2.75, G, 180), .52, .8)
+wall = r.side(1)[0]                                        # television on black marble, wooden strips on both sides
 u = cx - L0
+r.slats(wall, u - 4.9, u - 2.45, G + .115, C1 - .26), r.slats(wall, u + 2.45, u + 4.9, G + .115, C1 - .26)
 r.at = wall
 r.box(u - 2.3, -.1, G, u + 2.3, 0, C1 - .5, "marble", 0, "kb")
 r.panel(u - 2.36, G, u + 2.36, C1 - .44, "gold", .09, .13)
@@ -213,6 +216,7 @@ r.tint = EMERALD
 r.puff(-.42, -.2, .4, .42, .2, .52, "cloth", .05, .01, False)
 r.tint = WHITE
 r.picture(r.side(2)[0], .35 + .85, 2.9, 1.0, "sherini")
+r.wall_art(r.side(2)[0], 6.65, 2.75, 1.25)
 r.chandelier(cx, 4.9, C1 + .24, 1.35, .85, 120)
 r.chandelier(-13.2, 4.9, C1 + .24, 1.1, .55, 60, 1)
 r.downlights([(x, y) for x in (-24.6, -21.5, -18.5, -15.5, -11.) for y in (1.3, 8.2)], C1, 8)
@@ -244,6 +248,7 @@ r.tint = RED
 r.at = at
 r.box(-2.2, -.2, .78, 2.2, .2, .786, "cloth", 0, "b")
 r.tint = WHITE
+r.candles(place(cx - .35, cy, G), .786, .9), r.candles(place(cx + .35, cy, G), .786, .9)
 for i in range(5):
     x = cx - 2. + i
     r.chair(x, cy - .85, 180, NAVY, G, 1.12, False), r.chair(x, cy + .85, 0, NAVY, G, 1.12, False)
@@ -272,11 +277,13 @@ for u in (-.7, .7):
     r.tint = WHITE
 south = r.side(3)[0]                                       # sideboard under the coast picture. u runs from east to west here
 u = L1 - (-18.4)
+r.slabs(south, u - 1.9, u + 1.9, G + .115, C1 - .26, 3)
+r.slats(south, u - 4.4, u - 1.98, G + .115, C1 - .26), r.slats(south, u + 1.98, u + 4.4, G + .115, C1 - .26)
 r.cabinet(south, u - 1.6, -.5, G, u + 1.6, 0, G + .95, 4)
-r.picture(south, u, 3.0, 2.7, "coast")
+r.picture(south, u, 3.0, 2.7, "coast", -.055)
 for s in (-1, 1):
     r.table_lamp(place(-18.4 + s * 1.2, YN + .25, G), .95, 1.1)
-    r.sconce(south, u + s * 2.3, 2.6)
+    r.sconce(south, u + s * 3.2, 2.6)
 r.at = place(-18.4, YN + .25, G)
 r.lathe([(.18, .95), (.2, .97), (.06, 1.), (.05, 1.1), (.16, 1.2), (.2, 1.36), (.17, 1.38), (0, 1.3)], 14, "gold", 0, 0, 0)
 r.statue(-24.6, 10.4, G, 135, 1.0)
@@ -285,56 +292,17 @@ r.chandelier(cx - 1.5, cy, C1 + .24, 1.45, .62, 80), r.chandelier(cx + 1.5, cy, 
 r.downlights([(x, y) for x in (-24.4, -21, -15.4, -12) for y in (10., 15.)], C1, 7)
 
 # ================================================================== throne room, two floors high
-T0, T1, AY = 10., 23.65, -.6
-outline = [(T0, Y0), (T0, YM), (T1, YM), (T1, AY), (18.35, AY), (18.35, Y0)]
-throne = Room("throne", outline, G, C2, (.93, .87, .75),
-              win(5, RIGHT, LOW) + win(5, RIGHT, HIGH) + [(5, 12.75, 14.35, G, 3.47, "glassdoor", .08), (5, 12.75, 14.35, U, 8.17, "glassdoor", .08)]
-              + [(2, a, b, *h_, "bare", .08) for a, b in ((2.2, 4.2), (7, 8.95)) for h_ in (LOW, HIGH)]
-              + [(0, *A_DOOR, G, G + DOORTOP, "door", .3), (0, *A_DOOR, U, U + DOORTOP, "view", .3), (3, 18.4, 23.6, G + .02, 8.3, "arch", 0)])
+T0, T1 = 10., 23.65
+throne = Room("throne", rect(T0, Y0, T1, YM), G, C2, (.93, .87, .75),
+              win(3, RIGHT, TALL) + win(3, RIGHT, TALL2) + [q for h_ in (TALL, TALL2) for q in win(2, [(1.6, 3.4), (7.6, 8.8)], h_)]
+              + [(0, *A_DOOR, G, G + DOORTOP, "door", .3), (0, *A_DOOR, U, U + DOORTOP, "view", .3)])
 made.append(throne)
 r = throne
 r.shell(split=(C1, U), curtains=RED)
-# wall around the round-topped window
-r.at = at = r.side(3)[0]
-c, q, zs, z0 = T1 - 21., 2.05, 5.7, .8
-arc = [(c - q * math.cos(math.pi * i / 20), zs + q * math.sin(math.pi * i / 20)) for i in range(21)]
-lo, hi, top = T1 - 23.6, T1 - 18.4, 8.3
-r.tint = r.wall_tint
-r.quad(lo, G + .02, hi, z0, 0, "plaster"), r.quad(lo, z0, c - q, zs, 0, "plaster"), r.quad(c + q, z0, hi, zs, 0, "plaster")
-r.quad(lo, zs, c - q, top, 0, "plaster"), r.quad(c + q, zs, hi, top, 0, "plaster")
-for (a, b), (e, f) in zip(arc, arc[1:]):
-    r.poly([(a, 0, b), (e, 0, f), (e, 0, top), (a, 0, top)], "plaster")
-r.tint = WHITE
-line = [(c - q, z0), *arc, (c + q, z0)]
-for (a, b), (e, f) in zip(line, line[1:]):
-    r.poly([(a, 0, b), (a, .12, b), (e, .12, f), (e, 0, f)], "trim")
-    g = lambda u, z, k: (c + (u - c) * k, zs + (z - zs) * k if z > zs else z)
-    for k0, k1, d0, d1, mat in ((1, 1.08, -.08, -.08, "trim"), (1.08, 1.11, -.1, -.1, "gold")):
-        (p0, q0), (s0, t0), (p1, q1), (s1, t1) = g(a, b, k0), g(e, f, k0), g(a, b, k1), g(e, f, k1)
-        r.poly([(p0, d0, q0), (s0, d0, t0), (s1, d1, t1), (p1, d1, q1)], mat)
-        r.poly([(p1, d1, q1), (s1, d1, t1), (s1, 0, t1), (p1, 0, q1)], mat)
-        r.poly([(s0, d0, t0), (p0, d0, q0), (p0, 0, q0), (s0, 0, t0)], mat)
-r.box(c - q - .2, -.2, z0 - .1, c + q + .2, .12, z0, "marble", .015, "k")
-for u in (c - .7, c + .7):
-    r.box(u - .035, .0, z0, u + .035, .1, zs, "black", 0, "ktb")
-for z in (2.4, 4.05, zs):
-    r.box(c - q, .01, z - .035, c + q, .1, z + .035, "black", 0, "klr")
-for i in range(1, 6):
-    w = math.pi * i / 6
-    dx, dz = -math.cos(w), math.sin(w)
-    nx, nz = dz * .03, -dx * .03
-    p, s = (c + dx * .72, zs + dz * .72), (c + dx * q, zs + dz * q)
-    r.poly([(p[0] - nx, .02, p[1] - nz), (p[0] + nx, .02, p[1] + nz), (s[0] + nx, .02, s[1] + nz), (s[0] - nx, .02, s[1] - nz)], "black")
-fan = [(c - .72 * math.cos(math.pi * i / 10), zs + .72 * math.sin(math.pi * i / 10)) for i in range(11)]
-for (a, b), (e, f) in zip(fan, fan[1:]):
-    k = .9
-    r.poly([(a, .015, b), (c + (a - c) * k, .015, zs + (b - zs) * k), (c + (e - c) * k, .015, zs + (f - zs) * k), (e, .015, f)], "black")
 r.tiles(T0, Y0, T1, YM, G, [(.3, "marble"), (.05, "gold")], "floor")
-r.tiles(18.35, AY, T1, Y0, G, [(.1, "marble")], "floor")
 r.ceiling(T0, Y0, T1, YM, C2, [(12., 2., 21.8, 7.6)], .3)
-r.ceiling(18.35, AY, T1, Y0, C2)
 r.cornice(C2, big=1.35)
-r.mould([(0, C1 - .02), (.06, C1 + .02), (.06, C1 + .12), (.12, C1 + .2), (.12, C1 + .32), (.06, C1 + .36), (0, C1 + .4)], [(18.35, AY), (18.35, Y0), (T0, Y0), (T0, YM), (T1, YM), (T1, AY)], "trim")
+r.mould([(0, C1 - .1), (.05, C1 - .1), (.05, C1 + .3), (0, C1 + .3)], throne.outline, "marble", True), r.mould([(.05, C1 + .08), (.058, C1 + .08), (.058, C1 + .12), (.05, C1 + .12)], throne.outline, "gold", True)
 door("hall", "throne", 9.4, A_DOOR[0], 10, A_DOOR[1], G, G + DOORTOP)
 door("hall", "throne", 9.4, A_DOOR[0], 10, A_DOOR[1], U, U + DOORTOP)
 r.rail((T0 + .06, A_DOOR[0] - .2, U), (T0 + .06, A_DOOR[1] + .2, U), .14, 1.4)
@@ -402,6 +370,8 @@ for s in (-1, 1):
         lamp(x, yc + s * 2.0, 3.2, 8, .2)
         r.lathe([(.05, 0), (.1, .22)], 8, "light", 0, s * -.42, 3.0), r.lathe([(.02, -.1), (.05, 0)], 8, "gold", 0, s * -.42, 3.0)
 north = r.side(1)[0]
+for a, b in ((.5, 3.75), (5.55, 8.1), (9.9, 13.)):         # dark strips between the lions
+    r.slats(north, a, b, G + .115, C1 - .12)
 for x in (14.65, 19.):                                     # long banners and the big portrait
     r.at = north
     r.lion_wall(north, x - T0, 2.75, 1.5, 3.2, 1.2)
@@ -409,8 +379,8 @@ r.picture(north, 6.7, 7.3, 2.2, "sheru")
 r.picture(north, 2.6, 7.3, 1.7, "sherini"), r.picture(north, 10.9, 7.3, 1.7, "chhota_sheru")
 for x in (11.7, 17., 21.6):
     r.sconce(north, x - T0, 2.8)
-# stand for the Golden Crown, in front of the round window
-at = r.at = place(21., .75, G)
+# stand for the Golden Crown, in front of the big windows
+at = r.at = place(21., 1.3, G)
 r.lathe([(.5, 0), (.52, .05), (.46, .1)], 20, "gold", 0, 0, 0)
 r.lathe([(.44, .1), (.34, .2), (.3, .85), (.38, .95)], 20, "marble", 0, 0, 0)
 r.lathe([(.38, .95), (.42, .98), (.42, 1.03), (0, 1.03)], 20, "gold", 0, 0, 0)
@@ -418,13 +388,13 @@ r.tint = RED
 r.puff(-.24, -.24, 1.02, .24, .24, 1.14, "cloth", .06, .03)
 r.tint = WHITE
 block(at, -.45, -.45, 0, .45, .45, 1.2)
-spot("golden_crown", "item", 21., .75, G + 1.15, 0)
-r.palm(18.95, 0., G, 1.1, 1.8), r.palm(23.05, 0., G, 1.1, 1.8), r.palm(10.7, 8.4, G, 1.1, 1.7), r.palm(10.7, 1., G, 1.1, 1.7)
+spot("golden_crown", "item", 21., 1.3, G + 1.15, 0)
+r.palm(19.2, 1., G, 1.1, 1.8), r.palm(23., 1., G, 1.1, 1.8), r.palm(10.7, 8.4, G, 1.1, 1.7), r.palm(10.7, 1., G, 1.1, 1.7)
 r.chandelier(15.4, yc, C2 + .3, 3.4, 1.15, 260, 3)
 r.downlights([(x, y) for x in (11., 14.6, 18.6, 22.6) for y in (1.4, 8.3)], C2, 26)
 
 crown = Part("golden_crown")                               # its own object, so quests can hide it or build it up
-crown.at = place(21., .75, G + 1.15)
+crown.at = place(21., 1.3, G + 1.15)
 n = 40
 crown.lathe([(.15, 0), (.17, .01), (.17, .06), (.155, .07)], 20, "gold")
 ring = [(.155 + .03 * (.05 + .1 * abs(math.cos(math.pi * i * 8 / n))), .1 + .11 * abs(math.cos(math.pi * i * 8 / n)) ** 1.4) for i in range(n)]
@@ -541,6 +511,7 @@ r.tint = (.75, .55, .3)
 r.at = place(ix + 1.2, iy - .1, G)
 r.box(-.28, -.18, 1., .28, .18, 1.03, "paint", .008)
 r.tint = WHITE
+r.wall_art(r.side(2)[0], 1.2, 2.85, .95)
 tx, ty = 21.8, 13.                                         # breakfast table by the window
 r.at = at = place(tx, ty, G)
 r.lathe([(.34, 0), (.35, .03), (.08, .1), (.07, .55), (.25, .7)], 14, "gold", 0, 0, 0)
@@ -556,59 +527,73 @@ r.downlights([(x, y) for x in (11.2, 14.4, 18.6, 22.4) for y in (10.4, 15.)], C1
 # ================================================================== bedroom
 D3 = (-22.7, -20.5)                                        # doorway from bedroom to dressing room
 bed = Room("bedroom", rect(L0, Y0, L1, YM), U, C2, (.9, .85, .82),
-           win(3, LEFT, HIGH) + [(3, -18.3, -16.7, U, 8.17, "glassdoor", .08), (2, *A_DOOR, U, U + DOORTOP, "door", .3), (1, *D3, U, U + DOORTOP, "door", .15)] + win(0, [(2.2, 4.2), (7, 8.95)], HIGH))
+           win(3, LEFT, TALL2) + [(3, -18.3, -16.7, U, 8.17, "glassdoor", .3), (2, *A_DOOR, U, U + DOORTOP, "door", .3), (1, *D3, U, U + DOORTOP, "door", .15)] + win(0, [(1.6, 4.2), (7, 8.6)], TALL2))
 made.append(bed)
 r = bed
 r.shell(curtains=(.36, .03, .1))
 r.tiles(L0, Y0, L1, YM, U, [(.25, "wood"), (.04, "gold")], "parquet")
 r.ceiling(L0, Y0, L1, YM, C2, [(-23.4, 2.2, -12.2, 7.4)])
 r.cornice(C2)
+door("outside", "bedroom", -18.3, 0, -16.7, .35, U, 8.17)
 door("hall", "bedroom", -10, A_DOOR[0], -9.4, A_DOOR[1], U, U + DOORTOP)
 bx = -15.2
 ROSE = (.36, .03, .1)
 r.rug(bx - 2.5, 4.3, bx + 2.5, 8.3, U, [YELLOW, (.16, ROSE), (.05, YELLOW), (1, CREAM)])
-at = r.at = place(bx, YM - 1.3, U)                         # huge bed with posts
-r.box(-1.25, -1.2, .12, 1.25, 1.2, .36, "gold", .03, "")
-r.legs(-1.25, -1.2, 1.25, 1.2, .12, .1)
-r.tint = IVORY
-r.puff(-1.2, -1.17, .34, 1.2, 1.12, .66, "cloth", .1, .02)
+north = r.side(1)[0]                                       # wall behind the bed: marble in the middle, wooden strips, hidden light
+q = bx - L0
+r.slabs(north, q - 2.75, q + 2.75, U + .115, C2 - .26, 4)
+r.slats(north, q - 4.95, q - 2.83, U + .115, C2 - .26), r.slats(north, q + 2.83, q + 4.95, U + .115, C2 - .26)
+at = r.at = place(bx, YM - 1.42, U)                        # low floating bed
+r.box(-1.05, -.95, 0, 1.05, 1.1, .16, "black", 0, "tb")
+r.box(-1.0, -1.0, .1, 1.0, -.96, .13, "light", 0, "tb")
+r.box(-1.36, -1.3, .16, 1.36, 1.2, .2, "gold", .008, "")
 r.tint = ROSE
-r.puff(-1.27, -1.22, .3, 1.27, .15, .7, "cloth", .1, .015)
-r.tint = YELLOW
-r.box(-1.275, -.62, .4, 1.275, -.5, .715, "cloth", .02, "b")
+r.puff(-1.34, -1.28, .2, 1.34, 1.2, .4, "cloth", .05, .01)
 r.tint = IVORY
-for u in (-.62, .62):
-    r.puff(u - .5, .5, .64, u + .5, .95, .86, "cloth", .1, .04), r.puff(u - .42, .8, .68, u + .42, 1.08, 1.1, "cloth", .1, .04)
-for u, c in ((-.3, ROSE), (.3, ROSE)):
-    r.tint = c
-    r.puff(u - .24, .4, .68, u + .24, .58, 1.02, "cloth", .08, .04)
+r.puff(-1.22, -1.16, .38, 1.22, 1.12, .7, "cloth", .1, .02)
+r.tint = (.93, .88, .78)
+r.puff(-1.29, -1.22, .36, 1.29, .28, .745, "cloth", .11, .02)
+r.tint = IVORY
+r.puff(-1.3, .2, .62, 1.3, .5, .775, "cloth", .07, .015)   # turned-back sheet
 r.tint = ROSE
-for i in range(6):                                         # buttoned headboard
-    for k in range(3):
-        r.puff(-1.26 + .42 * i, 1.13, .62 + .4 * k, -.84 + .42 * i, 1.23, 1.02 + .4 * k, "cloth", .05, .035, False)
+r.box(-1.315, -.98, .4, 1.315, -.38, .765, "cloth", .05, "b")
+r.tint = SAND
+for d in (-.93, -.46):
+    r.box(-1.32, d, .42, 1.32, d + .025, .771, "cloth", .04, "b")
+for row, (d, tilt, size, c) in enumerate(((.95, .16, .56, IVORY), (.74, .3, .5, (.93, .88, .78)), (.55, .42, .3, ROSE))):
+    for s in (-1, 1):
+        r.at = lambda u, k, z, d=d, tilt=tilt: at(u, d + k + (z - .74) * tilt, z)
+        r.tint = c
+        r.puff(s * .62 - size, -.1, .735, s * .62 + size, .1, .735 + (.52, .46, .42)[row], "cloth", .1, .05)
+r.at = lambda u, k, z: at(u, .4 + k + (z - .74) * .5, z)
+r.tint = SAND
+r.puff(-.42, -.09, .74, .42, .09, .98, "cloth", .09, .03)
+n = 14                                                     # tall headboard in soft upright channels
+for i in range(n):
+    r.at, r.tint = at, ROSE
+    a = -2.5 + 5. * i / n
+    r.puff(a, 1.18, .2, a + 5. / n - .006, 1.33, 1.75, "cloth", .06, .015, False)
 r.tint = WHITE
-r.panel(-1.36, .5, 1.36, 1.92, "gold", .1, .12, 1.24)
-r.box(-1.36, 1.2, .1, 1.36, 1.29, 1.92, "gold", .02, "f")
-emblem(r, .62, 0, 1.2, 2.2, .05)
+r.at = at
+r.box(-2.54, 1.2, 1.75, 2.54, 1.36, 1.775, "gold", 0, "")
 for s in (-1, 1):
-    r.at = at
-    for d in (-1.17, 1.17):
-        r.lathe([(.06, 0), (.07, .3), (.045, .5), (.035, 1.4), (.03, 2.5), (.05, 2.55), (.03, 2.6)], 8, "gold", s * 1.32, d, 0)
-    r.box(s * 1.32 - .035, -1.205, 2.58, s * 1.32 + .035, 1.205, 2.67, "gold", .01)
-    f = place(*at(s * 1.32, 1.05, 0)[:2], U, 0)
-    r.at = f
-    r.curtain(0 if s < 0 else 0, s, .3, .05, 2.6, IVORY, -.05)
-    r.at = at
-    r.box(-1.3, s * 1.17 - .035, 2.58, 1.3, s * 1.17 + .035, 2.665, "gold", .01, "lr")
-    n = place(bx + s * 1.85, YM - .3, U)
-    r.cabinet(n, -.36, -.24, 0, .36, .28, .62, 1, "wood", "marble", WHITE, 2)
-    r.table_lamp(n, .62, 1.15, 14)
-r.at, r.tint = at, IVORY
-r.poly([(-1.3, -1.17, 2.66), (1.3, -1.17, 2.66), (1.3, 1.17, 2.66), (-1.3, 1.17, 2.66)], "cloth"), r.poly([(-1.3, 1.17, 2.62), (1.3, 1.17, 2.62), (1.3, -1.17, 2.62), (-1.3, -1.17, 2.62)], "cloth")
-r.tint = WHITE
-block(at, -1.35, -1.2, 0, 1.35, 1.3, .75), block(at, -1.35, 1.1, 0, 1.35, 1.3, 2.7)
+    r.box(s * 2.52 - .02, 1.2, .1, s * 2.52 + .02, 1.36, 1.775, "gold", 0, "")
+r.wall_art(north, q, U + 2.85, 1.15, -.055)
+for s in (-1, 1):
+    n = place(bx + s * 1.95, YM - .5, U)
+    r.cabinet(n, -.42, -.24, .14, .42, .27, .5, 1, "wood", "marble", WHITE, 1, False)
+    block(n, -.42, -.24, 0, .42, .3, .5)
+    r.at = n                                               # hanging lamps instead of table lamps
+    r.tube([(0, 0, C2 - U), (0, 0, 1.42)], .005, "gold", 4)
+    r.lathe([(.0, .0), (.1, .03), (.125, .12), (.1, .21), (0, .24)], 16, "light", 0, 0, 1.12)
+    r.lathe([(.128, .1), (.134, .1), (.134, .14), (.128, .14)], 16, "gold", 0, 0, 1.12), r.lathe([(.05, .22), (.03, .3), (0, .31)], 10, "gold", 0, 0, 1.12)
+    lamp(*n(0, -.1, 1.05), 14, .15)
+    r.vase(place(*n(-s * .22, 0, 0)[:2], U), .5, .5, IVORY, ROSE) if s < 0 else r.candles(place(*n(-.2, 0, 0)[:2], U), .5, .9)
+r.floor_lamp(-21.2, 7.0, U, 40, 1.15, 2.2)
+r.side_table(-22.35, 4.2, U, .5, .22), r.rings(place(-22.35, 4.2, U, 90), .5, .8)
+block(at, -1.36, -1.3, 0, 1.36, 1.3, .75), block(at, -2.54, 1.15, 0, 2.54, 1.42, 1.8)
 spot("bed_left", "sleep", bx - .6, YM - 1.3, U + .7, 0), spot("bed_right", "sleep", bx + .6, YM - 1.3, U + .7, 0)
-r.at = f = place(bx, YM - 2.95, U)
+r.at = f = place(bx, YM - 3.2, U)
 r.legs(-.85, -.24, .85, .24, .36, .06)
 r.tint = ROSE
 r.puff(-.88, -.26, .34, .88, .26, .52, "cloth", .07, .02)
@@ -650,8 +635,7 @@ r.sconce(sth, u - .85, U + 1.7), r.sconce(sth, u + .85, U + 1.7)
 r.chair(-12.6, 1.35, 0, ROSE, U, .95)
 r.vase(place(-12.1, Y0 + .25, U), .78, .55)
 r.picture(r.side(2)[0], YM - 2.4, U + 2.1, 1.1, "sherini")
-r.picture(r.side(1)[0], -11.35 - L0, U + 2.1, 1.0, "chhota_sheru")
-r.palm(-10.7, 8.3, U, 1., 1.5), r.palm(-18.9, 8.4, U, 1.05, 1.6), r.palm(-24.9, .95, U, 1., 1.4)
+r.palm(-10.7, 8.3, U, 1., 1.5), r.palm(-24.9, .95, U, 1., 1.4)
 r.chandelier(-17.8, 4.8, C2 + .24, 1.2, .75, 110)
 r.downlights([(x, y) for x in (-24.6, -21.5, -18.3, -11.) for y in (1.3, 8.2)], C2, 7)
 
@@ -799,7 +783,7 @@ r.downlights([(x, y) for x in (-16.2, -13.6, -11.) for y in (10.3, 14.8)], C2, 1
 dress = Room("dressing", rect(L0, YN, -17.5, Y9), U, C2, (.9, .86, .78), win(1, [(-20, -18), (-25, -23)], HIGH) + win(0, [(11.8, 13.8)], HIGH) + [(3, *D3, U, U + DOORTOP, "door", .15)])
 made.append(dress)
 r = dress
-r.shell(curtains=None, panels=False, rail=False)
+r.shell(curtains=None, panels=False)
 r.tiles(L0, YN, -17.5, Y9, U, [(.2, "marble"), (.04, "gold")], "floor")
 r.ceiling(L0, YN, -17.5, Y9, C2, [(-24., 10.9, -19.1, 14.2)])
 r.cornice(C2)
@@ -877,15 +861,16 @@ at = place(ix, iy, U)
 r.cabinet(at, -1.2, -.5, 0, 1.2, .5, .9, 4, "wood", "marble", WHITE, 3)
 r.at = at
 r.box(-1.2, .48, .06, 1.2, .52, .86, "wood", 0, "b")
-r.at, r.tint = at, RED
-r.box(-1.05, -.36, .9, 1.05, .36, .925, "cloth", .01, "b")
+r.tray(place(ix - .95, iy, U, 90), .9, .5, .2, False)
+r.at, r.tint = at, (.2, .05, .06)
+r.box(-.8, -.36, .9, 1.05, .36, .925, "cloth", .01, "b")
 r.tint = WHITE
-for i in range(5):
-    r.hoop(-.85 + .2 * i, -.15, .96, .045, .012, "gold", 10, 4)
-    r.lathe([(.03, .955), (.03, .985), (0, .985)], 8, "gold", -.85 + .2 * i, -.2, 0)
+for i in range(4):
+    r.hoop(-.65 + .2 * i, -.15, .96, .045, .012, "gold", 10, 4)
+    r.lathe([(.03, .955), (.03, .985), (0, .985)], 8, "gold", -.65 + .2 * i, -.2, 0)
     r.tint = CHAR
     for q in (-.035, .035):
-        r.puff(-.85 + .2 * i + q - .03, .12, .93, -.85 + .2 * i + q + .03, .15, .975, "paint", .015, 0, False)
+        r.puff(-.65 + .2 * i + q - .03, .12, .93, -.65 + .2 * i + q + .03, .15, .975, "paint", .015, 0, False)
     r.tint = WHITE
 for i in range(3):
     r.hoop(.35 + .28 * i, .02, .94, .1, .011, "gold", 14, 4), r.lathe([(0, .93), (.03, .94), (0, .97)], 6, "gold", .35 + .28 * i, -.1, 0)
@@ -895,7 +880,8 @@ r.lathe([(.5, .08), (.55, .14), (.55, .36), (.48, .44), (0, .46)], 20, "cloth")
 r.tint = WHITE
 r.lathe([(.48, 0), (.5, .08)], 20, "gold")
 block(at_, -.5, -.5, 0, .5, .5, .45)
-r.picture(r.side(0)[0], 1.15, U + 2.1, 1.1, "sheru")
+r.slats(r.side(0)[0], .3, 2.05, U + .115, C2 - .26)
+r.picture(r.side(0)[0], 1.17, U + 2.1, 1.1, "sheru", -.06)
 r.palm(-24.95, 10., U, 1., 1.5)
 r.chandelier(ix, iy, C2 + .24, 1.15, .62, 90)
 r.downlights([(x, y) for x in (-24.8, -21.5, -18.6) for y in (10.4, 14.9)], C2, 9)
@@ -931,6 +917,7 @@ lamp(T1 - .5, 12.5, U + 2., 30, 1.6, "screen")
 r.rug(18.2, 10.6, 22.6, 14.4, U, [YELLOW, (.14, CHAR), (.05, YELLOW), (1, PURPLE)])
 r.sofa(18.5, 12.5, 90, 3.7, 4, (.16, .13, .15), U, (YELLOW, YELLOW), 1.05)
 r.sofa(20.3, 10.15, 180, 1.5, 1, (.16, .13, .15), U, ()), r.sofa(20.3, 14.85, 0, 1.5, 1, (.16, .13, .15), U, ())
+r.slats(east, u - 3.1, u - 2.68, U + .115, C2 - .26), r.slats(east, u + 2.68, u + 3.1, U + .115, C2 - .26)
 at = r.table(20.35, 12.5, 90, 1.1, .65, .4, U)
 r.at, r.tint = at, CHAR                                    # controllers and popcorn
 for q in (-.3, .05):
@@ -1010,16 +997,16 @@ r.palm(10.7, 15., U, 1., 1.5)
 r.downlights([(x, y) for x in (10.9, 14, 17, 19.6, 22.6) for y in (10.1, 15.)], C2, 9)
 
 # ------------------------------------------------------------------ walls for the player: the house shell and the walls between rooms
-walls("x", 0, .35, -26, -9.4, []), walls("x", 0, .35, 9.4, 18.35, []), walls("x", -1., -.6, 18, 24, []), walls("y", 18, 18.35, -1, .35, [])
-walls("y", -26, -25.65, 0, 16, []), walls("y", 23.65, 24, -1, 16, []), walls("x", 15.6, 16, -26, 24, [(a, b, z, z + DOORTOP) for a, b in WING for z in (G, U)])
-walls("x", -.75, -.4, -9.7, -5.75, [], 0, 11.3), walls("x", -.75, -.4, 5.75, 9.7, [], 0, 11.3), walls("y", -6.1, -5.75, -2.1, -.4, [], 0, 14.9), walls("y", 5.75, 6.1, -2.1, -.4, [], 0, 14.9)
-walls("x", -2.1, -1.55, -6.1, 6.1, [(-1.62, 1.62, G, G + 3.5), (-1., 1., U + .02, 8.75)], 0, 14.9)
+walls("x", 0, .35, -26, -9.4, [(-18.3, -16.7, U, 8.17)]), walls("x", 0, .35, 9.4, 24, [])
+walls("y", -26, -25.65, 0, 16, []), walls("y", 23.65, 24, 0, 16, []), walls("x", 15.6, 16, -26, 24, [(a, b, z, z + DOORTOP) for a, b in WING for z in (G, U)])
+walls("x", -.75, -.4, -9.7, -5.75, []), walls("x", -.75, -.4, 5.75, 9.7, []), walls("y", -6.1, -5.75, -2.1, -.4, []), walls("y", 5.75, 6.1, -2.1, -.4, [])
+walls("x", -2.1, -1.55, -6.1, 6.1, [(-1.62, 1.62, G, G + 3.5)])
 DT = DOORTOP
 walls("y", -10, -9.4, 0, 16, [(*A_DOOR, G, G + DT), (*A_DOOR, U, U + DT), (*B_DOOR, G, G + DT), (*B_DOOR, U, U + DT)])
 walls("y", 9.4, 10, 0, 16, [(*A_DOOR, G, G + DT), (*A_DOOR, U + 1.1, U + DT), (*B_DOOR, G, G + DT), (*B_DOOR, U, U + DT)])
 walls("x", YM, YN, -26, -10, [(*D2, G, G + DT), (*D3, U, U + DT)]), walls("x", YM, YN, 10, 24, [])
 walls("y", -17.5, -17.2, YN, 16, [], U, TOP)
-for a, b, c, e, z0, z1 in ((-26, 0, 24, 16, 0, G), (-6.1, -2.1, 6.1, 0, 0, G), (18, -1, 24, 0, 0, G), (-26, 0, -9.4, 16, C1, U), (9.4, YM, 24, 16, C1, U),
+for a, b, c, e, z0, z1 in ((-26, 0, 24, 16, 0, G), (-6.1, -2.1, 6.1, 0, 0, G), (-26, 0, -9.4, 16, C1, U), (9.4, YM, 24, 16, C1, U),
                            (-9.4, -.4, -HX, 15.6, C1, U), (HX, -.4, 9.4, 15.6, C1, U), (-HX, -2.1, HX, HY, C1, U), (-26, 0, 24, 16, C2, TOP), (-6.1, -2.1, 6.1, 0, C2, TOP)):
     block(house, a, b, z0, c, e, z1)
 
