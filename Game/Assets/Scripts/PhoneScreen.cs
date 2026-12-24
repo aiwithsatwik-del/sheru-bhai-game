@@ -123,6 +123,8 @@ namespace SheruBhai
 
         /// <summary>Opens a map on the whole screen in place of the small page below.</summary>
         public static System.Action BigMap;
+        /// <summary>Starts the beginner's introduction again. Settings shows a line for it when this is set.</summary>
+        public static System.Action Beginning;
 
         /// <summary>The whole map. A tap puts a gold mark there, and the small map shows the way.</summary>
         void Map()
@@ -520,6 +522,7 @@ namespace SheruBhai
         public void Settings()
         {
             Page("settings");
+            options = List();
             string[] levels = { "low", "medium", "high" };
             int now = Mathf.Clamp(QualitySettings.GetQualityLevel(), 0, 2);
             Option("quality", Texts.Get(levels[now]), () =>
@@ -547,6 +550,11 @@ namespace SheruBhai
                 });
                 Option("quit", "", Application.Quit);
             }
+            if (Beginning != null) Option("beginning", Texts.Get("start"), () =>
+            {
+                Close();
+                Beginning();
+            });
             Option("credits", Texts.Get("show"), Credits);
             Option("counter", Texts.Get(hud.Stats.Visible ? "yes" : "no"), () =>
             {
@@ -556,6 +564,8 @@ namespace SheruBhai
             });
         }
 
+        ScrollView options;
+
         void Option(string word, string value, System.Action change)
         {
             var row = new Button(change);
@@ -563,7 +573,7 @@ namespace SheruBhai
             row.Wear(Skin.Tile);
             Hud.Words(Texts.Get(word), "row-name", row);
             Hud.Words(value, "row-on", row);
-            screen.Add(row);
+            options.Add(row);
         }
 
         public void Update()

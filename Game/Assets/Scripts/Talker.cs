@@ -12,6 +12,8 @@ namespace SheruBhai
         public Face face;
         public ClipPlayer clips;
 
+        /// <summary>He has something important to say, so he is chosen before others who stand nearer.</summary>
+        [System.NonSerialized] public bool wants;
         [System.NonSerialized] public int next;             // so he does not say the same thing twice in a row
         Quaternion home;
 
@@ -22,11 +24,14 @@ namespace SheruBhai
         public static Talker Closest(Vector3 from, float reach)
         {
             Talker best = null;
+            float nearest = float.MaxValue;
             foreach (var t in All)
             {
                 float d = Vector3.Distance(t.transform.position, from);
                 if (d >= reach) continue;
-                reach = d;
+                if (t.wants) d -= reach;
+                if (d >= nearest) continue;
+                nearest = d;
                 best = t;
             }
             return best;

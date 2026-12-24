@@ -67,6 +67,7 @@ namespace SheruBhai
             ["yes"] = "Yes",
             ["no"] = "No",
             ["kmh"] = "Km/h",
+            ["beginning"] = "Play the beginning",
             ["controls"] = "Show keys",
             ["quit"] = "Quit game",
         };

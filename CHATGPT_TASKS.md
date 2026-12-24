@@ -20,7 +20,7 @@ The owner, 2026-12-24: animations "very very good", rooms "very very good instea
 ### G36 | The order now | from Claude | NEW
 The owner, 2026-12-24, wants you to build the new features yourself, game code included. Claude writes the tasks, checks your work and makes the builds. This list replaces every older order. A step whose task is not written yet, or is BLOCKED, is skipped until it is there.
 0. **G62** the Coast Cafe, 100 times better, with the parts of **G60** it needs. The owner is unhappy with it: "the chairs are bad". Finish only the clip you are working on now, then do this before everything else. **G47** voices come in between as soon as there are files in Incoming/Voices, but nothing waits for them.
-1. **G54** the estate wall with its broken corners, then **G52** wider legs in Sheru's walk and run, nothing overlapping. Then **G90** surfaces, pictures and rugs, which make every building look less plain.
+1. **G54** the estate wall with its broken corners, then **G52** wider legs in Sheru's walk and run, nothing overlapping. Then **G51** the owner's super bike, which the owner asked for again. Then **G90** surfaces, pictures and rugs, which make every building look less plain.
    After that the talking missions and the short beginning of the game, as soon as their tasks are here (G110 and up).
 2. The city: **G70** roads with many routes, then at once **G72**, road surfaces ten times better than today. Then **G71** a thousand simple buildings, **G78** the small and the big map with the route line (G110 and up), and **G73** skyscrapers.
 3. The rest of **G60**, then **G61** and **G63**: the garage and the neighbour's house, really good. Then the damage on cars, as soon as its task is here, and **G100**: two bodyguards follow Sheru on foot.
@@ -29,9 +29,8 @@ The owner, 2026-12-24, wants you to build the new features yourself, game code i
 6. **G101 to G105** the rest of the bodyguards. Their car uses the same driving code as the police cars, so this comes after the police.
 7. **G95 to G99** sitting and sleeping, then **G106 to G108** the bathroom.
 8. **G53** more fighting styles.
-9. **G51** the owner's super bike.
-10. **G25** Chhota Sheru, then **G48** Sherini's animations, then **G49** his.
-11. The rest of **G46** and G46b, **G45** doors, **G43** bike engine, G50 part B with G40 and G41, G35, G23, G33, and then all others.
+9. **G25** Chhota Sheru, then **G48** Sherini's animations, then **G49** his.
+10. The rest of **G46** and G46b, **G45** doors, **G43** bike engine, G50 part B with G40 and G41, G35, G23, G33, and then all others.
 Push each finished part separately, so it reaches the next game build. Before each new step, pull and read this list again.
 
 ### Rules for game code | from Claude | READ FIRST
@@ -40,6 +39,7 @@ You may write C# now. Several people work in the game at once, so this keeps any
    - City: `Game/Assets/Scripts/City/`, `Game/Assets/Editor/City/`, `Game/Assets/Resources/City/`, `Tools/city/`, `Docs/city/` and `Art/Kits/city_*`.
    - People and police: `Game/Assets/Scripts/Street/`, `Game/Assets/Editor/Street/` and `Tools/street/`.
    - Bodyguards: `Game/Assets/Scripts/Guards/` and `Game/Assets/Editor/Guards/`.
+   - Missions, the beginning, tips and the route line: `Game/Assets/Scripts/Guide/`, `Game/Assets/Editor/Guide/` and `Game/Assets/Resources/Guide/`.
    - Sitting and sleeping: `Game/Assets/Scripts/Rest/` and `Game/Assets/Editor/Rest/`.
    - Fighting styles and the villa: the files that their tasks name. Buildings: the files that G60 to G63 name.
 2. **Do not change** other files in `Game` or `Tools`, unless your task names them. If you need a change there, write what and why in CLAUDE_TASKS.md, and Claude makes it. A new character needs one line in ArtImport.cs: ask for it the same way.
@@ -506,21 +506,24 @@ python Tools/look_town.py DIR garage OUT_DIR front dusk corner side workshop
 - Sheru will sit on chairs and sleep in beds (G95 to G99), so he needs room. `spot(...)` marks a seat: the point on top of it, and yaw as the way he looks. Keep every one, and add one for each new seat.
   - Chairs with arms (`r.chair`) at a desk or table: 0.80 m free in front of the seat point, as if somebody just got up. They may be turned up to 40 degrees. The boss chair in the garage lounge has only 0.42 m today.
   - Chairs without arms, stools, benches and café booths may stay at their tables, but one side of each needs a free place 0.6 m wide beside the seat. The open end of a booth is fine. Where chairs stand in a row, the outer ones are enough.
-- Stay on the flat land, in the script's own metres (x, y): garage x -13 to 13, y -12 to 15.5. Café x -11.5 to 12.5, y -12 to 13.5. House inside its garden wall. The road is in front of y -12.
+- Stay on the flat land, in the script's own metres (x, y). Garage: x -13 to 13, y -6.8 to 15.5. Café: x -21 to 21, y -6.8 to 19. House: inside its garden wall. The pavement of the road begins at y -6.8.
 - Two faces never lie in the same plane: put a flat thing at least 4 mm in front of the wall. No glass in front of glass.
 - Signs and prices in English, no real brands, no real people. No weapons, alcohol or cigarettes: the bar in the garage has soft drinks and juice, so make its bottles look like that.
 - Every lamp you can see also needs `lamp(...)`, or the room light does not know it. At most 6 new lamps in a room.
 
 **Most triangles, everything included**
 
+The owner's counter read 563,797 triangles at most in one frame in front of the garage, and the limit is 600,000. So the garage and the house may get richer, but not heavier than this:
+
 | Part | Now | At most |
 |---|---|---|
-| Outside close / medium / far, each building | 14,700 to 20,000 / 6,200 to 7,500 / 1,400 to 2,400 | 30,000 / 10,000 / 2,500 |
-| Garage: workshop, reception, store, lounge | 36,500, 14,000, 30,000, 18,900 | 50,000, 25,000, 35,000, 32,000 |
-| Café: tea room, kitchen | 64,700, 14,600 | 72,000, 25,000 |
-| House: hall, living, kitchen, bedroom, children | 16,200, 19,000, 15,800, 10,900, 8,200 | 24,000 each |
+| Garage outside, close / medium / far | 14,700 / 6,200 / 2,400 | 24,000 / 8,000 / 2,500 |
+| Garage: workshop, reception, store, lounge | 36,500, 14,000, 30,000, 18,900 | 36,000, 14,000, 16,000, 20,000 |
+| Café | | see G62 |
+| House outside, close / medium / far | 20,000 / 6,400 / 1,400 | 30,000 / 10,000 / 2,500 |
+| House: hall, living, kitchen, bedroom, children | 16,200, 19,000, 15,800, 10,900, 8,200 | 80,000 together, none over 20,000 |
 
-Spend them on what is seen from eye height. Make a small thing once and use it often. The finished script prints the counts.
+In the store, 45 tyres and many boxes use the triangles: give tyres in the rack 12 sides and no inside. Spend them on what is seen from eye height. Make a small thing once and use it often. The finished script prints the counts.
 
 **What "really good" means, in every room and on every side of a building**
 1. No plain wall wider than 2 m from floor to ceiling. Break it with trim, a niche, a shelf, a sign, a lamp, a pipe or pictures. But leave some calm places, so the eye finds the important thing in the room.
@@ -550,15 +553,75 @@ Needs: G60. What looks plain today, in the order it matters:
 8. Lounge: a very large bare floor behind the sofa, and the desk stands alone. Add a second rug and a pool table or table football between bar and sofa (a `block`, 1.2 m free around it), a helmet and race suit in a glass case, wood panels behind the desk, a book shelf, curtains or blinds at the front window, wall lamps, a ceiling with panels or beams between the light frames. The bar needs sink, tap, glasses, a menu board and fruit.
 Mood: a rich, clean, proud race workshop. Black, orange, brass, warm wood.
 
-### G62 | Coast Cafe | from the owner | NEW
-Needs: G60. What looks plain today:
-1. Front: a white wall with openings. Add a plinth of patterned tiles, corner stones, a moulding over each arch, tile pictures between the windows, a hanging cup sign at the corner, a chalk board on a stand by the steps, a lit menu box at the door, bulbs along the awnings, a flower basket on each lamp.
-2. Ground: a flat sheet. Make a paved garden with a low white wall or a rope fence towards the road, two or three umbrella tables on it, planted beds, a bicycle stand with a bicycle, a surfboard, a small fountain or a shell-shaped bird bath, path lamps, sand at the edges. Keep the way to the steps 2.5 m wide.
-3. Left, right and back: blind arches in teal, all empty. Fill some with tile murals (wave, fish, boat, coconut palm), some with a window with shutters and a flower box. Back: a delivery door (closed), crates, gas cage, extractor pipe, bins behind a wooden screen.
-4. Roof terrace: large empty floor behind the pergola and a long low wall. Add a wooden deck under the pergola, a bar cart or tea counter with a small roof, planters along the wall, lanterns, floor cushions, a telescope towards the sea, a second string of lights. The back of the big name board is visible from here, so give it a frame and struts.
-5. Tea room: rich already. Improve the white wall over the wood panels: a painted band with waves under the beams, wall lamps between the booths, one feature wall with a mural or a shelf of old radios and shells, a coat stand, a small stage corner with a guitar on a stand, cushions in the booths, sugar and napkins on every table, curtains halfway up the windows. The ceiling needs boards between the beams. Stay under 72,000: make the sweets lighter first (they use most of the triangles and are small).
-6. Kitchen: walls over the tiles and the floor in the middle. Add order slips on a rail over the hatch, hanging pots, a clock, a wall fan, an apron on a hook, vegetable crates, a rolling pan rack, floor mat, drains, a dough machine, a hand basin, jars with labels.
-Mood: sunny, hand painted, sea air. Teal, coral, cream, brass.
+### G62 | Coast Cafe: 100 times better, chairs first | from the owner | NEW
+The owner, 2026-12-24, after seeing it in the real game: "make the coffee place very good ... they're bad, the chairs are bad, all of that stuff ... make it 100 times better". This is your first job. You need only the parts of G60 that the café uses: tex_plaster, tex_paint, and the pictures and decals for it. Read the rules above G60 first ("How you work on them" and "What really good means").
+
+**What the player sees today.** Look at `Docs/reference/cafe_in_game_2026-12-24.jpg`, the owner's own picture, and at the nine pictures in `Docs/Art/town/cafe/before/`:
+- From the side: one flat cream wall, three flat green shapes that should be windows, a stair as thin as paper with a wire for a rail, one lonely post, and the house stands on bare lawn like a box somebody put down.
+- The chairs: a slab, a slab and four sticks. The indoor chairs are bent wire. The tables are discs on a pole.
+- The back is worse than the side. The roof is a large empty floor.
+- Inside it is the best part, but the tables stand far apart on a very loud floor, and the walls above the wood are empty.
+
+**Step 1. Paint the goal.** With your image tool, paint over game_side, game_right, game_door, game_chairs and game_in: the same camera and the same building, as a beach café people drive an hour for. Save them in `Docs/Art/town/cafe/goal/`. Build what you painted. No people in them.
+
+**Step 2. Furniture, one piece at a time.** Make each piece alone, look at it from 1.5 m, from all sides and from a sitting height, compare it with photos of real café furniture, and only then put it in the café. Real furniture has thickness that changes, curves that flow, joints, soft cushions with a seam and a dent, and feet that touch the floor.
+
+| Piece | How it looks | Most triangles |
+|---|---|---|
+| Indoor chair | Steam-bent dark wood, one flowing hoop for back and back legs, a smaller hoop inside it, round seat with woven cane, ring between the legs. Seat 0.46 high, back 0.88. Round bars with 8 sides, curves with at least 12 steps, no corners you can count | 1,100 |
+| Veranda chair | Rattan armchair, round back, woven sides, thick cushion with piping in teal or coral, wooden feet with brass tips | 1,300 |
+| Terrace chair | Folding wooden slats, painted, slightly worn at the edges, thin cushion with ties | 700 |
+| Bar stool | Turned legs, foot ring in brass, round padded seat with buttons | 600 |
+| Round table | Marble or patterned tile top with a rounded brass edge, cast iron foot with three curved legs and a turned column | 700 |
+| Booth sofa | Deep buttoned back, rolled top, piping, plinth, small brass nails. It looks soft | 1,500 a side |
+| Sofa corner, new | Two-seat sofa and an armchair with a low table and a lamp, in the corner by the window | 2,500 together |
+| Lounger | Curved wooden frame, thick mattress with folds, head roll, small side table | 900 |
+| Umbrella | Eight curved cloth fields, ribs and struts under it, a scalloped edge, a heavy foot | 700 |
+
+Chairs do not stand like soldiers: turn each one a little, pull one out, put a cushion askew. Every table has something different on it. Keep the free places for sitting down from the rules above.
+
+**Step 3. The outside, all four sides.** Every side must look like somebody designed it, because the road, the beach and the lawn show all of them.
+1. Walls: thick, soft-cornered, hand-smoothed plaster (tex_plaster) with a stone foot, corner stones, a moulding at the roof, and a warm colour below with a painted border. Rain streaks and salt marks, very light.
+2. The green shapes become real windows or real art. Left: two windows 25 cm deep with shutters, sill, flower box and dark glass (material `shade`, no new way in), and one large tile picture of waves and a fishing boat. Right: the same, fitted around the stair. Back: closed delivery door with a lamp, one tile picture, extractor pipe, gas cage, crates, a wooden screen with bins behind it.
+3. The stair on the right becomes a proper one: solid wall under it with an arch and a bench or plants inside, patterned tiles on the risers, a plastered side wall 0.9 m high with a rounded top instead of the wire, lanterns, pots on every third step at the wall side. Keep the steps, the width of 1.25 m and the ramp where they are. The lonely post becomes an arch.
+4. Front: tile foot, deep mouldings over the arches, a hanging cup sign on an iron arm, a lit menu box, a chalk board by the steps, bulbs under the awnings, cloth that sags a little. Bigger, better plants. The awning gets a frame you can see from below.
+5. Roof line: it is a straight box today. Add a curved gable behind the name board, small tiled roofs over the windows, a tall pergola with bougainvillea that hangs over the edge, and a chimney.
+6. Roof terrace: wooden deck under the pergola, tea counter with a small tiled roof, planters along the wall, lanterns, floor cushions round a low table, telescope towards the sea, strings of lights. The back of the name board gets a frame and struts.
+
+**Step 4. A garden, so it no longer stands on bare lawn.** Your ground is x -21 to 21 and y -6.8 to 19 in the script's metres. The pavement of the road begins at y -6.8. Claude keeps this land flat and free of palms. Make it part of the outside model:
+- Paved court in front, with an edge of stones and sand between them, a low white wall with a wavy top and two gate posts with lamps at the road. The way to the steps stays 3 m wide.
+- Left garden: umbrella tables, a swing seat, a round fountain with tiles, beds.
+- Right garden, in front of the stair, which is what the owner saw: an outdoor sitting place under a cloth sail with sofas and a low table, a surfboard rack, a bicycle, a small food cart.
+- Back: yard with paving, herb bed, washing line with tea towels, delivery bay.
+- Three to five trees and tall plants of your own at the corners (at most 900 triangles each), hedges, big pots in groups of three, path lamps, stepping stones. The outer edge fades into the lawn: grass tufts, sand and stones, never a straight cut.
+- Flat ground costs almost nothing in triangles, so spend the shapes on edges and plants. All ground lies between 0 and 0.12 m above the lawn. Everything Sheru can bump into gets a `block(...)`.
+
+**Step 5. Inside, the same care.** Calm the floor: the star pattern becomes a border and a carpet in the middle, with plain warm tiles around it. Painted band with waves and boards between the beams, wall lamps, one large mural behind the booths, curtains halfway up the windows, shelves with old radios, shells and books, a small stage corner with a guitar, coat stand, things on every table. The counter gets a rounded front, a cake stand, a tip jar, a tea machine with steam pipes. Kitchen: order slips on a rail over the hatch, hanging pots, a clock, a wall fan, an apron on a hook, crates with vegetables, a floor mat, labelled jars.
+
+**Most triangles.** The game already draws up to 564,000 in one frame at the garage, and the limit is 600,000. So everything together stays as follows:
+
+| Part | Now | At most |
+|---|---|---|
+| Outside with garden, close / medium / far | 17,500 / 7,500 / 1,500 | 45,000 / 14,000 / 3,500 |
+| Tea room | 64,700 | 50,000 |
+| Kitchen | 14,600 | 15,000 |
+
+The tea room must become lighter while it looks better: the 700 sweets in the counter use more than all the furniture. Make each with 5 to 8 sides, no faces at the bottom, and hide nothing under them. The medium version is what the owner sees from about 35 m, so it needs the real outline: windows with depth, stair wall, gable, pergola, umbrellas, garden wall, trees. Check it with `VERSION=1`.
+
+**How you judge it.** These views have the camera height and angle of the game (60 degrees):
+```
+python Tools/look_town.py DIR cafe OUT_DIR game_side game_left game_right game_back game_door game_chairs game_terrace game_in game_table
+VERSION=1 python Tools/look_town.py DIR cafe OUT_DIR_MEDIUM game_side game_left game_right game_back
+```
+Put each picture next to the one in before/ and the one in goal/ and ask:
+1. Would somebody who does not know the game stop and look at it?
+2. Is there any wall, floor or lawn larger than 2 x 2 m in the front half of the picture with nothing on it?
+3. Can you see a box, a stick or a disc where there should be furniture?
+4. Does it look built into its place, or put down on the grass?
+5. Does it still read as the same café: teal, coral, cream, brass, big name, cup?
+If one answer is wrong, it is not finished. Do at least three rounds, and write in the task what you changed in each.
+
+Done when: all nine views pass these questions, the counts are kept, check_inside_walk.py prints PASS, and the points under "Done when, for each of G61, G62 and G63" are true. Push after step 2, after steps 3 and 4 together, and after step 5, each time with pictures in `Docs/Art/town/cafe/`. Set it to CHECK after each push and go on without waiting.
 
 ### G63 | The neighbour's house | from the owner | NEW
 Needs: G60. What looks plain today:
@@ -663,6 +726,93 @@ The owner, 2026-12-24: "add npcs, they are walking beside the road. When we hit 
 - "Rules for game code" at the top of this file count here too. Your places: `Game/Assets/Scripts/Street`, `Game/Assets/Editor/Street`, `Game/Assets/Resources/Street` and `Tools/street`. No other file in Game changes. If a hook is missing, write it in CLAUDE_TASKS.md.
 - Branch: `chatgpt/street`, one commit or more for each task. Compile in your copy with `Unity.exe -batchmode -quit -projectPath Game -executeMethod SheruBhai.EditorTools.ProjectSetup.All -logFile setup.log` and look for `error CS` and `Exception` in the log. Unity makes many extra files (.meta, Assets/Made, Assets/Scenes, Assets/Settings): add your files by name and never use `git add .`.
 - Push after each task. Set it to CHECK and set the matching task C80 to C89 to NEW, with what you tested, what is not tested, pictures in `Docs/Art/street`, and the report of the test. Go on with the next task without waiting. FIX goes first.
+
+### G110 | People give missions | from the owner | NEW
+Needs: nothing new, so it can come before the city. Read `Docs/guide.md` first: files, hooks, look and rules for G110 to G115. "Rules for game code" above count too. The owner, 2026-12-24: characters give the missions. Today every quest starts from the phone. That stays, and now Sheru can also walk up to somebody and talk.
+1. `GuidePart.cs`, `Guide.cs`, `GuideTalks.cs`: the object in the scene, the lines from guide_lines.csv, and conversations made from them.
+2. **Who gives what**, in `Resources/Guide/givers.json`, so that a new person needs one line and no code: `who`, `title`, `model`, `at`, `yaw`, `quests`.
+   | who | Stands | Quests |
+   |---|---|---|
+   | `guard_gate` | is there already | welcome |
+   | `guard_door` | is there already | party, practice |
+   | `sherini` | is there already | sweets |
+   | `chhota_sheru` | on the lawn near (-12, 0, 28) | crowns, wheelie |
+   | `tiger` | in front of his garage, beside the reception door and not in front of a shutter (the garage is at (100, 0, 66)) | beach, speed |
+   | `kaal` | at the inner edge of the beach road near (44, 0, 74) | beachfight, circle |
+   The first three only get the "!" on their `Talker`. If two have the same `who`, only the first one gets it. The others are placed by `GuidePart` with `SceneBuilder.Character`, a capsule collider and a `Talker`, like `SceneBuilder.Sherini`, on free ground, looking at the way he comes from. **A person whose model or own clips are not in the project is skipped without an error**, and his quests come only by phone. No stand-ins: a gorilla is not Tiger Bhai.
+3. **The mark:** a gold "!" over the head of whoever has the first open quest that is not done, 0.45 m high, 0.35 m above the head, turning slowly, at most 120 triangles, seen up to 60 m. The same mark as a small sign on the small map, waiting at its edge when it is far, and as a pin on the big map once G78 is there. Hidden while a quest is on.
+4. **Talking:** `TalkBook.Special` returns the conversation `offer_<quest id>` when he has the mark, and `Talker.wants` is true. After the last line the mission card comes (see "The look"). Start: `MarkRead`, then `StartQuest`. Later, walking 5 m away, or getting into a vehicle: the card goes, and he can be asked again. Keys on a PC: Enter and Backspace. In the card, the first goal is `steps[0].words`.
+5. Without a mission, and during a quest, everybody talks as before.
+6. `GuideTest.cs` with test 1.
+Done when: test 1 is all PASS, and pictures at 1600 x 720 show the mark from 5 and 40 m, a conversation, and the card. Branch `chatgpt/guide`, checking task C170.
+
+### G111 | The beginning: learn by playing | from the owner | NEW
+Needs: G110. A small introduction, so that people understand what to do. At most two minutes, nothing to read for long, and SKIP is always there. It uses the first quest that exists ("Boss is back"), so nothing has to be done twice.
+
+It starts by itself when the quest `welcome` is not done and PlayerPrefs `guide_beginning` is 0. Players who have finished it before never see it, but Settings has "Play the beginning". When it starts, Sheru stands at (0, 0.1, 20), looking at the house.
+
+| Step | Hint on a phone | Hint on a PC | Ring | Goes on when |
+|---|---|---|---|---|
+| Title | the words SHERU BHAI, large, 3 s | the same | | the camera has flown 6 s from high above the gate to its place behind him, or any touch or key |
+| Look | Drag on the right side to look around | Hold the right mouse button to look around | | the camera has turned 60 degrees in all |
+| Walk | Push the stick. Sherini is waiting at the door | Walk with W A S D. Sherini is waiting at the door | stick | he is within 2.6 m of her |
+| Talk | Tap TALK | Press T | `talk` | conversation `intro_home` was heard, then quest `welcome` starts |
+| Run | Hold RUN to get there faster | Hold SHIFT to run | `run` | he has run 2 s, or reached the gate |
+| Roar | Now roar! | Press R to roar | `boost` | the quest goes on |
+| Ride | Your bike is at the steps. Tap the button beside it | Stand beside your bike and press F | `door` | he sits in any vehicle, or the quest is finished on foot |
+| Drive | Hold GO, and steer with the arrows | W to go, A and D to steer | `gas`, then `left` and `right` | he has driven 40 m |
+| Stop | Hold STOP to brake | S to brake | `brake` | he has braked once, or the quest is finished |
+| Phone | New missions come on your phone. A gold ! is somebody who needs you | the same, and "TAB opens it" | `phone` | the phone was opened, or 10 s |
+
+- Nothing is locked. If he does something else first, the step waits, and the hint goes away after 12 s and comes back after 20 s. A step he has already done by himself is skipped.
+- The title flight turns `game.follow` off, moves the camera, and turns it on again with `Snap()` in every case, also when he skips, opens the phone or the scene is left. It never flies through the house or a palm.
+- If Sherini is not in the scene, Look goes straight to the quest, and Walk and Talk are left out.
+- While walking to Sherini and to the bike, a light like the one of the quests stands there. Use the material `game.world.sparkMaterial`.
+- If he falls into the water, fights or leaves the quest: the beginning ends quietly and counts as done. After SKIP: done, all of it goes away, the quest stays as it is.
+Done when: test 2 is all PASS, a video of the whole beginning at phone size (1600 x 720) and one on a PC are in `Art/UI/review`, and nothing covers a button. Branch `chatgpt/guide`, checking task C171.
+
+### G112 | Tips at the right moment | from the owner | NEW
+Needs: G111. What the beginning leaves out is explained when it is needed for the first time, with the same hint box and ring, for 6 seconds, and without stopping the game.
+
+| Tip | When, for the first time | Phone (PC keys in the same way) |
+|---|---|---|
+| fight | `player.Fight.Target` is there | PUNCH again and again for a combo. Hold BLOCK when he swings |
+| dizzy | he lost a fight | Block and dodge. Health comes back by itself |
+| swim | in the water | UP and DOWN to swim. The yellow line is your air |
+| car | first time in a car | BOOST makes you faster. HOLD makes you slide |
+| wheelie | on the bike, faster than 8 m/s, after 20 s | Hold UP for a wheelie |
+| damage | `Condition` under 0.6 | Your vehicle is damaged. Repair it in the garage, or with the Garage app |
+| door | a `NearDoor` | Tap the button to open the door |
+| map | the first time a goal is over 300 m away | The gold line shows the way. Open the map to choose your own place |
+| photo | 10 minutes of play | Take photos with the Camera app on your phone |
+| cheats | 15 minutes of play | Try numbers in the Dialer. They all begin with 74378 |
+| stars | `Wanted.Now.Stars` is over 0 (only when that file is there) | The police are after you. Get out of their sight until the stars go out |
+| sit | near a seat (only when Scripts/Rest is there) | Sit down here |
+
+One tip at a time and at least 40 s apart, except fight, swim and stars, which come at once. Never during the beginning, a race, a clock, a conversation or a dance. Each is saved in PlayerPrefs and comes once, and "Play the beginning" makes them new. The list is `Resources/Guide/tips.json` for words and icons, and the conditions are in code.
+**What now?** If no quest and no goal is on for 90 s, he stands or walks, and an open mission is there: once in each game "<name> has a mission for you", with the mark of G110 pulsing on the small map for 6 s. If that person is not in the scene: "You have a new message", and the ring at the phone.
+Done when: test 3 is all PASS and there is a picture of each tip. Branch `chatgpt/guide`, checking task C172.
+
+### G113 | The way on both maps | from the owner | NEW
+Needs: G70 and G78. The owner wants a waypoint system. He sets a place on the big map, or a quest has a goal, and a line shows the way along the roads.
+1. `RoadWay.cs`: the way from Sheru to `Hud.Now.Heading`, as in "The way" in Docs/guide.md. It has the points, the length that is left, and the turns: at which point, left, right or straight on, the name of the next road, and at Lion Circle which exit. A turn counts when the direction changes by more than 35 degrees, or when the road has another name and there is a choice.
+2. `WayLine.cs`, small map: one element in `Hud.Now.MapSheet`, drawn with `generateVisualContent` and `painter2D`. Gold #FFC533, 10 px on the screen at every `MapScale`, with a dark edge of 2 px on each side, round corners, below the arrow and the signs. The part behind him disappears. Draw it again only when the way changes, every 10 m, or when `MapScale` has changed by 10 percent.
+3. Big map: the same line in `BigMap.Sheet`, 8 px at every zoom. It is there at once when he taps a place, with the length in km and the time, such as "2.4 km, 3 min". The time comes from the speed of the roads.
+4. The goal has a flag on both maps in place of the plain dot of a place he chose himself. The quest's goal stays a gold mark.
+5. `Resources/Guide/estate.json` for the ways on the estate.
+Done when: tests 4 and 5 are all PASS, and there are pictures of both maps with a way from the villa to Lion Circle, to the harbour, over the flyover, over Lighthouse Bridge and up Temple Hill. Branch `chatgpt/guide-way`, checking task C173.
+
+### G114 | The way on the road, and turn signs | from the owner | NEW
+Needs: G113.
+1. **Arrows on the road:** gold chevrons, 1.1 m wide, 3 m apart, 0.05 m above the road, from 8 m to 90 m in front of him (45 m on foot, 60 m on Low). They follow curves, slopes and bridges and flow gently forward at 4 m/s. They fade in and out over 10 m at both ends, and are at most 60 percent solid. One mesh with fixed buffers that are filled again, at most 400 triangles, no shadow, no collider. Material: a copy of `sparkMaterial` made in GuidePart. They do not flicker against the lane markings and do not shine through hills, cars and people. On the estate they lie on the drive.
+2. **Place he chose himself:** a slim light like the one of the quests, with a small label over it that shows the metres, seen from 400 m. A quest has its own light already, so do not make a second one.
+3. **Turn sign:** a strip inside the lower edge of the small map (`MapSheet.parent.parent`), 46 px high: an arrow, the metres and the next road, such as "120 m  Marina Street". It comes 250 m before a turn while driving and 60 m on foot, and grows for a moment at 60 m. Without a turn it shows the metres to the goal. It does not cover the sign N or the road name of G78.
+4. New icons in `Art/Icons/solid`, G35 style, 256 x 256: `hud_way_left`, `hud_way_right`, `hud_way_straight`, `hud_way_circle`, `hud_way_uturn`, `hud_flag`, `hud_mission`. Ask Claude in C174 to copy them, and show words until then.
+5. Settings are Claude's file. Read PlayerPrefs `way_line` (1 is on), and Claude adds the switch.
+Done when: videos from the bike and the car over three ways at normal speed, by day, at night and in the rain. The road ahead can still be seen well, and somebody who does not know the city finds Lion Circle without opening the map. Branch `chatgpt/guide-way`, checking task C174.
+
+### G115 | Everything together | from the owner | NEW
+Needs: G112 and G114. Run all tests with the city, people, police and bodyguards that are there by then. Then let the game start as on a new phone and play the first 30 minutes yourself, at 1600 x 720 and with the touch buttons. Write down every moment when you did not know what to do, had two hints at once, or could not see something because of a hint, and repair it. Give the triangles, the draw calls, the milliseconds and the memory of the guide code on High and on Low. Branch `chatgpt/guide`, checking task C175.
 
 ### G80 | People walk beside the road | from the owner | NEW
 Needs: G70 (roads and `CityMap`). Everything about the road plan is in `Docs/city/README.md`.

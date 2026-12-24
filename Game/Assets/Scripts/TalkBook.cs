@@ -18,6 +18,7 @@ namespace SheruBhai
         public string who;
         public Func<Game, bool> when;          // null: any time
         public TalkLine[] lines;
+        public Action heard;                   // after the last line, but not if Sheru walked away before it
     }
 
     /// <summary>
@@ -143,9 +144,14 @@ namespace SheruBhai
             }
         };
 
+        /// <summary>Asked before all others, for example for somebody with a mission. Null, or an answer of null, means an ordinary conversation.</summary>
+        public static Func<Talker, Conversation> Special;
+
         /// <summary>The first conversation that belongs to a quest that is still open, once. After that the others take turns.</summary>
         public static Conversation Pick(Talker t, Game game)
         {
+            var special = Special?.Invoke(t);
+            if (special != null) return special;
             var fit = All.FindAll(c => c.who == t.who && (c.when == null || c.when(game)));
             return fit.Count == 0 ? null : fit[t.next++ % fit.Count];
         }

@@ -1,7 +1,8 @@
 """Takes pictures of a building from build_garage.py and the like, with ChatGPT's textures and warm lamps.
 
 Usage: python look_town.py DIR NAME OUT_DIR view [view ...]      views are in VIEWS below
-SAMPLES, WIDTH and THREADS can be set in the environment.
+SAMPLES, WIDTH and THREADS can be set in the environment. VERSION=1 or 2 shows the medium or far version of the outside.
+Views that start with game_ stand where the player's camera is and have the same angle as in the game.
 """
 import json
 import math
@@ -46,6 +47,15 @@ VIEWS = {  # camera, looks at, lens, shutters open, night
         "sweets": ((.1, 4.2, 1.55), (1.7, 5.6, 1.1), 28, True, False),
         "kitchen": ((4.8, .75, 1.95), (7.4, 8.5, 1.3), 17, True, False),
         "kitchen2": ((7.8, 10.2, 2.), (4.4, 2.6, 1.2), 17, True, False),
+        "game_side": ((34, 7, 2.6), (8.5, 5, 3), 17.5, True, False),
+        "game_left": ((-20, -14, 2.4), (0, 0, 3), 17.5, True, False),
+        "game_right": ((20, -14, 2.4), (0, 0, 3), 17.5, True, False),
+        "game_back": ((-16, 26, 2.4), (0, 11, 3), 17.5, True, False),
+        "game_door": ((-2.5, -8., 2.3), (-2.5, 2, 2), 17.5, True, False),
+        "game_chairs": ((4.9, -4.6, 2.1), (3.6, -1.7, .9), 17.5, True, False),
+        "game_terrace": ((7, 1.5, 6.9), (-4, 8, 5.4), 17.5, True, False),
+        "game_in": ((-2.5, 1., 2.3), (-1, 9, 1.3), 17.5, True, False),
+        "game_table": ((-2.1, 4.5, 1.9), (-3.5, 6.2, .9), 17.5, True, False),
     },
     "house": {
         "front": ((-8, -16, 2.3), (.3, 0, 3.9), 24, True, False),
@@ -118,7 +128,7 @@ def bring(path, at, yaw=0.):
 
 
 for o in list(bpy.data.objects):
-    if o.name.startswith("shade_") or "_LOD1" in o.name or "_LOD2" in o.name:
+    if o.name.startswith("shade_") or "_LOD" in o.name and not o.name.endswith("_LOD" + os.environ.get("VERSION", "0")):
         o.hide_render = True
 if NAME == "garage":
     bring(f"{ART}/Kits/car_white_gold/car_white_gold_lod0.glb", (-6.65, 4.9, 1.82)), bring(f"{ART}/Kits/car_white_gold/car_white_gold_lod0.glb", (-.85, 4.6, .04))
@@ -169,7 +179,7 @@ for v in WANT or VIEWS[NAME]:
     d.energy, d.color = (.05, (.6, .7, 1)) if night else (4.2, (1, .93, .82))
     cam.location, cam.data.lens = at, lens
     cam.rotation_euler = (Vector(to) - cam.location).to_track_quat("-Z", "Y").to_euler()
-    indoor = at[1] > 0 and v != "terrace"
+    indoor = at[1] > 0 and v not in ("terrace", "game_terrace", "game_side", "game_back")
     sc.view_settings.exposure = 1.1 if night else .7 if indoor else 0
     sc.render.filepath = os.path.join(OUT, v + ".jpg")
     bpy.ops.render.render(write_still=True)
