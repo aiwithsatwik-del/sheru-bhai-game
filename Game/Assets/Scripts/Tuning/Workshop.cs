@@ -65,8 +65,8 @@ namespace SheruBhai.Tuning
             if (IsOpen)
             {
                 Ignore();
-                if (Pressed(false)) Horn.Blow(vehicle.gameObject, screen.Look.horn);
                 if (vehicle == null || game.player.Vehicle != vehicle) Close();
+                else if (Pressed(false)) Horn.Blow(vehicle.gameObject, screen.Look.horn);
                 return;
             }
             var mine = game.player.Vehicle;
