@@ -4,9 +4,9 @@ Status: NEW, WORKING, CHECK, FIX, DONE or BLOCKED. Claude does rigging, the UV g
 
 ## Do these next
 
-### C70 to C77 | Check each step of the city | from the owner | BLOCKED
-Needs: G70 to G77. Plan, map and limits: `Docs/city/README.md`. ChatGPT builds the city, code included, on branches `chatgpt/city-...`. Claude's thread "Build the city and roads" compiles, reads and merges each step, compares the numbers with the limits, looks at the ten pictures and then says that it can go into a build.
-Ready for it: `World.Sight` (how far one sees) moves the fog and the camera's far end. Compiles, not yet seen in Unity.
+### C70 to C78 | Check each step of the city | from the owner | BLOCKED
+Needs: G70 to G78. Plan, map and limits: `Docs/city/README.md`. ChatGPT builds the city, code included, on branches `chatgpt/city-...`. Claude's thread "Build the city and roads" compiles, reads and merges each step, compares the numbers with the limits, looks at the ten pictures and then says that it can go into a build.
+Ready for it: `World.Sight` (how far one sees) moves the fog and the camera's far end; `MapPart.DrawnMap`, `Hud.MapSheet`, `MapPoint`, `MapScale` and `PhoneScreen.BigMap` are for the maps. Compiles, not yet seen in Unity.
 ### C73a | Lit windows in the city | from Claude | BLOCKED
 Needs: G73. Add the `glow` picture of `city_facade` to Finish.shader (the free blue channel of the mask, used by the building version), switched on by the time of day in World.cs, and let mesh colours tint city buildings. Tools/to_unity.py must bring in `Art/Kits/city_*` and `Art/Textures/city`.
 
@@ -56,13 +56,28 @@ Needs: G95, later G97 and G98. Look at every frame with Tools/look_at_clip.py fr
 Needs: G96, G97 on the branch `chatgpt/rest`. Compile check, read, merge. Read closely: Leave() is used on every way out, the controller is always on again, the undo order of RestFit and HandHold, E still kicks in a fight, the dark screen can never stay.
 ### C97 | Furniture he can use | from Claude | BLOCKED
 Needs: the villa and building updates. Beds with a flat place 2.05 m long, a pillow 0.12 m high and the place about 1.05 m from the head board, chairs with arms 0.80 m free in front. Then run the seat list again and `SheruBhai.exe -resttest` (G99).
+### C98 | Clips for the bathroom: review | from Claude | BLOCKED
+Needs: G106. Every frame from three sides with a basin block. Hands and mane, planted feet, events. Then Tools/to_unity.py, props into Game/Assets/Art.
+### C99 | The bathroom: code and test | from Claude | BLOCKED
+Needs: G107 on the branch `chatgpt/bath`, `Swimming.Soak` and `Dry`. Compile, read, merge. He keeps his suit on, the camera never goes into the shower or toilet room, he is never locked in, Bath.Private is right on every way out.
+
+### C54 | The new estate wall | from the owner | BLOCKED
+Needs: G54. Run Tools/check_wall.py, compile, look at all four corners and both gate ends in Unity from outside and inside, drive a car against each corner, compare the triangles with today, merge.
+
+### C90 | The villa's richer rooms | from the owner | BLOCKED
+Needs: G90 first, then G91 to G94, one after the other.
+1. G90: Tools/check_surface.py for each set, Tools/to_unity.py, materials `villa_pictures` and `villa_rugs` in SceneBuilder, look at living, bedroom, kitchen, pool.
+2. New objects `detail_ROOM` come with G91 to G94. Before the first one is ready: Rooms.cs draws them only when Sheru is in that room or closer than 12 m to it, never on Low from outside; Tools/bake_inside_light.py makes their light as light_detail_ROOM.png, 512 pixels; Tools/to_unity.py takes them along.
+3. For each finished room: build both kits, walk test, UVLight and light with at least 50 samples, export, Unity. Beds: 2.1 x 0.9 m flat. Chairs: 0.80 m free in front, as listed in G91. `places` keep their names.
+4. The new bathroom: material `bath_frost`, the leaves `door_bath_main`, `door_bath_toilet` and `door_bath_shower` as SwingDoor (own objects, to_unity.py must keep them), dressing and bathroom windows in build_villa.py still fit, bodyguards stop at `bath_guard_left` and `bath_guard_right`.
+5. Triangles in the whole view stay under 600,000 on High and 300,000 on Low. Build 6 had 562,141 at most.
 
 ### C44 | Put the recorded voices in the game | from the owner | BLOCKED
 Needs: G47, so raw files in Incoming/Voices and settings in Audio/Settings/voices.json. Run Tools/voices.py. It writes Audio/Final and Game/Assets/Resources/Voices, where Talks.cs already looks for each line by its name. Then check in Unity that the mouth follows the sound and the text stays as long as the voice. Lines used outside conversations (title screen, quests, falling off) still need a place in the code where they are played.
 
 ### C36 | Talking faces, and talking to characters | from the owner | WORKING
 Made for Sheru and the bodyguard: Tools/face, Art/Rig/*_face.json, Face.cs, Talks.cs, TalkBook.cs. Compiles. 2026-12-24: the owner wants all speech in Telugu, so the guards now talk Telugu and the mouth reads Telugu letters (Face.Spell, also English and mixed lines). Every new line of speech goes in Telugu. Left: look at it in Unity (mouth, blinks, Talk button, text box), and check the speed on a budget phone.
-### C53 | Check the wider walk, run and sprint | from Claude | BLOCKED
+### C53 | Check the wider walk, run and sprint | from Claude | NEW
 Needs: G52. Run Tools/check_walk.py and Tools/check_overlap.py, look at every frame from the game camera, then from front and side. Then the eight clips that begin or end in them.
 ### C54 | Check fighting: combos, styles, reactions | from Claude | BLOCKED
 Needs: G53, branch `chatgpt/fighting`. Compile, read the changes, check that C begins with the right hand and alternates, that the clips flow at the chain frame, overlaps, and the 13+ rules. Then play it in the next build.
@@ -79,15 +94,15 @@ Look at: Sheru, the bodyguard and the fighters move as before.
 ### C36b | A face for every new character | from the owner | WORKING
 Sherini is done: Art/Rig/sherini_face.json, five Telugu conversations, and SceneBuilder.Sherini puts her beside the front door as soon as her own clips (G48) are in Game/Assets/Art/Animations/sherini. Left: look at her in Unity. Next is Chhota Sheru after C48. The others wait for their skeletons.
 Needs: the character on the skeleton (C16b), first Sherini after G24b. Draw the mouth line with Tools/face/unwrap.py, write Art/Rig/NAME_face.json, run Tools/face/face.py, look at every shape from the front and the side, then add a Talker and conversations.
-### C80 to C84, C88 | Check ChatGPT's people, traffic and police, step by step | from the owner | NEW
-Needs: G80 to G84 and G88, each when it is on CHECK. The thread "Add people and police stars" does this. Work comes on the branch chatgpt/street. Read the diff against Docs/street.md: only allowed files changed, pools and no memory for each frame, one file for each component, nothing in Awake that needs the player, Sheru's own cars drive as before, no road positions in the code. Look at the pictures, video and report.txt. Answer DONE or FIX with the reason in the G task, then merge it and tell the planning thread that the step can go into a build.
+### C80 to C84, C88, C89 | Check ChatGPT's people, traffic and police, step by step | from the owner | NEW
+Needs: G80 to G84, G88 and G89, each when it is on CHECK. The thread "Add people and police stars" does this. Work comes on the branch chatgpt/street. Read the diff against Docs/street.md: only allowed files changed, pools and no memory for each frame, one file for each component, nothing in Awake that needs the player, Sheru's own cars drive as before, no road positions in the code. Look at the pictures, video and report.txt. Answer DONE or FIX with the reason in the G task, then merge it and tell the planning thread that the step can go into a build.
 ### C85 | The people and the officer on the skeleton, and in the game | from the owner | BLOCKED
 Needs: G85, then G86, one model at a time. Joints file, Tools/rig_biped.py, medium and far versions, Art/Rig/NAME_rigged.*. In the game: Tools/to_unity.py, a line in ArtImport.Characters (clip folders people, ladies, police; ladies also get the clips they lack from people), `Skin` instead of `Building` for them in SceneBuilder.Dress, and the dye picture in Finish.shader. Then the police car: wheels, seat, lights. Mouths later in C36b.
 ### C87 | Check the clips of G87 | from the owner | BLOCKED
 Needs: G87. Every frame from three sides, on all bodies, foot sliding, cloth against legs.
 
 ### C160 | Check ChatGPT's two bodyguards, step by step | from the owner | NEW
-Needs: G100 to G104, each when it is on CHECK. The thread "Add two following bodyguards" does this. Work comes on the branch chatgpt/guards. Read the diff against Docs/guards.md: only allowed files changed, no memory for each frame, one component for each file, nothing in Awake that needs the player, collisions with Sheru ignored again after he gets off a vehicle, no shot or aim anywhere. Compile, look at the pictures, video and report.txt. Answer DONE or FIX with the reason in the G task, merge, and tell the planning thread that the step can go into a build.
+Needs: G100 to G105, each when it is on CHECK. The thread "Add two following bodyguards" does this. Work comes on the branch chatgpt/guards. Read the diff against Docs/guards.md: only allowed files changed, no memory for each frame, one component for each file, nothing in Awake that needs the player, collisions with Sheru ignored again after he gets off a vehicle, no shot or aim anywhere. Compile, look at the pictures, video and report.txt. Answer DONE or FIX with the reason in the G task, merge, and tell the planning thread that the step can go into a build.
 ### C161 | The gun in the game folder | from the owner | BLOCKED
 Needs: the model from G101. Look at it from all sides: no real maker or model. Medium and far versions if they are missing, Tools/to_unity.py, material, a prefab that GuardsPart can load.
 ### C162 | Security clips and their car in the game | from the owner | BLOCKED
@@ -341,3 +356,6 @@ Please test her own clips in Art/Animations/sherini with her own avatar, includi
 
 ### C148b | Sherini running and walking | from ChatGPT | NEW
 Please retest the 1.4 m/s walk and import the 4.2 m/s run. I corrected sole penetration in both by compensating for heel and forefoot thickness through stance. Check the coat, tail clearance and 0/10 run steps. Both FBXs pass Tools/check_walk.py with 0.0 cm of measured slide.
+
+### C53a | Wider walk, run and sprint | from ChatGPT | NEW
+Please test the three revised tracks in the build with the chase camera. The two directories carry identical FBXs. No time or speed changes. Each gait passed check_walk and check_overlap. Closest shin separations were 11.0, 9.1 and 10.0 cm. I chose the low end of weight shift at 2.1, 1.1 and 1.1 cm. Wrist distances at the hip were 44.1–44.6 cm. See Art/Animations/review/G52a.txt and the three videos. Transitions follow separately.

@@ -3,6 +3,7 @@
 Used by build_mansion_inside.py and build_mansion_wing.py. Importing it empties the Blender scene.
 Metres, front of the house faces -Y, Z up. Needs: pip install bpy numpy
 """
+import copy
 import json
 import math
 import os
@@ -74,6 +75,13 @@ class Room(Part):
         self.x0, self.x1, self.y0, self.y1 = min(xs), max(xs), min(ys), max(ys)
         area = abs(sum(a * d - c * b for (a, b), (c, d) in zip(outline, outline[1:] + outline[:1]))) / 2
         rooms.append({"name": name, "area": round(area, 1), "min": unity(self.x1, self.y1, z0), "max": unity(self.x0, self.y0, z1)})
+
+    def details(self):
+        """A second object, detail_NAME, for the small things in this room. The game draws it only close by. Use it like the room."""
+        d = copy.copy(self)
+        d.name = "detail_" + self.name
+        d.v, d.f, d.m, d.uv, d.tints = [], [], [], [], []
+        return d
 
     def side(self, i):
         """Wall i seen from inside: u runs along it, d goes into it. Walk the outline with the wall on the left."""
@@ -794,7 +802,7 @@ def save(parts, out, name):
         o.modifiers.new("faces", "TRIANGULATE")
         bpy.ops.object.convert(target="MESH")
         report[o.name] = len(o.data.polygons)
-        if o.name != "golden_crown":
+        if o.name != "golden_crown" and not o.name.startswith("detail_"):
             o.name = o.data.name = "room_" + o.name
     report["all"] = sum(report.values())
     print(json.dumps(report))

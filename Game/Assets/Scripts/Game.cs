@@ -44,6 +44,7 @@ namespace SheruBhai
             QualitySettings.SetQualityLevel(PlayerPrefs.GetInt("quality", GoodQuality()), true);
             QualitySettings.vSyncCount = 0;
             gameObject.AddComponent<DetailKeeper>();
+            gameObject.AddComponent<ViewKeeper>();
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
             GameInput.LookSpeed = PlayerPrefs.GetFloat("look", 1);
             Coins = PlayerPrefs.GetInt("coins", 500);

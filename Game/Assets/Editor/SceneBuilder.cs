@@ -46,7 +46,9 @@ namespace SheruBhai.EditorTools
                 var own = new GameObject(p.GetType().Name).transform;
                 own.SetParent(map, false);
                 p.Build(own);
-                if (!p.Joined) KeepMoving(own);
+                if (p.Joined) continue;
+                KeepMoving(own);
+                own.gameObject.AddComponent<StandsStill>();
             }
             Palms(road);
             NewModels(road);
@@ -92,7 +94,14 @@ namespace SheruBhai.EditorTools
 
             foreach (var p in parts) p.Connect(game);
 
-            Screens(MapPicture());
+            Texture2D drawn = null;
+            var shown = MapArea;
+            foreach (var p in parts)
+            {
+                var own = p.DrawnMap(out var area);
+                if (own != null) (drawn, shown) = (own, area);
+            }
+            Screens(drawn != null ? drawn : MapPicture(), shown);
             Reflections();
             foreach (var t in map.GetComponentsInChildren<Transform>(true))
                 GameObjectUtility.SetStaticEditorFlags(t.gameObject, StaticEditorFlags.BatchingStatic | StaticEditorFlags.ReflectionProbeStatic);
@@ -519,7 +528,62 @@ namespace SheruBhai.EditorTools
             var around = rooms.rooms[0].bounds;
             foreach (var r in rooms.rooms) around.Encapsulate(r.bounds);
             rooms.house = around;
+            rooms.solid = Solids(rooms.rooms.Select(r => r.bounds).ToArray());
             return rooms;
+        }
+
+        /// <summary>
+        /// The largest boxes that rooms fill together. Each room grows as long as only rooms and the walls between them are inside.
+        /// They end 0.4 m inside the outer walls.
+        /// </summary>
+        static Bounds[] Solids(Bounds[] rooms)
+        {
+            const float wall = .35f, step = .5f;
+            bool Filled(Vector3 p) => rooms.Any(r => r.SqrDistance(p) <= wall * wall);
+            bool Full(Bounds b)
+            {
+                int nx = Mathf.CeilToInt(b.size.x / step), ny = Mathf.CeilToInt(b.size.y / step), nz = Mathf.CeilToInt(b.size.z / step);
+                for (int x = 0; x <= nx; x++) for (int y = 0; y <= ny; y++) for (int z = 0; z <= nz; z++)
+                    if (!Filled(b.min + new Vector3(b.size.x * x / nx, b.size.y * y / ny, b.size.z * z / nz))) return false;
+                return true;
+            }
+            var all = new List<Bounds>();
+            foreach (var room in rooms)
+            {
+                var box = room;
+                for (bool grew = true; grew;)
+                {
+                    grew = false;
+                    for (int side = 0; side < 6; side++)
+                    {
+                        Vector3 lo = box.min, hi = box.max, more = Vector3.zero;
+                        more[side / 2] = step;
+                        var slice = new Bounds();
+                        if (side % 2 == 0) slice.SetMinMax(lo - more, hi - Vector3.Scale(hi - lo, more / step));
+                        else slice.SetMinMax(lo + Vector3.Scale(hi - lo, more / step), hi + more);
+                        if (!Full(slice)) continue;
+                        box.Encapsulate(slice);
+                        grew = true;
+                    }
+                }
+                box.Expand(-.8f);
+                if (!all.Any(b => b.Contains(box.min) && b.Contains(box.max))) all.Add(box);
+            }
+            // Two boxes that are nearly the same are of no use
+            var best = new List<Bounds>();
+            foreach (var b in all.OrderByDescending(b => b.size.x * b.size.y * b.size.z))
+            {
+                bool same = false;
+                foreach (var o in best)
+                {
+                    var both = new Bounds();
+                    both.SetMinMax(Vector3.Max(b.min, o.min), Vector3.Min(b.max, o.max));
+                    var s = both.size;
+                    same |= s.x > 0 && s.y > 0 && s.z > 0 && s.x * s.y * s.z > .8f * b.size.x * b.size.y * b.size.z;
+                }
+                if (!same && best.Count < 4) best.Add(b);
+            }
+            return best.ToArray();
         }
 
         // ---------------------------------------------------------------- the town
@@ -1997,7 +2061,7 @@ namespace SheruBhai.EditorTools
 
         // ---------------------------------------------------------------- screens and checks
 
-        static void Screens(Texture2D picture)
+        static void Screens(Texture2D picture, Rect area)
         {
             const string path = "Assets/Settings/Screens.asset";
             var panel = AssetDatabase.LoadAssetAtPath<PanelSettings>(path);
@@ -2017,7 +2081,7 @@ namespace SheruBhai.EditorTools
             document.panelSettings = panel;
             var hud = o.AddComponent<Hud>();
             hud.mapPicture = picture;
-            hud.mapArea = MapArea;
+            hud.mapArea = area;
             hud.font = AssetDatabase.LoadAssetAtPath<Font>("Assets/UI/Fonts/BarlowCondensed-SemiBold.ttf");
         }
 

@@ -386,7 +386,7 @@ if LOD == 0:
         b.at = lambda q, d, z, f=f: f(q, .3 + d * .75, .3 + d * .62 + z)
         b.puff(-.34, 0, 0, .34, .95, .12, "trim", .05, .01, False)
         mr.block(f, -.36, -.95, 0, .36, .95, .7)
-        mr.spot("terrace_lounger", "sit", x, -2.7, U + .45, 0)
+        mr.spot(f"terrace_lounger_{'left' if x < -24 else 'right'}", "sit", x, -2.7, U + .45, 0)
     b.palm(-25.8, -4., U, 1.1, 1.6), b.palm(-10.4, -1.3, U, 1.1, 1.6), b.palm(-15.4, -.7, U, 1., 1.4)
 
 # ================================================================== doors that open

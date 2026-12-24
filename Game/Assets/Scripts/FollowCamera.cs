@@ -3,6 +3,7 @@ using UnityEngine;
 namespace SheruBhai
 {
     /// <summary>Camera behind Sheru or his vehicle. Drag to look around. It never goes through walls.</summary>
+    [DefaultExecutionOrder(50)]                      // before Rooms and ViewKeeper, which ask what it sees
     public class FollowCamera : MonoBehaviour
     {
         public Transform target;
