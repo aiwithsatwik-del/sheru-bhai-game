@@ -118,6 +118,9 @@ Needs: G100 merged. "Bodyguards" on and off in the phone's Settings, connected t
 ### C164 | Talking with the two bodyguards | from Claude | BLOCKED
 Needs: G100 merged. Two conversations for `guard_escort` in TalkBook from Dialogue/Telugu/guard_lines.csv, and the lines in the list for the voice recordings.
 
+### C200 | Check rupees and the bank | from the owner | BLOCKED
+Needs: G130 on the branch `chatgpt/money`. The thread "Add café service and bank" does this. Compile, read, merge, and tell the planning thread. Read closely: long everywhere and never int or float, the old save is moved once and "coins" is left alone, no AddCoins left, no text built in quiet frames, ₹ is drawn by both fonts.
+
 ### C5 | Shared skeleton, put on Sheru | from Claude | DONE
 Make: Art/Rig, with a README.md and a test file for ChatGPT. Unity Humanoid bone names. ChatGPT makes the animations (G21).
 ### C14 | UV guide and UV checker | from Claude | DONE

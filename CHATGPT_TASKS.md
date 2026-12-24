@@ -1246,6 +1246,42 @@ OUTSIDE=EXT/mansion_lod1.blend SAMPLES=50 THREADS=2 python Tools/bake_inside_lig
 2. check_inside_walk.py prints PASS.
 3. In your Unity copy all rooms have their light by day and by night, and the triangle counts on the plaza and in the hall are in the checking task C90.
 
+### Rules for G130 to G135 | money in rupees, and life in the café | from the owner | NEW
+The owner, 2026-12-24: people work in the kitchen of the café, Sheru sits down, a man comes and talks very nicely to him because he is rich, he chooses from about 10 things, they hurry because it is Sheru Bhai and bring it within 30 seconds, and they serve the other guests too. Then they ask for a tip and Sheru gives 1 crore. He has a bank account with 10 trillion rupees, written the Indian way, in crores.
+- "Rules for game code" and the quality bar count here too. G130 is on the branch `chatgpt/money`, G133 to G135 on `chatgpt/cafe-service`. Models, clips and pictures (G131, G132) go to main as before.
+- Your places for the café: `Game/Assets/Scripts/Cafe`, `Game/Assets/Editor/Cafe`, `Game/Assets/Resources/Cafe` and `Tools/cafe`. You may also add to your own `Scripts/Rest`.
+- What people say is Telugu and comes only from `Dialogue/Telugu/cafe_lines.csv`. Menus, buttons and the bank are English.
+
+### G130 | Rupees, and Sheru's bank account | from the owner | NEW
+Needs: nothing. It is small, and later tasks use it. Branch `chatgpt/money`.
+You may change: `Game.cs`, `Hud.cs`, `PhoneScreen.cs`, `Quests.cs`, `QuestBook.cs`, `RepairBay.cs`, `Texts.cs`, `Sheru.uss`, `Docs/cheat-codes.md` (lines 801 to 804). New: `Scripts/Money.cs` and an icon `app_bank`.
+
+1. **One account, no purse.** `Game.Rupees` is a `long`. Everything he earns or spends goes in and out of the bank. Coins are gone from every word on the screen.
+2. **The start:** 10 trillion rupees = `10_000_000_000_000` = ₹10,00,000 crore.
+3. **Old coins:** 1 coin = ₹1,00,000 (1 lakh). So quests pay ₹3 crore to ₹25 crore. In `QuestBook` rename `coins` to `rupees` (long) and write the new amounts there. Playing a quest again still pays a quarter.
+4. **Saving:** PlayerPrefs has no long, so save the balance as text in `"rupees"` with the invariant culture. If that key is missing or cannot be read: start amount plus the old `"coins"` (500 if missing) x 1 lakh, once. Never write or delete `"coins"`, because older versions on the owner's PC use the same saved game. The balance stays between 0 and 10^17, and nothing may overflow.
+5. **Two methods in Game** replace `AddCoins`, and no `AddCoins` is left:
+   - `void Earn(long rupees, string what)`
+   - `long Pay(long rupees, string what)` takes at most what he has and returns what was really paid.
+   `what` is a short English line for the bank, such as "Quest: Crown hunt" or "Garage: repair". The event is `MoneyChanged(long balance, long change)`. Negative amounts are an error in the log and do nothing.
+6. **Writing money**, only in `Money.cs`, never with the phone's own language settings:
+   | Method | Example |
+   |---|---|
+   | `Money.Full(long)`, Indian commas: the last three digits, then pairs | 10000000000000 is `₹1,00,00,00,00,00,000`, 125000 is `₹1,25,000` |
+   | `Money.Short(long)`: from 1 crore in crore, from 1 lakh in lakh, below that in full, at most 2 decimals, cut and not rounded up, no zeros at the end | `₹10,00,000 crore`, `₹3 crore`, `₹1.5 crore`, `₹50 lakh`, `₹60` |
+   Below zero gets `−` in front of ₹. Both fonts of the game must show ₹ as a clear sign: look at it in the game.
+7. **On the screen:** where the coins were stands `Money.Short`. A payment of ₹60 cannot be seen in ₹10,00,000 crore, so every change also shows beside it for 2 seconds: `+₹3 crore` in green, `−₹60` in white. Several in one second are added up. `Hud.shownCoins` is a float and cannot hold this number: count in `double` or `long`, over 0.6 s, and end on the exact balance. No text is built in frames in which nothing changes. The line keeps its place and must fit at 640 x 360 with the speed beside it.
+8. **Repair** in the phone and in the repair bay: ₹10 lakh for each point the old formula gave as 10 coins, so at most ₹3 crore. The quest list, the messages and the banner at the end of a quest use `Money.Short`.
+9. **The Bank app**, a new tile on the phone, in the look of the other apps. Name: `Sheru Bank`, our own sign, no real bank and no real payment brand.
+   - At the top: "Sheru Bhai", an account number `•••• 7437`, the balance large in short form, and the full number small below it, without a line break in the middle.
+   - Below: the last 30 movements, newest first: what, the amount in green with + or in white with −, and "Today", "Yesterday" or the date. Saved in PlayerPrefs `"bank"`, and a broken or missing entry gives an empty list, never an error.
+   - When the list is empty: "No payments yet".
+   - No PIN, no sending to other people, no loans, no buying with real money.
+10. **Cheats:** 801 "Add ₹100 crore". In the document also 802 "Add ₹1,000 crore", 803 "Add ₹10,000 crore" and 804 "Unlimited money", which stay "later".
+11. **Test:** `Scripts/MoneyTest.cs`, only with `SheruBhai.exe -moneytest FOLDER`, like MotionTest.cs. It puts back the player's own saved values at the end, also after a fault. It checks: both ways of writing with 0, 60, 99,999, 1 lakh, 1,49,99,999, 1 crore, 10 trillion and 10^17; a new game; an old save with 500 and with 12,345 coins; loading twice adds nothing twice; `"coins"` is unchanged; earning and paying up to the limits; more to pay than he has; and a phone set to German, Hindi and Arabic.
+
+Done when: the test is all PASS, a search for "coin" in the scripts finds only the reading of the old save, pictures of the screen, the bank, a quest reward and a repair at 1600 x 720 and 640 x 360 are in `Docs/Art/money/`, and C200 is filled in.
+
 ### G95 to G99 | Sitting and sleeping: E at a chair, a sofa or a bed | from the owner | NEW
 The owner, 2026-12-24: go to a chair or a bed, press E, and Sheru sits down, lies down, sleeps, "all of that stuff". You make the clips and the code, Claude checks and puts it in the build. Do the steps in order: G95 clips for sitting, G96 the code, G97 lying and sleeping, G98 seats at tables, G99 a last look. After G96 the game already has something to show.
 
