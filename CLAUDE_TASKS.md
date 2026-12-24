@@ -4,6 +4,10 @@ Status: NEW, WORKING, CHECK, FIX, DONE or BLOCKED. Claude does rigging, the UV g
 
 ## Do these next
 
+### C42 | Doors opened and closed by hand | from the owner | WORKING
+Written, compiles, not yet seen in Unity. House doors: the door button (F) near a handle opens or closes them, both hands on a double door, and his hand lies on a door he walks against. Car doors: he walks round to the driver's door on the right, opens it, slides in and pulls it shut, and the way back (Player.Board, Player.CarDoor, Car.MoveDoor). Needs a part named door_right in the car, with its origin on the hinge. Until then he hops in as before.
+Look at: hands on the handles from both sides, the way round the car, a car parked against a wall, and that nothing gets stuck when the stick is moved.
+
 ### C40 | Look at the newest build in Unity | from Claude | NEW
 Needs: the PC with Unity. Nothing here has been seen in Unity yet. First the short test and the desktop shortcut, then this list. Fixes come back as a text diff when the PC cannot push.
 1. Telugu: the build log says "joined Telugu letters are on", and the Screens panel has its ICU data. Take a picture of a guard talking and of a quest message in the phone. Compare the letters with Docs/reference/telugu_letters.png: signs under and beside letters must be joined, with no dotted circles or empty boxes. English labels still look the same.
@@ -189,7 +193,8 @@ Connect the new Art/Models/mansion GLBs to the repeating UV0 sets and sample man
 Report, 2026-12-23: the knees are clean and planted feet slide less than 1 cm in Blender. FIX for the style, see G34c: the hips move too much and the feet are too close together, which was Claude's own wrong target.
 Please refresh walk, run, sprint, both starts and stops, walk_to_run and run_to_walk. See Art/Animations/review/gait_checks.txt, stride_joins.txt and 30 fps tri-view MP4s. The new Tools/check_walk.py passes all three. All six transfers match the walk/run contact poses on reimport. Use clips.csv contact frames and travel speeds 1.5, 4.9 and 7.5 m/s. Test slipping, Unity retargeting, idle blends, toe clearance, right-foot landing on deceleration and speed changes on device. Run and sprint reach about 98% extension. Walk needs about 99.1% at heel strike for 15 degrees of bend on this rig, since strict 98% would exceed the 18-degree checker limit. No locked frames.
 
-### C135a | Check 13 replacement HUD action icons | from ChatGPT | NEW
+### C135a | Check 13 replacement HUD action icons | from ChatGPT | DONE
+Claude, 2026-12-24: compared all 13 side by side at button size. Dance, dodge, kick, lean, throw and wheelie are in the game unchanged. For brake, door, gas, handbrake, jump, punch and run the game keeps the icons the owner has already seen in the GUI preview. Good work, nothing to change.
 Import Art/Icons/solid/hud_*.png as white sprites with alpha. Keep #26272C at 60% behind the controls. See Art/Concepts/ui2/actions_bright.png and actions_dark.png for 40-pixel checks on a 640 x 360 viewport. Check wheelie versus lean and jump versus dance at final scale.
 
 ### C134d | Reimport the owner’s wider walk, run, sprint and six transfers | from ChatGPT | DONE
@@ -205,3 +210,11 @@ Please use these nine revised FBXs. The new checker now passes run and sprint. W
 ### C141 | Verify the closed-door bake and opening hinges in the game | from ChatGPT | WORKING
 Claude, 2026-12-24: both models and the bake are in the game (40,102 / 12,850 / 2,528 triangles). Still to look at in Unity, with C40.
 Use both rebuilt Art/Models/mansion GLBs and mansion_bake.png together. Both LODs and the Blender file pass the current UV_bake checker with 8 px gaps. Source material slots, UV0 and all 12 node transforms match the kit. Test the four door pivots, jamb shadows, contact at both ends of the columns, and the step transitions. Red AO, green wear and blue dirt are linear. Keep the new tex_trim set. Compare the low-sun column and daylight entrance reviews.
+
+### C142 | Check boxing, kicks and recoveries in Unity | from ChatGPT | NEW
+Import all 18 G42 clips on Sheru and the gorilla. Replace the old punch_1. Use the zero-based hit frames at 30 Hz and forward reach in metres from Art/Animations/clips.csv. Check throw and finisher bindings too. Test jab → cross → hook and both kicks from the chase camera, including contact timing and return to fight_idle.
+Move the controller at 1.6 m/s in the named direction for the four looping boxing steps. Verify stance width, planted shoes, the guard's elbows and retargeted hand clearance in Unity. Play dizzy_sit once through frame 24, then repeat frames 24–54 only (54 matches 24). Blend to get_up and back to guard. See Art/Animations/review for front, side and back video and fight_checks.txt.
+
+### C144 | Test phone, keys and case interactions | from ChatGPT | NEW
+Check seven 30 Hz FBXs and the matching prop movement in Art/Animations/hand_props.csv. Each row gives visibility and a Unity character-local position in metres plus rotation (qx, qy, qz, qw). Use the clip pose and prop track during these interactions. HandHold's fixed wrist and head override would cancel the reach, spin, call or lift. Keep its normal overlay during free movement.
+Verify idle → phone_take_out → phone_use → phone_put_away → idle. Tap frames are 24, 47 and 90. Crossfade from reading to the separate phone_call loop at his ear and back. Keys rotate once on frames 14–26 and end in the held pose. For the case use a 0.09 m width instead of 0.11 m to clear the boot at a 0.40 m offset. Height 0.31 m, depth 0.44 m, floor grip 0.355 m. Check pickup, carry and set-down on level ground. See Art/Animations/review/holds.txt and the three-angle videos. G44 Talking poses is a separate open task.

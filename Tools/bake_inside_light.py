@@ -5,6 +5,7 @@ Usage: python bake_inside_light.py DIR --glb               makes the second UV m
 DIR holds NAME.blend and lamps_blender.json from build_mansion_inside.py, build_mansion_wing.py or build_garage.py and other town buildings.
 Pictures: light_<room>.png, linear, no alpha. Red is daylight through the windows, green is lamp light.
 Stored value = square root of (light / 4), so the game reads  light = 4 * value * value.
+OUTSIDE=mansion_lod1.blend (environment) adds the house around the rooms, so its roofs shade the windows.
 Second UV map: UVLight. Big parts have their own place in the picture. Every small part (a lamp, a book) has one 4 pixel spot.
 """
 import ctypes
@@ -14,6 +15,7 @@ import math
 import os
 import sys
 
+import bmesh
 import bpy
 import numpy as np
 from mathutils import Vector
@@ -262,6 +264,17 @@ def scene():
     bpy.ops.mesh.primitive_plane_add(size=300, location=(0, 0, -.05))
     ground = bpy.context.object
     ground.name = "ground"
+    outside = os.environ.get("OUTSIDE")
+    if outside:                                            # roofs and walls that keep the sun out. Glass lets it through
+        with bpy.data.libraries.load(os.path.abspath(outside)) as (have, get):
+            get.objects = [n for n in have.objects if not n.startswith("door_")]
+        for o in get.objects:
+            sc.collection.objects.link(o)
+            clear = {i for i, slot in enumerate(o.material_slots) if slot.material.name.split(".")[0] in ("glass", "light")}
+            b = bmesh.new()
+            b.from_mesh(o.data)
+            bmesh.ops.delete(b, geom=[f for f in b.faces if f.material_index in clear], context="FACES")
+            b.to_mesh(o.data), b.free()
     m = bpy.data.materials.new("ground")
     m.use_nodes = True
     m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (.35, .35, .3, 1)

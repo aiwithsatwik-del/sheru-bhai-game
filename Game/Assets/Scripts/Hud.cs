@@ -32,6 +32,7 @@ namespace SheruBhai
         VisualElement speech;
         Label speechName, speechText;
         Vehicle near;
+        SwingDoor nearDoor;
         PhoneScreen phone;
         StatsPanel stats;
         Rect lastSafe;
@@ -310,7 +311,7 @@ namespace SheruBhai
                 wasDriving = driving;
                 first = false;
             }
-            use.EnableInClassList("hidden", player.Nearby == null);
+            use.EnableInClassList("hidden", player.Nearby == null && player.NearDoor == null);
             talk.EnableInClassList("hidden", game.Talks.Near == null && game.Talks.With == null);
             if (speechText.text != game.Talks.Line)
             {
@@ -318,10 +319,11 @@ namespace SheruBhai
                 speechText.text = game.Talks.Line;
                 speech.EnableInClassList("show", game.Talks.Line != "");
             }
-            if (player.Nearby != near)
+            if (player.Nearby != near || player.NearDoor != nearDoor)
             {
                 near = player.Nearby;
-                if (near != null) use.ShowIcon(near is Bike ? "pin_bike" : "door");
+                nearDoor = player.NearDoor;
+                if (near != null || nearDoor != null) use.ShowIcon(near is Bike ? "pin_bike" : near != null ? "door" : "house_door");
             }
             if (driving)
             {
