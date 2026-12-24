@@ -191,7 +191,7 @@ def skirt_weights(W, P, e, ix, d):
     par = shells(len(P), e)
     for s in np.unique(par):
         k = par == s; q = P[k]
-        if np.ptp(q[:, 0]) < .3 or q[:, 2].min() > bottom or q[:, 2].max() < top + .1:
+        if np.ptp(q[:, 0]) < .3 or q[:, 2].min() > bottom or q[:, 2].max() < top + .1 or q[:, 2].min() < d["skirt"].get("floor", 0):
             continue
         ease = lambda t: t * t * (3 - 2 * t)
         down = ease(np.clip((top - q[:, 2]) / (top - bottom), 0, 1)); left = ease(np.clip(q[:, 0] / blend / 2 + .5, 0, 1))

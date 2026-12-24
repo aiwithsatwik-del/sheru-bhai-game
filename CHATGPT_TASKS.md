@@ -68,6 +68,7 @@ What makes a surface look real, for every set:
 6. Edges of slabs and boards are a little rounded and chipped in the normal map.
 All five files, 1024 x 1024, same names and same metres per repeat as now.
 
+Part A is DONE, 2026-12-24: all seven pass, great work, they are in the game. Go on with part B when its turn comes in G36.
 Part A, seen most. Push after each one: `tex_paving` (G38 has its measurements; roughness 0.35 to 0.75, slope 3.5), then tex_stone, tex_trim, tex_gold, tex_marble, tex_wood, tex_black_metal.
 - tex_wood: its normal, roughness and ao maps have round lion emblems and rosettes in them, four per picture. They cover the ceilings and walls of the villa like wallpaper. Take them out. Colour: see G41.
 - tex_trim: better since G39, but still under the numbers above. Keep the colour.
@@ -80,8 +81,8 @@ tex_glass needs nothing: the game uses clean glass. black_marble_gold, cream_sto
 When Claude gets a set, the game measures it and stretches weak maps up to three times. Strong maps are used as they are, so do not hold back.
 Done when: check_surface.py prints PASS for the set, and there is one render per set (sphere and wall, low sun) in Art/Textures/review. Add a checking task for Claude after part A and after part B.
 
-### G48 | Sherini: her own animations | from the owner | BLOCKED
-Needs: G24b, then Claude puts her on the skeleton (C47). When `Art/Rig/sherini_rigged.blend` is there, set this to WORKING.
+### G48 | Sherini: her own animations | from the owner | NEW
+Her skeleton is ready: `Art/Rig/sherini_rigged.blend`. Read "Sherini" in Art/Rig/README.md first. Her place in the order is in G36.
 The owner, 2026-12-24: animations for Sherini and Chhota Sheru, while the voices are being prepared. Animate her in a copy of her own rig file. Do not copy, mirror or slow down Sheru's clips. Next to him everyone must see at once that she is a different person.
 
 Who she is: queen of the house, clever, warm, and nobody argues with her. Tall and straight, long neck, chin level, shoulders down and quiet. She moves less than others and stops cleanly. Her hands do the talking: soft wrists, fingers close together. Humour sits in a raised hand and a tilted head. She is a lady with dignity and not a model on a catwalk: no swinging hips, no hand waving at the wrist while she walks.
@@ -169,7 +170,35 @@ Every frame of the first three clips was looked at from three sides (Tools/look_
 1. `swim`: very good. Real shoulder roll, high elbow, breath and timing. One wish: when a hand enters the water (frames 0 and 21) it lies close beside his head with the elbow bent 35 degrees. Let it enter about 15 cm farther forward and then stretch to a nearly straight arm for 3 or 4 frames before the pull. Use the same in `swim_fast`.
 2. `swim_idle`: the head, chest and hands are good. The legs look like a dance step on land: each foot swings about 60 cm out to the side with a nearly straight leg. When a real swimmer treads water, the thighs stay in front of him as if he sits on a chair, the knees are 40 to 50 cm apart and hardly move, and only the lower legs turn in small circles against each other, like an egg beater. Feet never farther out than 40 cm from the middle, toes pointing down and out, and no straight leg.
 3. `swim_slow`: the pull and the frog kick are good. Three things: (a) the chest stands up out of the water with a sharp bend in the back, in every frame. Lay him flatter. In the glide only the head and the top of the shoulders are out, chin just above the water, and only while he pulls does the chest rise. (b) From frame 35 to 54 nothing moves, so the loop seems to stop. Make the glide 8 frames shorter, and let the body sink 3 cm and the legs rise slowly in it. (c) The arms stay bent about 35 degrees in the glide. Stretch them to 10.
+4. `swim_fast`: approved, powerful and clear. Only the hand entry from point 1.
+5. `swim_under`: approved. You put his body 0.88 m above the origin, deeper than the other clips. That is good, keep it, and the game follows it now. So `swim_dive` ends there and `swim_up` starts there. If you touch it again: a stronger kick, with the knees bending to about 60 degrees before the feet snap down.
 Go on with the other clips of G46 first, then make these three better.
+
+### G51 | The owner's super bike, made light: under 18,000 triangles | from the owner | NEW
+The owner, 2026-12-24: retopologise this bike to under 18,000 triangles, and you do it, not Claude. It is an extra bike beside `bike_sport`.
+Source, only on the PC: `Incoming/Models/astra/bike_super.zip` (glTF, 226,754 triangles, no pictures, colours in 23 materials). `bike_super_parts.png` beside it shows it from four sides, one colour for each material. Never change or upload the zip. Unpack it outside the repository.
+
+**Traps in the file, measured by Claude**
+- All objects are mirrored in their transform. Apply the transforms first, then flip the normals and throw away the custom normals. Otherwise it renders black.
+- It is too big. Scale by 0.82, so the axles are 1.455 m apart. The front points to -X. Turn it to -Y. Tyres at height 0, the origin on the ground halfway between the axles. Sheru's pose needs this.
+- The maker's names are modelled into the tank and the tail, and maybe elsewhere. Remove every name, logo and model number, also from the normal map. Remove the number plate with its holder and the two loose sheets near the engine (Object_8 and Object_11).
+
+**Shape.** Build a new clean mesh over the old one, and do not only run Decimate. Long smooth lines on fairing, tank, screen and tail, no shading breaks. Everything nobody sees goes. The engine is seen on this bike, so it stays real: clutch and stator covers, headers, tube frame, hoses, silencer on the right with two outlets.
+| Part | Object | Triangles |
+|---|---|---|
+| Fairing, tank, seat, tail, screen, wings | `Fairing_and_frame` | 5,400 |
+| Engine, frame tubes, exhaust, foot pegs, swingarm, chain and sprocket | in `Fairing_and_frame` too | 6,200 |
+| Fork, bars, levers, mirrors, front mudguard, front calipers | `Fork_and_bars`, origin on the steering axis | 2,300 |
+| Front wheel with both discs | `Wheel_front`, origin on the axle, child of `Fork_and_bars` | 2,000 |
+| Rear wheel | `Wheel_rear`, origin on the axle | 1,900 |
+Close: at most 17,900 for everything together. Medium: at most 7,100. Far: at most 2,100, where the engine may be one simple block with a picture. All three have the same objects, ending in `_LOD0`, `_LOD1`, `_LOD2`. Tyres round enough that no corners show: 32 sides close up.
+
+**Surface.** One texture set, 2048: basecolor, normal, orm. Bake normals and shadows from the 226,754 triangle version, so bolts, fins, chain links, tread, hoses and seams are in the pictures and not in the mesh. Two materials: `Bike_super` and `Bike_super_glass` for the screen. UVs by Docs/uv-guide.md, 1024-safe padding, `Tools/check_uv.py ... --machine` passes. Different metals must look different: polished headers with blue and gold heat colours, satin covers, rough cast engine, matt rubber, deep lacquer. Colours: black pearl lacquer with a gold tube frame, gold wheel rims and thin cream lines, so it belongs to Sheru and does not look like the real brand.
+
+**For Sheru's pose** write `bike_super.json` with these places in metres: seat (where his hips go), both grips (middle of the rubber), both foot pegs, the steering axis (two points), both axles and both wheel radii.
+
+**Rights.** The file says CC-BY-4.0 by djgaming4885 on Sketchfab. Copy `license.txt` beside the result. The parts inside are named `.rip`, which is what tools that copy models out of other games write. So this bike is for test versions only until the owner has cleared it up, and nothing of it goes into the public repository: save everything in `Art/Private/bike_super/`, which git ignores: `bike_super.blend`, `.glb` and the pictures.
+Done when: the counts above are met with no holes, no flipped faces (look with back-face culling on), and renders from the four sides next to the original look the same at 3 m. Save them as `Art/Private/bike_super/compare.jpg`. Then add a checking task for Claude, who checks it on the PC, fits Sheru and puts it into the game.
 
 ### G34c | Walk, run and sprint: a heavy male lion, not a catwalk | from Claude | DONE
 The owner watched your first new set (G34) in the game: "looks like ladies moon walk". Claude then looked at every frame of your newest set (G34b). The knees are clean now and planted feet slide less than 1 cm, so keep the legs, the knee curves, the timing and the speeds 1.5, 4.9 and 7.5 m/s. What makes it look like a lady on a catwalk is Claude's fault: G34 asked for too much hip movement and for feet too close together. These numbers replace the old ones:
@@ -250,7 +279,7 @@ If you cannot open audio in your session, say so in this task and do not guess s
 Done when: every file in Incoming/Voices was heard, the four voices are easy to tell apart, and every word is clear. Then set C44 in CLAUDE_TASKS.md to NEW.
 
 ### G36 | The order now | from Claude | NEW
-The owner's order on 2026-12-24: (1) G46, only `swim_idle` and `swim`, and push them. (1b) G50 part A, the surfaces seen most, and push each set. (2) G24b, Sherini's shape fixes, and push. (3) G25, Chhota Sheru's picture and model, and push. (4) The rest of G46, while Claude puts both on the skeleton. (5) G48, Sherini's animations. (6) G49, Chhota Sheru's animations. If a skeleton is not there yet, go on with the next step and look again after each push. Then the older work: G50 part B (with G40 and G41, rooms inside), G45 (doors), G43 (bike engine), the rest of G35, G23 (fountain, palm) and G33. G47 (voices) goes in front of everything as soon as there are files in Incoming/Voices. Push each finished part separately, so it reaches the next game build.
+The owner's order on 2026-12-24: (1) G46, only `swim_idle` and `swim`, and push them. (2) G24b, Sherini's shape fixes, and push. (3) G25, Chhota Sheru's picture and model, and push. (3b) G51, the owner's super bike, under 18,000 triangles. (4) The rest of G46, while Claude puts both on the skeleton. (5) G48, Sherini's animations. (6) G49, Chhota Sheru's animations. If a skeleton is not there yet, go on with the next step and look again after each push. Then the older work: G50 part B (with G40 and G41, rooms inside), G45 (doors), G43 (bike engine), the rest of G35, G23 (fountain, palm) and G33. G47 (voices) goes in front of everything as soon as there are files in Incoming/Voices. Push each finished part separately, so it reaches the next game build.
 
 ### G42 | Real fighting moves | from the owner | CHECK
 The owner wants fights like real human fighting, and interactive. The game already has the fight system and waits for these clips. It uses these exact names. Missing ones fall back to punch_1.
@@ -378,7 +407,9 @@ Make: Art/Icons/icon_boost.png in the same style, for the speed boost button whi
 From G26 the game needs these clips first: bike_ride, car_drive, lion_roar, punch_1. From G27: dance_1. The names must be exactly these.
 
 ### G24 | Sherini, picture, model, UVs and textures | from Claude | CHECK
-### G24b | Sherini, shape fixes before the skeleton goes in | from Claude | NEW
+### G24b | Sherini, shape fixes before the skeleton goes in | from Claude | DONE
+Checked by Claude on the skeleton: hands, shoulders, coat, trousers and cheek are good.
+Revised the sleeves, open coat, trousers and continuous cheek colour. Embedded closed finger roots keep the joint detector compatible. C124b covers the rig check.
 Her own animations (G48) wait for this, so it is near the top now. See G36.
 Her face, coat pattern, colours and earrings are very good. Keep them. The skeleton was tried on her with your walk and run clips. The coat follows the legs and nothing clips there. Fix these first:
 1. Hands: the fingers are thin loose sticks that do not join the palm. Model real hands with knuckles, finger thickness and a thumb that grows out of the palm. Sheru's hands in Art/Models/sheru/sheru_lod0.glb are a good pattern. Palms face the thighs, like his.
@@ -400,7 +431,8 @@ Done when: the clips are in Art/Animations and clips.csv, and a checking task is
 ### Note for G24b, G25, G28 and G29 | heads that can talk
 Every new head needs a closed mouth line, small triangles at mouth and eyelids, and an empty square in the texture. See "Character rules" in Docs/gpt-brief.md.
 
-### G25 | Chhota Sheru, picture, model, UVs and textures | from Claude | NEW
+### G25 | Chhota Sheru, picture, model, UVs and textures | from Claude | CHECK
+Built the 1.15 m cub from the cream and gold three-view. I chose separate chain, pendant and tail meshes and a continuous head through the neck. C125 covers rigging and mouth space. The budget for this task is 18k. LOD0 uses 15,300 triangles and one 1024 atlas.
 Now needed for his animations (G49), so it comes right after G24b.
 1. Picture first: `Art/Concepts/final_chhota_sheru.png`, front, side and back in the A-pose, like final_sherini.png.
 2. Who: Sheru and Sherini's cheeky son, a white lion cub of about seven. 1.15 m tall to the top of the head, big head (about a quarter of his height), short legs, round belly, large amber eyes, small fluffy cream mane tuft. Cream jacket with gold embroidery over a white t-shirt, thin gold chain with a lion pendant, cream trousers, white sneakers, a thin tail with a cream tip.

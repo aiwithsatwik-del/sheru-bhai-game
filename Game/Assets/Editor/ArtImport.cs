@@ -36,6 +36,9 @@ namespace SheruBhai.EditorTools
             return words[0];
         }
 
+        /// <summary>Add one when a rule here changes, or files that are already imported keep the old settings.</summary>
+        public override uint GetVersion() => 3;
+
         void OnPreprocessModel()
         {
             if (!assetPath.StartsWith(Art)) return;
