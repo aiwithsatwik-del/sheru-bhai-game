@@ -8,12 +8,22 @@ New triangle limits, 2026-12-23: the owner raised the whole view to 600,000 tria
 
 ## Do these next
 
+### Quality bar for every task | from the owner | READ FIRST
+The owner, 2026-12-24: animations "very very good", rooms "very very good instead of AI slop", "every part need to be textured", and the roads ten times better. This counts for all work below, also where a task does not say it. A task that fails one point is not finished: do it again, do not set it to CHECK.
+1. **Every visible part has a real texture:** colour, roughness and normal detail that fit what it is made of. Never one flat colour, also not on the back, the underside, inside a drawer or on a small prop. Paint, metal, wood, cloth, leather, stone and glass must be told apart at first sight, without their colour. Textures follow G50, pass `Tools/check_surface.py`, and are equally sharp on things that stand together. Small things share one picture sheet, so phones stay fast.
+2. **No slop.** No plain box as furniture, no large empty wall, no things that float, go through each other or are of the wrong size, no thing whose use nobody can name. Edges are rounded or bevelled where a hand would touch them. Things stand where people would really put them. Look at photos of real places first, and write in the task which real things you followed. Never copy a brand.
+3. **Animations** are judged frame by frame from the player's camera, 4.4 m behind and a little above him, then from the front and the side. Weight comes from the feet, planted feet do not slide, nothing goes through the body, no part stands still while the rest moves, and every start and end flows into the next clip. Run `Tools/check_walk.py` or `Tools/check_overlap.py` where they fit.
+4. **Roads** fill half of the screen, so they get the same care as a hero car: fine stones near the wheels, worn tracks, repaired places, clean kerbs, crisp markings with worn paint. No repeat that a driver can see, and no blur right in front of the car.
+5. **Compare before CHECK.** Take the same pictures from the player's eye height before and after, by day and by night, and put them side by side in `Docs/Art/<task>/`. Then write down the three weakest things you see and fix them. Do this at least twice. If somebody who sees only the picture would say "plain" or "made by a computer", go on.
+6. **Fast stays fast.** The triangle limits of each task and the 600,000 and 300,000 for the whole view stay. Quality comes from shape, light and texture, not from more triangles where nobody looks.
+
 ### G36 | The order now | from Claude | NEW
 The owner, 2026-12-24, wants you to build the new features yourself, game code included. Claude writes the tasks, checks your work and makes the builds. This list replaces every older order. A step whose task is not written yet, or is BLOCKED, is skipped until it is there.
 0. **G62** the Coast Cafe, 100 times better, with the parts of **G60** it needs. The owner is unhappy with it: "the chairs are bad". Finish only the clip you are working on now, then do this before everything else. **G47** voices come in between as soon as there are files in Incoming/Voices, but nothing waits for them.
 1. **G54** the estate wall with its broken corners, then **G52** wider legs in Sheru's walk and run, nothing overlapping. Then **G90** surfaces, pictures and rugs, which make every building look less plain.
-2. **G70, G71, G78, G72, G73** the city: roads with many routes, a thousand simple buildings, the small and the big map, very good road surfaces, skyscrapers.
-3. The rest of **G60**, then **G61** and **G63**: the garage and the neighbour's house, really good. Then **G100**: two bodyguards follow Sheru on foot.
+   After that the talking missions and the short beginning of the game, as soon as their tasks are here (G110 and up).
+2. The city: **G70** roads with many routes, then at once **G72**, road surfaces ten times better than today. Then **G71** a thousand simple buildings, **G78** the small and the big map with the route line (G110 and up), and **G73** skyscrapers.
+3. The rest of **G60**, then **G61** and **G63**: the garage and the neighbour's house, really good. Then the damage on cars, as soon as its task is here, and **G100**: two bodyguards follow Sheru on foot.
 4. **G91 to G94** the villa, richer inside.
 5. People beside the road, and police stars when Sheru hits one, in this order: **G80, G81, G83, G82, G89, G84**, then the models and clips **G85, G86, G87**, then **G88**. Between their steps, take turns with **G74, G75, G76** (bazaar, homes, harbour, village, trees), and then **G77** (last polish).
 6. **G101 to G105** the rest of the bodyguards. Their car uses the same driving code as the police cars, so this comes after the police.
@@ -89,7 +99,7 @@ Test: pictures and numbers from the same ten places and from the villa's balcony
 Branch `chatgpt/city-buildings`, checking task C71.
 
 ### G72 | The city: roads that look very good | from the owner | NEW
-Needs: G70. The owner wants the road "very good", and the road fills half the screen, so this comes before the skyscrapers. First one picture of each road kind as the goal, in `Art/Concepts/city`.
+Needs: G70. The owner wants the road "ten times better" than today, and the road fills half the screen, so this comes right after the first roads you can drive, before the buildings. Where a point needs something that is not there yet, such as shop windows, do it when it is. First one picture of each road kind as the goal, in `Art/Concepts/city`.
 1. Surfaces, 1024, five files each, following G50 (they must pass `Tools/check_surface.py`): `tex_asphalt` (8 m: dark, fine stones, soft wheel tracks, a few repaired patches, hair cracks), `tex_concrete` (6 m, for the highway and decks), `tex_lane_paving` (3 m, worn stone for the bazaar lanes), `tex_kerb` (4 m, yellow and black painted kerb with chips and dirt), `tex_red_earth` (4 m, roadside and village). The pavement uses tex_paving.
 2. One picture `city_street`, 2048, with normal and orm, for all road things: markings with worn paint, arrows, zebra, manhole covers, drains, oil spots, skid marks, repair patches, road signs, name signs. Markings use it with cut-out edges.
 3. Road furniture in one kit, `Art/Kits/city_street`, close / medium / far: lamp post for the highway with two arms and for the street with one (350 / 90 / 12), traffic light on a mast and on a post (400 / 100 / 12), crash rail 4 m (60 / 20), green direction sign over the road (500 / 80), signs (60 / 12), bollard, manhole, concrete divider with plants 4 m (250 / 60), bus stop (900 / 200 / 30), police barrier, bench, bin, electric pole with cables (300 / 60 / 10), advertising board (300 / 60 / 12).
