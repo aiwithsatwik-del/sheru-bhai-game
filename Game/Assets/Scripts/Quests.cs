@@ -15,6 +15,10 @@ namespace SheruBhai
         public Vector3? Target { get; private set; }
         public event System.Action<string, string> Finished;      // name, words under it
         public event System.Action<string> Said;
+        public event System.Action<Quest> Started;               // a quest begins
+        public event System.Action<Quest, bool> Ended;           // it is over, and true if it was finished
+        /// <summary>Which step of the quest he is at, from 0.</summary>
+        public int Step => step;
 
         readonly HashSet<string> done = new HashSet<string>(), read = new HashSet<string>();
         readonly List<Fighter> rivals = new List<Fighter>();
@@ -36,6 +40,11 @@ namespace SheruBhai
             crown = Crown();
             ring = Ring();
             game.player.Did += Did;
+        }
+
+        // Not in Begin, because Sheru only gets his fighting when he wakes up, and that may be after the game
+        void Start()
+        {
             game.player.Fight.Lost += () =>
             {
                 if (Now == null || Now.steps[step].kind != QuestStep.Kind.Fight) return;
@@ -59,6 +68,7 @@ namespace SheruBhai
 
         public bool IsOpen(Quest q)
         {
+            if (q.after != null) return q.after == "" || done.Contains(q.after) || IsDone(q);
             int i = QuestBook.All.IndexOf(q);
             return i <= 0 || IsDone(QuestBook.All[i - 1]) || IsDone(q);
         }
@@ -85,17 +95,22 @@ namespace SheruBhai
 
         public void StartQuest(Quest q)
         {
-            Clear();
+            Stop();
             Now = q;
             step = 0;
             BeginStep();
+            Started?.Invoke(q);
         }
 
-        public void Stop()
+        public void Stop() => End(false);
+
+        void End(bool finished)
         {
+            var q = Now;
             Clear();
             Now = null;
             Line = Clock = "";
+            if (q != null) Ended?.Invoke(q, finished);
         }
 
         void Clear()
@@ -326,7 +341,7 @@ namespace SheruBhai
             bool first = done.Add(q.id);
             Save(DoneKey, done);
             int coins = first ? q.coins : q.coins / 4;            // playing again still pays a little
-            Stop();
+            End(true);
             game.AddCoins(coins);
             if (q.fireworks) game.world.Fireworks(12);
             Finished?.Invoke(q.name, $"+{coins:N0} coins");

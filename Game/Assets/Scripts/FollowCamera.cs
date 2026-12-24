@@ -3,6 +3,7 @@ using UnityEngine;
 namespace SheruBhai
 {
     /// <summary>Camera behind Sheru or his vehicle. Drag to look around. It never goes through walls.</summary>
+    [DefaultExecutionOrder(50)]                      // before Rooms and ViewKeeper, which ask what it sees
     public class FollowCamera : MonoBehaviour
     {
         public Transform target;
@@ -13,10 +14,22 @@ namespace SheruBhai
         float below;                         // 0 is above the water, 1 is under it with him
         Vector2 turning;
         Vector3 smoothed;
+        float room = 99;                     // how far back the walls let the camera go
         Camera cam;
         Player player;
 
         public float Yaw => yaw;
+
+        /// <summary>A place to look at instead of him, for example while he sits. Null goes back to him.</summary>
+        public struct Shot
+        {
+            public Vector3 at;                       // on the ground, in the world
+            public float height, distance;
+        }
+
+        public Shot? Own;
+        Vector3 aside;                               // from him to that place, so the camera glides there
+        float lift;
 
         void Awake()
         {
@@ -46,6 +59,7 @@ namespace SheruBhai
 
         void LateUpdate()
         {
+            cam.farClipPlane = 450 * World.Sight;
             if (target == null) return;
             float dt = Time.unscaledDeltaTime;
             var look = GameInput.TakeLook();
@@ -73,9 +87,14 @@ namespace SheruBhai
             float near = view == 0 ? 1 : view == 1 ? 1.5f : .62f;
             var swim = player != null && vehicle == null && player.Swim.InWater ? player.Swim : null;
             float want = (vehicle != null ? vehicle.cameraDistance + speed * .035f : (swim != null ? 5 : 4.4f) * size) * near;
+            if (Own != null) want = Own.Value.distance * near;
             distance = Mathf.Lerp(distance, want, 1 - Mathf.Exp(-5 * dt));
-            float height = vehicle != null ? vehicle.cameraHeight : (swim == null ? 1.55f : swim.Under ? 1.45f : 1.95f) * size;
-            var at = target.position + (swim != null ? swim.CameraShift : Vector3.zero);
+            float height = vehicle != null ? vehicle.cameraHeight : (swim == null ? 1.55f : swim.Under ? 1.1f : 1.95f) * size;
+            float glide = 1 - Mathf.Exp(-5 * dt);
+            aside = Vector3.Lerp(aside, Own != null ? Own.Value.at - target.position : Vector3.zero, glide);
+            lift = Mathf.Lerp(lift, Own != null ? Own.Value.height - height : 0, glide);
+            height += lift;
+            var at = target.position + aside + (swim != null ? swim.CameraShift : Vector3.zero);
 
             // The height is smoothed more than the ground position, so bumps feel soft
             smoothed.x = at.x;
@@ -84,11 +103,20 @@ namespace SheruBhai
 
             var turn = Quaternion.Euler(pitch, yaw, 0);
             var pivot = smoothed + Vector3.up * height;
-            if (vehicle == null) pivot += turn * new Vector3(.35f * size, 0, 0);
-            float d = distance;
-            if (Physics.SphereCast(pivot, .2f, turn * Vector3.back, out var hit, distance, walls, QueryTriggerInteraction.Ignore))
-                d = Mathf.Max(.6f, hit.distance);
+            RaycastHit hit;
+            if (vehicle == null)
+            {
+                // Over his shoulder, but not when a wall is there: a cast that starts inside a wall does not feel it
+                float side = .35f * size;
+                if (Physics.SphereCast(pivot, .2f, turn * Vector3.right, out hit, side, walls, QueryTriggerInteraction.Ignore)) side = hit.distance;
+                pivot += turn * Vector3.right * side;
+            }
+            float free = Physics.SphereCast(pivot, .2f, turn * Vector3.back, out hit, distance, walls, QueryTriggerInteraction.Ignore) ? hit.distance : distance;
+            // In at once, so it never looks through a wall, and back out softly, so it does not jump in small rooms
+            room = free < room ? free : Mathf.Lerp(room, free, 1 - Mathf.Exp(-5 * dt));
+            float d = Mathf.Max(.6f, Mathf.Min(room, distance));
             var position = pivot + turn * Vector3.back * d;
+            if (vehicle == null) position += Vector3.up * .3f * size * Mathf.InverseLerp(1.8f, .6f, d);         // close by it looks over his mane
             if (shake > .001f)
             {
                 position += Random.insideUnitSphere * shake * .15f;

@@ -11,6 +11,7 @@ namespace SheruBhai
     {
         // The rules of the clips: the surface is this far above his origin, and the edge of a pool here
         const float Line = 1.5f, EdgeAhead = .45f, EdgeUp = 1.75f, ClimbAhead = 1;
+        const float LieHigh = 1.35f, LieDeep = .88f;             // his body above the origin: swimming on top, and in swim_under
         const float StartDepth = 1.4f, StandDepth = 1.2f;       // he swims in deeper water and stands up in shallower water
         const float Slow = 1, Normal = 1.8f, Fast = 3, Below = 2;
         const float Breath = 22;
@@ -23,7 +24,7 @@ namespace SheruBhai
         float tall, wide;
         Vector3 middle;
         bool inWater, sea, under, tipsKnown, fast, relaxing, edgeNear;
-        float surface, bed, speed, sink, turnSpeed, tilt, roll, clipUntil, pushing, air = Breath, nextRing, inSince, wet, wetShown, shakeAt;
+        float surface, bed, speed, sink, turnSpeed, tilt, roll, lie = LieHigh, clipUntil, pushing, air = Breath, nextRing, inSince, wet, wetShown, shakeAt;
         MaterialPropertyBlock look;
 
         // Climbing out
@@ -34,7 +35,7 @@ namespace SheruBhai
 
         public bool InWater => inWater;
         /// <summary>True when the camera should go under water with him.</summary>
-        public bool Under => inWater && under && surface - transform.position.y > (Line + .45f) * player.Size;
+        public bool Under => inWater && under && surface - transform.position.y > (LieDeep + .35f) * player.Size;
         public float Surface => surface;
         /// <summary>An edge in front of him that he can climb.</summary>
         public bool EdgeNear => inWater && edgeNear;
@@ -148,7 +149,7 @@ namespace SheruBhai
             // A short body around his chest and hips, because his legs are behind him when he swims
             body.height = tall * .5f;
             body.radius = wide;
-            body.center = new Vector3(middle.x, 1.15f, middle.z);
+            Middle(1.15f);
             player.Fight.Stop();
             float hard = Mathf.InverseLerp(-2, -9, fall);
             if (fall > -2.5f) return;
@@ -156,6 +157,8 @@ namespace SheruBhai
             player.follow.Shake(.3f + hard);
             if (Once("swim_splash_in")) sink *= .3f;             // the clip sinks by itself
         }
+
+        void Middle(float height) => body.center = new Vector3(middle.x, height, middle.z);
 
         /// <summary>Gives him his walking body back. The player goes on from here.</summary>
         public void Leave()
@@ -228,6 +231,7 @@ namespace SheruBhai
             if (!under && down && room && Time.time > clipUntil)
             {
                 under = true;
+                Middle(LieDeep);
                 sink = -1.2f;
                 if (Once("swim_dive")) player.Tell("dive");
                 Splash.In(Front(.5f), .25f, size);
@@ -241,6 +245,7 @@ namespace SheruBhai
                 if (y >= afloat - .06f * size && sink > .2f || !room)
                 {
                     under = false;
+                    Middle(1.15f);
                     Once("swim_up");
                     Splash.In(Front(.1f), .2f, size);
                 }
@@ -251,7 +256,7 @@ namespace SheruBhai
                 // A soft spring keeps him at the surface, and shallow ground carries him
                 sink += ((Mathf.Max(afloat, bed + .02f) - y) * 24 - sink * 7.5f) * dt;
             }
-            float lowest = bed - .55f * size;                        // under water he lies flat, so his feet are not below him
+            float lowest = bed - .33f * size;                        // under water he lies flat, so his body stays about half a metre above the floor
             if (under && y + sink * dt < lowest) sink = Mathf.Max(sink, (lowest - y) * 4);
 
             var step = transform.forward * speed + Vector3.up * sink;
@@ -303,7 +308,8 @@ namespace SheruBhai
             tilt = Mathf.Lerp(tilt, goTilt, 1 - Mathf.Exp(-5 * dt));
             roll = Mathf.Lerp(roll, goRoll, 1 - Mathf.Exp(-5 * dt));
             var turn = Quaternion.Euler(tilt, 0, roll);
-            var centre = Vector3.up * 1.35f;
+            lie = Mathf.Lerp(lie, under ? LieDeep : LieHigh, 1 - Mathf.Exp(-6 * dt));
+            var centre = Vector3.up * lie;
             player.model.localRotation = turn;
             player.model.localPosition = centre - turn * centre;
 
@@ -398,7 +404,7 @@ namespace SheruBhai
             roll = Mathf.Lerp(roll, 0, settle);
             var turn = Quaternion.Euler(tilt, 0, roll);
             player.model.localRotation = turn;
-            player.model.localPosition = Vector3.up * 1.35f - turn * (Vector3.up * 1.35f);
+            player.model.localPosition = Vector3.up * LieHigh - turn * (Vector3.up * LieHigh);
             var place = Vector3.Lerp(climbFrom, climbStart, settle);
             if (!climbClip)
             {
@@ -461,6 +467,12 @@ namespace SheruBhai
             look.SetFloat("_Wet", wet);
             foreach (var r in Game.Instance.sheruRenderers) if (r != null) r.SetPropertyBlock(wet > 0 ? look : null);
         }
+
+        /// <summary>Makes him at least this wet, from 0 to 1, for example under the shower. He dries as always.</summary>
+        public void Soak(float amount) => wet = Mathf.Max(wet, Mathf.Clamp01(amount));
+
+        /// <summary>He used a towel: dry at once, and he does not shake himself any more.</summary>
+        public void Dry() => wet = shakeAt = 0;
 
         /// <summary>On land, once he stands still, he shakes like a wet lion. Returns true at the moment he should start.</summary>
         public bool WantsToShake(bool standing)

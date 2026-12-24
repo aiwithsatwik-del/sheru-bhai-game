@@ -7,16 +7,12 @@ namespace SheruBhai
     /// corners with a level head, tucks down at speed and puts the left foot down when the bike stops.
     /// It works on top of whatever clip plays, so he can never stand on the bike. The clip still moves his fingers.
     /// Put it next to the Animator before the game starts, because Awake reads his standing pose.
-    /// All places are metres from the middle of the bike on the ground: x right, y up, z forward.
-    /// They were measured on bike_sport and tried out in Blender with Tools/rider_fit.py.
+    /// Each bike has its own places, see Bike.Places. The first ones were measured on bike_sport and tried out in Blender
+    /// with Tools/rider_fit.py.
     /// </summary>
     [DefaultExecutionOrder(-50)]
     public class RiderFit : BodyFit
     {
-        public Vector3 hips = new Vector3(0, .93f, -.25f);
-        public Vector3 wrist = new Vector3(.305f, 1.005f, .365f);       // right side, the left is mirrored
-        public Vector3 ankle = new Vector3(.275f, .525f, -.30f);
-        public Vector3 ankleDown = new Vector3(.37f, .135f, -.13f);     // the left foot, when the bike stands still
         public float lean = 30;                                         // of his back, in degrees
         public float tuckedLean = 50;
 
@@ -55,6 +51,7 @@ namespace SheruBhai
         void Pose(Transform b, float down, float wheelie)
         {
             var space = b.rotation;
+            Vector3 hips = bike.rider.hips, wrist = bike.rider.wrist, ankle = bike.rider.ankle, ankleDown = bike.rider.ankleDown;
             // The hands turn with the bars
             var bars = bike.fork != null ? b.InverseTransformPoint(bike.fork.position) : Vector3.zero;
             var barTurn = bike.fork != null ? Quaternion.AngleAxis(bike.SteerAmount * 20, bike.forkAxis) : Quaternion.identity;

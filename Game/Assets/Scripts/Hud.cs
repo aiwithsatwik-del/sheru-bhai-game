@@ -14,7 +14,7 @@ namespace SheruBhai
 
         const float MapZoom = 1.5f;                              // screen pixels for each metre
 
-        VisualElement safe, walk, drive, frame, map, arrow, healthBar, boostBar, speedRow, toast, homePin, coastPin;
+        VisualElement safe, stick, walk, drive, frame, map, arrow, healthBar, boostBar, speedRow, toast, homePin, coastPin;
         readonly List<VisualElement> bikePins = new List<VisualElement>(), carPins = new List<VisualElement>();
         float shownHealth = -1;
         Label coins, speed, toastText, taskText, taskClock, bannerTitle, bannerText, badge;
@@ -43,7 +43,26 @@ namespace SheruBhai
 
         Game game;
 
+        /// <summary>The one on the screen now.</summary>
+        public static Hud Now { get; private set; }
+
+        void Awake() => Now = this;
+
         public StatsPanel Stats => stats;
+
+        /// <summary>For parts of the screen that have their own file. Built is called every time the screens are made, and gives an empty layer over the game.</summary>
+        public event System.Action<VisualElement> Built;
+        public VisualElement Extra { get; private set; }
+
+        /// <summary>The picture of the small map. Things added to it, such as a route, move and turn with it. MapPoint gives their place.</summary>
+        public VisualElement MapSheet => map;
+        public Vector2 MapPoint(Vector3 place) => new Vector2(place.x - mapArea.xMin, mapArea.yMax - place.z) * MapZoom;
+        /// <summary>1 is close, smaller shows more of the city.</summary>
+        public float MapScale = 1;
+
+        /// <summary>Hides the buttons for walking and fighting, but not the joystick. Used while he sits.</summary>
+        public bool HideWalk { get; set; }
+        bool wasHidden;
 
         void Start()
         {
@@ -69,8 +88,9 @@ namespace SheruBhai
             safe = Box("safe", root);
             lastSafe = default;
 
+            stick = Box("layer", safe);
+            stick.Add(new Joystick());
             walk = Box("layer", safe);
-            walk.Add(new Joystick());
             walk.Add(punch = new RoundButton("punch", "PUNCH", GameInput.PressPunch).At(-375, 452, 170).Key("C"));
             walk.Add(jump = new RoundButton("jump", "JUMP", GameInput.PressJump).At(-163, 605, 182).Key("SPACE"));
             // In the water these two take their places: down, and up or out over the edge
@@ -103,6 +123,9 @@ namespace SheruBhai
             drive.Add(new RoundButton("lean", "DOWN", null, on => GameInput.TouchLeanForward = on, "bike").At(-397, 655, 148).Key("Q"));
             drive.Add(new RoundButton("wheelie", "UP", null, on => GameInput.TouchWheelie = on, "bike").At(-180, 655, 148).Key("E"));
             drive.Add(new RoundButton("door", Texts.Get("leave"), Leave).At(-160, 348, 110).Key("F"));
+
+            Extra = Box("layer", safe);
+            Built?.Invoke(Extra);
 
             var phoneButton = new RoundButton("phone", "PHONE", OpenPhone).At(565, 963, 132).Key("TAB");
             badge = Words("", "badge badge-big", phoneButton);
@@ -308,9 +331,11 @@ namespace SheruBhai
 
             var player = game.player;
             bool driving = player.Vehicle != null;
-            if (first || driving != wasDriving)
+            if (first || driving != wasDriving || HideWalk != wasHidden)
             {
-                walk.style.display = driving ? DisplayStyle.None : DisplayStyle.Flex;
+                wasHidden = HideWalk;
+                stick.style.display = driving ? DisplayStyle.None : DisplayStyle.Flex;
+                walk.style.display = driving || HideWalk ? DisplayStyle.None : DisplayStyle.Flex;
                 drive.style.display = driving ? DisplayStyle.Flex : DisplayStyle.None;
                 drive.EnableInClassList("in-car", driving && player.Vehicle is Car);
                 speedRow.style.display = boostBar.parent.style.display = driving ? DisplayStyle.Flex : DisplayStyle.None;
@@ -377,6 +402,21 @@ namespace SheruBhai
         /// <summary>A place to go. It shows as a gold mark on the small map until he gets there.</summary>
         public void SetGoal(Vector3? place) => goal = place;
         public Vector3? Goal => goal;
+        /// <summary>Where the gold mark on the map is: his own place first, then the quest's.</summary>
+        public Vector3? Heading => goal ?? game.Quests.Target;
+
+        /// <summary>The button with this picture that can be seen now, for example to point at it. Null if there is none.</summary>
+        public RoundButton Button(string icon)
+        {
+            RoundButton found = null;
+            GetComponent<UIDocument>().rootVisualElement.Query<RoundButton>(icon).ForEach(b =>
+            {
+                if (found != null || b.ClassListContains("hidden")) return;
+                for (VisualElement e = b; e != null; e = e.parent) if (e.resolvedStyle.display == DisplayStyle.None) return;
+                found = b;
+            });
+            return found;
+        }
 
         /// <summary>The map turns with the camera, so up on the map is always straight ahead.</summary>
         void MoveMap(Player player)
@@ -387,13 +427,14 @@ namespace SheruBhai
             float x = (here.x - mapArea.xMin) * MapZoom, y = (mapArea.yMax - here.z) * MapZoom, yaw = game.follow.Yaw;
             map.style.transformOrigin = new TransformOrigin(x, y, 0);
             map.style.translate = new Translate(halfWidth - x, halfHeight - y, 0);
+            map.style.scale = new Scale(new Vector3(MapScale, MapScale, 1));
             map.style.rotate = new Rotate(new Angle(-yaw, AngleUnit.Degree));
             arrow.style.rotate = new Rotate(new Angle(from.eulerAngles.y - yaw, AngleUnit.Degree));
 
             float a = -yaw * Mathf.Deg2Rad, cos = Mathf.Cos(a), sin = Mathf.Sin(a);
             void Put(VisualElement e, Vector3 place, float inside = 0)
             {
-                var d = new Vector2(place.x - here.x, here.z - place.z) * MapZoom;
+                var d = new Vector2(place.x - here.x, here.z - place.z) * MapZoom * MapScale;
                 d = new Vector2(d.x * cos - d.y * sin, d.x * sin + d.y * cos);
                 // A place outside the picture waits at the edge, in its own direction
                 d /= Mathf.Max(1, Mathf.Abs(d.x) / (halfWidth - inside), Mathf.Abs(d.y) / (halfHeight - inside));
@@ -432,7 +473,7 @@ namespace SheruBhai
                 goal = null;
                 Toast(Texts.Get("arrived"));
             }
-            var target = goal ?? game.Quests.Target;             // a place he tapped himself comes first
+            var target = Heading;
             goalMark.style.display = target.HasValue ? DisplayStyle.Flex : DisplayStyle.None;
             if (target.HasValue) Put(goalMark, target.Value, 14);
         }

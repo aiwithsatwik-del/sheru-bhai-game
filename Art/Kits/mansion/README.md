@@ -4,13 +4,14 @@ The owner picked this style on 2026-12-24: flat roofs, glass walls, gold strips,
 
 | Model | Close | Medium | Far | Limits |
 |---|---|---|---|---|
-| mansion | 38,458 | 6,771 | 1,897 | 60,000 / 24,000 / 7,200 |
+| mansion | 39,214 | 6,909 | 2,035 | 60,000 / 24,000 / 7,200 |
 | gate_lion | 11,478 | 1,774 | 568 | 12,000 / 3,200 / 960 |
 | wall_piece, repeats every 5 m | 1,426 | 331 | 16 | 1,500 / 480 / 150 |
 
 Files end in `_lod0` (close), `_lod1` (medium) and `_lod2` (far). `mansion_preview.jpg` shows the goal, with the real rooms behind the glass.
 
 - `mansion.json`: for the game, in Unity coordinates. Collision boxes of everything outside (terrace, pools, tower, railings), the six doors, and places for cars and seats. The house walls are in `mansion_inside.json` and `mansion_wing.json`.
+- `pools` in both JSON files (`mansion.json`, `mansion_wing.json`): the three swimming pools, 1.9 m deep, water area only. The model has no water surface there, because the game draws it. The ground needs a hole under each one.
 - Doors are their own objects, hinge at the origin: `door_front_*`, `door_balcony_*` (bedroom to its terrace), `door_court_*` (back gallery to the courtyard).
 - `glass` is one-sided and faces outwards. From inside it is not drawn, so the view is free. See-through glass shows the real rooms, because every window lines up with one.
 

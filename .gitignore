@@ -21,3 +21,7 @@ Incoming/Models/*
 !Incoming/Models/README.md
 Game/Assets/Art/Props/
 Game/Assets/Art/Props.meta
+Art/Private/
+Game/Assets/Art/bike_super/
+Game/Assets/Art/bike_super.meta
+Game/Assets/Resources/Garage/bike_super.png*

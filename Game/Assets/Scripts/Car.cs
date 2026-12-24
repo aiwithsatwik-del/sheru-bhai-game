@@ -92,15 +92,15 @@ namespace SheruBhai
                 var v = rb.GetPointVelocity(hit.point);
 
                 // Tyres stop sideways movement. The back tyres let go with the handbrake, so the car drifts.
-                float grip = front ? .92f : Handbrake && driver != null ? .16f : .8f;
+                float grip = front ? .92f : Handbrake && Driven ? .16f : .8f;
                 float slide = -Vector3.Dot(v, side) * grip / dt;
-                float most = front ? 17 : Handbrake && driver != null ? 6 : 16;
+                float most = front ? 17 : Handbrake && Driven ? 6 : 16;
                 rb.AddForceAtPosition(side * Mathf.Clamp(slide, -most, most) * rb.mass * .25f, hit.point + transform.up * .12f);
 
                 float push = 0;
                 if (Gas > 0 && Speed < Top) push = Pull * (1 - Mathf.Clamp01(Speed / Top) * .75f);
                 if (Brake > 0) push = Speed > 1 ? -15 : Speed > -9 ? -6 : 0;
-                if (driver == null || Handbrake && !front) push -= Mathf.Clamp(Speed * 4, -7, 7);
+                if (!Driven || Handbrake && !front) push -= Mathf.Clamp(Speed * 4, -7, 7);
                 else if (Gas == 0 && Brake == 0) push -= Mathf.Clamp(Speed, -1, 1) * 1.4f;
                 rb.AddForceAtPosition(forward * push * rb.mass * .25f, hit.point + transform.up * .2f);
             }

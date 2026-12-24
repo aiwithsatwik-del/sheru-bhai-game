@@ -47,6 +47,7 @@ namespace SheruBhai
         {
             rb = GetComponent<Rigidbody>();
             rb.interpolation = RigidbodyInterpolation.Interpolate;
+            rb.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;      // at full speed it moves a metre in one step
             safePlace = transform.position;
             safeTurn = transform.rotation;
             frontRest = Rests(frontWheels);
@@ -70,7 +71,7 @@ namespace SheruBhai
             foreach (var v in All)
             {
                 float d = (v.transform.position - from).sqrMagnitude;
-                if (v.driver == null && d < least)
+                if (!v.Driven && !v.locked && d < least)
                 {
                     least = d;
                     best = v;
@@ -88,10 +89,22 @@ namespace SheruBhai
 
         public virtual void StopDriving() => driver = null;
 
-        protected float Gas => driver != null ? GameInput.Gas : 0;
-        protected float Brake => driver != null ? GameInput.Brake : 0;
-        protected bool Handbrake => driver == null || GameInput.Handbrake;
-        protected float SteerInput => driver != null ? Mathf.Clamp(GameInput.Steer + pullSide * Mathf.Clamp01(.5f - Condition) * Mathf.Clamp01(Mathf.Abs(Speed) / 8), -1, 1) : 0;
+        /// <summary>Lets the computer drive, such as a police car. Set it to null and the vehicle stands still again.</summary>
+        public Pilot pilot;
+        /// <summary>Sheru cannot get in.</summary>
+        public bool locked;
+
+        public class Pilot
+        {
+            public float gas, brake, steer;                      // 0 to 1, 0 to 1, and -1 (left) to 1 (right)
+            public bool handbrake;
+        }
+
+        public bool Driven => driver != null || pilot != null;
+        protected float Gas => driver != null ? GameInput.Gas : pilot != null ? pilot.gas : 0;
+        protected float Brake => driver != null ? GameInput.Brake : pilot != null ? pilot.brake : 0;
+        protected bool Handbrake => driver != null ? GameInput.Handbrake : pilot == null || pilot.handbrake;
+        protected float SteerInput => Driven ? Mathf.Clamp((driver != null ? GameInput.Steer : pilot.steer) + pullSide * Mathf.Clamp01(.5f - Condition) * Mathf.Clamp01(Mathf.Abs(Speed) / 8), -1, 1) : 0;
         protected float Top => topSpeed * Mathf.Lerp(.35f, 1, Mathf.Sqrt(Condition)) * SpeedCheat * (Boosting ? 1.35f : 1);
         protected float Pull => (Time.time < stalledUntil ? 0 : power) * Mathf.Lerp(.5f, 1, Condition) * SpeedCheat * (Boosting ? 1.9f : 1);
 
@@ -116,6 +129,11 @@ namespace SheruBhai
         {
             if (Time.time - lastCrash < .25f || c.contactCount == 0) return;
             if (c.rigidbody != null && c.rigidbody.TryGetComponent<SwingDoor>(out _)) return;
+            if (c.collider.GetComponentInParent<ICanBeHit>() is ICanBeHit soft)
+            {
+                soft.Hit(this, c.GetContact(0).point, c.relativeVelocity.magnitude);
+                return;
+            }
             var touch = c.GetContact(0);
             float hit = Mathf.Abs(Vector3.Dot(c.relativeVelocity, touch.normal));
             hit -= touch.normal.y > .7f ? 10 : 4;                       // wheels and springs take most of a landing
@@ -125,7 +143,9 @@ namespace SheruBhai
             Condition = Mathf.Clamp01(Condition - strength * .55f);
             pullSide = transform.InverseTransformPoint(touch.point).x >= 0 ? 1 : -1;     // it drags to the broken side
             if (strength > .3f) stalledUntil = Time.time + strength;
-            Dent(touch.point, touch.normal, .05f + strength * .2f, .45f + strength * .5f);
+            var middle = Vector3.zero;                                   // a flat hit touches at the corners, but the dent belongs between them
+            for (int i = 0; i < c.contactCount; i++) middle += c.GetContact(i).point / c.contactCount;
+            Dent(middle, touch.normal, .05f + strength * .2f, .45f + strength * .5f);
             if (driver == null) return;
             Fx.Crash(touch.point, strength);
             driver.follow.Shake(.5f + strength * 2.5f);

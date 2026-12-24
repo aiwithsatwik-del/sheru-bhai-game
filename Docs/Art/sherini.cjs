@@ -26,7 +26,7 @@ async function paint(){
     let X=back?1607-x:568+x,face=tag==='head',s=sample(X,z)
     if(face){
      color=s[2]>238&&s[1]>241?[230,213,190]:s
-     if(Math.abs(x)>36||back)color=color.map((v,r)=>v*.59+[230,213,190][r]*.41)
+     let rim=Math.min(1,Math.abs(y)/21),weight=rim*rim*(3-2*rim)*(back?.6:1);color=color.map((v,r)=>v*weight+([230,213,190][r]+hair*.42)*(1-weight))
      if(!back&&z>46&&z<60&&Math.abs(x)>13&&Math.abs(x)<31)rough=56
      height=.005*hair
     }else{
@@ -34,18 +34,18 @@ async function paint(){
      let border=tag==='sleeve'?z>306&&z<316:Math.abs(z-259)<4||Math.abs(z-485)<2||Math.abs(z-120)<1.7
      if((s[0]>89&&s[0]>s[2]*1.57&&s[1]>58&&s[1]<218&&s[1]>s[2]*1.19)||border){
       color=border?gold:s.map((v,r)=>.55*v+.45*gold[r]);metal=196;rough=87;height=.19
-     }else if(tag==='coat'&&z>287&&Math.abs(x)<(z-285)*.14&&y<0){
-      color=[209,190,161];height=-.16;ao=210
+     }else if(tag==='coat'&&z>287&&Math.abs(x)<(z-266)*.162&&y<0){
+      color=gold;metal=211;rough=83;height=.14;ao=233
      }
      height+=.021*(Math.cos(2.5*(i+j))+.6*Math.sin(2.8*(j-i)))
     }
-   }else if(tag==='shoe'){
+   }else if(tag==='lining'){color=[11,45,35];ao=209}else if(tag==='binding'){color=gold;metal=210;rough=93}else if(tag==='shoe'){
     let trim=z>708&&z<711||Math.abs(x)-99<10&&Math.abs(x)>90&&z>693&&z<697&&y<0
     color=z>711?black:trim?gold:silk;rough=71;metal=trim?224:0;height=trim?.12:0
    }else if(tag==='jewel'||tag==='buckle'){
     color=gold;rough=58;metal=246;height=.1*Math.sin(.9*z)*Math.cos(.9*x)
    }else if(tag==='leg'){
-    color=[228,208,179];height=.014*Math.sin((i+j)*2.6);rough=170
+    color=z>676&&z<680?[201,170,119]:[228,208,179];ao=z<482?221:250;height=.014*Math.sin((i+j)*2.6);rough=170
    }else{
     if(tag==='ear'&&y<-3)color=[195,155,130]
     color=color.map(v=>v+hair);height=.006*hair

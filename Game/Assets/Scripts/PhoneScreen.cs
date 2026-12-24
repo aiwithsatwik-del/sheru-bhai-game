@@ -121,9 +121,20 @@ namespace SheruBhai
             grid.Add(b);
         }
 
+        /// <summary>Opens a map on the whole screen in place of the small page below.</summary>
+        public static System.Action BigMap;
+        /// <summary>Starts the beginner's introduction again. Settings shows a line for it when this is set.</summary>
+        public static System.Action Beginning;
+
         /// <summary>The whole map. A tap puts a gold mark there, and the small map shows the way.</summary>
         void Map()
         {
+            if (BigMap != null)
+            {
+                Close();
+                BigMap();
+                return;
+            }
             Page("map");
             var frame = Hud.Box("big-map", screen);
             frame.pickingMode = PickingMode.Position;
@@ -199,6 +210,7 @@ namespace SheruBhai
                 row.Add(repair);
             }
             var choices = new List<(string, string, System.Action)> { (Texts.Get("bike"), "bike_sport", game.BringBike), (game.carName, game.carPicture, game.BringCar) };
+            if (game.superBikePrefab != null) choices.Insert(1, (Texts.Get("superbike"), "bike_super", game.BringSuperBike));
             if (game.whiteCarPrefab != game.carPrefab) choices.Add((Texts.Get("whitecar"), "car_white_gold", game.BringWhiteCar));
             if (game.blueCarPrefab != null) choices.Add((Texts.Get("bluecar"), "car_black_blue", game.BringBlueCar));
             foreach (var (name, picture, bring) in choices)
@@ -387,6 +399,8 @@ namespace SheruBhai
                 credits.Insert(2, "Gold roadster (test version only)\nThis work is based on \"Lamborghini Aventador Roadster | www.vecarz.com\" by vecarz, licensed under CC-BY-NC-4.0.\nsketchfab.com/3d-models/lamborghini-aventador-roadster-wwwvecarzcom-f2d7da886a6840b6a1e9ccc6e09675f4\ncreativecommons.org/licenses/by-nc/4.0\nChanged: hidden parts, badges and plate text removed, simplified, recoloured, wheels, doors and steering wheel separated.");
             if (game.blueCarPrefab != null)
                 credits.Insert(2, "Black and blue supercar\nThis work is based on \"w motors lykan hypersport neon edition\" by amogusstrikesback2, licensed under CC-BY-4.0.\nsketchfab.com/3d-models/w-motors-lykan-hypersport-neon-edition-e3d26574e95645f3b58d9fb3f6b3af24\ncreativecommons.org/licenses/by/4.0\nChanged: badges and hidden parts removed, simplified, steering wheel moved to the right, wheels and doors separated, inside rebuilt.");
+            if (game.superBikePrefab != null)
+                credits.Insert(2, "Super bike (test version only)\n" + game.superBikeCredit);
             foreach (var words in credits) Hud.Words(words, "credit", list).Wear(Skin.Tile);
         }
 
@@ -514,6 +528,7 @@ namespace SheruBhai
         public void Settings()
         {
             Page("settings");
+            options = List();
             string[] levels = { "low", "medium", "high" };
             int now = Mathf.Clamp(QualitySettings.GetQualityLevel(), 0, 2);
             Option("quality", Texts.Get(levels[now]), () =>
@@ -541,6 +556,11 @@ namespace SheruBhai
                 });
                 Option("quit", "", Application.Quit);
             }
+            if (Beginning != null) Option("beginning", Texts.Get("start"), () =>
+            {
+                Close();
+                Beginning();
+            });
             Option("credits", Texts.Get("show"), Credits);
             Option("counter", Texts.Get(hud.Stats.Visible ? "yes" : "no"), () =>
             {
@@ -550,6 +570,8 @@ namespace SheruBhai
             });
         }
 
+        ScrollView options;
+
         void Option(string word, string value, System.Action change)
         {
             var row = new Button(change);
@@ -557,7 +579,7 @@ namespace SheruBhai
             row.Wear(Skin.Tile);
             Hud.Words(Texts.Get(word), "row-name", row);
             Hud.Words(value, "row-on", row);
-            screen.Add(row);
+            options.Add(row);
         }
 
         public void Update()

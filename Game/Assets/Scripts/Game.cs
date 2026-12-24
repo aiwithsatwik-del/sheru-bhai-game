@@ -14,7 +14,8 @@ namespace SheruBhai
         public FollowCamera follow;
         public ClipPlayer[] crowd;                 // bodyguards and others who can dance
         public string carName = "Vajra", carPicture = "car_white_gold";
-        public GameObject bikePrefab, carPrefab, whiteCarPrefab, blueCarPrefab, fighterPrefab;
+        public GameObject bikePrefab, superBikePrefab, carPrefab, whiteCarPrefab, blueCarPrefab, fighterPrefab;
+        public string superBikeCredit = "";        // from the license.txt that came with the model
         public Material goldMaterial;
         public Transform headBone;
         public Renderer[] sheruRenderers;
@@ -44,6 +45,7 @@ namespace SheruBhai
             QualitySettings.SetQualityLevel(PlayerPrefs.GetInt("quality", GoodQuality()), true);
             QualitySettings.vSyncCount = 0;
             gameObject.AddComponent<DetailKeeper>();
+            gameObject.AddComponent<ViewKeeper>();
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
             GameInput.LookSpeed = PlayerPrefs.GetFloat("look", 1);
             Coins = PlayerPrefs.GetInt("coins", 500);
@@ -161,7 +163,8 @@ namespace SheruBhai
             c.Add("001", "Sports bike", _ => Call(bikePrefab), once: true);
             c.Add("002", "Sports car", _ => Call(carPrefab), once: true);
             c.Add("021", "White and gold supercar", _ => Call(whiteCarPrefab), once: true);
-            c.Add("022", "Black and blue supercar", _ => Call(blueCarPrefab), once: true);
+            if (superBikePrefab != null) c.Add("022", "Super bike", _ => Call(superBikePrefab), once: true);
+            c.Add("023", "Black and blue supercar", _ => Call(blueCarPrefab), once: true);
             c.Add("101", "Super speed", on => Vehicle.SpeedCheat = on ? 1.8f : 1);
             c.Add("102", "Unlimited boost", on => Vehicle.EndlessBoost = on);
             c.Add("201", "Super jump", on => player.jumpBoost = on ? 6 : 1);
@@ -199,6 +202,7 @@ namespace SheruBhai
         public Vehicle LastVehicle { get; set; }
 
         public void BringBike() => Call(bikePrefab);
+        public void BringSuperBike() => Call(superBikePrefab);
         public void BringCar() => Call(carPrefab);
         public void BringWhiteCar() => Call(whiteCarPrefab);
         public void BringBlueCar() => Call(blueCarPrefab);
@@ -220,6 +224,14 @@ namespace SheruBhai
             if (Physics.Raycast(place + Vector3.up * 6, Vector3.down, out var hit, 20, ~0, QueryTriggerInteraction.Ignore)) place = hit.point;
             if (player.Swim.InWater) place = player.LastDry;             // not into the sea
             called.Add(Instantiate(prefab, place + Vector3.up * .4f, Quaternion.Euler(0, from.eulerAngles.y, 0)));
+        }
+
+        /// <summary>Morning after sleep, for example. The rain stops, and the cheats for time and rain count as off.</summary>
+        public void SetTimeOfDay(World.Mood mood)
+        {
+            foreach (var c in Cheats.All) if (c.group == "time" || c.name == "Heavy rain") c.on = false;
+            world.SetRain(false);
+            world.SetMood(mood);
         }
 
         void Gold(bool on)

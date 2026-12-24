@@ -58,6 +58,7 @@ namespace SheruBhai
             ["normal"] = "Normal",
             ["fast"] = "Fast",
             ["bike"] = "Sports bike",
+            ["superbike"] = "Super bike",
             ["whitecar"] = "Vajra",
             ["bluecar"] = "Neelam",
             ["bring"] = "Bring it",
@@ -68,6 +69,7 @@ namespace SheruBhai
             ["yes"] = "Yes",
             ["no"] = "No",
             ["kmh"] = "Km/h",
+            ["beginning"] = "Play the beginning",
             ["controls"] = "Show keys",
             ["quit"] = "Quit game",
         };

@@ -113,12 +113,16 @@ big = lambda *x: [(1, a - 1.2, a + 1.2, G + .1, 4.3, "window", .08) for a in x]
 up = lambda *x: [(1, a - 1.2, a + 1.2, U + .1, 9., "window", .08) for a in x]
 
 
-def room(name, x0, x1, way, z, wall, windows=(), curtains=RED, floor="floor", tray=1., **more):
+def room(name, x0, x1, way, z, wall, windows=(), curtains=RED, floor="floor", tray=1., hole=None, **more):
     top = C1 if z == G else C2
     r = Room(name, rect(x0, R0, x1, R1), z, top, wall, [*windows, (3, *way, z, z + DT, "door", .15)])
     made.append(r)
     r.shell(curtains=curtains, **more)
-    r.tiles(x0, R0, x1, R1, z, [(.22, "marble"), (.04, "gold")], floor)
+    r.tiles(x0, R0, x1, R1, z, [(.22, "marble"), (.04, "gold")], None if hole else floor)
+    if hole:
+        r.on_floor(z)
+        r.wall(x0 + .26, R0 + .26, x1 - .26, R1 - .26, [(*hole, 0)], floor)
+        r.at = front()
     if tray:
         r.ceiling(x0, R0, x1, R1, top, [(x0 + 1.4 * tray, R0 + 1.5 * tray, x1 - 1.4 * tray, R1 - 1.5 * tray)])
     r.cornice(top)
@@ -128,18 +132,15 @@ def room(name, x0, x1, way, z, wall, windows=(), curtains=RED, floor="floor", tr
 
 # ================================================================== indoor pool
 x0, x1 = XL, -10
-r = room("pool", x0, x1, P[0], G, (.62, .8, .8), big(-23.4, -20.4, -15.2, -12.2) + win(0, [(27, 29), (32, 34)], (G + .1, 4.3)), None, "floor", 1.)
+r = room("pool", x0, x1, P[0], G, (.62, .8, .8), big(-23.4, -20.4, -15.2, -12.2) + win(0, [(27, 29), (32, 34)], (G + .1, 4.3)), None, "floor", 1., (-23.4, 28.6, -14.4, 33.6))
 a, b, c, e, h = -23.4, 28.6, -14.4, 33.6, .5                # raised pool with a wide marble edge
 r.at = front()
 for q in ((a - .5, b - .5, c + .5, b), (a - .5, e, c + .5, e + .5), (a - .5, b, a, e), (c, b, c + .5, e)):
     r.box(q[0], q[1], G, q[2], q[3], G + h, "trim", .02, "b")
 r.panel(a - .48, G + .05, c + .48, G + h - .06, "gold", .06, .03, b - .5)
-r.on_floor(G + h - .1)
-r.quad(a, b, c, e, 0, "water")
+r.basin("pool_inside", a, b, c, e, G + h - .1, G + h, .5, G, ("f", -20.2, -17.6), "paint", (.5, .8, .84))
 r.at = front()
 r.mould([(0, G + h), (.05, G + h + .02), (.05, G + h + .05), (0, G + h + .07), (-.1, G + h + .07), (-.1, G + h)], [(a, b), (a, e), (c, e), (c, b)], "gold", True)
-block(place(0, 0, 0), a - .5, b - .5, G, c + .5, e + .5, G + h)
-block(place(0, 0, 0), a, b, G + h, c, e, G + h + 1.4)
 for i in range(2):                                         # steps to the edge
     r.box(-20.2, b - .5 - .35 * (2 - i), G, -17.6, b - .5, G + h / 3 * (i + 1), "marble", .02, "bk")
     block(place(0, 0, 0), -20.2, b - .5 - .35 * (2 - i), G, -17.6, b - .5, G + h / 3 * (i + 1))
@@ -245,7 +246,7 @@ for x, y in ((-8.9, 30.6), (-8.9, 33.6)):                  # heavy bags
     drum(r, front(x, y), 0, 0, G + .8, .19, 1.15, "cloth", LEATHER, 16)
     turned(r, front(x, y), [(.19, 1.95), (.02, 2.1)], "black", 0, 0, G)
     block(place(x, y, G), -.2, -.2, .7, .2, .2, 2.)
-    spot("punch_bag", "stand", x + .75, y, G, -90)
+    spot(f"punch_bag_{int(y > 32)}", "stand", x + .75, y, G, -90)
 for i, t in enumerate((RED, YELLOW, NAVY)):                # exercise balls and mats
     turned(r, front(-.9, 34.9 - .75 * i), [(.3 * math.sin(k * math.pi / 8), .3 - .3 * math.cos(k * math.pi / 8)) for k in range(9)], "paint", 0, 0, G, 14, t)
 r.slats(west, .4, 4.4, G + .115, C1 - .26)
@@ -480,7 +481,7 @@ for i in range(9):                                         # tall shell headboar
     a0_, a1_ = math.pi * i / 9, math.pi * (i + 1) / 9
     r.at, r.tint = f, ROSE if i % 2 else PINK
     p = [(0, .5), (1.75 * math.cos(a0_), .5 + 1.6 * math.sin(a0_)), (1.8 * math.cos((a0_ + a1_) / 2), .5 + 1.68 * math.sin((a0_ + a1_) / 2)), (1.75 * math.cos(a1_), .5 + 1.6 * math.sin(a1_))]
-    r.poly([(q, 1.62, z) for q, z in p][::-1], "cloth")
+    r.poly([(q, 1.62, z) for q, z in p], "cloth")
     r.tint = WHITE
     r.tube([(0, 1.6, .5), (1.75 * math.cos(a1_), 1.6, .5 + 1.6 * math.sin(a1_))], .022, "gold", 5)
 r.tint = WHITE
@@ -704,8 +705,11 @@ for a, b in ((-10, -9.7), (-.2, .1), (9.1, 9.4)):
     walls("y", a, b, R0, R1, [], 0, U)
 for a, b in ((-13.2, -12.9), (-3.3, -3.), (8.2, 8.5)):
     walls("y", a, b, R0, R1, [], C1, TOP)
+for q in ((-26, YS - .35, 24, 28.6), (-26, 33.6, 24, W1), (-26, 28.6, -23.4, 33.6), (-14.4, 28.6, 24, 33.6)):     # ground floor around the pool
+    block(house, q[0], q[1], 0, q[2], q[3], G)
 for z0, z1 in ((0, G), (C1, U), (C2, TOP)):
-    block(house, -26, YS - .35, z0, 24, W1, z1)
+    if z0:
+        block(house, -26, YS - .35, z0, 24, W1, z1)
     for s in (-1, 1):
         a, b = sorted((s * (A0 - .35), s * (A1 + .35)))
         block(house, a, 15.6, z0, b, YS, z1)

@@ -1,0 +1,4 @@
+clip,last_frame,seconds,loop,speed_mps,events,bake_check
+sherini_idle,120,4.0,yes,0,,loop gap 0.00 mm at UpperChest | lowest toe bone: 0.030 m at frame 8 (standing is about 0.030 m) | bake error 0.00 mm
+sherini_walk,32,1.0667,yes,1.4,L0 R16,loop gap 0.00 mm at UpperChest | lowest toe bone: 0.030 m at frame 29 (standing is about 0.030 m) | bake error 0.00 mm
+sherini_run,20,0.6667,yes,4.2,L0 R10,loop gap 0.00 mm at UpperChest | lowest toe bone: 0.032 m at frame 14 (standing is about 0.030 m) | bake error 0.00 mm

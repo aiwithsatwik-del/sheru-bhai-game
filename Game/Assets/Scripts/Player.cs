@@ -88,18 +88,30 @@ namespace SheruBhai
             transform.SetPositionAndRotation(position, rotation);
             body.enabled = vehicle == null;
             velocity = Vector3.zero;
+            Moved?.Invoke();
         }
+
+        /// <summary>He was put somewhere else at once, for example home after the sea.</summary>
+        public event System.Action Moved;
+
+        /// <summary>Sitting and sleeping. Called each frame when he is on foot and dry. While it returns true he does not walk or fight.</summary>
+        public System.Func<bool> Rest;
+        /// <summary>He sits or lies now.</summary>
+        public bool Resting { get; private set; }
 
         /// <summary>The phone while it is open, or the keys when he stands next to something he can drive.</summary>
         HandHold.Item InHand()
         {
-            if (Swim.InWater || vehicle != null || boarding != null || closing != null || Time.time < doorUntil || Time.time < pushedUntil || Fight.Target != null || Fight.Busy || Fight.Blocking || Time.time < actionUntil || !body.isGrounded) return HandHold.Item.None;
-            return PhoneOut ? HandHold.Item.Phone : Nearby != null && pace < 3 ? HandHold.Item.Keys : HandHold.Item.None;
+            if (Resting) return PhoneOut ? HandHold.Item.Phone : HandHold.Item.None;
+            if (Swim.InWater || vehicle != null || boarding != null || closing != null || Time.time < doorUntil || Time.time < pushedUntil || Fight.Target != null || Fight.Busy || Fight.Blocking || Time.time < actionUntil) return HandHold.Item.None;
+            if (PhoneOut) return HandHold.Item.Phone;          // the game stands still now, and then he never counts as on the ground
+            return !body.isGrounded ? HandHold.Item.None : Nearby != null && pace < 3 ? HandHold.Item.Keys : HandHold.Item.None;
         }
 
         void Update()
         {
             if (hands != null) hands.Hold(InHand());
+            Resting = false;
             if (vehicle != null)
             {
                 SitDown();
@@ -127,13 +139,21 @@ namespace SheruBhai
             }
             if (Swim.Tick(velocity.y, body.enabled && body.isGrounded))
             {
-                Nearby = null;
-                NearDoor = null;
-                closing = null;
-                velocity = Vector3.zero;
-                speed = pace = turnSpeed = leanSide = leanForward = 0;
-                actionUntil = standUp = 0;
-                wasGrounded = true;
+                StandStill();
+                return;
+            }
+            if (Rest != null && Rest())
+            {
+                Resting = true;
+                StandStill();
+                // What he pressed while he sat must not happen when he gets up
+                GameInput.TakeUse();
+                GameInput.TakeJump();
+                GameInput.TakeDance();
+                GameInput.TakePunch();
+                GameInput.TakeKick();
+                GameInput.TakeDodge();
+                GameInput.TakeRoar();
                 return;
             }
             Nearby = Vehicle.Closest(transform.position, 3.2f + Size);
@@ -155,6 +175,17 @@ namespace SheruBhai
             HandsOnDoors();
             Walk();
             StayInWorld();
+        }
+
+        void StandStill()
+        {
+            Nearby = null;
+            NearDoor = null;
+            closing = null;
+            velocity = Vector3.zero;
+            speed = pace = turnSpeed = leanSide = leanForward = 0;
+            actionUntil = standUp = 0;
+            wasGrounded = true;
         }
 
         void Walk()

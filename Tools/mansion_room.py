@@ -3,6 +3,7 @@
 Used by build_mansion_inside.py and build_mansion_wing.py. Importing it empties the Blender scene.
 Metres, front of the house faces -Y, Z up. Needs: pip install bpy numpy
 """
+import copy
 import json
 import math
 import os
@@ -13,7 +14,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from building import HERE, Part, add_curve, emblem, front, materials  # noqa: E402
+from building import HERE, Part, add_curve, back, emblem, front, left, materials, right  # noqa: E402
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 rng = np.random.default_rng(5)
@@ -38,7 +39,7 @@ SLOTS = {                                                  # left, top, width, h
     "family": (0, 960, 1024, 640), "coast": (1024, 960, 1024, 576), "bike": (1024, 1536, 512, 512), "car": (1536, 1536, 512, 512),
     "tv": (0, 1600, 796, 448), "arcade": (796, 1600, 228, 448),
 }
-blocks, ramps, lamps, places, rooms, doorways, windows = [], [], [], [], [], [], []
+blocks, ramps, lamps, places, rooms, doorways, windows, pools = [], [], [], [], [], [], [], []
 unity = lambda x, y, z: [round(-x, 3), round(z, 3), round(-y, 3)]
 
 
@@ -74,6 +75,13 @@ class Room(Part):
         self.x0, self.x1, self.y0, self.y1 = min(xs), max(xs), min(ys), max(ys)
         area = abs(sum(a * d - c * b for (a, b), (c, d) in zip(outline, outline[1:] + outline[:1]))) / 2
         rooms.append({"name": name, "area": round(area, 1), "min": unity(self.x1, self.y1, z0), "max": unity(self.x0, self.y0, z1)})
+
+    def details(self):
+        """A second object, detail_NAME, for the small things in this room. The game draws it only close by. Use it like the room."""
+        d = copy.copy(self)
+        d.name = "detail_" + self.name
+        d.v, d.f, d.m, d.uv, d.tints = [], [], [], [], []
+        return d
 
     def side(self, i):
         """Wall i seen from inside: u runs along it, d goes into it. Walk the outline with the wall on the left."""
@@ -164,7 +172,8 @@ class Room(Part):
         """Straight pleated cloth from ceiling to floor. s is the side it hangs on."""
         self.tint = tint
         n = 12
-        p = [(u + s * wide * i / n, d + (.045 if i % 2 else -.045)) for i in range(n + 1)]
+        # both ends lie back against the wall, so nobody sees the open back of a fold
+        p = [(u + s * wide * i / n, d + (.045 if i % 2 or i == n or not i else -.045)) for i in range(n + 1)]
         for (a, b), (c, e) in zip(p, p[1:]):
             f = [(a, b, z0), (c, e, z0), (c, e, z1), (a, b, z1)]
             self.poly(f if s > 0 else f[::-1], "cloth")
@@ -187,7 +196,8 @@ class Room(Part):
             for i in range(4):
                 j = (i + 1) % 4
                 self.poly([(a[i][0], 0, a[i][1]), (a[j][0], 0, a[j][1]), (b[j][0], 0, b[j][1]), (b[i][0], 0, b[i][1])], mat)
-        self.quad(x0, y0, x1, y1, 0, middle)
+        if middle:
+            self.quad(x0, y0, x1, y1, 0, middle)
         self.at = front()
 
     def ceiling(self, x0, y0, x1, y1, z, trays=(), deep=.24, inner="wood"):
@@ -300,6 +310,42 @@ class Room(Part):
                     self.poly([(x1 - p, -.0015, y0 + min(max(v, 0), h)) for p, v in q], "cloth")
                 else:
                     self.poly([(x0 + p, -.0015, y0 + min(max(v, 0), h)) for p, v in q][::-1], "cloth")
+
+    def basin(self, name, x0, y0, x1, y1, top, rim, edge, foot, steps, mat="trim", tint=WHITE, light=True):
+        """Swimming pool, 1.9 m deep, open at the top: the game draws the water itself. The rim around it is `edge` wide, stands on `foot` and is made elsewhere.
+        steps is (side, from, to): the side they start from (l, r, f or k) and the part of that side."""
+        low = top - 1.9
+        walls_ = (front(0, y1), [(x0, x1)]), (back(y0), [(-x1, -x0)]), (right(x0), [(y0, y1)]), (left(x1), [(-y1, -y0)])
+        for at, [(a, b)] in walls_:                        # they look into the pool
+            self.at, self.tint = at, tint
+            self.quad(a, low, b, foot, 0, mat)
+            self.tint = WHITE
+            if light:
+                self.box(a, -.02, top - .16, b, 0, top - .12, "gold", 0, "klr"), self.box(a + .3, -.015, top - .5, b - .3, 0, top - .45, "light", 0, "klr")
+        self.on_floor(low)
+        self.tint = tint
+        self.quad(x0, y0, x1, y1, 0, mat)
+        self.tint = WHITE
+        if light:                                          # dark lines on the bottom, like lanes
+            self.on_floor(low + .006)
+            for i in (1, 2):
+                y = y0 + (y1 - y0) * i / 3
+                self.quad(x0 + .8, y - .06, x1 - .8, y + .06, 0, "marble")
+        self.at = front()
+        side, p, q = steps
+        n = 6
+        high = (rim - low) / (n + 1)
+        for i in range(n):                                 # the first one lies deepest and reaches out farthest
+            far, z = .34 * (n - i), low + high * (i + 1)
+            box = {"l": (x0, p, x0 + far, q), "r": (x1 - far, p, x1, q), "f": (p, y0, q, y0 + far), "k": (p, y1 - far, q, y1)}[side]
+            self.tint = tint
+            self.box(box[0], box[1], z - high, box[2], box[3], z, mat, 0, "b")
+            self.tint = WHITE
+            block(place(0, 0, 0), box[0], box[1], low, box[2], box[3], z)
+        for a, b, c, e in ((x0 - edge, y0 - edge, x1 + edge, y0), (x0 - edge, y1, x1 + edge, y1 + edge), (x0 - edge, y0, x0, y1), (x1, y0, x1 + edge, y1)):
+            block(place(0, 0, 0), a, b, low, c, e, rim)
+        block(place(0, 0, 0), x0 - edge, y0 - edge, low - .2, x1 + edge, y1 + edge, low)
+        pools.append({"name": name, "min": unity(x1, y1, low), "max": unity(x0, y0, top), "rim": round(rim, 3)})
 
     def disc(self, x, y, z, r0, r1, mat, sides=40, squash=1.):
         self.on_floor(z)
@@ -438,8 +484,8 @@ class Room(Part):
             rows.append([(r * c, r * q, h) for r, h in ring])
         for a, b in zip(rows, rows[1:]):
             for k in range(6):
-                self.poly([a[k], a[k + 1], b[k + 1], b[k]], "cloth")
-        self.poly(rows[0], "cloth"), self.poly(rows[-1][::-1], "cloth")
+                self.poly([a[k], b[k], b[k + 1], a[k + 1]], "cloth")
+        self.poly(rows[0][::-1], "cloth"), self.poly(rows[-1], "cloth")
         self.tint = WHITE
         self.lathe([(.05, .385), (.29, .385), (.29, .4), (.05, .4)], 18, "gold")
         for s in (-1, 1):
@@ -463,8 +509,8 @@ class Room(Part):
         path = [(0, 0, .1), (0, 0, high * .62)] + [(0, -reach * (1 - math.cos(a)) / 1.0, high * .62 + high * .38 * math.sin(a)) for a in [1.57 * i / 10 for i in range(1, 11)]] + [(0, -reach * 1.12, high - .1)]
         self.tube(path, .014, "gold", 8)
         d, h = -reach * 1.12, high - .34
-        self.lathe([(.02, .26), (.05, .25), (.15, .18), (.21, .08), (.225, 0), (.215, 0)], 20, "gold", 0, d, h)
-        self.lathe([(.215, .004), (.2, .07), (.1, .1), (0, .11)], 14, "light", 0, d, h)
+        self.lathe([(.215, 0), (.225, 0), (.21, .08), (.15, .18), (.05, .25), (.02, .26)], 20, "gold", 0, d, h)
+        self.lathe([(0, .11), (.1, .1), (.2, .07), (.215, .004)], 14, "light", 0, d, h)
         block(at, -.2, -.2, 0, .2, .2, high * .6)
         lamp(*at(0, d, h - .1), power, .2)
 
@@ -515,9 +561,9 @@ class Room(Part):
             c = [(math.cos(2 * math.pi * i / n), math.sin(2 * math.pi * i / n)) for i in range(n)]
             for (a, b), (e, f) in zip(c, c[1:] + c[:1]):
                 P = lambda x, y, r, k: (u + s * (cu + x * r), d - k, z + s * (cz + y * r))
-                self.poly([P(a, b, r1, dd), P(a, b, r1, 0), P(e, f, r1, 0), P(e, f, r1, dd)][::-1], mat)
+                self.poly([P(a, b, r1, dd), P(a, b, r1, 0), P(e, f, r1, 0), P(e, f, r1, dd)], mat)
                 if r0:
-                    self.poly([P(a, b, r0, dd), P(a, b, r1, dd), P(e, f, r1, dd), P(e, f, r0, dd)], mat), self.poly([P(a, b, r0, 0), P(a, b, r0, dd), P(e, f, r0, dd), P(e, f, r0, 0)][::-1], mat)
+                    self.poly([P(a, b, r0, dd), P(a, b, r1, dd), P(e, f, r1, dd), P(e, f, r0, dd)], mat), self.poly([P(a, b, r0, 0), P(a, b, r0, dd), P(e, f, r0, dd), P(e, f, r0, 0)], mat)
             if not r0:
                 self.poly([(u + s * (cu + a * r1), d - dd, z + s * (cz + b * r1)) for a, b in c], mat)
         ring(-.35, .05, 0, .42, .025, "marble"), ring(.3, -.12, 0, .3, .05, "gold"), ring(-.12, .0, .56, .585, .07, "gold")
@@ -535,7 +581,7 @@ class Room(Part):
     def cabinet(self, at, u0, d0, z0, u1, d1, z1, doors, mat="wood", top="marble", tint=WHITE, drawers=0, solid=True):
         """Cupboard with panelled doors and gold handles. Its front is at d0."""
         self.at, self.tint = at, tint
-        self.box(u0, d0, z0 + .06, u1, d1, z1 - (.04 if top else 0), mat, .01, "kb" if solid else "k")
+        self.box(u0, d0, z0 + .06, u1, d1, z1 - (.04 if top else 0), mat, .01, "kb" if solid else "")
         self.box(u0 + .03, d0 + .04, z0, u1 - .03, d1, z0 + .06, "black", 0, "kbt")
         w = (u1 - u0) / doors
         for i in range(doors):
@@ -756,12 +802,12 @@ def save(parts, out, name):
         o.modifiers.new("faces", "TRIANGULATE")
         bpy.ops.object.convert(target="MESH")
         report[o.name] = len(o.data.polygons)
-        if o.name != "golden_crown":
+        if o.name != "golden_crown" and not o.name.startswith("detail_"):
             o.name = o.data.name = "room_" + o.name
     report["all"] = sum(report.values())
     print(json.dumps(report))
     json.dump({"about": "Mansion rooms in Unity coordinates, metres. Boxes: centre, size, yaw in degrees around Y. The mansion stands at 0,0,0.",
                "rooms": rooms, "doorways": doorways, "boxes": blocks, "ramps": ramps, "places": places,
-               "windows": windows, "lamps": [{**l, "at": unity(*l["at"])} for l in lamps], "triangles": report}, open(f"{out}/{name}.json", "w"), indent=1)
+               "windows": windows, "pools": pools, "lamps": [{**l, "at": unity(*l["at"])} for l in lamps], "triangles": report}, open(f"{out}/{name}.json", "w"), indent=1)
     json.dump(lamps, open(f"{out}/lamps_blender.json", "w"))
     bpy.ops.wm.save_as_mainfile(filepath=f"{out}/{name}.blend")

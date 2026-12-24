@@ -52,8 +52,14 @@ phone_put_away,21,0.7,no,0,hide 14,lowest toe bone: 0.030 m at frame 3 (standing
 keys_spin,36,1.2,no,0,show 7 spin 14 catch 26,lowest toe bone: 0.030 m at frame 26 (standing is about 0.030 m) | bake error 0.00 mm
 case_pick_up,30,1.0,no,0,grip 14 lift 16,lowest toe bone: 0.030 m at frame 14 (standing is about 0.030 m) | bake error 0.00 mm
 case_put_down,30,1.0,no,0,land 15 release 17,lowest toe bone: 0.030 m at frame 1 (standing is about 0.030 m) | bake error 0.00 mm
-swim_idle,72,2.4,yes,0,,loop gap 0.00 mm at UpperChest | lowest toe bone: -0.057 m at frame 66 (standing is about 0.030 m) | bake error 0.00 mm
+swim_idle,72,2.4,yes,0,,loop gap 0.00 mm at UpperChest | lowest toe bone: 0.010 m at frame 65 (standing is about 0.030 m) | bake error 0.00 mm
 swim,42,1.4,yes,1.8,right_in 0 left_in 21,loop gap 0.00 mm at UpperChest | lowest toe bone: 1.129 m at frame 33 (standing is about 0.030 m) | bake error 0.00 mm
-swim_slow,54,1.8,yes,1.0,pull 5 kick 20,loop gap 0.00 mm at UpperChest | lowest toe bone: 1.035 m at frame 28 (standing is about 0.030 m) | bake error 0.00 mm
+swim_slow,54,1.8,yes,1.0,pull 5 kick 20,loop gap 0.00 mm at UpperChest | lowest toe bone: 1.021 m at frame 27 (standing is about 0.030 m) | bake error 0.00 mm
 swim_fast,27,0.9,yes,3.0,right_in 0 left_in 14,loop gap 0.00 mm at UpperChest | lowest toe bone: 1.077 m at frame 21 (standing is about 0.030 m) | bake error 0.00 mm
 swim_under,48,1.6,yes,2.0,pull 5 kick 20,loop gap 0.00 mm at UpperChest | lowest toe bone: 0.672 m at frame 9 (standing is about 0.030 m) | bake error 0.00 mm
+swim_dive,24,0.8,no,0,splash 13,lowest toe bone: 0.038 m at frame 3 (standing is about 0.030 m) | bake error 0.00 mm
+swim_up,21,0.7,no,0,splash 12,lowest toe bone: 0.035 m at frame 19 (standing is about 0.030 m) | bake error 0.00 mm
+swim_splash_in,21,0.7,no,0,splash 5,lowest toe bone: -0.231 m at frame 12 (standing is about 0.030 m) | bake error 0.00 mm
+swim_relax,120,4.0,yes,0,,loop gap 0.00 mm at UpperChest | lowest toe bone: 1.499 m at frame 46 (standing is about 0.030 m) | bake error 0.00 mm
+shake_dry,48,1.6,no,0,,lowest toe bone: 0.030 m at frame 41 (standing is about 0.030 m) | bake error 0.00 mm
+swim_climb_out,45,1.5,no,0,hands 8 up 36,lowest toe bone: 0.042 m at frame 0 (standing is about 0.030 m) | bake error 0.00 mm

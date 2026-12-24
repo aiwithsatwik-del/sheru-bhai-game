@@ -128,8 +128,8 @@ Do them in this order. Match the look section and the owner's three pictures.
 ## Who does what
 
 - **Owner:** raw ElevenLabs voices, phone testing, and more Tripo models only if they choose to buy credits.
-- **You:** all textures, all remaining characters, the bike, car, fountain and palm, all animations, all UI, icons, minimap, logo, lighting look and voice pitch choices.
-- **Claude:** the shared skeleton and rigging, the UV guide, final optimisation and checking, all game code, quests, fights, cheat codes, Telugu dialogue, multiplayer, the language filter and the Unity build.
+- **You:** all textures, all remaining characters, the bike, car, fountain and palm, all animations, all UI, icons, minimap, logo, lighting look and voice pitch choices. Since 2026-12-24 also new game features with their code, such as the city, the people and the police.
+- **Claude:** the shared skeleton and rigging, the UV guide, final optimisation and checking, the existing game code, merging your code, quests, fights, cheat codes, Telugu dialogue, multiplayer, the language filter and the Unity build.
 
 ## Working together without the owner
 
@@ -146,7 +146,7 @@ Done when: painted pictures match the kit outlines
 - Your tasks start with G and Claude's start with C. The status is NEW, WORKING, CHECK, FIX, DONE or BLOCKED.
 - When you finish, set your task to CHECK and add a checking task to CLAUDE_TASKS.md. Claude answers DONE or FIX with the reason. You check Claude's visible work in the same way.
 - Pull before you start. Commit and push to main after every finished task. Claude works in the cloud and only sees pushed files.
-- Only change your own folders: Art (except Art/Kits and Art/Rig), Docs/Art, Audio/Settings and the two task files. Never change Incoming, Dialogue, Tools, Game or the rest of Docs. If a push is refused, pull and try again. Never force a push.
+- Only change your own folders: Art (except Art/Kits and Art/Rig), Docs/Art, Audio/Settings, the two task files, and since 2026-12-24 the game folders named in "Rules for game code" at the top of CHATGPT_TASKS.md, and files that a task names. Never change Incoming, Dialogue, the rest of Tools and Game, or the rest of Docs. If a push is refused, pull and try again. Never force a push.
 - Also commit and push the owner's new files in Incoming when you see them, without changing them.
 - Try at most three times on the same problem, then set it to BLOCKED and write what is wrong.
 - Ask the owner only about: spending money, publishing anything, deleting the owner's files, or changing the story, cast or main look. For everything else, choose the best option and note it in the task file.
@@ -178,7 +178,7 @@ Popular Sheru Bhai videos also show kidnapping and fake money. We turn those int
 - Rivals each fight in their own funny way. Examples: Bhalu Don belly-bumps, Dog Don runs away and comes back, Muthalali Raghavan swings his tail.
 - A beaten fighter sits down dizzy with stars around the head. Nobody dies, bleeds or shows wounds.
 - No guns, knives or realistic weapons. Funny props such as pillows, water balloons and giant laddus are fine.
-- Players can fight only rivals and their helpers. Passers-by, children, and street animals such as cows cannot be hit. Chhota Sheru never fights.
+- Players can fight only rivals and their helpers. Since 2026-12-24 grown-up passers-by can be knocked over too: they sit down dizzy, get up again, and the police come (Docs/street.md). Children and street animals such as cows cannot be hit and are never in the way. Chhota Sheru never fights.
 
 ## Why players come back
 

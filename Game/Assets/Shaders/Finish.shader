@@ -84,15 +84,15 @@ Shader "Sheru/Finish"
             HLSLPROGRAM
             #pragma vertex vert
             #pragma fragment frag
+            // Every line here doubles the build time. Left out on purpose: lamps per corner and clustered lamps (Picture.cs
+            // sets plain Forward), and instancing, because Unity's own batching draws these models.
             #pragma multi_compile_fog
             #pragma shader_feature_local _DETAIL
             #pragma shader_feature_local_fragment _ _BUILDING _ROOM
-            #pragma multi_compile_instancing
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #pragma multi_compile_fragment _ _REFLECTION_PROBE_BOX_PROJECTION
-            #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
-            #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
+            #pragma multi_compile _ _ADDITIONAL_LIGHTS
             struct V { float4 p : SV_POSITION; float3 w : TEXCOORD0; half3 n : TEXCOORD1; float2 uv : TEXCOORD2; half4 fog : TEXCOORD3; half4 c : COLOR;
                 #if defined(_DETAIL)
                 float2 uv0 : TEXCOORD4; half4 t : TEXCOORD5;
@@ -208,7 +208,6 @@ Shader "Sheru/Finish"
             HLSLPROGRAM
             #pragma vertex vert
             #pragma fragment frag
-            #pragma multi_compile_instancing
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
             float3 _LightDirection;
             struct V { float4 p : SV_POSITION; float2 uv : TEXCOORD0; };
@@ -236,7 +235,6 @@ Shader "Sheru/Finish"
             HLSLPROGRAM
             #pragma vertex vert
             #pragma fragment frag
-            #pragma multi_compile_instancing
             struct V { float4 p : SV_POSITION; float2 uv : TEXCOORD0; };
             V vert (A v) { V o; UNITY_SETUP_INSTANCE_ID(v); o.p = TransformObjectToHClip(v.p.xyz); o.uv = TRANSFORM_TEX(v.uv, _BaseMap); return o; }
             half4 frag (V i) : SV_Target { clip(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).a - _Cutoff); return i.p.z; }

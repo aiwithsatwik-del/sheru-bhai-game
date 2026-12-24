@@ -23,3 +23,5 @@ Run `python Tools/to_unity.py` after new models, clips or textures arrive, then 
 | `Assets/Resources/Hud` | White button icons, made by `Tools/hud_icons/make.js`. A few use Phosphor (MIT) shapes. |
 | `Assets/Resources/Music` | Songs for the phone, made by `Tools/music/make.py` |
 | `Assets/Art` | Made by `Tools/to_unity.py`. Do not edit. |
+
+Code rule: every MonoBehaviour that the scene builder puts on an object needs its own file with the same name. Two in one file compile fine, but the built game crashes at the start.
