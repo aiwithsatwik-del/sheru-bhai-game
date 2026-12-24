@@ -51,6 +51,8 @@ CHARACTERS = {
     "gorilla_bodyguard": ("Art/Rig/gorilla_bodyguard_rigged.fbx", "Art/Kits/gorilla_bodyguard",
                           {"basecolor": "gorilla_bodyguard_basecolor.png", "normal": "gorilla_bodyguard_normal.png",
                            "orm": "gorilla_bodyguard_orm.png"}),
+    **{n: (f"Art/Rig/{n}_rigged.fbx", f"Art/Kits/{n}/game",               # pictures collected by Tools/face/maps.py
+           {k: f"{n}_{k}.png" for k in ("basecolor", "normal", "orm")}) for n in ("tiger_bhai", "kaal_bhai", "black_panther")},
     "sherini": ("Art/Rig/sherini_rigged.fbx", "Art/Kits/sherini",       # Astra's pictures plus the mouth colours, made by Tools/face/face.py
                 {"basecolor": "sherini_basecolor.png", "normal": "sherini_normal.png", "orm": "sherini_orm.png"}),
 }
