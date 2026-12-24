@@ -19,7 +19,7 @@
  <div id="detail"></div>
 </section>
 <aside id="ticket">
- <div class="line"><h2>YOUR ORDER</h2><span id="count"></span></div>
+ <div class="line"><h2>WHAT WILL YOU HAVE?</h2><span id="count"></span></div>
  <div id="tray"><div id="board" class="art"></div><span id="empty">Pick a dish</span></div>
  <div class="line total" aria-live="polite">TOTAL <span id="sum">₹0</span></div>
  <button id="order" disabled>ORDER</button>
@@ -91,16 +91,12 @@ function refresh(){
   c.setAttribute('aria-pressed',pos>=0)
   c.querySelector('i').textContent=pos+1
  })
- const rows=n<3?1:n<7?2:3
- const cols=Math.ceil(n/rows)
+
+
  selection.forEach((index,j)=>{
-  let r=Math.floor(j/cols),q=j%cols,count=Math.min(cols,n-r*cols)
   const p=document.createElement('div')
   p.className='piece art'
   p.title=menu[index][0]
-  p.style.setProperty('--x',50+(q-(count-1)/2)*[0,0,27,23,19][Math.max(2,cols)]+'%')
-  p.style.setProperty('--y',49+(r-(rows-1)/2)*(rows===2?20:16)+'%')
-  p.style.setProperty('--s',(n===1?49:n<3?34:n<5?30:n<7?26:21)+'%')
   sprite(p,index)
   tray.appendChild(p)
  })
@@ -131,7 +127,7 @@ menu.forEach(([name,price],i)=>{
  slot.className='slot'
  slot.style.setProperty('--i',i)
  card.className='card'
- card.innerHTML='<b>'+(i+1)+'</b><i></i><div class="art"></div><span>'+name+'</span><em>₹'+price+'</em>'
+ card.innerHTML='<b>#'+(i+1)+'</b><i></i><div class="art"></div><span>'+name+'</span><em>₹'+price+'</em>'
  card.setAttribute('aria-label',(i+1)+' '+name+', '+price+' rupees')
  sprite(card.querySelector('.art'),i)
  card.onclick=()=>toggle(i)
@@ -154,8 +150,8 @@ window.addEventListener('keydown',e=>{
  e.preventDefault()
  if(e.repeat&&!k.startsWith('Arrow'))return
  if(k.startsWith('Arrow')){
-  const cols=getComputedStyle(el('row')).gridTemplateColumns.split(' ').length
-  browse(focus+({ArrowLeft:-1,ArrowRight:1,ArrowUp:-cols,ArrowDown:cols})[k])
+
+  browse(focus+({ArrowLeft:-1,ArrowRight:1,ArrowUp:-1,ArrowDown:1})[k])
   cards[focus].focus({preventScroll:true})
  }else if(k==='Enter'&&[el('order'),el('leave')].includes(document.activeElement))document.activeElement.click()
  else if(k==='Enter')toggle(focus)

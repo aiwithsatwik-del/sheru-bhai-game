@@ -2,7 +2,7 @@
 
 Open [the interactive preview](../../../../Art/UI/cafe/selection/index.html) in a browser from a full checkout. It uses the existing Barlow Condensed and Anek Telugu fonts. [First view](start.png) · [Three picks at 1920 × 1080](1920.png) · [20:9](1600.png) · [Small screen](640.png) · [All ten](all.png)
 
-Move the pointer or use the arrows to preview. Click, tap or press Enter to toggle. Keys 1 to 9 and 0 pick items 1 to 10. The small turquoise number gives the position on the order. Space confirms and Backspace leaves. Standard controller inputs are stick or D-pad for focus, A to toggle, X to confirm and B to leave.
+Move the pointer or use the arrows to preview. Click, tap or press Enter to toggle. Keys 1 to 9 and 0 pick items 1 to 10. The options run down the right side. A turquoise diamond marks each selected dish. The lower left shows the picks in order. Space confirms and Backspace leaves. Standard controller inputs are stick or D-pad for focus, A to toggle, X to confirm and B to leave.
 
 The front end runs locally. Confirming emits a cafe-order event and shows the total. No payment, seat, camera or kitchen state is changed. The illustration uses Sheru's painted front reference. This screen is a visual target for G134. Keep G134 open for the in-game handoff, camera, data binding, sound and tests.
 
