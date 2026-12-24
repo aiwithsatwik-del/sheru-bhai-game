@@ -48,6 +48,11 @@ namespace SheruBhai
         /// <summary>The camera is under water. FollowCamera sets it.</summary>
         public static bool UnderWater;
 
+        /// <summary>How far one sees, as a part of the old small map: fog and camera follow it. The city sets it for each graphics level.</summary>
+        public static float Sight = 1;
+
+        void OnDestroy() => Sight = 1;
+
         public bool Raining => rainGoal > 0;
 
         void Start()
@@ -106,8 +111,8 @@ namespace SheruBhai
             Shader.SetGlobalColor("_RoomLamp", new Color(1, .78f, .52f) * 1.1f);
             var fog = Color.Lerp(now.fog, new Color(.42f, .47f, .52f) * Mathf.Clamp01(now.power), rainAmount * .7f);
             RenderSettings.fogColor = fog;
-            RenderSettings.fogStartDistance = Mathf.Lerp(120, 40, rainAmount);
-            RenderSettings.fogEndDistance = Mathf.Lerp(430, 260, rainAmount);
+            RenderSettings.fogStartDistance = Mathf.Lerp(120, 40, rainAmount) * Mathf.Sqrt(Sight);
+            RenderSettings.fogEndDistance = Mathf.Lerp(430, 260, rainAmount) * Sight;
             if (UnderWater)
             {
                 var deep = new Color(.05f, .34f, .42f) * Mathf.Lerp(.25f, 1, Mathf.Clamp01(now.power));
