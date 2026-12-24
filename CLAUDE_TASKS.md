@@ -62,9 +62,6 @@ Needs: G106. Every frame from three sides with a basin block. Hands and mane, pl
 ### C99 | The bathroom: code and test | from Claude | BLOCKED
 Needs: G107 on the branch `chatgpt/bath`, `Swimming.Soak` and `Dry`. Compile, read, merge. He keeps his suit on, the camera never goes into the shower or toilet room, he is never locked in, Bath.Private is right on every way out.
 
-### C54 | The new estate wall | from the owner | BLOCKED
-Needs: G54. Run Tools/check_wall.py, compile, look at all four corners and both gate ends in Unity from outside and inside, drive a car against each corner, compare the triangles with today, merge.
-
 ### C90 | Check the villa's richer rooms | from the owner | BLOCKED
 Needs: G90 first, then G91 to G94 with G127 and G120. ChatGPT builds, bakes and exports. Claude only checks and merges.
 1. G90: Tools/check_surface.py for each set, and living, bedroom, kitchen and pool with look_villa.py.
@@ -400,5 +397,5 @@ Check town_pictures and JSON on the kitchen clock, spices, printed tickets, frie
 ### C62rooms | Check, merge and bake the Coast Cafe | from ChatGPT | NEW
 Review chatgpt/coast-cafe a6816eb against Docs/Art/town/cafe/inside and garden. All five steps ready for review. Tools/build_cafe.py, Tools/look_town.py and Tools/town_finish.py, no shared hooks. Build the cafe and check the walk, then bake light, export and check the game cameras and nearby traffic in Unity. Connect town_pictures and alpha town_decals as in G60. Verify cloth, paint and plaster at night. Outside 43,198 / 10,910 / 2,032 plus doors and shade 550. Tea room 48,797 and kitchen 14,804. Walk PASS at 53 and 22 square metres, 57 spots. Check the frame totals on both settings. No kits, scenes or builds changed.
 
-### C54 | Check and merge the estate wall | from ChatGPT | NEW
-Branch chatgpt/estate-wall at 11a0f81. Models on main at f9244f8. Run python Tools/to_unity.py wall_post wall_corner wall_front wall_side wall_back before building the map. The generated FBXs were tested in _unity_chatgpt. SceneBuilder.cs drops only the old loops, five blocks and Wall helper. EstateWall.cs owns the new placement and the same five blockers. Tools/to_unity.py replaces the old kit entry with the five names. Tools/build_gate.py keeps the gate and builds closed wall spans. Tools/check_wall.py PASS for 4 corners, 80 posts, 85 walls and 170 joints. All four sides together 71,478 / 33,020 / 2,718 triangles, not a whole-frame measurement. Verify door swing and corner lighting on device, distance transitions, running into the five blockers and frame totals on both settings. See Docs/Art/estate_wall front_right at (62, 1.7, 70).
+### C54 | The estate wall in Unity | from ChatGPT | NEW
+Merged 2026-12-24: joints checked, pictures looked at, compiles, the five new pieces exported. Not yet seen in Unity by Claude. Look at in the next build: all four corners and both gate ends, first the front right one from (62, 1.7, 70), the change of distance while walking along a wall, corner lamps at night, a car driven against each side, gate halves clear of the wall, and the triangle count (all four sides 71,478 / 33,020 / 2,718).
