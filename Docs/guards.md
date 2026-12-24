@@ -72,7 +72,7 @@ If `Guards.Now.On` is false, both of them and their car go away, out of the pict
 When the stars come up, the guards work for his escape. It is film comedy: big, polite gorillas who are suddenly very much in the way. **No shot, no aiming, no punch, nobody hurt.** The guns stay on their straps, pointing down, because both hands are needed. Nobody falls into water, off a roof or in front of a car.
 
 **On foot**
-- Each guard takes the officer who is nearest to Sheru, never both the same one, if that officer is within 15 m of Sheru and 20 m of the guard. He runs between them and spreads his arms (`block`). An officer who runs into him loses 1.5 seconds.
+- Each guard takes the officer who is nearest to Sheru, never both the same one, if that officer is within 15 m of Sheru and 20 m of the guard. He runs between them and spreads his arms (`block`). The officer has to run around him. Do not call `Hold` for this, because after a hold he is free for 10 seconds.
 - If the officer comes within 3 m of Sheru, the guard takes him around the middle from behind or from the side, lifts him a little and carries him 2 to 4 m away from Sheru (`grab`, `hold`). `officer.Hold(guard, 5)`. The officer kicks with his legs and scolds. After 5 seconds the guard puts him down gently, straightens his cap and says sorry (`put_down`). The same officer cannot be held again for 10 seconds.
 - **If an officer is already catching Sheru** (the ring is filling), this comes before everything else: the guard pulls him off, the ring runs back, line escort_017. That works once for each guard in every 20 seconds.
 - Both feet of the officer stay above free ground: check the way with the same sphere as on the track, and hold him on the spot if there is no room.
@@ -80,7 +80,7 @@ When the stars come up, the guards work for his escape. It is film comedy: big, 
 **With the car**
 - If Sheru drives and a police car is within 60 m behind him, their SUV drops back between them, stays in front of the police car for up to 6 seconds, and drives a little slower than it, never under 8 m/s. Then it lets it pass and catches up again. It may take the place of a police car's way, but it never rams: at most 3 m/s difference when they touch.
 - If they are far enough ahead (30 m) on a street, it may stop across the lane for up to 6 seconds, then clear the road. Never on a crossing with people on it.
-- One police car at a time, and 8 seconds of rest between two blocks.
+- One police car at a time, and 8 seconds of rest between two blocks. The police car brakes and drives around the SUV by itself (RoadDriver).
 - If Sheru gets out, they get out too and help on foot.
 
 **Then back to him.** When no officer or police car is near him, or he is more than 60 m away, they let go and catch up as in "Far behind". When the stars are gone: escort_020.
@@ -92,7 +92,7 @@ When the stars come up, the guards work for his escape. It is film comedy: big, 
 - In the 3 minutes of test 8 Sheru stands still in the open: caught within 60 seconds at 3 stars and more, even with their help.
 - Nothing of this happens in quests where police are off.
 
-Use from the police side, made in G84: `Officer.All`, `officer.Hold(by, seconds)`, `Wanted.Now.Stars`. If one is missing, add it there, because Scripts/Street is yours too. If `Guards.Now` is off, police work as before.
+From the police side use `Officer.All`, `bool Officer.Hold(by, seconds)` and `Wanted.Now.Stars`, made in G84. Read "When the bodyguards help" in Docs/street.md first. `Hold` keeps its waiting time itself. G105 also needs `Officer.MoveHeld(place, turn)`, with which a guard carries an officer he holds. Add it there, because Scripts/Street is yours too. If `Guards.Now` is off, police work as before.
 
 ## Their car
 
