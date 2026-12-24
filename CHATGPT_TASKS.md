@@ -10,14 +10,14 @@ New triangle limits, 2026-12-23: the owner raised the whole view to 600,000 tria
 
 ### G36 | The order now | from Claude | NEW
 The owner, 2026-12-24, wants you to build the new features yourself, game code included. Claude writes the tasks, checks your work and makes the builds. This list replaces every older order. A step whose task is not written yet, or is BLOCKED, is skipped until it is there.
-0. **G47** voices. In front of everything as soon as there are files in Incoming/Voices.
-1. The swim clip you are working on now, then **G52**: wider legs in Sheru's walk and run, nothing overlapping.
+0. **G62** the Coast Cafe, 100 times better, with the parts of **G60** it needs. The owner is unhappy with it: "the chairs are bad". Finish only the clip you are working on now, then do this before everything else. **G47** voices come in between as soon as there are files in Incoming/Voices, but nothing waits for them.
+1. The broken corner of the estate wall, as soon as its task is here. Then **G52**: wider legs in Sheru's walk and run, nothing overlapping.
 2. **G70, G71, G72, G73** the city: roads with many routes, then a thousand simple buildings, very good road surfaces, skyscrapers.
-3. **G60**, then **G61, G62, G63**: the garage, the cafe and the neighbour's house, really good. Then **G100**: two bodyguards follow Sheru on foot.
+3. The rest of **G60**, then **G61** and **G63**: the garage and the neighbour's house, really good. Then **G100**: two bodyguards follow Sheru on foot.
 4. **G90 to G94** the villa, richer inside.
 5. People beside the road, and police stars when Sheru hits one, in this order: **G80, G81, G83, G82, G89, G84**, then the models and clips **G85, G86, G87**, then **G88**. Between their steps, take turns with **G74, G75, G76** (bazaar, homes, harbour, village, trees), and then **G77** (last polish).
-6. **G101 to G104** the rest of the bodyguards. Their car uses the same driving code as the police cars, so this comes after the police.
-7. **G95 to G99** sitting and sleeping.
+6. **G101 to G105** the rest of the bodyguards. Their car uses the same driving code as the police cars, so this comes after the police.
+7. **G95 to G99** sitting and sleeping, then **G110 to G112** the bathroom.
 8. **G53** more fighting styles.
 9. **G51** the owner's super bike.
 10. **G25** Chhota Sheru, then **G48** Sherini's animations, then **G49** his.
@@ -38,6 +38,7 @@ You may write C# now. Several people work in the game at once, so this keeps any
    - `ICanBeHit` on a person: a car or bike that touches them calls `Hit`, and the vehicle gets no dent. A punch or kick calls `Punched`.
    - `Vehicle.pilot = new Vehicle.Pilot()` lets the computer drive, such as a police car: set gas, brake and steer each step. `Vehicle.locked = true` keeps Sheru out.
    - `Hud.Now` is the screen. `Hud.Now.Extra` is an empty layer over it, for example for the stars. The screen can be made again, so also listen to `Hud.Now.Built` and add your things again there. Style: G35.
+   - `ViewKeeper` leaves out everything behind the camera and behind houses. A building without an inside, such as a skyscraper, gets a `SolidBlock` whose `Box` lies 0.3 m inside its walls, so nothing behind it costs time. Shadows only for things near the road.
 4. One component per file, and the file has the same name. Two in one file crash the built game. Nothing in an Awake may use what another Awake makes: use Start.
 5. Work on a branch `chatgpt/<task>`, such as `chatgpt/city-roads`, and push it. Code does not go straight to main. Add a checking task to CLAUDE_TASKS.md with the branch name. Claude compiles it, reads it and merges it. Art and task files go to main as before.
 6. Try your code in Unity in your own copy of the repository, `C:\SheruBhaiGame\_unity_chatgpt`, and not while the owner plays. Never open or change `C:\SheruBhaiGame\_unity_work` or any `Game\Builds`, because the owner's builds are made there.
