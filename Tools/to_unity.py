@@ -66,10 +66,12 @@ def mask(path, metallic, ao, roughness):
     Image.fromarray(np.dstack([metallic, ao, full * 0, 255 - roughness])).save(path)
 
 
-def surfaces():
+def surfaces(only=None):
     os.makedirs(os.path.join(OUT, "Textures"), exist_ok=True)
     for s in SURFACES:
         start, name = os.path.join(ROOT, "Art/Textures", s), os.path.basename(s)
+        if only and name not in only:
+            continue
         if not os.path.exists(start + "_basecolor.png"):
             print("not ready:", name)
             continue
@@ -80,6 +82,11 @@ def surfaces():
         normal.save(os.path.join(OUT, "Textures", name + "_normal.png"))
         mask(os.path.join(OUT, "Textures", name + "_mask.png"), grey("metallic"), grey("ao"), grey("roughness"))
         print("surface", name)
+    for name in ("town_pictures", "town_decals"):               # posters, menus and wear marks of the town buildings
+        f = os.path.join(ROOT, "Art/Textures/town", name + "_basecolor.png")
+        if os.path.exists(f) and (not only or name in only):
+            shutil.copy2(f, os.path.join(OUT, "Textures", name + "_basecolor.png"))
+            print("sheet", name)
 
 
 def join(objects, name):
@@ -97,6 +104,7 @@ def join(objects, name):
 
 
 ONE_VERSION = {"mansion_inside", "mansion_wing", "garage_inside", "cafe_inside", "house_inside"}       # the game switches whole rooms off instead
+FAR_SHARE = {"room_tearoom": .52}        # its chairs and lamps are thin bars, which go missing with less
 SHARES = {"palm": (.55, .28)}      # leaves with holes in them break if they lose too many triangles
 
 
@@ -211,7 +219,7 @@ def static(name, folder, moving):
     if len(files) == 1 and name not in ONE_VERSION:
         counts += distances(name, made)
     if name in ONE_VERSION:                                     # and light copies of the rooms, far_room_NAME, for looking in from far away
-        far = [far_room(o, "far_" + o.name) for o in made if o.name.startswith("room_")]
+        far = [far_room(o, "far_" + o.name, FAR_SHARE.get(o.name.split("_LOD")[0], .33)) for o in made if o.name.startswith("room_")]
         counts.append(sum(len(o.data.polygons) for o in far))
     os.makedirs(os.path.join(OUT, name), exist_ok=True)
     bpy.ops.object.select_all(action="SELECT")
@@ -278,6 +286,10 @@ def details(name, start=None):
 
 def main():
     want = sys.argv[1:] or [*STATIC, *CHARACTERS]
+    some = [n for n in want if n.startswith(("tex_", "city_", "town_"))]        # surfaces by name
+    if some:
+        surfaces(some)
+        want = [n for n in want if n not in some]
     for n in want:
         if n in STATIC:
             static(n, *STATIC[n])

@@ -109,7 +109,7 @@ for i in range(5):                                         # painted plates
     turned(r, west, [(0, -.026), (q * .3, -.026), (q * .34, -.02)], "paint", u, 0, z, 8, (TEAL, IVORY, (.9, .62, .12), CORAL, CORAL)[i], "d")
 
 # round tables with chairs in the middle
-for k, (x, y, turn_) in enumerate(((-3.6, 3.1, 20), (-3.4, 6.2, 65), (-.6, 2.9, -15))):
+for k, (x, y, turn_) in enumerate(((-3.6, 3.1, 20), (-3.4, 6.2, 65), (-.78, 3.02, -15))):
     f = place(x, y, F, turn_)
     furnish.bistro(r, f, .428)
     block(f, -.33, -.33, 0, .33, .33, .75)
@@ -130,10 +130,9 @@ for k, (x, y, turn_) in enumerate(((-3.6, 3.1, 20), (-3.4, 6.2, 65), (-.6, 2.9, 
 # Reading corner at the front arch. Keep the kitchen passage unobstructed.
 corner = place(1.31, 1.48, F, 180)
 furnish.corner(r, corner)
-furnish.service(r, place(*corner(-.34,-.36,.42), 180), 3)
-cup(r,corner,-.21,-.39,.42,1.1,TEAL)
+cup(r,corner,-.55,-.66,.42,1.1,TEAL), cup(r,corner,-.42,-.55,.42,1.1,CORAL)
 block(corner,-1.335,.35,0,.355,1.04,.95)
-block(corner,-.72,-.74,0,.04,.02,.43)
+block(corner,-.69,-.81,0,-.29,-.41,.43)               # small and away from the sofa, so there is room to sit down
 block(corner,.397,.554,0,.763,.925,1.57)
 lamp(*corner(.58,.74,1.273), 19, .21)
 chair = place(*corner(1.05,-.196,0),106)
@@ -272,7 +271,7 @@ for x0, x1 in ((-7.9, -4.05),):                            # window seats: narro
         bar(r, front(), [(x, Y0 + .36, F), (x, Y0 + .36, F + 1.02)], .02, "gold", WHITE, 8)
     block(house, x0 + .7, Y0, F, x1, Y0 + .42, F + 1.07)
     for k in range(3):
-        x = x0 + 1.2 + 1.05 * k
+        x = x0 + 1.35 + .97 * k
         f = front(x, Y0 + .82)
         furnish.stool(r, place(x, Y0 + .82, F), (CORAL, TEAL, CORAL)[k])
         block(place(x, Y0 + .82, F), -.17, -.17, 0, .17, .17, .78), spot(f"cafe_stool_{k}", "sit", x, Y0 + .82, F + .78, 0)
@@ -601,6 +600,7 @@ for level in (0, 1, 2):
                 for s in (-1, 1):
                     # Front looks toward -Y. Positive yaw faces east.
                     angle = -s*90 + (24, 29, 19, 26)[(k + s) % 4]
+                    angle += 40 if s < 0 else -35         # turned to the road, so he can sit down past the table
                     cx = x + s*(1.075 + .027*((k + s) % 2))
                     cy = y + s*(.548, .516, .541, .552)[k]
                     h = place(cx, cy, F, angle)
