@@ -14,11 +14,14 @@ The owner, 2026-12-24, wants you to build the new features yourself, game code i
 1. The swim clip you are working on now, then **G52**: wider legs in Sheru's walk and run, nothing overlapping.
 2. **G70 to G79** the city: very good roads with many routes first, then the skyscrapers.
 3. **G60**, then **G61, G62, G63**: the garage, the cafe and the neighbour's house, really good.
-4. **G80 to G89** people beside the road, and police stars when Sheru hits one.
-5. **G53** more fighting styles.
-6. **G51** the owner's super bike.
-7. **G25** Chhota Sheru, then **G48** Sherini's animations, then **G49** his.
-8. The rest of **G46** and G46b, **G45** doors, **G43** bike engine, G50 part B with G40 and G41, G35, G23, G33, and then all others.
+4. **G90 to G94** the villa, richer inside.
+5. **G80 to G89** people beside the road, and police stars when Sheru hits one.
+6. **G100 to G104** two bodyguards who follow Sheru. Their car uses the same driving code as the police cars, so this comes after the police.
+7. **G95 to G99** sitting and sleeping.
+8. **G53** more fighting styles.
+9. **G51** the owner's super bike.
+10. **G25** Chhota Sheru, then **G48** Sherini's animations, then **G49** his.
+11. The rest of **G46** and G46b, **G45** doors, **G43** bike engine, G50 part B with G40 and G41, G35, G23, G33, and then all others.
 Push each finished part separately, so it reaches the next game build. Before each new step, pull and read this list again.
 
 ### Rules for game code | from Claude | READ FIRST
@@ -26,7 +29,8 @@ You may write C# now. Several people work in the game at once, so this keeps any
 1. **New features live in new files, in your own folders:**
    - City: `Game/Assets/Scripts/City/`, `Game/Assets/Editor/City/`, `Game/Assets/Resources/City/`, `Tools/city/` and `Art/Kits/city_*`.
    - People and police: `Game/Assets/Scripts/Street/`, `Game/Assets/Editor/Street/` and `Tools/street/`.
-   - Fighting styles: the files that G53 names. Buildings: the files that G60 to G63 name.
+   - Bodyguards: `Game/Assets/Scripts/Guards/` and `Game/Assets/Editor/Guards/`.
+   - Fighting styles, sitting and sleeping, the villa: the files that their tasks name. Buildings: the files that G60 to G63 name.
 2. **Do not change** other files in `Game` or `Tools`, unless your task names them. If you need a change there, write what and why in CLAUDE_TASKS.md, and Claude makes it. A new character needs one line in ArtImport.cs: ask for it the same way.
 3. **The hooks are ready:**
    - `MapPart` (Game/Assets/Editor/MapPart.cs): make a class from it, and the map finds and builds it by itself. `FlatLand()` keeps the ground flat, `World` makes the world bigger, `Joined => false` is for big parts, `Build(map)` places things, `Connect(game)` gives you the player, the camera and the prefabs. Tools you may call in SceneBuilder: Height, Show, Solid, Model, Block, Mat, Character, KeepMoving.
