@@ -9,12 +9,19 @@ Written, compiles, not yet seen in Unity. House doors: the door button (F) near 
 Look at: hands on the handles from both sides, the way round the car, a car parked against a wall, and that nothing gets stuck when the stick is moved.
 
 ### C40 | Look at the newest build in Unity | from Claude | NEW
-Needs: the PC with Unity. Nothing here has been seen in Unity yet. First the short test and the desktop shortcut, then this list. Fixes come back as a text diff when the PC cannot push.
+Needs: the PC with Unity. Nothing here has been seen in Unity yet. Build from the newest main, not from an older commit. First C50 (shader errors and pink surfaces, because everything is drawn with the new Finish.shader), then the short test and the desktop shortcut, then this list, then C42, C43 and C142. If Finish.shader fails, copy the exact error text and build from 30de02b until it is fixed. Fixes come back as a text diff when the PC cannot push.
 1. Telugu: the build log says "joined Telugu letters are on", and the Screens panel has its ICU data. Take a picture of a guard talking and of a quest message in the phone. Compare the letters with Docs/reference/telugu_letters.png: signs under and beside letters must be joined, with no dotted circles or empty boxes. English labels still look the same.
 2. Baked room light: Sheru/Finish compiles with _ROOM for Windows and Android, light_*.png are linear, UVLight arrives as uv1. Pictures of the hall, throne room and living room by day and at night. Write down changes to _RoomDay and _RoomLamp in World.cs.
 3. Editor/Picture.cs: tonemapping, bloom, vignette and shaded corners are on for Medium and High. Picture of the plaza and the mansion front. The floor is stone slabs, not sand.
 4. Talking: mouth, blinks, roar, and Sheru still walks afterwards. Phone and keys sit in his hand, hands on the steering wheel, the old gold car is gone.
 5. Fights: kick, block, dodge, both fight quests. Crash: slower, repair in the garage works. The first song plays from the start.
+
+### C50 | Real surfaces in the game | from the owner | WORKING
+The owner asked on 2026-12-24 for roughness and really good surfaces. Written and compiled. The shader was run outside Unity on test objects with stand-in lighting, not in Unity itself.
+Finish.shader now covers ground, stone, gold, marble, wood, metal, cars and characters (URP Lit is left for glass, mirrors, screens, lamps and models with their own pictures). New: a wear picture in metres over every surface, weak maps stretched to a goal when the map is built (Feel table in SceneBuilder.cs), lacquer on cars, soft light on cloth and fur, wet ground and puddles in the rain (Surfaces.cs), `_Wet` on characters for swimming, and a DepthOnly pass. Low graphics skips the wear picture.
+Look at in Unity: nothing pink on Windows and Android. Sheru and the guards look as before, but less like plastic, also while talking. Gold, marble and the cars mirror the plaza. The floor changes its shine as the camera moves. Rooms with baked light keep their colours. Rain: ground gets dark and shiny within 6 seconds and dries in 40. FPS on High and on Low before and after.
+Numbers to change if something is too much: FeelOf() in SceneBuilder.cs, then "Sheru" 1 again.
+Waiting for: better maps from ChatGPT (G50). Check them with Tools/check_surface.py, run Tools/to_unity.py, build the map again.
 
 ### C43 | The villa in the game | from the owner | WORKING
 Written, compiles, not yet seen in Unity. Walls come from mansion.json, the 19 rooms from mansion_inside and mansion_wing (SceneBuilder.Inside). Within 45 m on High and 28 m on Medium the window glass turns see-through and the rooms behind it are drawn, on Low it stays a mirror (Rooms.cs). The estate's back wall moved to z -49 and the cars stand on the villa's own places. Rooms get light_ROOM.png when the pictures arrive.
@@ -24,8 +31,17 @@ Look at: walk through all 19 rooms and both stairs, glass changing at the border
 Written, compiles, not yet seen in Unity. Three buildings with 11 rooms, all of them to walk into: Art/Kits/garage at (100, 0, 66), Art/Kits/cafe at (-120, 0, 66) and Art/Kits/house at (-235, 0, -20), turned to the road. SceneBuilder.Buildings() places them, Town lists them with their flat land.
 Look at: the garage shutters roll up when Sheru comes near and never close on a car, the repair bay repairs a damaged car, the glass and wooden doors, all three stairs (garage lounge, cafe roof, house), windows change from dark to see-through at the border without a flash, room light by day and at night, nothing sticks out of the hills at the house, the beach road race and the quest Golden delivery still work, and the triangle count in front of each building.
 
+### C44 | Put the recorded voices in the game | from the owner | BLOCKED
+Needs: G47, so raw files in Incoming/Voices and settings in Audio/Settings/voices.json. Run Tools/voices.py. It writes Audio/Final and Game/Assets/Resources/Voices, where Talks.cs already looks for each line by its name. Then check in Unity that the mouth follows the sound and the text stays as long as the voice. Lines used outside conversations (title screen, quests, falling off) still need a place in the code where they are played.
+
 ### C36 | Talking faces, and talking to characters | from the owner | WORKING
 Made for Sheru and the bodyguard: Tools/face, Art/Rig/*_face.json, Face.cs, Talks.cs, TalkBook.cs. Compiles. 2026-12-24: the owner wants all speech in Telugu, so the guards now talk Telugu and the mouth reads Telugu letters (Face.Spell, also English and mixed lines). Every new line of speech goes in Telugu. Left: look at it in Unity (mouth, blinks, Talk button, text box), and check the speed on a budget phone.
+### C47 | Sherini on the skeleton | from Claude | BLOCKED
+Needs: G24b. Run Tools/sherini/joints.py and Tools/rig_biped.py, test with Sheru's walk, run and a fist, save Art/Rig/sherini_rigged.blend, .fbx and .glb, and add her to Art/Rig/README.md with her tail bones. ChatGPT waits for this file (G48), so do it as soon as G24b is pushed. Then tell the faces thread (C36b).
+### C48 | Chhota Sheru on the skeleton | from Claude | BLOCKED
+Needs: G25. The same way, from Art/Models/chhota_sheru.glb to Art/Rig/chhota_sheru_rigged.*. ChatGPT waits for it (G49). Put his real hip height into Tools/check_walk.py.
+### C49 | Each character plays his own clips | from Claude | NEW
+SceneBuilder.Clips() gives every character every clip under Assets/Art/Animations, and ClipPlayer.ShortName drops the name in front. So sherini_walk would replace Sheru's walk. Before the first clip of G48 or G49 is copied into Game: load only the character's own folder (`sherini`, `chhota`, and the top folder without subfolders for Sheru and the bodyguard), keep ClipSpeeds for each character instead of static, and let ArtImport take the avatar of the right character.
 ### C36b | A face for every new character | from the owner | BLOCKED
 Needs: the character on the skeleton (C16b), first Sherini after G24b. Draw the mouth line with Tools/face/unwrap.py, write Art/Rig/NAME_face.json, run Tools/face/face.py, look at every shape from the front and the side, then add a Talker and conversations.
 ### C5 | Shared skeleton, put on Sheru | from Claude | DONE

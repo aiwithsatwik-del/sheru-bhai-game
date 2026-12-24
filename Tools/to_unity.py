@@ -45,7 +45,7 @@ CHARACTERS = {
 }
 
 SURFACES = ["tex_stone", "tex_marble", "tex_gold", "tex_glass", "tex_wood", "tex_black_metal", "tex_hedge",
-            "tex_trim", "tex_leaf", "tex_paving", "tex_floor", "tex_parquet", "tex_cloth", "tex_plaster", "cream_stone/tex_cream_stone", "road/tex_road", "grass/tex_grass", "sand/tex_sand"]
+            "tex_trim", "tex_leaf", "tex_paving", "tex_floor", "tex_parquet", "tex_cloth", "tex_plaster", "tex_paint", "tex_steel", "tex_rubber", "cream_stone/tex_cream_stone", "road/tex_road", "grass/tex_grass", "sand/tex_sand"]
 
 
 def mask(path, metallic, ao, roughness):
@@ -62,11 +62,9 @@ def surfaces():
             print("not ready:", name)
             continue
         def grey(kind):
-            return np.asarray(Image.open(f"{start}_{kind}.png").convert("L").resize((512, 512), Image.BOX))
+            return np.asarray(Image.open(f"{start}_{kind}.png").convert("L"))
         shutil.copy2(start + "_basecolor.png", os.path.join(OUT, "Textures", name + "_basecolor.png"))
         normal = Image.open(start + "_normal.png").convert("RGB")
-        if "stone" not in name:
-            normal = normal.resize((512, 512), Image.BOX)
         normal.save(os.path.join(OUT, "Textures", name + "_normal.png"))
         mask(os.path.join(OUT, "Textures", name + "_mask.png"), grey("metallic"), grey("ao"), grey("roughness"))
         print("surface", name)
