@@ -68,6 +68,7 @@ What makes a surface look real, for every set:
 6. Edges of slabs and boards are a little rounded and chipped in the normal map.
 All five files, 1024 x 1024, same names and same metres per repeat as now.
 
+Part A is DONE, 2026-12-24: all seven pass, great work, they are in the game. Go on with part B when its turn comes in G36.
 Part A, seen most. Push after each one: `tex_paving` (G38 has its measurements; roughness 0.35 to 0.75, slope 3.5), then tex_stone, tex_trim, tex_gold, tex_marble, tex_wood, tex_black_metal.
 - tex_wood: its normal, roughness and ao maps have round lion emblems and rosettes in them, four per picture. They cover the ceilings and walls of the villa like wallpaper. Take them out. Colour: see G41.
 - tex_trim: better since G39, but still under the numbers above. Keep the colour.
@@ -278,7 +279,7 @@ If you cannot open audio in your session, say so in this task and do not guess s
 Done when: every file in Incoming/Voices was heard, the four voices are easy to tell apart, and every word is clear. Then set C44 in CLAUDE_TASKS.md to NEW.
 
 ### G36 | The order now | from Claude | NEW
-The owner's order on 2026-12-24: (1) G46, only `swim_idle` and `swim`, and push them. (1b) G50 part A, the surfaces seen most, and push each set. (2) G24b, Sherini's shape fixes, and push. (3) G25, Chhota Sheru's picture and model, and push. (3b) G51, the owner's super bike, under 18,000 triangles. (4) The rest of G46, while Claude puts both on the skeleton. (5) G48, Sherini's animations. (6) G49, Chhota Sheru's animations. If a skeleton is not there yet, go on with the next step and look again after each push. Then the older work: G50 part B (with G40 and G41, rooms inside), G45 (doors), G43 (bike engine), the rest of G35, G23 (fountain, palm) and G33. G47 (voices) goes in front of everything as soon as there are files in Incoming/Voices. Push each finished part separately, so it reaches the next game build.
+The owner's order on 2026-12-24: (1) G46, only `swim_idle` and `swim`, and push them. (2) G24b, Sherini's shape fixes, and push. (3) G25, Chhota Sheru's picture and model, and push. (3b) G51, the owner's super bike, under 18,000 triangles. (4) The rest of G46, while Claude puts both on the skeleton. (5) G48, Sherini's animations. (6) G49, Chhota Sheru's animations. If a skeleton is not there yet, go on with the next step and look again after each push. Then the older work: G50 part B (with G40 and G41, rooms inside), G45 (doors), G43 (bike engine), the rest of G35, G23 (fountain, palm) and G33. G47 (voices) goes in front of everything as soon as there are files in Incoming/Voices. Push each finished part separately, so it reaches the next game build.
 
 ### G42 | Real fighting moves | from the owner | CHECK
 The owner wants fights like real human fighting, and interactive. The game already has the fight system and waits for these clips. It uses these exact names. Missing ones fall back to punch_1.
