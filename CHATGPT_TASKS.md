@@ -1632,7 +1632,7 @@ The back of the mane is thick: let it rest on the pillow and not sink through it
 - Camera: bed at = place, height 1.3, distance 3.4, start at the side of the bed he came from. Lounger height 1.0, distance 3.4.
 Done when: he sleeps in the big bed from both sides, in Sherini's bed and on a pool lounger. Today the beds have too many pillows and only about 1.6 m of flat mattress. The villa and building tasks clear them (G63 and G90 to G94). Until then test on a plain block 2.1 m long.
 
-### G98 | Seats at tables | from the owner | NEW
+### G98 | Seats at tables | from the owner | CHECK
 Needs: G96. At cafe tables, booths, bars and dining tables the table is only 0.36 to 0.46 m in front of S, so nobody can stand there. He gets in from the side: he sits down sideways with `sit_down`, looking away from the table's middle line, and then turns 90 degrees on the seat with his legs under the table.
 - Clip `seat_turn` (0.8 s, once, from and to frame 0 of sit_idle): he leans back a little, lifts both feet 12 cm and the knees with them, and puts them down again. The knees stay below 0.66 m, or they hit the table top at 0.71. The game turns him around S between the events `turn 4` and `down 20`.
 - Only for seats without arms: `cafe_booth_`, `cafe_chair_`, `cafe_stool_`, `cafe_terrace_`, `cafe_umbrella_`, `garage_stool_`, `kitchen_stool_`, `house_dining_`, `house_desk`. All other seats need the free front, or the last resort of G96.

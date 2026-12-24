@@ -11,7 +11,7 @@ namespace SheruBhai
     {
         string folder;
         int failed, passes;
-        bool quick;
+        bool quick, tables;
         Transform hips, left, right;
         SkinnedMeshRenderer suit;
         Mesh skin;
@@ -48,6 +48,7 @@ namespace SheruBhai
             if (i < 0 || i+1 >= args.Length) return;
             var test = new GameObject("Seat checks").AddComponent<RestTest>();
             test.folder = args[i+1];
+            test.tables = Array.IndexOf(args, "-resttables") >= 0;
             test.quick = Array.IndexOf(args, "-restquick") >= 0;
         }
 
@@ -72,6 +73,24 @@ namespace SheruBhai
 #endif
         }
 
+        void Capture(Camera cam, string name)
+        {
+            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null) return;
+            var old = RenderTexture.active;
+            var target = cam.targetTexture;
+            var rt = RenderTexture.GetTemporary(960, 540, 24);
+            cam.targetTexture = rt;
+            cam.Render();
+            RenderTexture.active = rt;
+            var image = new Texture2D(960, 540, TextureFormat.RGB24, false);
+            image.ReadPixels(new Rect(0,0,960,540),0,0);
+            File.WriteAllBytes(Path.Combine(folder,name+".jpg"),image.EncodeToJPG(93));
+            cam.targetTexture = target;
+            RenderTexture.active = old;
+            RenderTexture.ReleaseTemporary(rt);
+            Destroy(image);
+        }
+
         IEnumerator Run()
         {
             yield return null;
@@ -93,16 +112,24 @@ namespace SheruBhai
                 if (!p.clips.Has(clip)) throw new Exception("Missing " + clip);
             using var csv = new StreamWriter(Path.Combine(folder,"cycles.csv")) { AutoFlush = true };
             csv.WriteLine("seat,cycle,route,hipErrorCm,leftFootErrorCm,rightFootErrorCm,exitStepCm,pausedDriftMm,result");
-            foreach (var name in new[] { "living_seat_7", "throne", "cinema_seat_2_1", "kitchen_stool_0", "pool_lounger_0", "court_bench_left" })
+            var suite = tables ? new[] { "cafe_booth_0_a", "cafe_chair_0_0", "cafe_bench_0", "cafe_veranda_0_a", "cafe_stool_0" } :
+                new[] { "living_seat_7", "throne", "cinema_seat_2_1", "kitchen_stool_0", "pool_lounger_0", "court_bench_left" };
+            foreach (var name in suite)
             {
                 var seat = rest.seats.Find(s => s.name == name);
                 if (seat == null) throw new Exception("Missing " + name);
                 Debug.Log($"REST {name} {seat.at} floor {seat.floor} {seat.type}");
                 Vector3 offset = name.StartsWith("kitchen_stool") ? Vector3.right*.67f : seat.Forward*.92f;
+                Vector3 rightSide = seat.Facing * Vector3.right;
+                if (name.StartsWith("cafe_booth")) offset = rightSide*1.4f;
+                if (name.StartsWith("cafe_chair")) offset = rightSide*.53f;
+                if (name.StartsWith("cafe_bench")) offset = seat.Forward*.75f - rightSide*.7f;
+                if (name.StartsWith("cafe_stool")) offset = -rightSide*.70f - seat.Forward*.68f;
                 p.Teleport(seat.Ground + offset + Vector3.up*.035f, Quaternion.LookRotation(-offset));
                 for (int tick=0; tick<8; tick++) yield return null;
                 for (int cycle = 1; cycle <= (quick ? 1 : 20); cycle++)
                 {
+                    for (int t=0; t<6; t++) yield return null;
                     for (int t=0; t<35 && rest.Offer != seat; t++) yield return null;
                     if (rest.Offer != seat)
                     {
@@ -122,6 +149,14 @@ namespace SheruBhai
                         break;
                     }
                     for (int t=0; t<20; t++) yield return null;
+                    if (tables && cycle == 1)
+                    {
+                        float yaw = seat.yaw + (name.Contains("stool") ? -85 : name.Contains("veranda") ? -70 :
+                            name.Contains("booth") ? -90 : name.Contains("bench") ? 147 : 143);
+                        GameInput.TouchLook = new Vector2(Mathf.DeltaAngle(p.follow.Yaw, yaw), name.Contains("stool") ? -30 : 0);
+                        for (int i=0; i<18; i++) yield return null;
+                        Capture(p.follow.GetComponent<Camera>(), name);
+                    }
                     sample = true;
                     yield return null;
                     float hip = (p.transform.position.y + contact - seat.at.y)*100;
@@ -149,7 +184,10 @@ namespace SheruBhai
                     else GameInput.PressJump();
                     for (int t=0; t<80 && rest.Busy; t++) yield return null;
                     float exit = p.transform.position.y;
-                    GameInput.TouchMove = Vector2.up*.25f;
+                    // In the narrow aisle, walking away can leave the 1.5 m
+                    // interaction range. Repeat exits in place there. The
+                    // six walk-test seats keep their movement check.
+                    GameInput.TouchMove = tables ? Vector2.zero : Vector2.up*.25f;
                     for (int t=0; t<4; t++) yield return null;
                     GameInput.TouchMove = Vector2.zero;
                     float step = (p.transform.position.y-exit)*100;

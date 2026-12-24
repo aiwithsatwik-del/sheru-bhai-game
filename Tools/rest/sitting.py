@@ -28,12 +28,14 @@ from math import radians as rad, sin, cos, pi
 
 ANIM = ROOT / "Art/Animations"
 CLIPS = {
-    "sit_down": (39, False, "touch 33"),
+    "seat_turn": (24, False, "turn 4 down 20"),
+    "seat_slide": (18, False, "lift 4 down 14"),
+    "sit_down": (39, False, "touch 31"),
     "sit_idle": (120, True, ""),
     "sit_relaxed": (150, True, ""),
     "throne_idle": (150, True, ""),
     "sit_nod": (150, True, ""),
-    "sit_get_up": (33, False, "free 10"),
+    "sit_get_up": (33, False, "free 11"),
 }
 
 
@@ -53,7 +55,11 @@ def clip_pose(rig, idle, clip, frame):
     phase = t*2*pi if loop else 0
     down, up = clip == "sit_down", clip == "sit_get_up"
     relaxed, throne = clip == "sit_relaxed", clip == "throne_idle"
-    if loop:
+    turning, sliding = clip == "seat_turn", clip == "seat_slide"
+    lift = ease(0, 6, frame) * (1-ease(18, 24, frame)) if turning else 0
+    push = ease(0,5,frame) * (1-ease(13,18,frame)) if sliding else 0
+    slide = .25 * ease(4,14,frame) if sliding else 0
+    if loop or turning or sliding:
         w, bend, look = 1, 0, 0
     elif down:
         w = ease(8, 34, frame)
@@ -72,6 +78,8 @@ def clip_pose(rig, idle, clip, frame):
     root = idle["Hips"].translation.copy()
     seated = Vector((.008, .451, .659))
     root = root.lerp(seated, w)
+    root.x += slide
+    root.z += .037 * push
     if down:
         root.z += .045 * ease(13,27,frame)*(1-ease(27,33,frame)) - .003*sin(pi*ease(32,38,frame))
     breath = sin(phase)
@@ -81,7 +89,7 @@ def clip_pose(rig, idle, clip, frame):
         nod = 29*(ease(0, .42, t)-ease(.42,.48,t)) + 17*(ease(.54,.86,t)-ease(.86,1,t))
     glance = 14*sin(phase)*sin(phase/2)**2 if clip == 'sit_idle' else 0
     move = ease(0, 10, frame) if down else 1-ease(22,33,frame) if up else 1
-    shift = w * lean + bend * (29 if up else 23)
+    shift = w * lean - lift * 12 + push * 4 + bend * (29 if up else 23)
     def point(name, q):
         pose[name] = base[name].slerp(q, move)
     point('Hips',rot(4*w + 8*bend))
@@ -100,6 +108,9 @@ def clip_pose(rig, idle, clip, frame):
     for side, sign in [('Left',1),('Right',-1)]:
         thigh, shin, foot = [side+k for k in ('UpperLeg','LowerLeg','Foot')]
         ankle = idle[foot].translation.copy()
+        ankle.z += lift*.12 + push*.035
+        ankle.x += slide
+        ankle.y -= lift*.18
         hip = joint(bones, pose, thigh, root)
         if relaxed and sign == -1:
             ankle = Vector((.237, .049, .757 + .008*sin(phase*3)))
@@ -124,6 +135,8 @@ def clip_pose(rig, idle, clip, frame):
         shoulder = joint(bones,pose,upper,root)
         elbowPole = Vector((sign*.67,1,-.6))
         wrist = Vector((sign*.235,.122,.72))
+        wrist = wrist.lerp(Vector((sign*.292,.378,.575)),push)
+        wrist.x += slide
         if throne:
             wrist = Vector((sign*.564,.22,.865))
         if relaxed:
@@ -148,7 +161,7 @@ def clip_pose(rig, idle, clip, frame):
             for name in (upper,lower):
                 pose[name] = base[name].slerp(pose[name],move)
         hand(bones,pose,side,sign,-1.32 if throne else -1.17,0)
-        turn = rot(0,-sign*62,0)
+        turn = rot(0,-sign*(62+push*25),0)
         if relaxed and sign == 1:
             turn = rot(0,-38,65)
         for n in pose:
@@ -291,12 +304,16 @@ def bake(clip, preview=False):
         last=state
         # Compare world matrices, including each toe, against the imported idle.
         for side in ('Left','Right'):
-            if clip=='sit_relaxed' and side=='Right':
+            if clip in ("seat_slide","seat_turn") or (clip=="sit_relaxed" and side=="Right"):
                 continue
             for n in ('Foot','Toes'):
                 name=side+n
                 if (state[name].translation-idle[name].translation).length>.0001:
                     raise RuntimeError(f'{clip} frame {f}: {name} moved')
+        if clip == 'seat_turn':
+            knee = max(state[side+'LowerLeg'].translation.z for side in ('Left','Right'))
+            if knee>.66:
+                raise RuntimeError(f'Knee too high at {f}: {knee}')
         for bone in rig.pose.bones:
             if not bone.bone.use_deform:
                 continue
@@ -305,7 +322,7 @@ def bake(clip, preview=False):
                 bone.keyframe_insert('location',frame=f,group=bone.name)
         x,y,z=points(body).T
         low=z[(abs(x)<.35)&(y>.27)&(y<.64)].min(initial=1)
-        if low < .48:
+        if low < .48 and clip not in ('seat_turn','seat_slide'):
             print('Deep',clip,f,low)
         if low<=.5:
             contacts.append(f)

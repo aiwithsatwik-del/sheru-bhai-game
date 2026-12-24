@@ -6,7 +6,7 @@ namespace SheruBhai
     [RequireComponent(typeof(Player))]
     public sealed class Resting : MonoBehaviour
     {
-        enum Phase { Free, Walk, Turn, Step, Down, Sit, Up, Return }
+        enum Phase { Free, Walk, Turn, Step, Down, EnterTable, Sit, ExitTable, Up, Return }
         public static Resting Now { get; private set; }
         public List<Seat> seats = new List<Seat>();
         public Seat At => phase == Phase.Sit ? target : null;
@@ -27,7 +27,11 @@ namespace SheruBhai
         Seat target;
         Phase phase;
         Vector3 origin, stand;
-        Quaternion turnFrom;
+        Quaternion turnFrom, entry;
+        Vector3 pivot, finish;
+        bool AtTable => Route == "side" || Route == "gap";
+        static readonly string[] SideNames = { "cafe_booth_", "cafe_chair_", "cafe_stool_", "cafe_terrace_",
+            "cafe_umbrella_", "garage_stool_", "kitchen_stool_", "house_dining_", "house_desk" };
         float timer, nextScan, health, idle, action;
 #if UNITY_EDITOR
         readonly HashSet<Seat> warned = new HashSet<Seat>();
@@ -98,29 +102,82 @@ namespace SheruBhai
             return true;
         }
 
-        bool Clear(Vector3 place)
+        bool Clear(Vector3 place, float radius = .24f)
         {
             int n = Physics.OverlapCapsuleNonAlloc(place + Vector3.up*.35f, place + Vector3.up*1.5f,
-                .24f, overlaps, ~0, QueryTriggerInteraction.Ignore);
+                radius, overlaps, ~0, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < n; i++) if (!overlaps[i].transform.IsChildOf(transform)) return false;
             return n < overlaps.Length;
         }
 
-        bool Visible(Vector3 a, Vector3 b)
+        bool Visible(Vector3 a, Vector3 b, float height = 1)
         {
             Vector3 line = b-a;
-            int n = Physics.RaycastNonAlloc(a + Vector3.up, line.normalized, hits, line.magnitude, ~0, QueryTriggerInteraction.Ignore);
+            int n = Physics.RaycastNonAlloc(a + Vector3.up*height, line.normalized, hits, line.magnitude, ~0, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < n; i++) if (!hits[i].transform.IsChildOf(transform)) return false;
             return n < hits.Length;
         }
 
+        bool TableWay(Seat s)
+        {
+            bool bench = s.name.StartsWith("cafe_bench_");
+            bool booth = s.name.StartsWith("cafe_booth_");
+            if (!bench && !System.Array.Exists(SideNames, prefix => s.name.StartsWith(prefix))) return false;
+            var right = s.Facing * Vector3.right;
+            float near = Vector3.Dot(transform.position-s.Ground,right) > 0 ? 1 : -1;
+            int end = bench ? 12 : booth ? 16 : 7;
+            for (int i = bench ? 1 : 5; i <= end; i++)
+            {
+                float distance = (bench ? i : i == 5 ? 6 : i == 6 ? 5 : i)*.1f;
+                for (int j=0; j<2; j++)
+                {
+                    Vector3 side = right * (j == 0 ? near : -near);
+                    Vector3 place = s.Ground + distance*side + (bench ? s.Forward*.75f : Vector3.zero);
+                    if (!Clear(place) || !Visible(transform.position,place) || !Visible(place,s.Ground,1.5f)) continue;
+                    Approach = Aisle(place,s);
+                    Route = bench ? "gap" : "side";
+                    entry = bench ? s.Facing : Quaternion.LookRotation(side);
+                    pivot = s.Ground + side*(bench ? Mathf.Min(distance,.45f) : booth ? Mathf.Max(0,distance-.24f-.30f) : 0);
+                    stand = bench ? s.Ground + side*distance + s.Forward*.48f : pivot + side*.48f;
+                    finish = pivot + s.Forward*.48f;
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        // The standing controller has a wider skin than the access probe.
+        // At a narrow counter, walk to a clear point on the aisle side of the
+        // gap. Step the last few centimetres with the controller disabled.
+        Vector3 Aisle(Vector3 gap, Seat seat)
+        {
+            float radius = body.radius + body.skinWidth;
+            if (Clear(gap,radius)) return gap;
+            Vector3 current = new Vector3(transform.position.x, seat.floor, transform.position.z);
+            if ((current-gap).sqrMagnitude < .85f*.85f && Mathf.Abs(transform.position.y-seat.floor) < .12f &&
+                Visible(current,gap)) return current;
+            for (int ring = 1; ring <= 10; ring++)
+            {
+                for (int j = 0; j < 24; j++)
+                {
+                    var p = gap + Quaternion.Euler(0, j*15, 0)*(-seat.Forward)*(ring*.1f);
+                    if ((p-seat.Ground).sqrMagnitude > 2.56f || !Clear(p,radius)) continue;
+                    if (Visible(transform.position,p) && Visible(p,gap)) return p;
+                }
+            }
+            return gap;
+        }
+
         bool FindWay(Seat seat)
         {
+            entry = seat.Facing;
+            pivot = seat.Ground;
             Vector3 s = seat.Ground;
             stand = s + seat.Forward*.48f;
             Approach = s + seat.Forward*.75f;
             Route = "front";
-            if (Clear(Approach) && Visible(transform.position, Approach)) return true;
+            if (Clear(Approach) && Visible(transform.position, Approach) && Visible(Approach,s,1.5f)) return true;
+            if (TableWay(seat)) return true;
             Route = "step";
             float best = float.PositiveInfinity;
             for (int ring = 5; ring <= 16; ring++)
@@ -156,7 +213,7 @@ namespace SheruBhai
                     Vector3 offset = s.at-transform.position;
                     if (s.Occupied || Mathf.Abs(offset.y-.5f) > .6f) continue;
                     offset.y = 0;
-                    if (offset.sqrMagnitude > 2.25f) continue;
+                    if (offset.sqrMagnitude > 2.25f || !Visible(transform.position, s.Ground, 1.5f)) continue;
                     float rank = Vector3.Dot(transform.forward,offset.normalized) - offset.magnitude*.1f;
                     if (rank <= score) continue;
                     best = s;
@@ -179,6 +236,48 @@ namespace SheruBhai
             foreach (var f in Fighter.All)
                 if (f != null && !f.Beaten && (f.transform.position-transform.position).sqrMagnitude < 16) return true;
             return false;
+        }
+
+        void Sit()
+        {
+            player.clips.Play(.4f, target.type == "throne" ? "throne_idle" : "sit_idle");
+            Set(Phase.Sit);
+        }
+
+        void Rise()
+        {
+            fit.transition = true;
+            player.clips.Restart(.28f, "sit_get_up");
+            Set(Phase.Up);
+        }
+
+        void Shift(bool leaving)
+        {
+            string clip = Route == "gap" ? "seat_slide" : "seat_turn";
+            player.clips.Restart(.1f, clip);
+            player.clips.SetSpeed(0);
+            fit.slide = Route == "gap";
+            Set(leaving ? Phase.ExitTable : Phase.EnterTable);
+        }
+
+        void ShiftFrame()
+        {
+            bool leaving = phase == Phase.ExitTable;
+            bool gap = Route == "gap";
+            float duration = gap ? .6f : .8f;
+            float frame = Mathf.Min(timer, duration)*30;
+            float w = Mathf.SmoothStep(0,1,Mathf.InverseLerp(4, gap ? 14 : 20, frame));
+            if (leaving) w = 1-w;
+            // Sample the same foot lift in reverse on exit. Stop short of
+            // the wrap on imported looping tracks.
+            player.clips.SkipTo(gap ? "seat_slide" : "seat_turn", Mathf.Clamp(leaving ? duration-timer : timer, 0, duration-.001f));
+            Quaternion face = Quaternion.Slerp(entry, target.Facing, w);
+            Vector3 place = gap ? Vector3.Lerp(stand, finish, w) : pivot + face*Vector3.forward*.48f;
+            transform.SetPositionAndRotation(place,face);
+            if (timer < duration) return;
+            player.clips.SetSpeed(1);
+            if (leaving) Rise();
+            else Sit();
         }
 
         bool Tick()
@@ -223,7 +322,7 @@ namespace SheruBhai
                 case Phase.Walk:
                     if (moving || timer > 2.5f) { Leave(); return false; }
                     Vector3 way = Vector3.ProjectOnPlane(Approach-transform.position, Vector3.up);
-                    if (way.magnitude < .055f)
+                    if (way.magnitude < (AtTable ? .115f : .055f))
                     {
                         Set(Phase.Turn);
                         break;
@@ -233,11 +332,11 @@ namespace SheruBhai
                     player.clips.Move(1.5f, .14f);
                     break;
                 case Phase.Turn:
-                    transform.rotation = Quaternion.Slerp(turnFrom, target.Facing, timer/.35f);
+                    transform.rotation = Quaternion.Slerp(turnFrom, entry, timer/.35f);
                     player.clips.Move(.45f, .12f);
                     if (timer < .35f) break;
                     body.enabled = false;
-                    player.follow.Own = new FollowCamera.Shot { at = target.Ground, height = 1.15f, distance = 3.2f };
+                    player.follow.Own = new FollowCamera.Shot { at = pivot, height = 1.15f, distance = 3.2f };
                     Set(Phase.Step);
                     break;
                 case Phase.Step:
@@ -253,16 +352,19 @@ namespace SheruBhai
                 case Phase.Down:
                     if (timer < player.clips.Length("sit_down")) break;
                     fit.transition = false;
-                    player.clips.Play(.4f, target.type == "throne" ? "throne_idle" : "sit_idle");
-                    Set(Phase.Sit);
+                    if (AtTable) Shift(false);
+                    else Sit();
+                    break;
+                case Phase.EnterTable:
+                case Phase.ExitTable:
+                    ShiftFrame();
                     break;
                 case Phase.Sit:
                     if (moving || GameInput.TakeKick() || GameInput.TakeJump())
                     {
                         action = 0;
-                        fit.transition = true;
-                        player.clips.Restart(.28f, "sit_get_up");
-                        Set(Phase.Up);
+                        if (AtTable) Shift(true);
+                        else Rise();
                         break;
                     }
                     if (GameInput.TakeRoar())
@@ -280,7 +382,7 @@ namespace SheruBhai
                     else
                     {
                         idle = OrderActive ? 0 : idle + dt;
-                        string want = target.type == "throne" ? "throne_idle" : target.type == "stool" ? "sit_idle" :
+                        string want = target.type == "throne" ? "throne_idle" : target.type == "stool" || AtTable ? "sit_idle" :
                             idle >= 60 ? "sit_nod" : idle >= 6 ? "sit_relaxed" : "sit_idle";
                         if (want != player.clips.Playing) player.clips.Play(.4f, want);
                     }
@@ -288,7 +390,7 @@ namespace SheruBhai
                 case Phase.Up:
                     if (timer < player.clips.Length("sit_get_up")) break;
                     fit.seat = null;
-                    if (Route == "step") Set(Phase.Return);
+                    if (Route == "step" || AtTable) Set(Phase.Return);
                     else Leave();
                     break;
                 case Phase.Return:
@@ -305,10 +407,11 @@ namespace SheruBhai
         {
             fit.Restore();
             fit.seat = null;
+            fit.slide = false;
             if (!body.enabled && !teleported && target != null)
             {
                 Vector3 side = target.Facing*Vector3.right*.6f;
-                if (Route == "step" && Clear(Approach)) transform.position = Approach;
+                if (AtTable || (Route == "step" && Clear(Approach))) transform.position = Approach;
                 else if (!Clear(transform.position))
                 {
                     if (Clear(Approach)) transform.position = Approach;

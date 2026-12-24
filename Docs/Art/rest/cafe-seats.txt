@@ -1,0 +1,56 @@
+side   cafe_booth_0_a           front 0.00 m, stands +1.4 m to the side
+side   cafe_booth_0_b           front 0.00 m, stands -1.4 m to the side
+side   cafe_booth_1_a           front 0.00 m, stands +1.4 m to the side
+side   cafe_booth_1_b           front 0.00 m, stands -1.4 m to the side
+side   cafe_booth_2_a           front 0.00 m, stands +1.4 m to the side
+side   cafe_booth_2_b           front 0.00 m, stands -1.4 m to the side
+side   cafe_chair_0_0           front 0.00 m, stands +0.5 m to the side
+side   cafe_chair_0_2           front 0.00 m, stands -0.5 m to the side
+side   cafe_chair_1_0           front 0.00 m, stands -0.5 m to the side
+side   cafe_chair_1_1           front 0.00 m, stands -0.5 m to the side
+side   cafe_chair_1_2           front 0.00 m, stands -0.5 m to the side
+side   cafe_chair_2_0           front 0.00 m, stands +0.5 m to the side
+side   cafe_chair_2_2           front 0.00 m, stands -0.5 m to the side
+front  cafe_reading_chair       front 0.41 m
+front  cafe_reading_0           front 0.34 m
+front  cafe_reading_1           front 0.34 m
+gap    cafe_bench_0             front 0.00 m, stands -0.7 m to the side
+gap    cafe_bench_1             front 0.00 m, stands -0.7 m to the side
+gap    cafe_bench_2             front 0.00 m, stands -0.7 m to the side
+side   cafe_stool_0             front 0.00 m, stands -0.5 m to the side
+side   cafe_stool_1             front 0.00 m, stands -0.5 m to the side
+side   cafe_stool_2             front 0.00 m, stands -0.5 m to the side
+side   cafe_terrace_0_0         front 0.00 m, stands -0.5 m to the side
+side   cafe_terrace_0_1         front 0.00 m, stands -0.5 m to the side
+side   cafe_terrace_0_2         front 0.00 m, stands -0.5 m to the side
+side   cafe_terrace_1_0         front 0.00 m, stands -0.5 m to the side
+side   cafe_terrace_1_1         front 0.00 m, stands -0.5 m to the side
+side   cafe_terrace_1_2         front 0.00 m, stands -0.5 m to the side
+side   cafe_terrace_2_0         front 0.00 m, stands -0.5 m to the side
+side   cafe_terrace_2_1         front 0.00 m, stands -0.5 m to the side
+side   cafe_terrace_2_2         front 0.00 m, stands -0.5 m to the side
+lounge cafe_sun_3_a             front 0.00 m, stands +0.6 m to the side
+step   cafe_sun_3_b             front 0.00 m, stands +0.7 m away
+lounge cafe_sun_7_a             front 0.00 m, stands +0.6 m to the side
+step   cafe_sun_7_b             front 0.00 m, stands +0.7 m away
+step   cafe_deck_mat_-1         front 0.00 m, stands +0.6 m away
+step   cafe_deck_mat_1          front 0.00 m, stands +0.6 m away
+front  cafe_veranda_0_a         front 0.48 m
+front  cafe_veranda_0_b         front 0.31 m
+front  cafe_veranda_1_a         front 0.43 m
+front  cafe_veranda_1_b         front 0.40 m
+front  cafe_veranda_2_a         front 0.51 m
+front  cafe_veranda_2_b         front 0.34 m
+front  cafe_veranda_3_a         front 0.37 m
+front  cafe_veranda_3_b         front 0.38 m
+front  cafe_sail_13_-1          front 0.28 m
+front  cafe_sail_13_1           front 0.31 m
+front  cafe_sail_15_-1          front 0.24 m
+front  cafe_sail_15_1           front 0.25 m
+side   cafe_umbrella_0_-1       front 0.00 m, stands -0.5 m to the side
+side   cafe_umbrella_0_1        front 0.00 m, stands -0.5 m to the side
+side   cafe_umbrella_1_-1       front 0.00 m, stands -0.5 m to the side
+side   cafe_umbrella_1_1        front 0.00 m, stands -0.5 m to the side
+step   cafe_swing_-1            front 0.13 m, stands +0.9 m away
+step   cafe_swing_1             front 0.13 m, stands +0.9 m away
+{'side': 29, 'front': 15, 'gap': 3, 'lounge': 2, 'step': 6}

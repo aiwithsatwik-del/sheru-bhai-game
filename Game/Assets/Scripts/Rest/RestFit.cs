@@ -6,7 +6,7 @@ namespace SheruBhai
     public sealed class RestFit : BodyFit
     {
         public Seat seat;
-        public bool transition;
+        public bool transition, slide;
         protected override void Update() { }
         public void Restore() => PutBack();
 
@@ -18,11 +18,18 @@ namespace SheruBhai
             float lift = seat.at.y - seat.floor - .5f;
             float high = Mathf.Clamp01((lift - .06f) / .10f);
             if (seat.type == "stool") high = 0;
-            lift += .023f + high*.026f;
+            lift += .023f + high*.026f + Mathf.Max(0, lift-.25f)*.7f;
             float w = transition ? Mathf.InverseLerp(.985f, .659f, transform.InverseTransformPoint(bones[Hips].position).y) : 1;
             float ring = seat.type == "stool" ? .25f : 0;
-            if (w <= 0 || (Mathf.Abs(lift) < .0001f && ring == 0)) return;
+            if (w <= 0 || (!slide && Mathf.Abs(lift) < .0001f && ring == 0)) return;
             Remember();
+            // The controller follows the measured gap in either direction.
+            // Strip the clip's baked leftward translation, including its fade.
+            if (slide)
+            {
+                Vector3 local = transform.InverseTransformPoint(bones[Hips].position);
+                bones[Hips].position -= transform.right*(local.x + .008f);
+            }
             Vector3 left = bones[Left+Foot].position, right = bones[Right+Foot].position;
             bones[Hips].position += (Vector3.up * lift + transform.forward * (high*.156f))*w;
             Fit(Left, left + Vector3.up * (ring*w));
