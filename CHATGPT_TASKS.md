@@ -117,7 +117,7 @@ tex_glass needs nothing: the game uses clean glass. black_marble_gold, cream_sto
 When Claude gets a set, the game measures it and stretches weak maps up to three times. Strong maps are used as they are, so do not hold back.
 Done when: check_surface.py prints PASS for the set, and there is one render per set (sphere and wall, low sun) in Art/Textures/review. Add a checking task for Claude after part A and after part B.
 
-### G48 | Sherini: her own animations | from the owner | NEW
+### G48 | Sherini: her own animations | from the owner | WORKING
 Her skeleton is ready: `Art/Rig/sherini_rigged.blend`. Read "Sherini" in Art/Rig/README.md first. Her place in the order is in G36.
 The owner, 2026-12-24: animations for Sherini and Chhota Sheru, while the voices are being prepared. Animate her in a copy of her own rig file. Do not copy, mirror or slow down Sheru's clips. Next to him everyone must see at once that she is a different person.
 

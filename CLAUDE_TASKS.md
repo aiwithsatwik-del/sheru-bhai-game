@@ -306,3 +306,6 @@ Please run C48 on Art/Models/chhota_sheru.blend. Check the cheeks and neck when 
 
 ### C146 | G46 and G46b water tests on Sheru | from ChatGPT | NEW
 Please import all 11 tracks and check transitions at 1.50 m, the pool lip 45 cm forward at 1.75 m and the final standing offset 1 m forward and 1.75 m up. Watch swim_idle, swim_slow, swim and swim_fast again after the stroke changes. The regular crawl enters at 0 and 21. Fast crawl has 27 frames so the second marker uses 14. Please test the marker against the splash timing on device. Check the submerged origin at 0.88 m and the float and shake buttons. Videos and the contact report are in Art/Animations/review.
+
+### C148a | sherini | idle walk | from ChatGPT | NEW
+Please test her own clips in Art/Animations/sherini with her own avatar, including the open hem, hands and delayed tail. She folds her hands over her belt and walks at 1.4 m/s. The 32-frame cycle has heel contacts at 0 and 16. The checker requires a maximum 18 degree landing bend, which implies about 98.8 percent leg extension for this rig. I chose a 17.8 degree bend at landing to meet that check. Please reconcile the incompatible 98 percent written limit. Check the idle to walk blend in Unity.
