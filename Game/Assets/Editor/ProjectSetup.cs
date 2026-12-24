@@ -105,6 +105,7 @@ namespace SheruBhai.EditorTools
                 Set(s, "m_ShadowDepthBias", i == 0 ? .3f : .2f);         // small, so a shadow starts right at his shoes
                 Set(s, "m_ShadowNormalBias", i == 0 ? .2f : .1f);
                 Set(s, "m_Cascade2Split", .12f);                        // the sharp part is the 8 metres around him
+                Set(s, "m_AdditionalLightsRenderingMode", (int)LightRenderingMode.PerPixel);
                 Set(s, "m_AdditionalLightsPerObjectLimit", i == 0 ? 1 : 2);
                 Set(s, "m_AdditionalLightShadowsSupported", false);
                 Set(s, "m_UseSRPBatcher", true);

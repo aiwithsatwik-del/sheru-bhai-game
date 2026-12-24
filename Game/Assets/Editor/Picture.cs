@@ -24,6 +24,8 @@ namespace SheruBhai.EditorTools
             var s = new SerializedObject(renderer);
             var post = s.FindProperty("postProcessData");
             if (post != null) post.objectReferenceValue = level == 0 ? null : AssetDatabase.LoadAssetAtPath<ScriptableObject>(PostData);
+            var way = s.FindProperty("m_RenderingMode");
+            if (way != null) way.intValue = (int)RenderingMode.Forward;         // Finish.shader has no version for the others
             s.ApplyModifiedPropertiesWithoutUndo();
             try
             {

@@ -1904,7 +1904,7 @@ namespace SheruBhai.EditorTools
             }
             m.shader = s;
             m.CopyPropertiesFromMaterial(new Material(s));           // nothing left over from the last time the map was built
-            m.enableInstancing = true;
+            m.enableInstancing = shader != "Sheru/Finish";
             EditorUtility.SetDirty(m);
             return m;
         }
