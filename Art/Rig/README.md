@@ -77,7 +77,8 @@ In loops that stay on the spot (walk, run), a planted foot slides backwards at a
 - About 65 on each finger bone and 35 on each thumb bone closes the hand. The thumb then points forward. Turn it further over the fingers when a clip needs a tight fist.
 - Tested with Sheru's walk and run, a fist, a raised arm, a bent elbow, a turned neck and a lifted leg. Not opened in Unity yet.
 - She has no face shapes yet. They come later and do not change the bones, so clips can be made now.
-- Made with `Tools/sherini/joints.py` and then `Tools/rig_biped.py`.
+- Three versions: 10,664, 4,260 and 2,100 triangles. The names ending in `.001` and `.002` are the medium and far ones. Hide them while you animate.
+- Made with `Tools/lods.mjs` (medium and far versions), `Tools/sherini/joints.py` and then `Tools/rig_biped.py`.
 
 ## Faces
 
