@@ -929,13 +929,13 @@
   ]
  },
  "triangles": {
-  "house": 38036,
+  "house": 38038,
   "door_front_left": 216,
   "door_front_right": 216,
   "door_balcony_left": 186,
   "door_balcony_right": 186,
   "door_court_left": 186,
   "door_court_right": 186,
-  "all": 39212
+  "all": 39214
  }
 }

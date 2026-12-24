@@ -1,6 +1,6 @@
 # Inside the mansion
 
-Nine rooms at their real place inside `mansion`, 166,390 triangles together. The game shows only the rooms you can see.
+Nine rooms at their real place inside `mansion`, 166,446 triangles together. The game shows only the rooms you can see.
 
 | Room | Triangles |
 |---|---|
@@ -8,8 +8,8 @@ Nine rooms at their real place inside `mansion`, 166,390 triangles together. The
 | room_living | 23,716 |
 | room_dining | 22,087 |
 | room_throne | 18,229 |
-| room_kitchen | 14,303 |
-| room_bedroom | 19,687 |
+| room_kitchen | 14,331 |
+| room_bedroom | 19,715 |
 | room_chhota_room | 11,144 |
 | room_dressing | 10,622 |
 | room_game_room | 12,894 |

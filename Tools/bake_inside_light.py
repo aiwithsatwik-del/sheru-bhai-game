@@ -261,9 +261,18 @@ def scene():
     w = bpy.data.worlds.new("sky")
     sc.world = w
     w.use_nodes = True
-    bpy.ops.mesh.primitive_plane_add(size=300, location=(0, 0, -.05))
-    ground = bpy.context.object
-    ground.name = "ground"
+    xs, ys, holes = {-150., 150.}, {-150., 150.}, []        # flat ground with a hole for each swimming pool
+    for p in json.load(open(os.path.join(DIR, NAME + ".json"))).get("pools", []):
+        (a, _, b), (c, _, d) = p["min"], p["max"]
+        holes.append((-c, -a, -d, -b))
+        xs |= {-c, -a}
+        ys |= {-d, -b}
+    xs, ys = sorted(xs), sorted(ys)
+    me = bpy.data.meshes.new("ground")
+    faces = [[(x0, y0, -.05), (x1, y0, -.05), (x1, y1, -.05), (x0, y1, -.05)] for x0, x1 in zip(xs, xs[1:]) for y0, y1 in zip(ys, ys[1:]) if (x0, x1, y0, y1) not in holes]
+    me.from_pydata([v for f in faces for v in f], [], [range(i * 4, i * 4 + 4) for i in range(len(faces))])
+    ground = bpy.data.objects.new("ground", me)
+    sc.collection.objects.link(ground)
     outside = os.environ.get("OUTSIDE")
     if outside:                                            # roofs and walls that keep the sun out. Glass lets it through
         with bpy.data.libraries.load(os.path.abspath(outside)) as (have, get):

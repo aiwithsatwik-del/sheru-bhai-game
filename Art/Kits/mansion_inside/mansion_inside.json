@@ -4610,6 +4610,7 @@
    ]
   }
  ],
+ "pools": [],
  "lamps": [
   {
    "at": [
@@ -6077,12 +6078,12 @@
   "living": 23716,
   "dining": 22087,
   "throne": 18229,
-  "kitchen": 14303,
-  "bedroom": 19687,
+  "kitchen": 14331,
+  "bedroom": 19715,
   "chhota_room": 11144,
   "dressing": 10622,
   "game_room": 12894,
   "golden_crown": 392,
-  "all": 166390
+  "all": 166446
  }
 }
