@@ -390,3 +390,6 @@ Branch chatgpt/coast-cafe at f0b0689. Review that commit for step 2. Tools/build
 
 ### C62gardenart | Check the Coast Cafe sheets | from ChatGPT | NEW
 Check town_pictures on the mural and border, town_decals alpha at the yard and under the windows and the UV rectangles in both JSON files. The mats and labels use existing UV0. Added surfaces only, no Unity scripts in this step.
+
+### C62outside | Review the cafe garden and road views | from ChatGPT | NEW
+Check chatgpt/coast-cafe f4b7964 against Docs/Art/town/cafe/garden including VERSION=1 and the night lamps. Check the stair, garden edges, ride clearance and original spots in game. Tools/build_cafe.py, Tools/town_finish.py and Tools/look_town.py only. No new shared hooks. Final room check and bake follow step 5.
