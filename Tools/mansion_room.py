@@ -164,7 +164,8 @@ class Room(Part):
         """Straight pleated cloth from ceiling to floor. s is the side it hangs on."""
         self.tint = tint
         n = 12
-        p = [(u + s * wide * i / n, d + (.045 if i % 2 else -.045)) for i in range(n + 1)]
+        # both ends lie back against the wall, so nobody sees the open back of a fold
+        p = [(u + s * wide * i / n, d + (.045 if i % 2 or i == n or not i else -.045)) for i in range(n + 1)]
         for (a, b), (c, e) in zip(p, p[1:]):
             f = [(a, b, z0), (c, e, z0), (c, e, z1), (a, b, z1)]
             self.poly(f if s > 0 else f[::-1], "cloth")
@@ -475,8 +476,8 @@ class Room(Part):
             rows.append([(r * c, r * q, h) for r, h in ring])
         for a, b in zip(rows, rows[1:]):
             for k in range(6):
-                self.poly([a[k], a[k + 1], b[k + 1], b[k]], "cloth")
-        self.poly(rows[0], "cloth"), self.poly(rows[-1][::-1], "cloth")
+                self.poly([a[k], b[k], b[k + 1], a[k + 1]], "cloth")
+        self.poly(rows[0][::-1], "cloth"), self.poly(rows[-1], "cloth")
         self.tint = WHITE
         self.lathe([(.05, .385), (.29, .385), (.29, .4), (.05, .4)], 18, "gold")
         for s in (-1, 1):
@@ -500,8 +501,8 @@ class Room(Part):
         path = [(0, 0, .1), (0, 0, high * .62)] + [(0, -reach * (1 - math.cos(a)) / 1.0, high * .62 + high * .38 * math.sin(a)) for a in [1.57 * i / 10 for i in range(1, 11)]] + [(0, -reach * 1.12, high - .1)]
         self.tube(path, .014, "gold", 8)
         d, h = -reach * 1.12, high - .34
-        self.lathe([(.02, .26), (.05, .25), (.15, .18), (.21, .08), (.225, 0), (.215, 0)], 20, "gold", 0, d, h)
-        self.lathe([(.215, .004), (.2, .07), (.1, .1), (0, .11)], 14, "light", 0, d, h)
+        self.lathe([(.215, 0), (.225, 0), (.21, .08), (.15, .18), (.05, .25), (.02, .26)], 20, "gold", 0, d, h)
+        self.lathe([(0, .11), (.1, .1), (.2, .07), (.215, .004)], 14, "light", 0, d, h)
         block(at, -.2, -.2, 0, .2, .2, high * .6)
         lamp(*at(0, d, h - .1), power, .2)
 
@@ -552,9 +553,9 @@ class Room(Part):
             c = [(math.cos(2 * math.pi * i / n), math.sin(2 * math.pi * i / n)) for i in range(n)]
             for (a, b), (e, f) in zip(c, c[1:] + c[:1]):
                 P = lambda x, y, r, k: (u + s * (cu + x * r), d - k, z + s * (cz + y * r))
-                self.poly([P(a, b, r1, dd), P(a, b, r1, 0), P(e, f, r1, 0), P(e, f, r1, dd)][::-1], mat)
+                self.poly([P(a, b, r1, dd), P(a, b, r1, 0), P(e, f, r1, 0), P(e, f, r1, dd)], mat)
                 if r0:
-                    self.poly([P(a, b, r0, dd), P(a, b, r1, dd), P(e, f, r1, dd), P(e, f, r0, dd)], mat), self.poly([P(a, b, r0, 0), P(a, b, r0, dd), P(e, f, r0, dd), P(e, f, r0, 0)][::-1], mat)
+                    self.poly([P(a, b, r0, dd), P(a, b, r1, dd), P(e, f, r1, dd), P(e, f, r0, dd)], mat), self.poly([P(a, b, r0, 0), P(a, b, r0, dd), P(e, f, r0, dd), P(e, f, r0, 0)], mat)
             if not r0:
                 self.poly([(u + s * (cu + a * r1), d - dd, z + s * (cz + b * r1)) for a, b in c], mat)
         ring(-.35, .05, 0, .42, .025, "marble"), ring(.3, -.12, 0, .3, .05, "gold"), ring(-.12, .0, .56, .585, .07, "gold")
@@ -572,7 +573,7 @@ class Room(Part):
     def cabinet(self, at, u0, d0, z0, u1, d1, z1, doors, mat="wood", top="marble", tint=WHITE, drawers=0, solid=True):
         """Cupboard with panelled doors and gold handles. Its front is at d0."""
         self.at, self.tint = at, tint
-        self.box(u0, d0, z0 + .06, u1, d1, z1 - (.04 if top else 0), mat, .01, "kb" if solid else "k")
+        self.box(u0, d0, z0 + .06, u1, d1, z1 - (.04 if top else 0), mat, .01, "kb" if solid else "")
         self.box(u0 + .03, d0 + .04, z0, u1 - .03, d1, z0 + .06, "black", 0, "kbt")
         w = (u1 - u0) / doors
         for i in range(doors):

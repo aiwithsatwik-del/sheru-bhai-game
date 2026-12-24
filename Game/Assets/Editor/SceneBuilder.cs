@@ -55,6 +55,8 @@ namespace SheruBhai.EditorTools
             var camera = CameraRig();
             var crowd = new[] { Guard(new Vector3(-7.6f, 0, 63), 0), Guard(new Vector3(7.6f, 0, 63), 0), Guard(new Vector3(-3.6f, 0, 9.4f), 0), Guard(new Vector3(3.6f, 0, 9.4f), 0) };
 
+            Sherini(new Vector3(2.9f, .45f, 4.8f), 0);         // beside the front door, out of the way in
+
             var game = new GameObject("Game").AddComponent<Game>();
             game.player = player;
             game.world = world;
@@ -136,6 +138,7 @@ namespace SheruBhai.EditorTools
             if (z > 92) return Mathf.Lerp(-.06f, -2.6f, Mathf.InverseLerp(94, 116, z));      // the beach goes down into the sea
             float outside = Mathf.Max(Mathf.Abs(x) - 268, -208 - z);
             float hills = outside <= 0 ? 0 : Mathf.SmoothStep(0, 34, outside / 70) * (.7f + .3f * Mathf.PerlinNoise(x * .021f + 50, z * .021f + 50));
+            hills *= Mathf.SmoothStep(0, 1, Mathf.InverseLerp(90, 30, z));                  // they run down to the beach, or the sea side shows a cut
             float inside = Mathf.Clamp01(Mathf.Min(Mathf.Min(232 - Mathf.Abs(x), z + 172), 62 - z) / 26);
             bool estate = Mathf.Abs(x) < 76 && z > -62;
             float bumps = estate ? 0 : inside * Mathf.Clamp01((Mathf.Max(Mathf.Abs(x) - 76, -62 - z)) / 25) * 6 * Mathf.PerlinNoise(x * .018f + 9, z * .018f + 3);
@@ -298,7 +301,10 @@ namespace SheruBhai.EditorTools
 
             if (Model("fountain", new Vector3(0, 0, 34), 0) is GameObject real)
             {
-                Block(real, new Vector3(0, .5f, 0), new Vector3(4, 1, 4));
+                foreach (float turn in new[] { 0, 45 })                                    // eight sides
+                    Block(real, new Vector3(0, .37f, 0), new Vector3(4.1f, .74f, 4.1f)).transform.rotation = Quaternion.Euler(0, turn, 0);
+                Block(real, new Vector3(0, 1.1f, 0), new Vector3(2.4f, .7f, 2.4f));         // the bowls, so the camera stays out of them too
+                Block(real, new Vector3(0, 2.4f, 0), new Vector3(1.5f, 1.9f, 1.5f));
                 Show("Fountain water", new Shapes().Tube(Vector3.up * .3f, Vector3.up * .42f, 1.9f, 1.9f, 20).Make("fountain_water"), "pool").transform.position = real.transform.position;
             }
             else
@@ -692,7 +698,7 @@ namespace SheruBhai.EditorTools
         static void Dress(GameObject o, string name, System.Func<string, Material> own = null)
         {
             foreach (var r in o.GetComponentsInChildren<Renderer>(true))
-                r.sharedMaterials = r.sharedMaterials.Select(m => own != null ? own(m == null ? "m0" : Clean(m.name)) : name == "sheru" || name == "gorilla_bodyguard" ? Skin(name) : name.EndsWith("_inside") || name == "mansion_wing" || Town.Any(t => t.name == name) ? Indoors(m == null ? "plaster" : Clean(m.name)) : Building(name, m == null ? "stone" : Clean(m.name))).ToArray();
+                r.sharedMaterials = r.sharedMaterials.Select(m => own != null ? own(m == null ? "m0" : Clean(m.name)) : name == "sheru" || name == "gorilla_bodyguard" || name == "sherini" ? Skin(name) : name.EndsWith("_inside") || name == "mansion_wing" || Town.Any(t => t.name == name) ? Indoors(m == null ? "plaster" : Clean(m.name)) : Building(name, m == null ? "stone" : Clean(m.name))).ToArray();
             var levels = new List<Renderer>[3];
             foreach (var r in o.GetComponentsInChildren<Renderer>(true))
             {
@@ -1220,6 +1226,28 @@ namespace SheruBhai.EditorTools
             talker.who = at.z > 40 ? "guard_gate" : "guard_door";
             talker.face = model.GetComponent<Face>();
             return talker.clips = model.GetComponent<ClipPlayer>();
+        }
+
+        /// <summary>Sheru's wife, to talk to. She waits for her own clips (G48), because she must never move like Sheru.</summary>
+        static void Sherini(Vector3 at, float turn)
+        {
+            if (Load("sherini") == null || OwnClips("sherini") == ClipFolder)
+            {
+                Debug.Log("SHERU: Sherini is not placed yet, she has no clips of her own.");
+                return;
+            }
+            var o = new GameObject("Sherini");
+            o.transform.SetPositionAndRotation(at, Quaternion.Euler(0, turn, 0));
+            var c = o.AddComponent<CapsuleCollider>();
+            c.height = 1.8f;
+            c.radius = .35f;
+            c.center = Vector3.up * .9f;
+            var model = Character("sherini", o.transform);
+            var talker = o.AddComponent<Talker>();
+            talker.who = "sherini";
+            talker.title = "Sherini";
+            talker.face = model.GetComponent<Face>();
+            talker.clips = model.GetComponent<ClipPlayer>();
         }
 
         /// <summary>The bodyguard as an opponent. Rivals get their own bodies when their models are ready.</summary>

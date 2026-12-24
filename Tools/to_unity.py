@@ -42,6 +42,8 @@ CHARACTERS = {
     "gorilla_bodyguard": ("Art/Rig/gorilla_bodyguard_rigged.fbx", "Art/Kits/gorilla_bodyguard",
                           {"basecolor": "gorilla_bodyguard_basecolor.png", "normal": "gorilla_bodyguard_normal.png",
                            "orm": "gorilla_bodyguard_orm.png"}),
+    "sherini": ("Art/Rig/sherini_rigged.fbx", "Art/Kits/sherini",       # Astra's pictures plus the mouth colours, made by Tools/face/face.py
+                {"basecolor": "sherini_basecolor.png", "normal": "sherini_normal.png", "orm": "sherini_orm.png"}),
 }
 
 SURFACES = ["tex_stone", "tex_marble", "tex_gold", "tex_glass", "tex_wood", "tex_black_metal", "tex_hedge",

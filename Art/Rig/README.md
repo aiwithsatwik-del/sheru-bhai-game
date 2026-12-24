@@ -76,13 +76,13 @@ In loops that stay on the spot (walk, run), a planted foot slides backwards at a
 - Earrings follow Head and the lotus clasp follows Spine. They need no keys.
 - About 65 on each finger bone and 35 on each thumb bone closes the hand. The thumb then points forward. Turn it further over the fingers when a clip needs a tight fist.
 - Tested with Sheru's walk and run, a fist, a raised arm, a bent elbow, a turned neck and a lifted leg. Not opened in Unity yet.
-- She has no face shapes yet. They come later and do not change the bones, so clips can be made now.
+- Her face is in the close and medium versions, see "Faces". The bones did not change, so clips already begun in an older copy still fit. Her medium version uses the head of the close one, because a coarse face cannot be cut cleanly.
 - Three versions: 10,664, 4,260 and 2,100 triangles. The names ending in `.001` and `.002` are the medium and far ones. Hide them while you animate.
-- Made with `Tools/lods.mjs` (medium and far versions), `Tools/sherini/joints.py` and then `Tools/rig_biped.py`.
+- Made with `Tools/lods.mjs` (medium and far versions), `Tools/sherini/joints.py`, `Tools/rig_biped.py` and then `Tools/face/face.py` for the face. Her pictures with the mouth colours are in `Art/Kits/sherini`; the originals in `Art/Textures/sherini` stay as they were painted.
 
 ## Faces
 
-Sheru and the bodyguard can talk, blink and show moods. The face is ten blend shapes in the close and medium versions, so the skeleton has no new bones and every old clip still fits:
+Sheru, the bodyguard and Sherini can talk, blink and show moods. The face is ten blend shapes in the close and medium versions, so the skeleton has no new bones and every old clip still fits:
 
 `jaw_open` `mouth_wide` `mouth_round` `mouth_bite` `smile` `sad` `blink_left` `blink_right` `brow_up` `brow_down`
 

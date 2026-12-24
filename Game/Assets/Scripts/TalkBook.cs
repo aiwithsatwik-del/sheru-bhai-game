@@ -90,6 +90,56 @@ namespace SheruBhai
                     TalkLine.Them("guard_010", "అస్సలు తీయను బాస్. పడుకునేటప్పుడు కూడా పెట్టుకునే ఉంటాను."),
                     TalkLine.Sheru("sheru_021", "శభాష్! నేనూ అంతే.", Mood.Happy)
                 }
+            },
+            new Conversation
+            {
+                who = "sherini", when = g => Open(g, "sweets"),
+                lines = new[]
+                {
+                    TalkLine.Them("sherini_013", "షేరూ, ఎక్కడికి వెళ్తున్నావు? భోజనం చేశావా?", Mood.Happy),
+                    TalkLine.Sheru("sheru_022", "ఒక్క రౌండ్ వేసి వచ్చేస్తా, షెరినీ."),
+                    TalkLine.Them("sherini_014", "నీ ఒక్క రౌండ్ సంగతి నాకు తెలుసు. త్వరగా రా!", Mood.Happy)
+                }
+            },
+            new Conversation
+            {
+                who = "sherini",
+                lines = new[]
+                {
+                    TalkLine.Them("sherini_003", "షేరూ, మళ్లీ కొత్త కారు కొన్నావా?", Mood.Surprised),
+                    TalkLine.Sheru("sheru_023", "కొత్తది కాదు... బాగా కడిగానంతే!"),
+                    TalkLine.Them("sherini_004", "పార్కింగ్‌లో చోటు లేదు, కానీ ఇంకో కారు కావాలట!", Mood.Sad)
+                }
+            },
+            new Conversation
+            {
+                who = "sherini",
+                lines = new[]
+                {
+                    TalkLine.Sheru("sheru_011", "షెరినీ, నువ్వు నవ్వితే ఈ ఇల్లంతా వెలిగిపోతుంది.", Mood.Happy),
+                    TalkLine.Them("sherini_015", "పొగడ్తలు చాలు. లడ్డూలు ఎవరు తిన్నారో చెప్పు!", Mood.Happy),
+                    TalkLine.Sheru("sheru_024", "అది... మేక అయ్యుంటుంది!", Mood.Surprised)
+                }
+            },
+            new Conversation
+            {
+                who = "sherini",
+                lines = new[]
+                {
+                    TalkLine.Them("sherini_007", "చోటా షేరు ఎక్కడ? చాలాసేపటి నుంచి కనిపించడం లేదు."),
+                    TalkLine.Sheru("sheru_025", "గాలిపటం వెనకాల పరుగెడుతుంటాడు.", Mood.Happy),
+                    TalkLine.Them("sherini_016", "హోంవర్క్ చేయమంటే మాత్రం పరుగే పరుగు!", Mood.Sad)
+                }
+            },
+            new Conversation
+            {
+                who = "sherini",
+                lines = new[]
+                {
+                    TalkLine.Them("sherini_005", "జాగ్రత్తగా నడుపు. తొందరేం లేదు."),
+                    TalkLine.Sheru("sheru_026", "హెల్మెట్ ఉంది, బ్రేకులు ఉన్నాయి, నువ్వు ఉన్నావు. ఇంకేం కావాలి?", Mood.Happy),
+                    TalkLine.Them("sherini_012", "మన కుటుంబమే మన అసలైన బంగారం.", Mood.Happy)
+                }
             }
         };
 
