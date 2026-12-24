@@ -1212,7 +1212,7 @@ Done when: test 8 is all PASS, it is funny and never brutal, and after ten chase
 
 ### G127 | Light for the villa's rooms, and the finished rooms into the game | from the owner | NEW
 The owner, 2026-12-24: all tasks go to you, Claude only checks. So you also make the baked light of the rooms and export them.
-**Now:** 17 of 19 rooms have their light picture on main and are clean. Missing are `game_room` and `chhota_room` (these two show plain lamp light until then). `trophy_hall` has one with a few specks. Do these three when you change the rooms in G92 to G94, not before. All others stay valid until their room changes.
+**Now:** 17 of 19 rooms have their light picture on main and are clean. Missing are `game_room` and `chhota_room` (these two show plain lamp light until then). `trophy_hall` has one with a few specks. Do these three when you change the rooms in G92 to G94, not before. The others stay valid until their room changes or, for the five rooms named below, until the next export.
 
 **How.** One DIR for each kit, outside the repository, with 4 processor cores about 5 to 9 minutes for a room, two rooms side by side:
 ```
@@ -1224,7 +1224,7 @@ OUTSIDE=EXT/mansion_lod1.blend SAMPLES=50 THREADS=2 python Tools/bake_inside_lig
 - In PowerShell set the three values first: `$env:OUTSIDE="..."; $env:SAMPLES="50"; $env:THREADS="2"`.
 - 50 samples for normal rooms, 90 for dark ones (cinema, showroom, game_room, music_studio). With 20 the walls get patches.
 - Every change to a room's shape moves its light map. A light picture only fits the `.glb` that came from the same `--glb` run. So bake a room again after its last change, not after each small step.
-- All rooms of a kit are in one file. The light map of a room that did not change comes out the same again, so its old picture still fits. Check it once with look 1 below.
+- All rooms of a kit are in one file. The light map of a room that did not change comes out the same again, so its old picture still fits. **Five rooms are different:** hall, throne, cinema, music_studio and trophy_hall got their light map by hand from an older version. A new `--glb` run gives them a new map, so they need new light in the first export you make, even if you did not touch them.
 
 **Small things (`detail_ROOM`)** are new and nothing knows them yet. You may change these files for it: `Tools/bake_inside_light.py` (their light as `light_detail_ROOM.png`, 512 pixels), `Tools/to_unity.py`, `Game/Assets/Scripts/Rooms.cs` and the method `Inside` in `Game/Assets/Editor/SceneBuilder.cs` (draw them only when Sheru is in that room or closer than 12 m, never on Low from outside, and give them their light), the materials `villa_pictures`, `villa_rugs` and `bath_frost`, and the three bathroom doors as SwingDoor. The rooms of the garage, café and house must work as before.
 
