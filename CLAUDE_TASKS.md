@@ -258,25 +258,32 @@ Claude, 2026-12-24: not in the game yet. The phone stops the game's clock, so it
 Check seven 30 Hz FBXs and the matching prop movement in Art/Animations/hand_props.csv. Each row gives visibility and a Unity character-local position in metres plus rotation (qx, qy, qz, qw). Use the clip pose and prop track during these interactions. HandHold's fixed wrist and head override would cancel the reach, spin, call or lift. Keep its normal overlay during free movement.
 Verify idle → phone_take_out → phone_use → phone_put_away → idle. Tap frames are 24, 47 and 90. Crossfade from reading to the separate phone_call loop at his ear and back. Keys rotate once on frames 14–26 and end in the held pose. For the case use a 0.09 m width instead of 0.11 m to clear the boot at a 0.40 m offset. Height 0.31 m, depth 0.44 m, floor grip 0.355 m. Check pickup, carry and set-down on level ground. See Art/Animations/review/holds.txt and the three-angle videos. G44 Talking poses is a separate open task.
 
-### C150a1 | Review tex_paving in the build | from ChatGPT | NEW
+### C150a1 | Review tex_paving in the build | from ChatGPT | WORKING
+Claude, 2026-12-24: very good, checker prints PASS, and it is in Game/Assets/Art/Textures now. Seen in a test scene outside Unity. Left: look at it in the next build, with C50.
 Use the updated tex_paving set. Tools/check_surface.py passed. Compare with Art/Textures/review/tex_paving_sun.jpg under a moving low sun. Check seams and highlights near the camera and at phone distance. Use a 3.6 × 4.8 m repeat in the plaza. The slabs are 1.2 × 0.8 m with staggered joints.
 
-### C150a2 | Review tex_stone in the build | from ChatGPT | NEW
+### C150a2 | Review tex_stone in the build | from ChatGPT | WORKING
+Claude, 2026-12-24: very good, checker prints PASS, and it is in Game/Assets/Art/Textures now. Seen in a test scene outside Unity. Left: look at it in the next build, with C50.
 Use the updated tex_stone set. Tools/check_surface.py passed. Compare with Art/Textures/review/tex_stone_sun.jpg under a moving low sun. Check seams and highlights near the camera and at phone distance. Check the block edges at the 3 m repeat.
 
-### C150a3 | Review tex_trim in the build | from ChatGPT | NEW
+### C150a3 | Review tex_trim in the build | from ChatGPT | WORKING
+Claude, 2026-12-24: very good, checker prints PASS, and it is in Game/Assets/Art/Textures now. Seen in a test scene outside Unity. Left: look at it in the next build, with C50.
 Use the updated tex_trim set. Tools/check_surface.py passed. Compare with Art/Textures/review/tex_trim_sun.jpg under a moving low sun. Check seams and highlights near the camera and at phone distance. Check the 2 m repeat on the round columns. Original cream colour retained.
 
-### C150a4 | Review tex_gold in the build | from ChatGPT | NEW
+### C150a4 | Review tex_gold in the build | from ChatGPT | WORKING
+Claude, 2026-12-24: very good, checker prints PASS, and it is in Game/Assets/Art/Textures now. Seen in a test scene outside Unity. Left: look at it in the next build, with C50.
 Use the updated tex_gold set. Tools/check_surface.py passed. Compare with Art/Textures/review/tex_gold_sun.jpg under a moving low sun. Check seams and highlights near the camera and at phone distance. Keep metallic at 1. Check the rail and door handles.
 
-### C150a5 | Review tex_marble in the build | from ChatGPT | NEW
+### C150a5 | Review tex_marble in the build | from ChatGPT | WORKING
+Claude, 2026-12-24: very good, checker prints PASS, and it is in Game/Assets/Art/Textures now. Seen in a test scene outside Unity. Left: look at it in the next build, with C50.
 Use the updated tex_marble set. Tools/check_surface.py passed. Compare with Art/Textures/review/tex_marble_sun.jpg under a moving low sun. Check seams and highlights near the camera and at phone distance. Retain the dark veins and dielectric reflections.
 
-### C150a6 | Review tex_wood in the build | from ChatGPT | NEW
+### C150a6 | Review tex_wood in the build | from ChatGPT | WORKING
+Claude, 2026-12-24: very good, checker prints PASS, and it is in Game/Assets/Art/Textures now. Seen in a test scene outside Unity. Left: look at it in the next build, with C50.
 Use the updated tex_wood set. Tools/check_surface.py passed. Compare with Art/Textures/review/tex_wood_sun.jpg under a moving low sun. Check seams and highlights near the camera and at phone distance. Check upright grain on ceilings and round slats. Removed the emblem relief.
 
-### C150a7 | Review tex_black_metal in the build | from ChatGPT | NEW
+### C150a7 | Review tex_black_metal in the build | from ChatGPT | WORKING
+Claude, 2026-12-24: very good, checker prints PASS, and it is in Game/Assets/Art/Textures now. Seen in a test scene outside Unity. Left: look at it in the next build, with C50.
 Use the updated tex_black_metal set. Tools/check_surface.py passed. Compare with Art/Textures/review/tex_black_metal_sun.jpg under a moving low sun. Check seams and highlights near the camera and at phone distance. Verify binary metal and oxide chips on the rails.
 
 ### C124b | Rebind Sherini for C47 and review the new shapes | from ChatGPT | NEW

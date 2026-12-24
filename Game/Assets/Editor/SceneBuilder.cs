@@ -1534,9 +1534,8 @@ namespace SheruBhai.EditorTools
                 case "leaf": case "palm fronds": return new Feel(.42f, .08f, .06f, 1.1f, .14f, .2f, .04f);
                 case "bark": case "ringed bark": return new Feel(.15f, .06f, .1f, .8f, .08f, .25f, .1f);
                 case "marble": case "floor": return new Feel(.9f, .03f, 0, 1.4f, .12f, 0, .008f);
-                case "parquet": return new Feel(.58f, .07f, .05f, 1.1f, .18f, .12f, .02f);
-                case "wood": return new Feel(.56f, 0, 0, 1.1f, .24f, .14f, .015f);          // not stretched: its pictures have round emblems in them (G46)
-                case "gold": case "gilt bronze": return new Feel(.8f, .06f, .02f, .7f, .18f, .05f, .012f);
+                case "parquet": case "wood": return new Feel(.58f, .07f, .04f, 1.1f, .18f, .12f, .015f);
+                case "gold": case "gilt bronze": return new Feel(.8f, .06f, .012f, .7f, .18f, .05f, .01f);
                 case "silver": case "steel": return new Feel(.7f, .06f, .02f, .7f, .2f, .05f, .012f);
                 case "black": return new Feel(.6f, .08f, .02f, .8f, .22f, .12f, .02f, outdoor: 1);
                 case "gold_paint": return new Feel(.5f, 0, 0, 1, .25f, .15f, .02f, outdoor: 1);
@@ -1603,9 +1602,11 @@ namespace SheruBhai.EditorTools
             var (middle, spread) = Measure(start + "mask.png", false);
             var (_, slope) = Measure(start + "normal.png", true);
             m.SetFloat("_Middle", middle);
-            m.SetFloat("_Goal", feel.shine);
+            bool strong = spread >= feel.spread * .8f;                       // a good picture keeps its own shine, and needs less wear on top
+            m.SetFloat("_Goal", strong ? middle : feel.shine);
+            if (strong) m.SetFloat("_Wear", feel.wear * .5f);
             m.SetFloat("_Contrast", Mathf.Clamp(feel.spread / Mathf.Max(spread, .001f), 1, 3));
-            m.SetFloat("_BumpPower", Mathf.Clamp(feel.bump / Mathf.Max(slope, .001f), 1, 3));
+            m.SetFloat("_BumpPower", Mathf.Clamp(feel.bump / Mathf.Max(slope, .001f), .4f, 3));
         }
 
         /// <summary>Average and spread of a smoothness picture, or the average slope of a normal picture. Reads the file, because Unity's copy is packed.</summary>
@@ -1819,6 +1820,7 @@ namespace SheruBhai.EditorTools
                         m = Tiled(name, name, $"Assets/Art/Textures/tex_{set}_") ?? (model == null ? null : Tiled(name, name, $"Assets/Art/{model}/{model}_")) ?? Plain(name, name, c, metal, smooth);
                     }
                     if (name == "paving") m.SetTextureScale("_DetailMap", new Vector2(2 / 3.6f, 2 / 4.8f));       // slabs of 1.2 x 0.8 m
+                    if (name == "paving" && slabs) m.SetColor("_Tint", new Color(.86f, .85f, .84f));               // the plaza is large and in full sun
                     if (name == "paving" && !slabs) m.SetColor("_Tint", new Color(.66f, .67f, .71f));               // until ChatGPT's floor is here: the wall stone, darker
                     if (name == "leaf") m.SetFloat("_Cull", 0);          // thin leaves are seen from both sides
                     if (name == "light")
