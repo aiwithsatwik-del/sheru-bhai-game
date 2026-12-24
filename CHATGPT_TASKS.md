@@ -41,7 +41,7 @@ Look at every single frame before you push, from behind, from the side and from 
 Done when: all loops close to 0 mm, the listed first and last frames match, a review video or frame sheet from three sides is in Art/Animations/review for each clip, and a checking task for Claude is in CLAUDE_TASKS.md.
 
 ### G50 | Surfaces you can feel: roughness, relief, metal | from the owner | WORKING
-Part A delivered for review (6/7) — tex_paving, tex_stone, tex_trim, tex_gold, tex_marble, tex_wood. Part B remains queued.
+Part A delivered for review (7/7) — tex_paving, tex_stone, tex_trim, tex_gold, tex_marble, tex_wood, tex_black_metal. Part B remains queued.
 The owner, 2026-12-24: "make the things very good and add roughness, all of that stuff". Claude measured every set. The colours are good. The other maps are almost empty, and that is why the game looks flat and like plastic:
 | set | roughness now | slope of the normal map now | make: roughness from ... to ... | make: slope at least |
 |---|---|---|---|---|

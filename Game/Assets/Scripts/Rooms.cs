@@ -27,7 +27,10 @@ namespace SheruBhai
             public int a, b;                     // -1 is the garden
             public Bounds bounds;
             public Transform[] doors;            // it only opens the view while one of these stands open
+            public RollDoor[] shutters;          // the same for doors that roll up
             public bool glass;                   // glass doors also open it while the windows are see-through
+            public bool window;                  // only glass: it opens the view while the windows are see-through
+            [NonSerialized] public float[] shut; // the angles of the shut doors
         }
 
         [Serializable]
@@ -53,6 +56,7 @@ namespace SheruBhai
         public Pane[] panes = new Pane[0];
         public Material mirrorGlass, clearGlass;
         public Bounds house;
+        public Renderer[] shades = new Renderer[0];          // town buildings: dark glass behind the windows while nobody looks in
 
         // From how far the windows are see-through: Low, Medium, High
         static readonly float[] ClearFrom = { 0, 28, 45 };
@@ -66,6 +70,7 @@ namespace SheruBhai
         {
             cam = Game.Instance.follow.GetComponent<Camera>();
             used = new bool[doorways.Length];
+            foreach (var d in doorways) d.shut = Array.ConvertAll(d.doors ?? new Transform[0], t => t.localEulerAngles.y);
         }
 
         /// <summary>The room at this place, or -1 for the garden.</summary>
@@ -88,7 +93,8 @@ namespace SheruBhai
             var eye = cam.transform.position;
             float away = Mathf.Sqrt(house.SqrDistance(eye));
             float limit = ClearFrom[Mathf.Clamp(QualitySettings.GetQualityLevel(), 0, 2)];
-            SetClear(limit > 0 && away < limit + (clear ? 3 : 0));            // 3 m of slack, so it does not flicker at the border
+            // 3 m of slack, so it does not flicker at the border. In a town building he can always look out.
+            SetClear(limit > 0 && away < limit + (clear ? 3 : 0) || shades.Length > 0 && At(eye) >= 0);
 
             foreach (var r in rooms) r.seen = r.near = false;
             if (away < DoorsFrom) Look(At(eye), new Rect(0, 0, 1, 1), 0, true);
@@ -110,6 +116,7 @@ namespace SheruBhai
         {
             if (on == clear) return;
             clear = on;
+            foreach (var s in shades) s.enabled = !on;
             foreach (var p in panes)
             {
                 var all = p.renderer.sharedMaterials;
@@ -171,8 +178,15 @@ namespace SheruBhai
 
         static bool Open(Doorway d)
         {
+            if (d.window) return false;
+            if (d.shutters != null && d.shutters.Length > 0)
+            {
+                foreach (var s in d.shutters) if (s == null || s.Open > .01f) return true;
+                return false;
+            }
             if (d.doors == null || d.doors.Length == 0) return true;
-            foreach (var t in d.doors) if (t == null || Mathf.Abs(Mathf.DeltaAngle(t.localEulerAngles.y, 0)) > .4f) return true;
+            for (int i = 0; i < d.doors.Length; i++)
+                if (d.doors[i] == null || Mathf.Abs(Mathf.DeltaAngle(d.doors[i].localEulerAngles.y, d.shut[i])) > .4f) return true;
             return false;
         }
 
