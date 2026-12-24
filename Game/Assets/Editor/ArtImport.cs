@@ -92,7 +92,7 @@ namespace SheruBhai.EditorTools
             if (!assetPath.StartsWith(Art)) return;
             bool normal = assetPath.EndsWith("_normal.png");
             bool data = assetPath.EndsWith("_mask.png") || assetPath.EndsWith("_orm.png") || assetPath.EndsWith("_bake.png");
-            if (assetPath.Contains("/mansion_inside/light_"))
+            if (assetPath.Contains("/light_"))
             {
                 data = true;
                 t.wrapMode = TextureWrapMode.Clamp;

@@ -16,6 +16,10 @@ Needs: the PC with Unity. Nothing here has been seen in Unity yet. First the sho
 4. Talking: mouth, blinks, roar, and Sheru still walks afterwards. Phone and keys sit in his hand, hands on the steering wheel, the old gold car is gone.
 5. Fights: kick, block, dodge, both fight quests. Crash: slower, repair in the garage works. The first song plays from the start.
 
+### C43 | The villa in the game | from the owner | WORKING
+Written, compiles, not yet seen in Unity. Walls come from mansion.json, the 19 rooms from mansion_inside and mansion_wing (SceneBuilder.Inside). Within 45 m on High and 28 m on Medium the window glass turns see-through and the rooms behind it are drawn, on Low it stays a mirror (Rooms.cs). The estate's back wall moved to z -49 and the cars stand on the villa's own places. Rooms get light_ROOM.png when the pictures arrive.
+Look at: walk through all 19 rooms and both stairs, glass changing at the border, no room missing behind a window or doorway, the pools, the front, balcony and courtyard doors, and the triangle count on the plaza (a rough sum says up to 270,000 for the rooms).
+
 ### C36 | Talking faces, and talking to characters | from the owner | WORKING
 Made for Sheru and the bodyguard: Tools/face, Art/Rig/*_face.json, Face.cs, Talks.cs, TalkBook.cs. Compiles. 2026-12-24: the owner wants all speech in Telugu, so the guards now talk Telugu and the mouth reads Telugu letters (Face.Spell, also English and mixed lines). Every new line of speech goes in Telugu. Left: look at it in Unity (mouth, blinks, Talk button, text box), and check the speed on a budget phone.
 ### C36b | A face for every new character | from the owner | BLOCKED
