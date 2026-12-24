@@ -33,6 +33,7 @@ for name in sys.argv[1:]:
     assert p['material']==q['material']
     i=old(p['indices']).flatten();j=new(q['indices']).flatten()
     for key,idx in p['attributes'].items():
+     if key=='TEXCOORD_1':continue  # The previous bake is the channel being replaced.
      assert np.array_equal(old(idx)[i],new(q['attributes'][key])[j]),(file,x['name'],key)
     uv=q['attributes']['TEXCOORD_1']
     assert b['accessors'][uv]['name']=='UV_bake'
