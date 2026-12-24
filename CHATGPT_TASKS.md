@@ -406,7 +406,8 @@ Make: Art/Icons/icon_boost.png in the same style, for the speed boost button whi
 From G26 the game needs these clips first: bike_ride, car_drive, lion_roar, punch_1. From G27: dance_1. The names must be exactly these.
 
 ### G24 | Sherini, picture, model, UVs and textures | from Claude | CHECK
-### G24b | Sherini, shape fixes before the skeleton goes in | from Claude | NEW
+### G24b | Sherini, shape fixes before the skeleton goes in | from Claude | CHECK
+Revised the sleeves, open coat, trousers and continuous cheek colour. Embedded closed finger roots keep the joint detector compatible. C124b covers the rig check.
 Her own animations (G48) wait for this, so it is near the top now. See G36.
 Her face, coat pattern, colours and earrings are very good. Keep them. The skeleton was tried on her with your walk and run clips. The coat follows the legs and nothing clips there. Fix these first:
 1. Hands: the fingers are thin loose sticks that do not join the palm. Model real hands with knuckles, finger thickness and a thumb that grows out of the palm. Sheru's hands in Art/Models/sheru/sheru_lod0.glb are a good pattern. Palms face the thighs, like his.

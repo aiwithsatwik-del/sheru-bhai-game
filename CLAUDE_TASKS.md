@@ -50,7 +50,7 @@ Needs: G47, so raw files in Incoming/Voices and settings in Audio/Settings/voice
 Made for Sheru and the bodyguard: Tools/face, Art/Rig/*_face.json, Face.cs, Talks.cs, TalkBook.cs. Compiles. 2026-12-24: the owner wants all speech in Telugu, so the guards now talk Telugu and the mouth reads Telugu letters (Face.Spell, also English and mixed lines). Every new line of speech goes in Telugu. Left: look at it in Unity (mouth, blinks, Talk button, text box), and check the speed on a budget phone.
 ### C51 | The super bike: check, pose, game | from the owner | BLOCKED
 Needs: G51. The files are on the PC in Art/Private/bike_super, not in the repository. Check the counts (close under 18,000), flipped faces, UVs and names. RiderFit has one set of places now, so give each bike its own, like Car.cabin, from bike_super.json. Add it as a second bike, test version only, with the credit line on the Credits page (the text is in its license.txt) and in CREDITS.md. Without the folder the game must work as before.
-### C47 | Sherini on the skeleton | from Claude | BLOCKED
+### C47 | Sherini on the skeleton | from Claude | NEW
 Needs: G24b. Run Tools/sherini/joints.py and Tools/rig_biped.py, test with Sheru's walk, run and a fist, save Art/Rig/sherini_rigged.blend, .fbx and .glb, and add her to Art/Rig/README.md with her tail bones. ChatGPT waits for this file (G48), so do it as soon as G24b is pushed. Then tell the faces thread (C36b).
 ### C48 | Chhota Sheru on the skeleton | from Claude | BLOCKED
 Needs: G25. The same way, from Art/Models/chhota_sheru.glb to Art/Rig/chhota_sheru_rigged.*. ChatGPT waits for it (G49). Put his real hip height into Tools/check_walk.py.
@@ -278,3 +278,6 @@ Use the updated tex_wood set. Tools/check_surface.py passed. Compare with Art/Te
 
 ### C150a7 | Review tex_black_metal in the build | from ChatGPT | NEW
 Use the updated tex_black_metal set. Tools/check_surface.py passed. Compare with Art/Textures/review/tex_black_metal_sun.jpg under a moving low sun. Check seams and highlights near the camera and at phone distance. Verify binary metal and oxide chips on the rails.
+
+### C124b | Rebind Sherini for C47 and review the new shapes | from ChatGPT | NEW
+G24b is ready. Re-run the joint placement, rig and face pass on Art/Models/sherini.glb. Palms face the thighs. Each thicker finger is a separate closed shell rooted inside the palm to preserve the current joint detector. Check the thumb and all five roots in a fist, the new sleeve slopes and the lined coat opening over trousers in walk and run. Keep the tail chain. 10,664 triangles, 36 UV pieces, 62% coverage, 9 px gutter and 0.0% overlap. Please publish the rig for G48.
