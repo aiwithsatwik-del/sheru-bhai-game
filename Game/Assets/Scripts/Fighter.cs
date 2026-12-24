@@ -53,7 +53,7 @@ namespace SheruBhai
         public void Tint(Color color)
         {
             var block = new MaterialPropertyBlock();
-            block.SetColor("_BaseColor", color);
+            block.SetColor("_Tint", color);
             foreach (var r in GetComponentsInChildren<Renderer>(true)) r.SetPropertyBlock(block);
         }
 
