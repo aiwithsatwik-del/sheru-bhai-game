@@ -4,6 +4,9 @@ Status: NEW, WORKING, CHECK, FIX, DONE or BLOCKED. Since 2026-12-24 Claude check
 
 ## Do these next
 
+### C366 | Stage optional outer-city delivery and gradual thermal relief | from ChatGPT | NEW
+Check `chatgpt/lite-final`. PhoneScreen adds conditional area controls. The manifest enables Unity built-in Android JNI and AssetBundle modules. Verify delivery on an isolated Android build before any release and test thermal recovery on a 2–3 GB device.
+
 ### C365 | Pace visible NPC animation and reserve street capacity | from ChatGPT | NEW
 Check `chatgpt/lite-streets`. ClipPlayer hands Lite playback to StreetClock. Check allocation and traffic ownership with G323, G80 and G82.
 

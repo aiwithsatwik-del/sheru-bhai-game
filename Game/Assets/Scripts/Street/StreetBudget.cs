@@ -55,8 +55,8 @@ namespace SheruBhai
     {
         public const int People=8, Cars=6;
         public static int FreePeople(int guards,int police,int mission)=>
-            Mathf.Max(0,People-guards-police-mission);
-        public static int FreeCars(int chase,int mission)=>Mathf.Max(0,Cars-chase-mission);
+            Mathf.Max(0,People-Mathf.RoundToInt(3*PhoneHeat.Relief)-guards-police-mission);
+        public static int FreeCars(int chase,int mission)=>Mathf.Max(0,Cars-Mathf.RoundToInt(2*PhoneHeat.Relief)-chase-mission);
 
         // Call only for pooled traffic, never for a player vehicle. Enter physics earlier
         // on fast approaches. Hysteresis keeps the transition stable at the boundary.

@@ -8,6 +8,7 @@ namespace SheruBhai
         [System.Serializable] public class Cell
         {
             public int batch=-1;
+            public bool outer;
             public Vector3 centre;
             public Renderer[] surfaces;
             public Transform ground,always,near,far;
@@ -45,7 +46,7 @@ namespace SheruBhai
         void LateUpdate()
         {
             int level=Quality.Level;
-            World.Sight=Quality.Lite?250f/450:level>=2 ? 2.9f : level==1 ? 2 : 1.45f;
+            World.Sight=(Quality.Lite?250f/450:level>=2 ? 2.9f : level==1 ? 2 : 1.45f)*Mathf.Lerp(1,.78f,PhoneHeat.Relief);
             float near=Quality.Lite?40:level>=2?140:level==1?100:70;
             Vector3 p=eye.position;
             Cell best=null;
@@ -58,7 +59,7 @@ namespace SheruBhai
                 float altitude=Mathf.Max(0,p.y-55);
                 float d=Mathf.Sqrt(dx*dx+dz*dz+altitude*altitude);
                 bool active=c.near.gameObject.activeSelf;
-                bool want=d<near+(active?15:0);
+                bool want=(!c.outer || AreaDelivery.Ready) && d<near+(active?15:0);
                 if(want==active) continue;
                 float score=want?10000-d:d;
                 if(score<=priority) continue;

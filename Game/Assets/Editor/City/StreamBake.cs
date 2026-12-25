@@ -16,12 +16,23 @@ namespace SheruBhai.EditorTools
             AssetDatabase.Refresh();
             var set=city.gameObject.AddComponent<WorldStream>();
             var list=new List<WorldStream.Piece>();
+            bool outer=false;
+            const string Extra="Assets/Settings/Generated/Outer";
+            var files=new List<string>();
+            var aliases=new List<string>();
+            #if UNITY_ANDROID && SHERU_PLAY_AREAS
+            if(Directory.GetFiles(Folder,"*.asset").Length>0)
+                throw new System.InvalidOperationException("Build optional packs in a clean generated Android project.");
+            Directory.CreateDirectory(Extra);
+            AssetDatabase.Refresh();
+            #endif
             var taken=new HashSet<MeshFilter>();
             void Write(MeshFilter mf,Mesh src,Bounds bounds,float reach,LiteRoom room=null,bool cheap=false,bool full=false)
             {
                 if(!src)return;
                 var key="part_"+list.Count.ToString("D4");
-                var file=Folder+"/"+key+".asset";
+                var file=(outer?Extra:Folder)+"/"+key+".asset";
+                if(outer){files.Add(file);aliases.Add(key+".asset");}
                 var old=AssetDatabase.LoadAssetAtPath<Mesh>(file);
                 var copy=Object.Instantiate(src);
                 copy.name=src.name;
@@ -32,7 +43,7 @@ namespace SheruBhai.EditorTools
                     EditorUtility.SetDirty(old);
                     Object.DestroyImmediate(copy);
                 }
-                list.Add(new WorldStream.Piece{slot=mf,path="CityTiles/"+key,bounds=bounds,
+                list.Add(new WorldStream.Piece{slot=mf,outer=outer,path=outer?key:"CityTiles/"+key,bounds=bounds,
                     reach=reach,room=room,highOnly=full,lightOnly=cheap});
             }
             void Register(Renderer r,float reach)
@@ -64,8 +75,12 @@ namespace SheruBhai.EditorTools
                 }
                 foreach(var cell in city.cells)
                 {
+                    #if UNITY_ANDROID && SHERU_PLAY_AREAS
+                    outer=cell.outer=cell.centre.sqrMagnitude>650*650;
+                    #endif
                     foreach(var r in cell.near.GetComponentsInChildren<MeshRenderer>(true))
                         Register(r,0);
+                    outer=false;
                     foreach(var r in cell.far.GetComponentsInChildren<MeshRenderer>(true))
                         if(r.name.StartsWith("sky_"))Register(r,0);
                 }
@@ -85,6 +100,23 @@ namespace SheruBhai.EditorTools
                 }
             }
             finally { AssetDatabase.StopAssetEditing(); }
+            if(files.Count>0)
+            {
+                AssetDatabase.SaveAssets();
+                const string stage="Library/AreaPack";
+                const string pack="city_outer";
+                Directory.CreateDirectory(stage);
+                var recipe=new AssetBundleBuild{assetBundleName=pack,assetNames=files.ToArray(),addressableNames=aliases.ToArray()};
+                var built=BuildPipeline.BuildAssetBundles(stage,new[]{recipe},
+                    BuildAssetBundleOptions.ChunkBasedCompression,BuildTarget.Android);
+                if(!built)throw new System.InvalidOperationException("Failed to build outer city");
+                const string target="Assets/city_outer.androidpack";
+                Directory.CreateDirectory(target);
+                File.Copy(stage+"/"+pack,target+"/"+pack,true);
+                set.outerBytes=new FileInfo(target+"/"+pack).Length;
+                AssetDatabase.Refresh();
+                Debug.Log("Outer pack bytes "+set.outerBytes);
+            }
             set.pieces=list.ToArray();
             EditorUtility.SetDirty(set);
             Debug.Log("STREAM baked "+list.Count+" meshes");

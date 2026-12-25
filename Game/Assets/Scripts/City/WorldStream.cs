@@ -13,13 +13,14 @@ namespace SheruBhai
         [Serializable] public class Piece
         {
             public string path;
+            public bool outer;
             public Bounds bounds;
             public float reach;
             public MeshFilter slot;
             public LiteRoom room;
             public bool highOnly,lightOnly;
             [NonSerialized] public Mesh mesh;
-            [NonSerialized] public ResourceRequest request;
+            [NonSerialized] public AsyncOperation request;
             [NonSerialized] public bool wanted,failed,resident;
             [NonSerialized] public float distance2;
             [NonSerialized] public long bytes;
@@ -34,6 +35,7 @@ namespace SheruBhai
                 else slot.sharedMesh=mesh;
             }
         }
+        public long outerBytes;
         public Piece[] pieces=Array.Empty<Piece>();
         public long ResidentBytes {get;private set;}
         public int Loaded {get;private set;}
@@ -47,6 +49,7 @@ namespace SheruBhai
         UnityEngine.ThreadPriority previous;
         void Awake()
         {
+            AreaDelivery.Begin(gameObject,outerBytes);
             previous=Application.backgroundLoadingPriority;
             Application.backgroundLoadingPriority=UnityEngine.ThreadPriority.Low;
             foreach(var item in pieces)
@@ -70,7 +73,7 @@ namespace SheruBhai
             {
                 var p=active[i];
                 if(!p.request.isDone)continue;
-                p.mesh=p.request.asset as Mesh;
+                p.mesh=(p.request is ResourceRequest resource ? resource.asset : ((AssetBundleRequest)p.request).asset) as Mesh;
                 p.request=null;
                 active.RemoveAt(i);
                 if(p.mesh)
@@ -94,7 +97,7 @@ namespace SheruBhai
                 float distance=p.reach>0?p.reach:range;
                 if(p.wanted)distance+=42;
                 p.distance2=p.bounds.SqrDistance(here);
-                p.wanted=!p.failed && !(lite && p.highOnly || !lite && p.lightOnly)
+                p.wanted=(!p.outer || AreaDelivery.Ready) && !p.failed && !(lite && p.highOnly || !lite && p.lightOnly)
                     && p.distance2<=distance*distance;
                 if(p.wanted && !p.resident)waiting++;
             }
@@ -110,7 +113,7 @@ namespace SheruBhai
                     best=d;next=p;
                 }
                 if(next==null)break;
-                next.request=Resources.LoadAsync<Mesh>(next.path);
+                next.request=next.outer ? AreaDelivery.Load(next.path) : Resources.LoadAsync<Mesh>(next.path);
                 active.Add(next);waiting--;
             }
             // Release actual mesh storage, not just the renderer. Spread frees across frames.

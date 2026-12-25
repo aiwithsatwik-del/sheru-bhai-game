@@ -583,6 +583,7 @@ namespace SheruBhai
                 Settings();
             });
             Option("Test again", "5 s", () => DeviceCheck.Again(Settings));
+            AreaDelivery.Settings(options);
             string[] speeds = { "slow", "normal", "fast" };
             int look = GameInput.LookSpeed < .8f ? 0 : GameInput.LookSpeed > 1.2f ? 2 : 1;
             Option("lookspeed", Texts.Get(speeds[look]), () =>

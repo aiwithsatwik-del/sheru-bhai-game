@@ -1,0 +1,11 @@
+30 fps capped,pass
+short hitch,pass
+8 seconds slower,pass
+44s cool held,pass
+45s cool restored,pass
+Android severe,pass
+moderate held,pass
+wifi policy,pass
+metered blocked,pass
+metered allowed,pass
+offline,pass

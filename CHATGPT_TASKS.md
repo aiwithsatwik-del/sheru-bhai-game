@@ -179,7 +179,8 @@ Needs: G360. The street parts wait for G323, G80 and G82; build those tasks with
 3. People, cars, smoke and sounds are taken from a ready stock and used again. No `Instantiate` or `Destroy` while playing, and no memory litter in each frame.
 Test: 10 minutes in the busiest place, no frame over 66 ms. Branch `chatgpt/lite-streets`.
 
-### G366 | Small download, cool phone and the final test | from the owner | NEW
+### G366 | Small download, cool phone and the final test | from the owner | WORKING
+11 simulated checks passed. Windows 148.29 to 153.69 FPS. See Docs/Art/G366. Not tested on a real phone. Play download and Android size unverified.
 Needs: G361 to G365.
 1. First download about 200 MB, other areas later, with size, progress, pause and "Wi-Fi only". Prepare it for Google Play's asset delivery; the test app for the owner stays one complete file. No paid server and nothing published without the owner's yes.
 2. **Heat:** when Android reports a hot phone, or frames get slower and slower during play, step down gently: 480 lines, fewer people, shorter view. Step back slowly when it is cool, without jumping to and fro. The player's chosen level in Settings stays.

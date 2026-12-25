@@ -150,7 +150,7 @@ namespace SheruBhai
                 exposure=Mathf.MoveTowards(exposure,target,Time.unscaledDeltaTime*4);
                 world.sun.intensity*=exposure;
             }
-            if(pipeline)pipeline.renderScale=Mathf.Min(1,540f/Mathf.Max(1,Screen.height));
+            if(pipeline)pipeline.renderScale=Mathf.Min(1,PhoneHeat.Lines/Mathf.Max(1,Screen.height));
             eye.allowHDR=false;eye.allowMSAA=false;
             if(extra){extra.renderPostProcessing=false;extra.antialiasing=AntialiasingMode.None;}
             if(Time.unscaledTime>=refresh){Scan();refresh=Time.unscaledTime+2;}
