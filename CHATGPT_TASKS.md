@@ -137,7 +137,7 @@ Build 12 (2026-12-25, everything joined) is good: he stands upright, the cafe vi
 - **Rare start without buttons or menus:** about 1 of 40 starts, an error inside Unity while loading. Find it in the log and make the game recover.
 - **Cafe text:** the subtitle box covers the phone button and part of the money. The "Preparing" bar covers part of the FPS box. Every size of screen.
 - **Badshah spins in hard turns:** done by Claude in PR 59, only to be test driven. ChatGPT: skip it.
-- **Every new material made while the game runs** needs a real material with the same shader keywords in the project, or things are invisible in the finished game (see KeepPeopleVisible in CafePart.cs). Every new clip must also be in Game/Assets/Art/Animations: run `python Tools/to_unity.py clips` and commit it.
+- **Every new material made while the game runs** needs a real material with the same shader keywords in the project, or things are invisible in the finished game (see KeepPeopleVisible in CafePart.cs). Every new clip must also be in Game/Assets/Art/Animations: run `python Tools/to_unity.py clips` and commit it. **CHECK** Material variants **only**, `chatgpt/g123-materials`, C257.
 - **G140**: part 1 is good in build 10. Left for you: point 4 of part 1, and part 2.
 
 ### G142 | Test the game in Unity | from the owner | NEW

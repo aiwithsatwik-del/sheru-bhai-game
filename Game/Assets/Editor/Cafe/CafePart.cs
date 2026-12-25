@@ -6,6 +6,16 @@ using UnityEngine;
 
 namespace SheruBhai.EditorTools
 {
+    // A player can be rebuilt without regenerating the map.
+    sealed class CafeBuildMaterials : UnityEditor.Build.IPreprocessBuildWithReport
+    {
+        public int callbackOrder => 0;
+        public void OnPreprocessBuild(UnityEditor.Build.Reporting.BuildReport report)
+        {
+            CafePart.KeepPeopleVisible(Shader.Find("Universal Render Pipeline/Lit"));
+        }
+    }
+
     public sealed class CafePart : MapPart
     {
         public override int Order => 300;
@@ -63,28 +73,45 @@ namespace SheruBhai.EditorTools
                 throw new Exception("Coast Café assets incomplete");
             Debug.Log($"CAFE3 connected {cafe.lines.Count} lines, {items.Length} items, register {cafe.counter}");
         }
-        // The people get their material while the game runs. Unity leaves shader variants out of a build that no material in the
-        // project uses, and then the reporters and the chef are not drawn. This material is only there to keep theirs.
-        static void KeepPeopleVisible(Shader lit)
+        // Keep the exact keyword sets requested by materials made in play.
+        // Scene generation and incremental builds both need these Resources assets.
+        internal static void KeepPeopleVisible(Shader lit)
         {
-            const string at="Assets/Resources/Cafe/PeopleLit.mat";
-            var normal=AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Resources/Cafe/cafe_chef_tripo_normal.png");
-            if(!lit || !normal) throw new Exception("Coast Café: the people's shader or normal map is missing");
-            var keep=AssetDatabase.LoadAssetAtPath<Material>(at);
-            if(!keep) { keep=new Material(lit); AssetDatabase.CreateAsset(keep,at); }
-            keep.shader=lit;
-            keep.SetTexture("_BumpMap",normal);
-            keep.EnableKeyword("_NORMALMAP");
-            EditorUtility.SetDirty(keep);
-            // The same for the vans' lamps and the phone's screen, which only glow and have no pictures
-            const string glow="Assets/Resources/Cafe/LampLit.mat";
-            var lamp=AssetDatabase.LoadAssetAtPath<Material>(glow);
-            if(!lamp) { lamp=new Material(lit); AssetDatabase.CreateAsset(lamp,glow); }
-            lamp.shader=lit;
-            lamp.globalIlluminationFlags=MaterialGlobalIlluminationFlags.None;      // else Unity switches the glow off again
+            Material Keep(string name,Shader shader)
+            {
+                if(!shader)throw new Exception("Missing shader for "+name);
+                string path="Assets/Resources/Cafe/"+name+".mat";
+                var material=AssetDatabase.LoadAssetAtPath<Material>(path);
+                if(!material){material=new Material(shader);AssetDatabase.CreateAsset(material,path);}
+                material.shader=shader;
+                material.shaderKeywords=Array.Empty<string>();
+                EditorUtility.SetDirty(material);
+                return material;
+            }
+            Texture2D Texture(string name)
+            {
+                var t=AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Resources/Cafe/"+name+".png");
+                if(!t)throw new Exception("Missing cafe texture "+name);
+                return t;
+            }
+            Keep("PlainLit",lit); // food, mouths and untextured props
+            Keep("Mist",Resources.Load<Shader>("Cafe/Soft"));
+            Keep("RimFinish",Shader.Find("Sheru/Finish")); // CustomLook removes _DETAIL
+            var people=Keep("PeopleLit",lit);
+            people.SetTexture("_BumpMap",Texture("cafe_chef_tripo_normal"));
+            people.EnableKeyword("_NORMALMAP");
+            var host=Keep("HostLit",lit);
+            var mask=Texture("cafe_host_tripo_mask");
+            host.SetTexture("_BumpMap",Texture("cafe_host_tripo_normal"));
+            host.SetTexture("_MetallicGlossMap",mask);
+            host.SetTexture("_OcclusionMap",mask);
+            host.EnableKeyword("_NORMALMAP");
+            host.EnableKeyword("_METALLICSPECGLOSSMAP");
+            host.EnableKeyword("_OCCLUSIONMAP");
+            var lamp=Keep("LampLit",lit);
+            lamp.globalIlluminationFlags=MaterialGlobalIlluminationFlags.None;
             lamp.SetColor("_EmissionColor",Color.white);
             lamp.EnableKeyword("_EMISSION");
-            EditorUtility.SetDirty(lamp);
             AssetDatabase.SaveAssets();
         }
         public static void FabricTest()
