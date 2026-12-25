@@ -38,3 +38,25 @@ Game/Assets/Resources/Garage/car_p1.png*
 # Made again by Tools/paint_kit.py
 Art/Kits/*/texels.npz
 !Art/Kits/sheru/texels.npz
+*.blend1
+Game/Assets/Art/car_bijli/
+Game/Assets/Art/car_bijli.meta
+Game/Assets/Resources/Garage/car_bijli.png*
+Game/Assets/Art/car_samrat/
+Game/Assets/Art/car_samrat.meta
+Game/Assets/Resources/Garage/car_samrat.png*
+Game/Assets/Art/car_cheetah/
+Game/Assets/Art/car_cheetah.meta
+Game/Assets/Resources/Garage/car_cheetah.png*
+Game/Assets/Art/car_angaar/
+Game/Assets/Art/car_angaar.meta
+Game/Assets/Resources/Garage/car_angaar.png*
+Game/Assets/Art/car_badshah/
+Game/Assets/Art/car_badshah.meta
+Game/Assets/Resources/Garage/car_badshah.png*
+Game/Assets/Art/car_nawab/
+Game/Assets/Art/car_nawab.meta
+Game/Assets/Resources/Garage/car_nawab.png*
+Game/Assets/Art/car_pahadi/
+Game/Assets/Art/car_pahadi.meta
+Game/Assets/Resources/Garage/car_pahadi.png*

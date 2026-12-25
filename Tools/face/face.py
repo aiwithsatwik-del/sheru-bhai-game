@@ -95,7 +95,7 @@ def lighten(ob, face, target):
         return
     p = co_of(me)
     g = ob.vertex_groups.new(name="_less")
-    back = np.nonzero(p[:, 1] > face.d.get("lighten_behind", .06))[0]
+    back = np.nonzero((p[:, 1] > face.d.get("lighten_behind", .06)) & (p[:, 2] > face.d.get("lighten_above", 0)))[0]
     g.add(back.tolist(), 1, "REPLACE")
     m = ob.modifiers.new("less", "DECIMATE")
     m.ratio, m.vertex_group, m.use_collapse_triangulate = target / now, g.name, True
@@ -693,11 +693,6 @@ def main():
         face.surface(tree)
         bm = bmesh.new()
         bm.from_mesh(ob.data)
-        if d.get("groove"):
-            heal(bm, face, d["groove"])
-            bm.to_mesh(ob.data)
-            tree = tree_of(ob.data)
-            face.surface(tree)
         def lids(v):
             if v.co.y > d["face_front_of"]:
                 return False
@@ -711,6 +706,16 @@ def main():
             q = np.array([v.co])
             a, r, z = face.polar(q)
             return abs(z[0] - face.mouth(a)[0]) < .009 * face.size and face.corner[0] - 4 < a[0] < face.corner[1] + 4 and r[0] > face.radius(a, z)[0] - .006
+        if d.get("groove"):
+            if d.get("groove_edge") and lod == 0:                    # in a coarse face the triangles at the groove reach far down the chin
+                finer(bm, lips, d["groove_edge"])
+            heal(bm, face, d["groove"])
+            if d.get("lip_smooth"):                     # the upper lip hung over the lower one: take the step out of the closed skin
+                level(bm, lambda v: abs(face.polar(np.array([v.co]))[2][0] - face.mouth(face.polar(np.array([v.co]))[0])[0]) < .009 * face.size
+                      and face.corner[0] - 4 < face.polar(np.array([v.co]))[0][0] < face.corner[1] + 4 and v.co.y < d["face_front_of"], d["lip_smooth"])
+            bm.to_mesh(ob.data)
+            tree = tree_of(ob.data)
+            face.surface(tree)
         finer(bm, lids, d.get("lid_edge", .006) * (1 if lod == 0 else 1.7))
         if lod == 0 or "lip_edge_medium" in d:
             finer(bm, lips, d.get("lip_edge", .008) if lod == 0 else d["lip_edge_medium"])
