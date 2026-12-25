@@ -23,8 +23,8 @@ PLOTS = {
     'mark_crown_tower': (230,-2560,120,115), 'mark_airport_tower': (1900,-1080,50,50),
     'mark_lighthouse': (-3790,40,60,60), 'mark_radar': (2850,-6830,70,70),
     'mark_rock_arch': (3140,-4500,120,72), 'mark_gopuram': (-1610,-7510,90,90),
-    'Capital stadium': (-870,-2630,240,180), 'Palm gym': (-2350,-1900,70,65),
-    'School': (-1860,-2430,110,100), 'Container yard': (2250,-1850,210,160),
+    'Capital stadium': (-870,-2630,240,180), 'Palm gym': (-2380,-1680,70,65),
+    'School': (-1800,-2660,100,78), 'Container yard': (2250,-1850,210,160),
     'Airport terminal': (2910,-1090,450,130), 'Campsite': (600,-5180,120,86),
     'Power plant': (2960,-2500,180,180), 'Waterfall': (-3180,-6240,110,95),
     'Island lodge': (-240,-4630,80,70)}
@@ -32,8 +32,10 @@ POLICE = {'Crown City': (819,-2360), 'Palm Suburbs': (-2818,-2130),
           'Port and factories': (2618,-2320), 'Red Canyon': (3518,-3990),
           'Rice Country': (-2588,-4420)}
 # Stations are projected onto the actual track. A single closed alignment with tangent circular arcs.
-TRACK = [(0,-1200),(3280,-1200),(3280,-2160),(1050,-2160),(1050,-5770),
-         (-3650,-5770),(-3650,-1200),(0,-1200)]
+TRACK = [(0,-1200),(2230,-1200),(3380,-1360),(3140,-2320),(1730,-2110),
+         (1030,-2450),(895,-3320),(1380,-4710),(850,-5700),(-1160,-5960),
+         (-3190,-5510),(-3880,-4510),(-3490,-3300),(-3020,-1260),(-1410,-1040),
+         (-935,-1200),(0,-1200)]
 STOPS = {'Sheru City': (315,-1200), 'Airport': (2480,-1200), 'Port': (2020,-2160),
          'Crown City': (1050,-2590), 'Lion Lake': (1050,-4800), 'Rice Country': (-3650,-4270)}
 TYPES = dict(KINDS, country=(8,1,65,1), dirt=(6,1,35,0))
@@ -133,7 +135,7 @@ def network():
             for x,z in path.coords:
                 # The ascent returns to grade at both ends, independent of terrain noise.
                 along = line.project(Point(x,z))/line.length
-                y = (120 if name=='Temple Ascent' else 85 if name=='Forest Pass' else 0)*math.sin(math.pi*along)**2
+                y = (55 if name=='Temple Ascent' else 45 if name=='Forest Pass' else 0)*math.sin(math.pi*along)**2
                 points.extend(xyz((x,z),y))
             roads.append(dict(id=len(CITY['roads'])+len(roads),name=name,kind=k,a=a,b=b,width=w,
                               lanes=lanes,speed=speed,pavement=pavement,bridge=name=='Lion Dam',
@@ -151,7 +153,7 @@ def poly(r):
 
 
 def railways(roads):
-    track = rounded(TRACK,355,15)
+    track = rounded(TRACK,445,15)
     assert track.is_ring
     gates = {'Irrigation Road','Marsh Road','Canal Lane','South Shore'}
     bridges, levels = [], []
@@ -190,10 +192,50 @@ def grade(r):
                zip(zip(*[pts[i::3] for i in range(3)]),zip(*[pts[3+i::3] for i in range(3)])))
 
 
+def shape(x,z):
+    # A continuous field keeps every approach attached to its original node.
+    # Pin the shipped city and the two runway clear zones.
+    from math import sin,cos,exp
+    def hump(a,b,u,v):
+        return exp(-((x-a)/u)**2-((z-b)/v)**2)
+    def ramp(t):
+        t=min(1,max(0,t))
+        return t*t*(3-2*t)
+    f=ramp(max(abs(x)-960,-1210-z)/530)
+    airport=ramp((x-1400)/600)*ramp((z+1980)/660)
+    army=ramp((x-2140)/700)*ramp((-z-5400)/990)
+    f*=1-.92*max(airport,army)
+    dx=(105*sin(z/370+x/600)+67*sin(z/237-x/510)+73*cos(x/414+z/547))
+    dz=125*sin(x/497-z/740)+67*cos(x/302+z/590)+60*sin(z/299-x/359)
+    dx+=790*hump(-4150,-2270,1360,955)+1120*hump(-4100,-7200,1640,1570)
+    dx-=565*hump(4200,-3550,1220,1590)+790*hump(4100,-5630,1280,940)
+    dz+=950*hump(-270,-7150,1350,1670)-410*hump(-2300,-1780,920,790)
+    dz-=300*hump(1450,-3810,1450,1130)
+    return x+dx*f,z+dz*f
+
+
+def meander(nodes,roads):
+    for j in nodes:
+        j['at']=xyz(shape(*j['at'][::2]))
+    for r in roads:
+        p=r['points']
+        out=[]
+        for i in range(0,len(p)-3,3):
+            x,y,z,u,v,w=p[i:i+6]
+            count=math.ceil(math.hypot(u-x,w-z)/42)
+            for k in range(count):
+                t=k/count
+                out.extend(xyz(shape(x+t*(u-x),z+t*(w-z)),y+t*(v-y)))
+        out.extend(xyz(shape(p[-3],p[-1]),p[-2]))
+        r.update(points=out)
+        r['length']=round(poly(r).length,2)
+
+
 def main():
     ROUTES.clear()
     routes()
     nodes,roads=network()
+    meander(nodes,roads)
     rails=railways(roads)
     radius=[]
     p=list(poly(rails).coords)
@@ -202,11 +244,12 @@ def main():
         if twice>1e-5:
             radius.append(math.dist(a,b)*math.dist(b,c)*math.dist(c,a)/(2*twice))
     assert min(radius)>=250 and grade(rails)<.025
-    assert max(map(grade,roads))<.1
+    assert max(map(grade,roads))<.1,max((grade(r),r['name']) for r in roads)
     for a,b in combinations(AREAS.values(),2):
         assert box(*a).intersection(box(*b)).area==0,(a,b)
     parcels = []
-    for name,(x,z,w,h) in {**RUNWAYS,**PLOTS}.items():
+    sites={k:(*shape(x,z),w,h) for k,(x,z,w,h) in PLOTS.items()}
+    for name,(x,z,w,h) in {**RUNWAYS,**sites}.items():
         lot=box(x-w/2,z-h/2,x+w/2,z+h/2)
         assert lot.distance(poly(rails))>6 and all(lot.disjoint(b) for b in parcels),name
         for road in roads:
@@ -216,7 +259,7 @@ def main():
         if not {a['a'],a['b']} & {b['a'],b['b']}:
             assert poly(a).distance(poly(b))>(a['width']+b['width'])/2,(a['name'],b['name'])
     for a in roads:
-        assert poly(a).is_simple and box(-4500,-8000,4500,1000).covers(poly(a))
+        assert poly(a).is_simple and box(-4500,-8000,4500,1000).covers(poly(a)),(a['name'],poly(a).bounds)
         for b in CITY['roads']:
             if not {a['a'],a['b']} & {b['a'],b['b']}:
                 assert poly(a).distance(poly(b))>(a['width']+b['width'])/2,(a['name'],b['name'])
@@ -224,17 +267,18 @@ def main():
         assert sum(box(*v).intersects(poly(r)) for r in CITY['roads']+roads)>=2,k
     def plots(src):
         return [dict(name=n,x=x,z=z,wide=w,deep=h) for n,(x,z,w,h) in src.items()]
-    police=[dict(id=i+len(CITY['stations']),district=k,at=xyz(p),turn=90 if p[0]<0 else -90)
+    police=[dict(id=i+len(CITY['stations']),district=k,at=xyz(shape(*p)),turn=90 if p[0]<0 else -90)
             for i,(k,p) in enumerate(POLICE.items())]
     world=dict(version=1,junctions=nodes,roads=roads,walks=[],blocks=[],crossings=[],stations=police,
-               places=plots(PLOTS),citySites=[dict(name='mark_lion_statue',x=0,z=-500,wide=12,deep=12)],
+               places=plots(sites),citySites=[dict(name='mark_lion_statue',x=0,z=-500,wide=12,deep=12)],
                connections=list(GATES),rails=[rails],runways=plots(RUNWAYS),
                districts=[dict(name=k,bounds=v) for k,v in AREAS.items()])
     total=sum(r['length'] for r in CITY['roads']+roads)/1000
     ring=sum(r['length'] for r in roads if r['name']=='Seaboard Ring')/1000
     Path(OUT).with_name('world.json').write_text(json.dumps(world,indent=1)+'\n',encoding='utf8',newline='\n')
     from atlas import draw
-    draw(world,total,CITY,ROOT)
+    if '--check' not in __import__('sys').argv:
+        draw(world,total,CITY,ROOT)
     print(f"PASS {total:.2f} km / ring {ring:.2f} km / rail {rails['length']/1000:.2f} km / "
           f"grades {max(map(grade,roads)):.2%}, {grade(rails):.2%} / radius {min(radius):.1f} m / "
           f"{len(nodes)} new junctions / {len(roads)} new roads / {len(rails['bridges'])} rail intersections")
