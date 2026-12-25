@@ -786,7 +786,7 @@ namespace SheruBhai.EditorTools
         static void Dress(GameObject o, string name, System.Func<string, Material> own = null)
         {
             foreach (var r in o.GetComponentsInChildren<Renderer>(true))
-                r.sharedMaterials = r.sharedMaterials.Select(m => own != null ? own(m == null ? "m0" : Clean(m.name)) : name == "sheru" || name == "gorilla_bodyguard" || name == "sherini" ? Skin(name) : name.EndsWith("_inside") || name == "mansion_wing" || Town.Any(t => t.name == name) ? Indoors(m == null ? "plaster" : Clean(m.name)) : Building(name, m == null ? "stone" : Clean(m.name))).ToArray();
+                r.sharedMaterials = r.sharedMaterials.Select(m => own != null ? own(m == null ? "m0" : Clean(m.name)) : ArtImport.IsCharacterName(name) ? Skin(name) : name.EndsWith("_inside") || name == "mansion_wing" || Town.Any(t => t.name == name) ? Indoors(m == null ? "plaster" : Clean(m.name)) : Building(name, m == null ? "stone" : Clean(m.name))).ToArray();
             var levels = new List<Renderer>[3];
             foreach (var r in o.GetComponentsInChildren<Renderer>(true))
             {

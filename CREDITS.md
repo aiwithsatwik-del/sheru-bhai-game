@@ -17,3 +17,37 @@ This work is based on "w motors lykan hypersport neon edition" (https://sketchfa
 This work is based on "Lamborghini Aventador Roadster | www.vecarz.com" (https://sketchfab.com/3d-models/lamborghini-aventador-roadster-wwwvecarzcom-f2d7da886a6840b6a1e9ccc6e09675f4) by vecarz (https://sketchfab.com/heynic) licensed under CC-BY-NC-4.0 (http://creativecommons.org/licenses/by-nc/4.0/). The model was modified: hidden parts, badges and the number plate text were removed, it was simplified and recoloured, the steering wheel was moved to the right, and the wheels and doors were separated.
 
 The licence does not allow commercial use. This car may not be in a store release, or in any version that earns money, until the maker's written permission is on file. How to take it out: `Art/Kits/car_roadster/README.md`.
+
+**"Bijli": TEST VERSION ONLY**
+
+This work is based on "2023 Ferrari SF90 XX Stradale" (https://sketchfab.com/3d-models/2023-ferrari-sf90-xx-stradale-2c80c667232544649328cf3589921bcd) by Ddiaz Design (https://sketchfab.com/ddiaz-design) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+**"Samrat": TEST VERSION ONLY**
+
+This work is based on "2026 Bugatti Tourbillon" (https://sketchfab.com/3d-models/2026-bugatti-tourbillon-4f63f5a74611477989cefd9861b9784a) by Ddiaz Design (https://sketchfab.com/ddiaz-design) licensed under CC-BY-NC-SA-4.0 (http://creativecommons.org/licenses/by-nc-sa/4.0/)
+
+**"Cheetah": TEST VERSION ONLY**
+
+This work is based on "2020 Bugatti Bolide Concept" (https://sketchfab.com/3d-models/2020-bugatti-bolide-concept-658684653b154ffba72d5f9511312ca8) by Ddiaz Design (https://sketchfab.com/ddiaz-design) licensed under CC-BY-NC-SA-4.0 (http://creativecommons.org/licenses/by-nc-sa/4.0/)
+
+**"Angaar": TEST VERSION ONLY**
+
+This work is based on "2022 McLaren 765LT" (https://sketchfab.com/3d-models/2022-mclaren-765lt-7c1940823fe94e05b7ced7de8ff9fe48) by Ddiaz Design (https://sketchfab.com/ddiaz-design) licensed under CC-BY-NC-SA-4.0 (http://creativecommons.org/licenses/by-nc-sa/4.0/)
+
+**"Badshah": TEST VERSION ONLY**
+
+This work is based on "2022 BMW G82 M4 ADRO CARBON FIBER WIDEBODY KIT" (https://sketchfab.com/3d-models/2022-bmw-g82-m4-adro-carbon-fiber-widebody-kit-54f2273c00e94ebdba0f0db1a7945bf2) by Ddiaz Design (https://sketchfab.com/ddiaz-design) licensed under CC-BY-NC-SA-4.0 (http://creativecommons.org/licenses/by-nc-sa/4.0/)
+
+**"Nawab": TEST VERSION ONLY**
+
+This work is based on "2021 Mercedes-Benz S-Class Maybach" (https://sketchfab.com/3d-models/2021-mercedes-benz-s-class-maybach-53c739ff5512413e8d6c373c65b95047) by Ddiaz Design (https://sketchfab.com/ddiaz-design) licensed under CC-BY-NC-4.0 (http://creativecommons.org/licenses/by-nc/4.0/)
+
+**"Pahadi": TEST VERSION ONLY**
+
+This work is based on "2020 Jeep Gladiator" (https://sketchfab.com/3d-models/2020-jeep-gladiator-98bc399af1e948eda5db6d75c5bb649d) by Ddiaz Design (https://sketchfab.com/ddiaz-design) licensed under CC-BY-NC-SA-4.0 (http://creativecommons.org/licenses/by-nc-sa/4.0/)
+
+**Super bike: TEST VERSION ONLY**
+
+This work is based on "Kawasaki ninja h2r    super bike 3d model" (https://sketchfab.com/3d-models/kawasaki-ninja-h2r-super-bike-3d-model-f8edaf55a497426ab38a2650b51448a2) by djgaming4885 (https://sketchfab.com/djgaming4885) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+The seven cars and the bike are changed: badges and hidden parts removed, simplified, moving parts separated, new pictures. In the cars the steering wheel moved to the right. They stay out of a store release and out of any version that earns money until written permission is on file. The models are not in this repository.

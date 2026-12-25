@@ -72,6 +72,7 @@ namespace SheruBhai
             game.Quests.Finished += Reward;
             game.MoneyChanged += MoneyChanged;
             game.Quests.Said += Toast;
+            game.player.PhoneDropped += () => phone.Close();
             Build();
         }
 
@@ -276,12 +277,23 @@ namespace SheruBhai
         {
             phone.Open();
             game.player.PhoneOut = true;
-            game.Pause(true);
+            MakeRoom(true);
         }
+
+        /// <summary>The phone lies in the lower right corner, so the buttons there move over, and those in the middle of the picture go.</summary>
+        void MakeRoom(bool on)
+        {
+            GameInput.TouchRun = GameInput.TouchGas = GameInput.TouchBrake = GameInput.TouchHandbrake = GameInput.TouchBoost = false;
+            foreach (var layer in new[] { walk, drive }) layer.EnableInClassList("beside-phone", on);
+        }
+
+        bool stopped;                       // Settings from the menu button stop the game, the phone alone does not
 
         void OpenMenu()
         {
             OpenPhone();
+            stopped = true;
+            game.Pause(true);
             phone.Settings();
         }
 
@@ -355,7 +367,9 @@ namespace SheruBhai
         public void PhoneClosed()
         {
             game.player.PhoneOut = false;
-            game.Pause(false);
+            MakeRoom(false);
+            if (stopped) game.Pause(false);
+            stopped = false;
         }
 
         void Leave()
@@ -380,6 +394,7 @@ namespace SheruBhai
             ShowQuest();
             ShowFight();
             phone.Update();
+            GameInput.Writing = phone.Writing;
             if (toastUntil > 0 && Time.unscaledTime > toastUntil)
             {
                 toastUntil = 0;

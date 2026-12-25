@@ -1,0 +1,118 @@
+{
+ "name": "black_panther",
+ "rigged": "Art/Rig/black_panther_rigged",
+ "bodies": [
+  "black_panther",
+  "black_panther.001"
+ ],
+ "whole": [
+  [
+   "black_panther"
+  ],
+  [
+   "black_panther.001"
+  ]
+ ],
+ "axis": [0.013, -0.08],
+ "mouth": [
+  [-39, 1.6238],
+  [-32, 1.6165],
+  [-24, 1.6095],
+  [-16, 1.607],
+  [-7, 1.61],
+  [0, 1.6161],
+  [7, 1.61],
+  [16, 1.607],
+  [24, 1.6095],
+  [32, 1.6165],
+  [39, 1.6238]
+ ],
+ "chin": 1.578,
+ "hinge": [-0.05, 1.665],
+ "jaw_degrees": 13,
+ "jaw_back": 95,
+ "throat": 0.022,
+ "size": 0.9,
+ "lip_edge": 0.008,
+ "lip_edge_medium": 0.014,
+ "lid_edge": 0.007,
+ "groove": 0.005,
+ "groove_edge": 0.01,
+ "lighten_to": [16000, 9000],
+ "brow_from": 0.003,
+ "cheek": 90,
+ "face_front_of": -0.09,
+ "eyes": {
+  "right": {
+   "deep": 0.025,
+   "above": 0.01,
+   "upper": [
+    [-0.0649, 1.723],
+    [-0.059, 1.7265],
+    [-0.0455, 1.7287],
+    [-0.032, 1.7229],
+    [-0.0239, 1.709]
+   ],
+   "lower": [
+    [-0.0649, 1.723],
+    [-0.0619, 1.7165],
+    [-0.0545, 1.7094],
+    [-0.0433, 1.704],
+    [-0.0298, 1.7036],
+    [-0.0239, 1.709]
+   ]
+  },
+  "left": {
+   "deep": 0.025,
+   "above": 0.01,
+   "upper": [
+    [0.0525, 1.709],
+    [0.0606, 1.7229],
+    [0.0741, 1.7287],
+    [0.0876, 1.7265],
+    [0.0935, 1.723]
+   ],
+   "lower": [
+    [0.0525, 1.709],
+    [0.0584, 1.7036],
+    [0.0719, 1.704],
+    [0.0831, 1.7094],
+    [0.0905, 1.7165],
+    [0.0935, 1.723]
+   ]
+  }
+ },
+ "teeth": {
+  "fang": 0.009,
+  "small": 0.004
+ },
+ "patch": [
+  44,
+  356,
+  38
+ ],
+ "patch_margin": 4,
+ "colours": {
+  "lip": [
+   28,
+   24,
+   28
+  ],
+  "mouth": [
+   120,
+   48,
+   56
+  ]
+ },
+ "maps": {
+  "basecolor": "Art/Kits/black_panther/game/black_panther_basecolor.png",
+  "normal": "Art/Kits/black_panther/game/black_panther_normal.png",
+  "orm": "Art/Kits/black_panther/game/black_panther_orm.png"
+ },
+ "image_names": {
+  "basecolor": "black_panther_basecolor",
+  "normal": "black_panther_normal",
+  "orm": "black_panther_orm"
+ },
+ "lip_smooth": 8
+}

@@ -80,9 +80,24 @@ In loops that stay on the spot (walk, run), a planted foot slides backwards at a
 - Three versions: 10,664, 4,260 and 2,100 triangles. The names ending in `.001` and `.002` are the medium and far ones. Hide them while you animate.
 - Made with `Tools/lods.mjs` (medium and far versions), `Tools/sherini/joints.py`, `Tools/rig_biped.py` and then `Tools/face/face.py` for the face. Her pictures with the mouth colours are in `Art/Kits/sherini`; the originals in `Art/Textures/sherini` stay as they were painted.
 
+## Tiger Bhai, Kaal Bhai and Black Panther
+
+`tiger_bhai_rigged`, `kaal_bhai_rigged`, `black_panther_rigged` (`.blend`, `.fbx`, `.glb`). 56 bones with the names above, so Sheru's clips fit; each has a tail of four bones. Triangles close, medium and far, mouth included: Tiger Bhai 17,869 / 7,070 / 2,149, Kaal Bhai 17,920 / 7,050 / 2,143, Black Panther 17,761 / 6,913 / 2,155.
+
+They came as heavy models from Meshy without colours. How they were made, and how to make the next one:
+
+1. `python Tools/bring_character.py HEAVY.glb NAME HEIGHT` makes it light and gives it UVs. `Art/Kits/NAME/NAME_regions.json` says what is fur, coat, boots.
+2. `python Tools/paint_kit.py NAME` makes the painting kit for ChatGPT.
+3. `python Tools/joints_from_shape.py NAME` finds the joints and fingers from `NAME_marks.json`.
+4. `FACE=height,depth node Tools/lods.mjs Art/Kits/NAME/NAME_lod0.glb OUT 6000 2160`, then `python Tools/rig_biped.py`.
+5. Write `NAME_face.json` (read the mouth from `Tools/face/unwrap.py`), `python Tools/face/maps.py NAME`, `python Tools/face/face.py Art/Rig/NAME_face.json`.
+6. A line for NAME in `Tools/to_unity.py` and in `ArtImport.Characters`, then `python Tools/to_unity.py NAME`.
+
+When ChatGPT's pictures arrive in `Art/Textures/NAME`, run `Tools/face/maps.py NAME` and `Tools/to_unity.py NAME`. Nothing else is needed, as long as the UVs stay the same.
+
 ## Faces
 
-Sheru, the bodyguard and Sherini can talk, blink and show moods. The face is ten blend shapes in the close and medium versions, so the skeleton has no new bones and every old clip still fits:
+Sheru, the bodyguard, Sherini, Tiger Bhai, Kaal Bhai and Black Panther can talk, blink and show moods. The face is ten blend shapes in the close and medium versions, so the skeleton has no new bones and every old clip still fits:
 
 `jaw_open` `mouth_wide` `mouth_round` `mouth_bite` `smile` `sad` `blink_left` `blink_right` `brow_up` `brow_down`
 

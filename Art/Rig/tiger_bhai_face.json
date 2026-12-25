@@ -1,0 +1,120 @@
+{
+ "name": "tiger_bhai",
+ "rigged": "Art/Rig/tiger_bhai_rigged",
+ "bodies": [
+  "tiger_bhai",
+  "tiger_bhai.001"
+ ],
+ "whole": [
+  [
+   "tiger_bhai"
+  ],
+  [
+   "tiger_bhai.001"
+  ]
+ ],
+ "axis": [0, -0.09],
+ "mouth": [
+  [-53, 1.697],
+  [-45, 1.695],
+  [-38, 1.692],
+  [-26, 1.6902],
+  [-14, 1.6947],
+  [-6, 1.699],
+  [0, 1.7025],
+  [6, 1.699],
+  [14, 1.6947],
+  [26, 1.6902],
+  [38, 1.692],
+  [45, 1.695],
+  [53, 1.697]
+ ],
+ "chin": 1.65,
+ "hinge": [-0.04, 1.745],
+ "jaw_degrees": 13,
+ "jaw_back": 95,
+ "throat": 0.022,
+ "size": 1.1,
+ "lip_edge": 0.008,
+ "lip_edge_medium": 0.014,
+ "lid_edge": 0.007,
+ "groove": 0.005,
+ "groove_edge": 0.012,
+ "lighten_to": [15400, 9000],
+ "brow_from": 0.003,
+ "cheek": 90,
+ "face_front_of": -0.09,
+ "eyes": {
+  "right": {
+   "deep": 0.025,
+   "above": 0.01,
+   "upper": [
+    [-0.0838, 1.8213],
+    [-0.0787, 1.8273],
+    [-0.0666, 1.8302],
+    [-0.0524, 1.8253],
+    [-0.046, 1.815]
+   ],
+   "lower": [
+    [-0.0838, 1.8213],
+    [-0.0777, 1.8138],
+    [-0.0686, 1.8071],
+    [-0.0585, 1.8049],
+    [-0.0504, 1.8061],
+    [-0.046, 1.815]
+   ]
+  },
+  "left": {
+   "deep": 0.025,
+   "above": 0.01,
+   "upper": [
+    [0.046, 1.815],
+    [0.0524, 1.8253],
+    [0.0666, 1.8302],
+    [0.0787, 1.8273],
+    [0.0838, 1.8213]
+   ],
+   "lower": [
+    [0.046, 1.815],
+    [0.0504, 1.8061],
+    [0.0585, 1.8049],
+    [0.0686, 1.8071],
+    [0.0777, 1.8138],
+    [0.0838, 1.8213]
+   ]
+  }
+ },
+ "teeth": {
+  "fang": 0.009,
+  "small": 0.004
+ },
+ "patch": [
+  935,
+  977,
+  41
+ ],
+ "patch_margin": 4,
+ "colours": {
+  "lip": [
+   52,
+   34,
+   30
+  ],
+  "mouth": [
+   122,
+   48,
+   50
+  ]
+ },
+ "maps": {
+  "basecolor": "Art/Kits/tiger_bhai/game/tiger_bhai_basecolor.png",
+  "normal": "Art/Kits/tiger_bhai/game/tiger_bhai_normal.png",
+  "orm": "Art/Kits/tiger_bhai/game/tiger_bhai_orm.png"
+ },
+ "image_names": {
+  "basecolor": "tiger_bhai_basecolor",
+  "normal": "tiger_bhai_normal",
+  "orm": "tiger_bhai_orm"
+ },
+ "lip_smooth": 8
+}

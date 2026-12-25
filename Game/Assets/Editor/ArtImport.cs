@@ -12,13 +12,20 @@ namespace SheruBhai.EditorTools
         /// <summary>Models on the shared skeleton, and the folder in Animations for the clips only they use.</summary>
         static readonly string[,] Characters =
         {
-            { "sheru", "" }, { "gorilla_bodyguard", "gorilla" }, { "sherini", "sherini" }, { "chhota_sheru", "chhota" }
+            { "sheru", "" }, { "gorilla_bodyguard", "gorilla" }, { "sherini", "sherini" }, { "chhota_sheru", "chhota" },
+            { "tiger_bhai", "tiger" }, { "kaal_bhai", "kaal" }, { "black_panther", "panther" }
         };
 
         public static string ClipsOf(string character)
         {
             for (int i = 0; i < Characters.GetLength(0); i++) if (Characters[i, 0] == character) return Characters[i, 1] == "" ? character : Characters[i, 1];
             return character;
+        }
+
+        public static bool IsCharacterName(string name)
+        {
+            for (int i = 0; i < Characters.GetLength(0); i++) if (Characters[i, 0] == name) return true;
+            return false;
         }
 
         static bool IsCharacter(string path)
@@ -99,7 +106,7 @@ namespace SheruBhai.EditorTools
         static bool Loops(string clip)
         {
             if (clip.EndsWith("_idle")) return true;
-            foreach (var word in new[] { "_start", "_stop", "_to_", "jump_land", "turn_", "roar", "punch", "kick", "get_", "door_", "case_", "keys_", "phone_take", "phone_put", "wave", "look_around", "dizzy", "hit_", "finisher", "box_", "kb_", "hero_", "lion_", "stagger", "fall_back", "throw", "dodge", "swim_dive", "swim_up", "splash_in", "climb_out", "shake_dry", "sit_down", "seat_turn", "lie_down", "wake_up", "wash_", "brush_teeth_end", "towel_dry" })
+            foreach (var word in new[] { "_start", "_stop", "_to_", "jump_air", "jump_land", "turn_", "roar", "punch", "kick", "get_", "door_", "case_", "keys_", "phone_take", "phone_put", "wave", "look_around", "dizzy", "hit_", "block_hit", "finisher", "box_", "kb_", "hero_", "lion_", "stagger", "fall_back", "throw", "dodge", "swim_dive", "swim_up", "splash_in", "climb_out", "shake_dry", "sit_down", "seat_turn", "lie_down", "wake_up", "wash_", "brush_teeth_end", "towel_dry" })
                 if (clip.Contains(word)) return false;
             return true;
         }
