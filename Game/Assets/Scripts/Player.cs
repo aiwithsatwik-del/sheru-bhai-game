@@ -9,16 +9,18 @@ namespace SheruBhai
         public Transform model;
         public ClipPlayer clips;
         public FollowCamera follow;
-        public float walkSpeed = 1.5f, runSpeed = 4.9f, jumpHeight = 1.3f;
+        public float walkSpeed = 1.65f, runSpeed = 4.9f, jumpHeight = 1.3f;
 
         // Changed by cheats
         [System.NonSerialized] public float runBoost = 1, jumpBoost = 1;
 
-        const float JumpPush = .38f;       // the clip crouches first, but a phone game has to jump at once
+        // Seconds in jump_start: his feet leave the ground, and where a jump on the move begins. Standing still he crouches first.
+        // On the move, or when the stick is pushed during the crouch, he jumps at once. Tools/retarget_jump.py makes the clip.
+        const float JumpWindUp = 10 / 30f, JumpPush = .27f;
 
         CharacterController body;
         Vector3 velocity, heading = Vector3.forward;
-        float speed, pace, leanSide, leanForward, turnSpeed, lastGround, actionUntil, nextLookAround, standUp;
+        float speed, pace, leanSide, leanForward, turnSpeed, lastGround, actionUntil, nextLookAround, standUp, launch;
         bool wasGrounded = true;
         float seated = 1;
         Vector3 seatedFrom;
@@ -38,8 +40,10 @@ namespace SheruBhai
         float boardClock, leaveClock = -1;
 
         public Vehicle Vehicle => vehicle;
-        /// <summary>True while he looks at his phone.</summary>
+        /// <summary>True while his phone is open. The game goes on, so he can walk and drive with it.</summary>
         public bool PhoneOut { get; set; }
+        /// <summary>He needs his hands, so the phone has to go away.</summary>
+        public event System.Action PhoneDropped;
         public Vehicle Nearby { get; private set; }
         /// <summary>A house door he can open or close.</summary>
         public SwingDoor NearDoor { get; private set; }
@@ -105,13 +109,17 @@ namespace SheruBhai
         {
             if (Resting) return PhoneOut ? HandHold.Item.Phone : HandHold.Item.None;
             if (Swim.InWater || vehicle != null || boarding != null || climbing != null || closing != null || Time.time < doorUntil || Time.time < pushedUntil || Fight.Target != null || Fight.Busy || Fight.Blocking || Time.time < actionUntil) return HandHold.Item.None;
-            if (PhoneOut) return HandHold.Item.Phone;          // the game stands still now, and then he never counts as on the ground
+            if (PhoneOut) return HandHold.Item.Phone;
             return !body.isGrounded ? HandHold.Item.None : Nearby != null && pace < 3 ? HandHold.Item.Keys : HandHold.Item.None;
         }
 
         void Update()
         {
-            if (hands != null) hands.Hold(InHand());
+            if (PhoneOut && Time.timeScale > 0 && vehicle == null && (Swim.InWater || Fight.Busy || Fight.Dizzy)) PhoneDropped?.Invoke();
+            var item = InHand();
+            if (hands != null) hands.Hold(item);
+            clips.Phone = item == HandHold.Item.Phone;
+            if (driver != null) driver.Texting = PhoneOut;
             Resting = false;
             if (vehicle != null)
             {
@@ -192,8 +200,11 @@ namespace SheruBhai
             closing = null;
             velocity = Vector3.zero;
             speed = pace = turnSpeed = leanSide = leanForward = 0;
-            actionUntil = standUp = 0;
+            actionUntil = standUp = launch = 0;
             wasGrounded = true;
+            step = null;
+            backwards = false;
+            wanted = curve = 0;
         }
 
         void Walk()
@@ -211,6 +222,10 @@ namespace SheruBhai
             if (Fight.Busy || Fight.Blocking) want = 0;
             else if (guard && want > 0) want = 2;
             want *= Swim.WadeSpeed;
+            bool free = !guard && !Fight.Busy && !Fight.Blocking && !Fight.Dizzy && launch <= 0 && Time.time - lastGround < .12f && velocity.y <= 0 && Swim.WadeSpeed > .9f && Time.time >= actionUntil;
+            Backwards(move, forward, ref want, run, free);
+            var slide = Steps(forward, want, run, free, dt);
+            wanted = want;
             speed = Mathf.MoveTowards(speed, want, (want > speed ? 11 : 16) * runBoost * dt);
             float before = pace;
 
@@ -221,9 +236,9 @@ namespace SheruBhai
                 if (way.sqrMagnitude > .04f) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(way), 1 - Mathf.Exp(-14 * dt));
                 turnSpeed = 0;
             }
-            else if (forward.sqrMagnitude > .01f && !Fight.Busy)
+            else if (step == null && forward.sqrMagnitude > .01f && !Fight.Busy)
             {
-                float angle = Mathf.Atan2(forward.x, forward.z) * Mathf.Rad2Deg;
+                float angle = Mathf.Atan2(forward.x, forward.z) * Mathf.Rad2Deg + (backwards ? 180 : 0);
                 float turned = Mathf.SmoothDampAngle(transform.eulerAngles.y, angle, ref turnSpeed, .09f);
                 transform.rotation = Quaternion.Euler(0, turned, 0);
             }
@@ -234,23 +249,36 @@ namespace SheruBhai
                 if (velocity.y < 0) velocity.y = -2;
             }
             // A jump still counts for a moment after leaving the ground, so it never feels ignored
-            if (GameInput.TakeJump() && !Fight.Busy && Time.time - lastGround < .15f)
+            if (GameInput.TakeJump() && launch <= 0 && !Fight.Busy && Time.time - lastGround < .15f)
             {
+                if (PhoneOut) PhoneDropped?.Invoke();
+                step = null;
+                actionUntil = 0;
+                bool still = want <= 0 && pace < .4f && !guard && body.isGrounded;
+                if (clips.Restart(.06f, "jump_start", "jump_air", "idle") && !still) clips.SkipTo("jump_start", JumpPush);
+                launch = still && clips.Playing == "jump_start" ? Time.time + JumpWindUp : Time.time;
+                standUp = launch;
+            }
+            if (launch > 0 && (Fight.Busy || Fight.Dizzy || guard && launch > Time.time)) launch = 0;       // a hit or a punch ends the crouch
+            if (launch > 0 && (Time.time >= launch || want > 0))
+            {
+                if (Time.time < launch) clips.SkipTo("jump_start", JumpWindUp);
+                launch = 0;
                 velocity.y = Mathf.Sqrt(2 * jumpHeight * jumpBoost * -Physics.gravity.y) * Mathf.Sqrt(Size);
                 lastGround = -1;
-                actionUntil = 0;
                 Did?.Invoke("jump");
-                if (clips.Restart(.06f, "jump_start", "jump_air", "idle")) clips.SkipTo("jump_start", JumpPush);
             }
             velocity.y += Physics.gravity.y * dt;
             if (forward.sqrMagnitude > .01f) heading = forward.normalized;
-            var step = (guard ? heading : transform.forward) * speed + Fight.Dash + Vector3.up * velocity.y;
-            body.Move(step * dt);
+            var go = step != null ? Vector3.zero : (guard ? heading : backwards ? -transform.forward : transform.forward) * speed;
+            body.Move((go + Fight.Dash + Vector3.up * velocity.y) * dt + (step != null ? slide : Vector3.zero));
             // What he really does, so his legs slow down when he walks into a wall
             var real = body.velocity;
             real.y = 0;
-            pace = Mathf.Min(speed, Mathf.Lerp(pace, real.magnitude, 1 - Mathf.Exp(-18 * dt)));
-            if (dt > 0) LeanInto((pace - before) / dt, dt);
+            if (step != null) speed = pace = step.stops ? 0 : walkSpeed * Mathf.Sqrt(Size);
+            else pace = Mathf.Min(speed, Mathf.Lerp(pace, real.magnitude, 1 - Mathf.Exp(-18 * dt)));
+            if (dt > 0) LeanInto(step != null || backwards ? 0 : (pace - before) / dt, dt);
+            curve = Mathf.Lerp(curve, step == null && !backwards && !guard ? Mathf.Clamp(turnSpeed / 70, -1, 1) : 0, 1 - Mathf.Exp(-7 * dt));
 
             if (GameInput.TakeDance())
             {
@@ -271,6 +299,77 @@ namespace SheruBhai
             }
             if (guard && body.isGrounded && Time.time > actionUntil) Guard(want > .1f);
             else Animate(want > .1f);
+        }
+
+        // ------------------------------------------------------------ steps that a clip leads
+
+        const float BackSpeed = 1.05f;          // walk_back was made for this pace
+        StepPath step;
+        float stepClock, stepRate, wanted, curve;
+        Quaternion stepFrom;
+        bool backwards;
+
+        /// <summary>
+        /// From standing with his back to the camera, pulling back walks him backwards. With run, or while he already walks, he turns round.
+        /// </summary>
+        void Backwards(Vector2 move, Vector3 forward, ref float want, bool run, bool free)
+        {
+            bool pulls = want > 0 && !run && move.y < -.4f && Mathf.Abs(move.x) < .7f;
+            if (!backwards)
+            {
+                backwards = pulls && free && step == null && pace < .3f && clips.Has("walk_back") && Vector3.Angle(transform.forward, forward) > 130;
+                if (!backwards) return;
+                speed = 0;
+            }
+            if (!free || want > 0 && !pulls || want <= 0 && speed < .05f)
+            {
+                backwards = false;
+                speed = pace = 0;
+            }
+            else if (want > 0) want = BackSpeed * Mathf.Sqrt(Size);
+        }
+
+        /// <summary>
+        /// Turning round and stopping while he walks. The clip leads: this gives how far he moves in this frame and turns him,
+        /// so the foot he stands on does not slide.
+        /// </summary>
+        Vector3 Steps(Vector3 forward, float want, bool run, bool free, float dt)
+        {
+            if (step != null && (!free || clips.Playing != step.clip || step.stops && want > 0)) step = null;
+            if (step == null)
+            {
+                float most = 2.4f * Mathf.Sqrt(Size);
+                if (!free || backwards || pace < .9f * Mathf.Sqrt(Size) || pace > most) return Vector3.zero;
+                StepPath next = null;
+                if (want <= 0 && wanted > 0) next = StepPath.Nearest(clips.Stride, StepPath.Stop, StepPath.StopRight);
+                else if (want > 0 && !run)
+                {
+                    float angle = Vector3.SignedAngle(transform.forward, forward, Vector3.up);
+                    if (Mathf.Abs(angle) > 165) next = StepPath.Nearest(clips.Stride, StepPath.TurnLeft, StepPath.TurnRight);
+                    else if (Mathf.Abs(angle) > 135) next = angle < 0 ? StepPath.TurnLeft : StepPath.TurnRight;
+                }
+                if (next == null || !clips.Has(next.clip) || !clips.Restart(.12f, next.clip)) return Vector3.zero;
+                step = next;
+                stepClock = 0;
+                stepRate = step.stops ? 1.1f : 1.2f;
+                stepFrom = transform.rotation;
+                turnSpeed = 0;
+            }
+            clips.SetSpeed(stepRate);
+            var was = step.At(stepClock);
+            stepClock += dt * stepRate;
+            var now = step.At(stepClock);
+            transform.rotation = stepFrom * Quaternion.Euler(0, now.y, 0);
+            var moved = stepFrom * new Vector3(now.x - was.x, 0, now.z - was.z) * Size;
+            if (stepClock < step.Length) return moved;
+            if (!step.stops)
+            {
+                clips.GoOnFrom(step.ends);
+                speed = pace = walkSpeed * Mathf.Sqrt(Size);
+            }
+            else speed = pace = 0;
+            step = null;
+            return moved;
         }
 
         void OnControllerColliderHit(ControllerColliderHit hit)
@@ -520,7 +619,7 @@ namespace SheruBhai
             if (grounded && !wasGrounded && velocity.y < -3)
             {
                 follow.Shake(Mathf.Clamp(-velocity.y * .03f, 0, 1) * Size);
-                if (clips.Restart(.05f, "jump_land")) standUp = Time.time + .25f;
+                if (clips.Restart(.05f, "jump_land")) standUp = Time.time + .8f;      // walking on ends it
             }
             wasGrounded = grounded;
             if (!grounded)
@@ -528,15 +627,24 @@ namespace SheruBhai
                 if (velocity.y < 0 || clips.Finished) clips.Play(.15f, "jump_air", "idle");
                 return;
             }
+            if (step != null) return;
+            if (backwards)
+            {
+                actionUntil = standUp = 0;
+                clips.Play(.2f, "walk_back");
+                clips.SetSpeed(Mathf.Clamp(pace / Size / BackSpeed, .3f, 1.5f));
+                nextLookAround = Time.time + 9;
+                return;
+            }
             if (moving) actionUntil = standUp = 0;
             if (Swim.WantsToShake(!moving && pace < .2f && Time.time > actionUntil)) Act(1.6f, "shake_dry");
             if (Time.time < actionUntil || Time.time < standUp) return;
-            if ((moving || pace > .4f) && clips.Move(pace / Size, .14f))
+            if ((moving || pace > .4f) && clips.Move(pace / Size, .14f, curve))
             {
                 nextLookAround = Time.time + 9;
                 return;
             }
-            if (Time.time > nextLookAround && clips.Has("idle_look_around"))
+            if (Time.time > nextLookAround && !PhoneOut && clips.Has("idle_look_around"))
             {
                 nextLookAround = Time.time + 14;
                 Act(4, "idle_look_around");

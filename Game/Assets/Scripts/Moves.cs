@@ -15,11 +15,13 @@ namespace SheruBhai
         public static readonly Move Jab = new Move { clip = "punch_1", damage = 6, push = 1.2f, seconds = .45f, contact = .15f, reach = 1.5f };
         public static readonly Move Cross = new Move { clip = "punch_2", damage = 9, push = 1.8f, seconds = .5f, contact = .17f, reach = 1.55f };
         public static readonly Move Hook = new Move { clip = "punch_3", damage = 14, push = 3.4f, seconds = .6f, contact = .23f, reach = 1.45f, heavy = true };
+        public static readonly Move Straight = new Move { clip = "punch_4", damage = 9, push = 1.8f, seconds = .6f, contact = .17f, reach = 1.3f };
+        public static readonly Move Elbow = new Move { clip = "punch_5", damage = 18, push = 4.2f, seconds = .87f, contact = .23f, reach = 1.1f, heavy = true };
         public static readonly Move PushKick = new Move { clip = "kick_1", damage = 10, push = 5, seconds = .7f, contact = .28f, reach = 1.8f };
         public static readonly Move Roundhouse = new Move { clip = "kick_2", damage = 17, push = 4.2f, seconds = .85f, contact = .34f, reach = 1.75f, heavy = true };
         public static readonly Move Finisher = new Move { clip = "finisher", damage = 40, push = 7, seconds = 1.2f, contact = .5f, reach = 2, heavy = true };
 
-        public static readonly Move[] All = { Jab, Cross, Hook, PushKick, Roundhouse, Finisher };
+        public static readonly Move[] All = { Jab, Cross, Hook, Straight, Elbow, PushKick, Roundhouse, Finisher };
 
         /// <summary>Reads "hit 5 reach 1.1" from the events column of clips.csv.</summary>
         public static void Read(string csv)
