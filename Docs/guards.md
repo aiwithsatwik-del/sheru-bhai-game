@@ -65,6 +65,8 @@ They walk along this track, so they use the same doors and stairs as he did. If 
 | starts "Everyone dances" | They dance too: add both to `game.crowd` in `Connect`. Do not change their clip while `game.EveryoneDances` is on and they stand. |
 | gives himself a giant or tiny body | Distances times `player.Size`, but at least the normal ones. |
 
+The owner, 2026-12-25: they are kept or sent away in the phone app "Security", and stay outside at the auction and similar events (G325, which wins over this page).
+
 If `Guards.Now.On` is false, both of them and their car go away, out of the picture first. It is saved in PlayerPrefs as "guards" and is on at the start. Claude adds the switch to the phone's Settings.
 
 ## Saving the boss

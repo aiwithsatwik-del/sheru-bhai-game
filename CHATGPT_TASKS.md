@@ -99,6 +99,7 @@ The owner, 2026-12-24, wants you to build the new features yourself, game code i
 **Who does what (owner, 2026-12-24, 11:50 UTC): you make every edit, Claude makes the versions.** Push finished work on its branch and set the task to CHECK. Claude checks, merges and builds when the owner asks for a new version.
 
 G150 is done, the owner painted it. **Claude does G51b, G56, G141, G152 and G310 itself since 2026-12-25, skip them**: tyres, car doors, the owner's cars and bikes, and riding them.
+**New, 2026-12-25: right after G123 comes the "Big job of 2026-12-25" below this task, G320 first.** Then the steps from here on; skip what is done by then.
 In front of every other step: **G123** when it says FIX, because these are faults in the game the owner plays now. Open now: G140 part 2.
 0. G62 the Coast Cafe and G54 the estate wall are DONE and in the game. Next is **G57** steps 1 and 2: how Sheru stands and walks, relaxed and nonchalant. The owner sees it all the time and is still unhappy with it. Then **G130**: rupees and Sheru's bank account, which later tasks use. Then **G142**: test the whole game once. **G47** voices come in between as soon as there are files in Incoming/Voices, but nothing waits for them.
 1. The rest of **G57**, steps 3 to 6. Then **G51b** the riding clips for the owner's super bike (Claude makes the bike itself, G51) and **G56** trying them in the game, which the owner asked for again. Then life in the cafe: **G95 to G99** sitting down and lying down on every chair, sofa and bed, with the cafe and the search for missing seats from **G109**, and **G131 to G134, G136, G135** receptionist, chef, quick service for Sheru and the news van cutscene. Then **G90** surfaces, pictures and rugs, which make every building look less plain.
@@ -113,6 +114,169 @@ In front of every other step: **G123** when it says FIX, because these are fault
 9. **G55** Chhota Sheru on the skeleton, then **G48** Sherini's animations, then **G49** his.
 10. The rest of **G46** and G46b, **G45** doors, **G43** bike engine, G50 part B with G40 and G41, G35, G23, G33, and then all others.
 Push each finished part separately, so it reaches the next game build. Before each new step, pull and read this list again.
+
+### Big job of 2026-12-25 | order for G320 to G338 | from the owner | READ FIRST
+The owner wants a map the size of GTA 5, living streets, trains, planes, a flying car, a gym, a far better phone and garage. You build and test all of it, code and models. This order comes after open lines in G123 and before step 0 of G36. Older tasks named here keep their text.
+1. **G320** damaged vehicles pull to one side (the owner calls it a major problem), then **G321** V key and **G322** horns.
+2. **G330** the plan of the big map on paper, because G70 needs its connections. Then the first city: **G70, G72** with traffic lights, **G71, G78**.
+3. People and traffic: **G323**, then **G80, G81, G82, G89, G83, G84, G324**.
+4. Bodyguards: **G100, G101, G102, G103, G104, G325, G105**.
+5. **G326** phone, **G61** with **G327** Tiger Bhai's garage, **G328** flying car, **G329** gym.
+6. The big map: **G331** terrain and loading, **G332** roads, **G333** Crown City and houses, **G334** airport and planes, **G335** army base, **G336** trains, **G337** country and hills, **G338** speed and polish.
+Then go on with step 0 of G36. Push each task alone on its own branch, set it to CHECK, and add a checking task with the same number (C320 for G320) to CLAUDE_TASKS.md. Models the owner makes in Tripo are listed in `Docs/tripo-big-map.md` and arrive in `Incoming/Models`. Never wait for them: use a stand-in and swap it later. "Rules for game code" count everywhere.
+
+### G320 | A damaged vehicle turns by itself when only W is pressed | from the owner | FIX
+**Cause, read in the code, not yet driven:** `Vehicle.cs`, `SteerInput` adds `pullSide * Mathf.Clamp01(.5f - Condition) * Mathf.Clamp01(Mathf.Abs(Speed) / 8)` to the player's steering. Under 50 percent condition it steers for him, up to half of full steering. It was made on purpose, and the owner does not want it.
+1. Take it out completely: `pullSide`, its line in `OnCollisionEnter`, and the term in `SteerInput`. Cars, bikes, police and computer drivers all use this line.
+2. Damage still makes the vehicle slower and smoky. Never let it steer, shake sideways or lose grip on one side only, also not in G124.
+3. Look for a second cause: after the change, drive and see whether anything else still turns it (wheel springs, a loose part, a collider moved by a crash).
+4. **Test**, a program that can be run again: every car and every bike, `Condition` 1, .45, .2 and 0, hit from the left and from the right, flat road, only W for 10 seconds. The direction changes by less than 0.5 degrees and the vehicle moves less than 0.3 m sideways. Steering left and right are equally strong. After `Repair()` it is the same as new.
+Branch `chatgpt/straight-driving`. Push it alone and at once.
+
+### G321 | The V key: every view, everywhere | from the owner | NEW
+Now V (and the VIEW button and the right stick) calls `FollowCamera.NextView`, which only changes the distance between three steps. The owner says V must work. We read it as this camera key.
+1. First find out whether V reaches the game in every state: on foot, car, bike, swimming, while a menu was open before. Repair what swallows it.
+2. Views in a vehicle: near, normal, far, **from the driver's seat** (hands, wheel and dashboard in sight, his own head hidden, look around by dragging), and bonnet. On a bike: near, normal, far, over the handlebar. On foot: near, normal, far.
+3. The name of the view shows for one second. The choice is kept separately for foot, car and bike, also after a restart. The change glides in 0.25 s and never goes through a wall or the roof.
+Done when: a table of all states and views with pictures. Branch `chatgpt/view-key`.
+
+### G322 | Real horns for every vehicle | from the owner | NEW
+`Scripts/Tuning/Horn.cs` plays `Resources/Horns/horn_N`, which a program made. The owner wants them dubbed with real sounds.
+1. Real recorded horns, or a sound tool of the owner's: small car, supercar, SUV, sports bike, scooter, auto rickshaw, town bus, Indian truck with its musical horn, police, train, ship. Only sounds whose licence allows a sold game (CC0 or bought). Write source and licence of each into CREDITS.md.
+2. Each vehicle has its own stock horn. The six horns of the workshop stay for sale, in better sound.
+3. It sounds as long as the key is held: start, loop, end, without a click. Short tap, short beep. Quieter with distance, dull through a closed car, an echo under bridges and in tunnels.
+4. Same loudness for all on a phone speaker (about -16 LUFS), mono, 44.1 kHz, under 150 KB each.
+5. People jump or shout, and traffic answers (G80, G82).
+Branch `chatgpt/horns`.
+
+### G323 | The owner's 20 people walk, drive and talk | from the owner | NEW
+The owner attached a pack of 20 people for the streets. It must lie, zip untouched, in `Incoming/Models/people`. If it is not there, ask the owner for it once and go on with stand-ins. What is inside, checked by Claude: one GLTF with 20 separate meshes `NPC 01` to `NPC 20`, 5,030 to 17,376 triangles, 1.70 to 1.82 m tall, arms straight out, one colour picture each, **no skeleton, no animation**, no normal or roughness picture.
+1. **Only for the test version, on the PC.** The page says CC-BY-4.0, but NPC 12's shirt says LOS SANTOS, the city of the GTA games, so the models may come from there. Keep the source and everything made from it in folders Git ignores (`Art/Private`, `Game/Assets/Art/Props`). The game must build without them. G85's people or the owner's Tripo people replace them before any release. One line for each in `Tools/street/people.json`, as G85 says, so the swap needs no code.
+2. **Repaint what cannot stay, also in the test:** the prints on 07, 11 and 12, the flag trousers on 11, and badges and shoulder signs on the police. Then make each one twice more by dyeing clothes, so 17 people become about 50. At night and in rain other clothes come up.
+3. **Skeleton:** `Tools/rig_biped.py`, the shared 55 bones. They stand with arms out and not in our A-pose, so bring them there first. Check shoulders, elbows, hips and fingers in walk, run, sit and drive.
+4. **Light:** 7,000 / 2,500 / 600 triangles, detail baked into a normal picture, plus roughness by G50. One 1024 set each, 512 on Low.
+5. **Who does what:** 18, 19 and 20 are police officers and replace the officer of G86.1. Take the gun, stick and handcuffs off their belts (Docs/street.md). 11 trains in the gym (G329). 04 is the pilot (G334). The others walk, wait, shop, sit, phone, drive and ride.
+6. **Animations:** all clips of G87 for men, women and police, plus: sit on a bench, eat, carry a bag, lean on a wall, film with the phone, talk in groups of two and three, wait at a crossing and look both ways, cross, hurry when the light changes, get in and out of a car, drive, ride a scooter, get angry at a driver, clap for Sheru. No two people near each other in the same moment of the same clip.
+7. Faces by `Tools/face/face.py` if the mouth allows it, or a small jaw movement while they speak.
+Done when: a video of a busy crossing with at least 15 people, by day and at night, inside the numbers of Docs/street.md. Branch `chatgpt/people-pack` for code only.
+
+### G324 | Take any car, and fight its driver | from the owner | NEW
+Needs: G82 and G323. **This replaces point 5 of G82** ("Nobody can get into it").
+1. Every traffic car has a driver of G323 who is seen through the glass, and sometimes passengers. No children.
+2. Sheru stands beside a car that is slower than 3 m/s and presses the normal key for getting in. He opens the door, pulls the driver out by the collar, and gets in, 1.6 seconds, no cut. The driver sits down on the road, comedy as in Docs/street.md, no blood.
+3. The light traffic car becomes a real `Car` at the same place, in the same paint and with the same damage, without a jump. So each kind of G86 also needs a version that can be driven, with its own top speed, weight, horn and sound: hatchback, sedan, taxi, van, bus, auto, scooter.
+4. **The drivers are different.** Of ten: four run away shouting, three shout and film, two fight him with fists (use `Fighter.cs`, dizzy at the end, no death), and one runs after the car and holds on for some seconds. Locked doors happen: he knocks on the window first.
+5. Taking a car that a person or officer sees gives the first star. Police cars can be taken too, and give three.
+6. A taken car can be left anywhere. He may keep it: Tiger Bhai changes papers and paint for ₹20 lakh, and then it stands in the Garage app.
+7. Empty parked cars at the roadside can be taken without a driver. Some have an alarm.
+Done when: 30 takes in a row on High and Low, standing, in a jam, at a red light, from both sides and beside a wall, with nobody stuck, no car lost, no jump. Branch `chatgpt/take-cars`.
+
+### G325 | Bodyguards: keep them or send them away on the phone | from the owner | NEW
+Needs: G102. The owner again asked for two bodyguards with their own vehicle who follow everywhere. G100 to G105 say how. New:
+1. **They stay outside** at the auction, in races and drift contests, in every film and cutscene, in the bathroom, on trains and planes that he pilots alone, and in flight mode. They wait at the entrance or beside their car and come back at once afterwards.
+2. **App "Security"** in the phone, instead of a switch in Settings: both guards with picture and name, and three large buttons: *Follow me*, *Wait here*, *Go home*. One can be kept and the other sent home. *Bring the car* lets them drive their SUV to him. The choice is saved with the game.
+3. When called they come by car from out of sight in 10 to 25 seconds, never out of the air. When sent home they nod, walk to the car and drive off.
+4. The app shows where they are on the map and what they are doing now.
+Branch `chatgpt/guards-app`.
+
+### G326 | A phone that is 100 times better | from the owner | NEW
+Now: `PhoneScreen.cs`, nine apps in a plain grid. Design first: draw every screen (Figma if it is connected), put the pictures in `Docs/Art/G326`, compare with the best real phones, and only then build. Our own look (G35): never the icons or shape of a real maker.
+1. **Body and motion:** a thin modern phone in his hand and large on the screen, glass edge, rounded screen, a lock screen with time, weather and messages. Apps open out of their icon and close back into it, pages slide with the finger, lists roll and bounce, every press gives light and a soft sound. 60 pictures a second on a good phone, 30 on Low, opening in under 0.2 s.
+2. **Home:** two pages that can be swiped, a dock, live tiles (time and weather, money, next mission, vehicle), search, folders, three wallpapers and light or dark.
+3. **Messages come in at the top** while playing: missions, bank, guards, friends, races. A tap opens the right app. Never during films or a race.
+4. **Apps:** Map (the big map of G78 with waypoint, search and filters), Missions, Calls with contacts and dialer (cheats still work here), Messages with pictures and quick answers, Bank with a list and a graph, Garage (every vehicle turning in 3D, bring it here, repair, find it), Security (G325), Camera with filters, gallery and selfie, Music and Radio, Travel (train and plane times, taxi), Weather, Crown Shop (clothes, wallpapers), Health (steps, training from G329), Sheru Social (posts of the people about what he just did, written by us, no typing by players), Settings. An app without a working purpose does not go in.
+5. Everything that works today still works: money, cheats, quests, photos, garage, credits. Look at each hook before you move it.
+6. Split it: `Scripts/Phone/`, one file for each app. `PhoneScreen` keeps its public functions, because others call them.
+7. Finger-sized buttons, readable at 640 x 360, all screen shapes, keyboard and controller. The café's text box must not cover the phone button (G123).
+Done when: a video opens every app, on a wide and a small screen, and a before and after picture stands side by side. Branch `chatgpt/phone`.
+
+### G327 | Tiger Bhai's garage, much better | from the owner | NEW
+The building is G61: do that first, all eight points. Then make it live. Files: `Scripts/Tuning`, notes in `Docs/workshop.md`.
+1. Tiger Bhai works there: under the lift, at the bench, wiping his hands. He greets Sheru, looks at the car and says what is wrong. Two mechanics beside him.
+2. The menu becomes a showroom: the car stands on a turning plate under strong lights, the camera goes to the part that is chosen, and every change is seen before paying. Add bumpers, wings, bonnets, exhausts, window tint, ride height, number plate, lamp colour, stripes, and engine, brakes, tyres and nitro in four steps with bars that show the gain.
+3. A change is done with work to see: sparks, spray mist, wheel gun, lift, 2 to 4 seconds, can be skipped.
+4. A page **Flight kit** for G328.
+5. Real car park outside with three of his own tuned cars.
+Branch `chatgpt/tiger-garage`.
+
+### G328 | Flight mode for cars | from the owner | NEW
+An add-on from Tiger Bhai's garage, ₹5 crore for each car, saved with the car. The owner calls it UFO mode or heli mode: the wheels turn flat and carry thrusters, "with very very good VFX".
+1. **Change, 1.8 s:** the car lifts, the four wheels swing out on arms and turn flat by 90 degrees, rims open, a ring of light starts and thrusters fire. Back is the same the other way round while landing. It works while driving. Every car of the game must be able to do it with its own wheels, without a new model: wheel, arm and thruster are parts made once and placed by the car's measurements.
+2. **Key:** J on the keyboard, one button on the phone screen that appears only in a car with the kit. Check first that J is free.
+3. **Flying:** W and S forwards and back, A and D turn, Space up, Shift down, mouse or finger looks. It stands still in the air by itself. It leans into turns, bobs a little and has weight. Top 260 km/h, at most 400 m above the ground. It never turns over. A soft landing on any flat place, roofs included. Over water it hovers.
+4. **Effects:** blue-white flame with a hot core from each wheel, shimmering hot air, a turning light ring, small lightning at the start, dust, leaves and spray blown away in a circle from the ground, light on the road below, vapour lines at the wing tips at speed, a boost with a ring of pressure, sound from deep hum to howl. On Low: flame, ring and dust only, under 1.5 ms, at most 60 particles.
+5. Damage and crash work as on the road. Under 20 percent condition the thrusters cough and it glides down, straight on, never pulling to one side (G320). Getting out in the air is not possible.
+6. Police helicopters come from 3 stars (model: Docs/tripo-big-map.md). They follow with a light and never shoot. Not allowed in races, timed quests, over the army base (it is a reason for stars) and near a plane that is landing.
+7. Loading at flying speed must hold (Docs/bigmap.md). Until G331 is there, the edge of the world turns him round softly.
+Done when: a video of every car changing, flying through the city and landing on a roof, by day and night, with frame times. Branch `chatgpt/flight-mode`.
+
+### G329 | A gym in the town | from the owner | NEW
+A building of its own beside the road, "Sher Gym", in the open and with a full inside (the villa's gym is G93). Free plot near the garage in the first city.
+1. Outside: glass front, big sign with a lion lifting a bar, bikes parked, music through the door. Inside: reception, hall with machines, free weights, boxing ring, mirror wall, lockers, juice bar. By the quality bar, lit, seats by G109. At most 45,000 triangles inside, with light rooms for far away.
+2. Six things to do, each with its own clip and a small game of rhythm: bench press, squats, dumbbells, pull-ups, treadmill, punch bag. Hands hold the bar, feet stand, no weight goes through him.
+3. Training slowly raises three values, seen in the phone's Health app: strength (fists), stamina (sprint), balance (bike). At most a fifth more than today. Missing days costs nothing. After hard training he shines with sweat for a while.
+4. NPC 11 as trainer, five others who train, a boxing match with the trainer.
+Branch `chatgpt/gym`, art to main.
+
+### G330 | The big map: plan it as data | from the owner | NEW
+Read `Docs/bigmap.md`: size, places, rails, limits. It counts for G330 to G338.
+1. `Tools/city/plan_world.py` writes `world.json` and `Docs/city/world_map.png`: roads, junctions, rails, stations, runways, police stations, outlines of places, free plots for landmarks and for the models of the owner. Same form as city.json, so `CityMap` reads both as one net.
+2. Four real connections from the first city, planned **before** G70 is built. G70 point 7 changes: no hills that close the edge where a road goes on.
+3. It must print PASS: no overlap, no dead ends except marked ones, two ways to every place, slope under 10 percent on roads and 2.5 on rails, no road through a runway.
+4. Show the owner the map picture and go on without waiting.
+Branch `chatgpt/world-plan`.
+
+### G331 | Terrain and loading | from the owner | NEW
+Needs: G330 and G70. "Terrain" and "How it stays fast" in Docs/bigmap.md are the task.
+1. The height program, the tiles, the six surfaces, cliffs, water with shore and rivers, far meshes, day, night, rain and mist in the valleys.
+2. `Scripts/City/WorldStream.cs`: loads and unloads tiles in the background and works together with `CityStream`, `ViewKeeper` and `SceneBuilder`. A tile may cost at most 4 ms in one frame on Low.
+3. Teleport, bringing cars, cheats and saved games wait until the ground is there, with a short dark picture.
+4. The old 450 m far view and the fog grow to the new horizon. Hills stand blue in the distance.
+**Test:** a camera flies over the whole map at 80 m/s in lines 500 m apart, and a car drives straight across at 90 m/s. Written down: holes, late tiles, longest frame, highest memory. No holes, no frame over 50 ms on Low, memory inside the limits. Ten pictures of views that make one want to drive there.
+Branch `chatgpt/world-terrain`.
+
+### G332 | All roads of the big map | from the owner | NEW
+Needs: G331. The road builder, surfaces, markings, signs, lamps and traffic lights of G70 and G72 on `world.json`, plus dirt tracks, country roads with grass edges, tunnels, toll gate, petrol stations and rest places with food stalls. Traffic lights at every big junction, in step along avenues (G89). `-citytest` over all 150 km: the list of faults is empty. Traffic and people everywhere, by place: tractors in the fields, trucks at the port, few cars in the hills.
+Branch `chatgpt/world-roads`.
+
+### G333 | Crown City and the houses | from the owner | NEW
+Needs: G332, G71 and G73. **No insides.**
+1. 250 skyscrapers from a kit: 12 bases, 16 middles, 14 tops, six glass and stone looks, so no two in one picture are the same. Five landmarks by hand, one 320 m high with a gold crown. Windows light up at night, room behind the glass only as a picture. Close 6,000, medium 1,500, far 60 triangles.
+2. 700 houses from a kit: eight house shapes, walls, gates, water tanks, gardens, washing on roofs, parked scooters. Close 2,500, medium 700, far 40.
+3. Shops on the ground floors, parks, squares, metro signs, market, stadium, hospital, school, fire station, cinema, mall, and the police headquarters with a yard full of police cars and a front desk (only this one has a small inside: reception and two cells, where being caught ends).
+4. Roofs one can reach with the flying car, with something to find on some.
+Branch `chatgpt/crown-city`.
+
+### G334 | Airport and planes | from the owner | NEW
+Needs: G331.
+1. Terminal with a glass hall (walk through the hall, the rest closed), tower, four hangars, runway with markings and lights, taxiway, gates with bridges, buses, luggage carts, fuel truck, fence.
+2. Airliners land, roll, park, let people out and take off again, one every 3 minutes, on fixed paths with wheels, flaps, lights and sound. They are seen from the city in the sky.
+3. **Sheru flies himself:** a small propeller plane and his gold private jet. Easy flying in the spirit of G328: gas, up, down, turn, wheels in and out, stall only as a warning. Rings to fly through as a quest. A crash ends in a parachute, never in fire and death.
+4. Travel by ticket from the phone (G326) to the canyon strip and the army field after its quest: the loading time is a short film at the window.
+Branch `chatgpt/airport`.
+
+### G335 | The army base | from the owner | NEW
+Needs: G331.
+1. Double fence, gate with barrier and guard house, watch towers with search lights, barracks, hangars, helipad, short runway, radar dish, obstacle course, parked trucks, tanks, a jet and a helicopter. Own invented army sign, no real army, flag or badge.
+2. A quiet place with rules: at the gate he is told to turn. Inside without permission is three stars at once and soldiers run after him. As with the police: nobody shoots, he is caught, scolded and put in front of the gate. Guards on patrol have a cone of sight, so sneaking in is a game.
+3. After a quest he gets a pass: the obstacle course on time, and a drive in a tank on the training ground over old cars. Its gun does not fire.
+Branch `chatgpt/army-base`.
+
+### G336 | Trains | from the owner | NEW
+Needs: G332.
+1. Rails with sleepers, stones, signals, overhead wires, bridges, a tunnel, six stations with platforms, benches, clock and a tea stall. Four level crossings with bells, lights and barriers: traffic and people stop.
+2. A passenger train (engine and five coaches with seats inside) and a goods train. They keep a timetable, brake, stop for 25 seconds, open doors, and people get in and out. Far away a train is only a number on its line.
+3. Sheru can buy a ticket, sit at the window, walk through the coaches, stand on the roof, and drive the engine after a quest: gas, brake, horn, stop at the right mark.
+4. A train cannot be stopped by a car. The car is pushed off the rails and damaged, with sparks. A person or Sheru on the rails is thrown aside dizzy, as in Docs/street.md.
+Branch `chatgpt/trains`.
+
+### G337 | Country, canyon, lake and hills | from the owner | NEW
+Needs: G332. Rice Country, Lion Lake, Red Canyon, Eastern Hills, Fishing Coast and the port, each with its own plants, stones, houses, light and sounds, and three landmarks that are seen from far away. Stunt ramps, viewpoints, camps, 100 crowns to find, birds, boats. Trees come from a few very good models with a flat picture far away. Walk and drive each region for 10 minutes and write down everything empty, repeated or floating, then repair it.
+Branch `chatgpt/world-country`.
+
+### G338 | The big map: speed and last polish | from the owner | NEW
+Needs: all before. Run the flight test of G331 and G121's table on all three levels, with traffic, people, trains and rain. Every limit of Docs/bigmap.md is held or the reason is written down. On a real budget phone if the owner has one. Then ten pictures beside your goal pictures, and repair the three weakest until they hold.
+Branch `chatgpt/world-polish`.
 
 ### G120 | Light rooms for the villa | from the owner | NEW
 The owner wants full quality in front of the camera and nothing wasted. The rooms of the garage, cafe and neighbour's house already have a light copy that the game draws from farther away. The villa's rooms do not, and they are the most expensive thing on the plaza: `mansion_inside` 166,446 and `mansion_wing` 162,734 triangles.
@@ -187,7 +351,7 @@ Done when: every point above is seen in Unity, the pictures are in, and the bran
 
 ### G124 | Cars that really break: scratches, glass, lamps, loose parts, smoke | from the owner | NEW
 The owner, 2026-12-24: the smoke of the car "is kind of bad"; the dents are "kind of good, but I need scratches, all of them, I mean like damaged parts". You make models, pictures and code. Do G125 first.
-**What is there.** `Vehicle.cs`: `OnCollisionEnter` measures the hit (`strength` 0 to 1), lowers `Condition` (1 is whole), calls `Dent(point, normal, depth, radius)` and `Fx.Crash`; under .45 it calls `Fx.Steam`; `Repair()` is called by the Garage app (`PhoneScreen.Garage`). Keep the dents, the slower speed and the pull to one side as they are.
+**What is there.** `Vehicle.cs`: `OnCollisionEnter` measures the hit (`strength` 0 to 1), lowers `Condition` (1 is whole), calls `Dent(point, normal, depth, radius)` and `Fx.Crash`; under .45 it calls `Fx.Steam`; `Repair()` is called by the Garage app (`PhoneScreen.Garage`). Keep the dents and the slower speed as they are. The pull to one side goes away for good (G320).
 **Files you may change:** `Vehicle.cs`, `Car.cs`, `Fx.cs`, the car parts of `SceneBuilder.cs` (`CarPrefab`, `CarDoor`, the `car ...` lines in `Mat`), `Tools/to_unity.py`, and the models in `Art/Kits/car_roadster`, `car_white_gold`, `car_black_blue`. New code goes in `Game/Assets/Scripts/Damage/`, one component per file. Branch `chatgpt/car-damage`.
 **Parts of the cars now:** `Body`, `Inside`, `Door_left`, `Door_right`, `Steering_wheel`, `Wheel_front_left`, `Wheel_front_right`, `Wheel_rear_left`, `Wheel_rear_right`. The doors can come loose today. Bumpers, lamps, bonnet, mirrors and wing are still inside `Body`. Glass is the material `Car glass`, on the body and on the doors.
 1. **Cut the parts that break** out of `Body` in all three cars, along the panel lines that are there: `Bumper_front`, `Bumper_rear`, `Bonnet`, `Mirror_left`, `Mirror_right`, and `Wing` on the black and blue car. Origin at the place where it holds on. Keep vertex colours and material names. Behind each part a simple dark surface, so nobody sees through the car. Front and rear lamps get their own material `Car lamp`. Medium versions get the same parts; far versions stay as they are. A whole car close up stays at or under 20,000 triangles (now 19,332, 19,523 and 18,828), so take what you need from places nobody sees. Never put parts of one car on another.
@@ -281,7 +445,7 @@ This step: the whole road network, solid and smooth, with the materials the game
 4. **Kerbs and pavements** 0.15 m high, with a sloped kerb face 0.12 m wide, so that bikes and cars roll over it. The kerb goes down to 0.02 m at every crossing and driveway. Also along both sides of the present Ring Road: there it stays low in front of the gate (x -9 to 9), the garage (x 87 to 114), the café (x -133 to -108) and the neighbour's house (z -31 to -9). The present Ring Road surface stays, so build only its pavements, and its junctions with the new roads on top of it.
 5. **Markings** as thin meshes 0.02 m above the road: white dashes between lanes (3 m, gap 6 m), solid edge lines, yellow line in the middle of two-way streets, zebra crossings at `crossings`, stop lines, turn arrows on avenues.
 6. **Bridges.** Flyover and Lighthouse Bridge with a deck 0.9 m thick, railings 1.1 m, and pillars every 32 m. A flyover pillar never stands on a road, a pavement or a crossing. Railings are solid for vehicles. Under the Lighthouse Bridge a ship can pass.
-7. **Land.** Everything between the roads and up to the edge of the world. Blocks are flat, at 0.10 m. The old grass reaches x -268 to 268 and z -208 to 92 at -0.06, so stay above it there. Temple Hill rises to meet its road: the road never floats and is never buried, with slopes of at most 40 degrees beside it. Outside the Coast Highway: 60 m of land, then hills up to 45 m that hide the edge of the world. On the sea side: beach, and sea bed under the bridge down to -7.5 m. The old beach, sea bed and sea end at x -380 and 380 and at x -700 and 700, so go on from there with the same height (`SceneBuilder.Height`) and the same materials.
+7. **Land.** (The big map goes on behind it since 2026-12-25: G330 names four roads that lead out, and no hills close the edge there.) Everything between the roads and up to the edge of the world. Blocks are flat, at 0.10 m. The old grass reaches x -268 to 268 and z -208 to 92 at -0.06, so stay above it there. Temple Hill rises to meet its road: the road never floats and is never buried, with slopes of at most 40 degrees beside it. Outside the Coast Highway: 60 m of land, then hills up to 45 m that hide the edge of the world. On the sea side: beach, and sea bed under the bridge down to -7.5 m. The old beach, sea bed and sea end at x -380 and 380 and at x -700 and 700, so go on from there with the same height (`SceneBuilder.Height`) and the same materials.
 8. **`Scripts/City/CityLights.cs`**: `CityLights.Green(int junction, int road)` and `Yellow` with the same arguments. Only one arm is green at a time, as Docs/street.md says: 10 s green, 2.5 s yellow, 2 s red for all. Junctions start at different moments. `Walk(int crossing)` tells people when they may cross. Only the timing now, the lamps come in G72. Traffic, police and people use it at once.
 9. **`Scripts/City/CityStream.cs`**: shows and hides the cells as the plan says, and sets `World.Sight` (450 m times this number) from the graphics level: 2.9, 2.0 and 1.45. Each cell has four objects: `ground` and `always` (colliders and `SolidBlock`), which stay on, and `near` and `far`, which are switched and each carry a `StreamedPart`. Right after switching one on, call `ViewKeeper.Add(group)` in the same frame, and `ViewKeeper.Remove(group)` when switching it off. Switch on at most one new cell in a frame. Nothing in these groups may move.
 
@@ -1178,7 +1342,7 @@ Needs: G81. The owner, 2026-12-24: "the traffic system should be very good". Rea
 2. `Traffic.cs`: fills the roads around the player, owns the pool, and knows for each lane who drives there in which order. Cars ask it for the one in front. No car searches all others, and no physics rays are needed for that.
 3. Stand-ins: `car_white_gold`, medium and far versions only, in five plain paints (never gold, that is Sheru's), at most 8 at once. The numbers in "How many" count when the light vehicles of G86 are there.
 4. More than 60 m away it moves along the lane without physics. Closer it is a normal body of 1200 kg that steers along the lane, so ramming pushes it away. The change between both is not visible.
-5. Nobody can get into it: it is not a `Vehicle`.
+5. It is not a `Vehicle` while it drives as traffic. When Sheru takes it, it becomes one (G324).
 6. Test 7.
 Done when: test 7 is all PASS, and two videos of 60 seconds, one from a bike in the traffic of an avenue and one from a roof, look like a real town.
 
@@ -1210,6 +1374,7 @@ Needs: G82 and G83.
 Done when: tests 3 to 6 are all PASS. Then play 15 minutes yourself: on foot, bike and car, escape at least five times and get caught at least five times. Write down what was unfair or boring, and tune the numbers in one table at the top of `Wanted.cs`.
 
 ### G85 | Four people of the town: pictures, models, textures | from the owner | NEW
+**2026-12-25:** the owner sent 20 people for the test version, see G323. These four are still needed for the release, but come after G338.
 Needs: G80 pushed. Same way as G25: picture first, then model, UVs, textures.
 **The owner may bring models of people himself: 8 to 10 adults and one police officer.** Look into `Incoming/Models/people` before you start each model. If there are enough, make only the kinds that are missing, and skip the rest. They replace yours by one line each in `Tools/street/people.json` (see "Swapping models" in Docs/street.md).
 Animal people like the rest of the cast, all grown-ups, all original. Each needs a different outline:
