@@ -230,6 +230,7 @@ namespace SheruBhai
             }
             if (game.whiteCarPrefab != game.carPrefab) choices.Add((Texts.Get("whitecar"), "car_white_gold", game.BringWhiteCar));
             if (game.blueCarPrefab != null) choices.Add((Texts.Get("bluecar"), "car_black_blue", game.BringBlueCar));
+            foreach (var car in game.moreCars) choices.Add((car.title, car.file, () => game.BringCar(car)));
             foreach (var (name, picture, bring) in choices)
             {
                 var card = Hud.Box("card", list).Wear(Skin.Tile);
@@ -419,6 +420,8 @@ namespace SheruBhai
             if (game.superBikePrefab != null)
                 credits.Insert(2, "Super bike (test version only)\n" + game.superBikeCredit);
             foreach (var b in game.moreBikes) credits.Insert(2, b.name + "\n" + b.credit);
+            for (int i = 0; i < game.moreCars.Length; i++)
+                credits.Insert(2 + i, $"{game.moreCars[i].title} (test version only)\n{game.moreCars[i].credit}\nChanged: badges and hidden parts removed, simplified, steering wheel moved to the right, wheels and doors separated, new pictures.");
             foreach (var words in credits) Hud.Words(words, "credit", list).Wear(Skin.Tile);
         }
 

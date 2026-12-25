@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using UnityEditor;
 using UnityEditor.Build;
@@ -70,7 +71,7 @@ namespace SheruBhai.EditorTools
                 var picture = Path.GetFullPath("../Art/Concepts/final_" + name + ".png");
                 if (File.Exists(picture)) File.Copy(picture, "Assets/Resources/Garage/" + name + ".png", true);
             }
-            foreach (var name in SceneBuilder.OwnersBikes)
+            foreach (var name in SceneBuilder.OwnersBikes.Concat(SceneBuilder.OwnersCars))
             {
                 var picture = "Assets/Art/" + name + "/preview.png";
                 if (File.Exists(picture)) File.Copy(picture, "Assets/Resources/Garage/" + name + ".png", true);

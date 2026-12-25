@@ -228,6 +228,42 @@ def door():
     write("door", (x / np.abs(x).max() * .8)[:, None])
 
 
+def car_doors():
+    """The door of a car: the handle, the soft end stop, and shutting it in an ordinary, a heavy and a light car."""
+    def clicks(x, places):
+        for d, f, k, long in places:                    # when, how high, how loud, how long it rings
+            i = int(d * SR)
+            m = len(x) - i
+            u = np.arange(m) / SR
+            x[i:] += k * (np.sin(2 * np.pi * f * u) + .5 * np.sin(2 * np.pi * f * 1.47 * u)) * fall(m, long) + k * .8 * soft(rng.normal(size=m), 3500, "high") * fall(m, .003)
+        return x
+
+    def thud(n, f, long, air, ring=()):
+        """The body falls into its seal: a low knock, the push of air, and in a light car the sheet metal that rings."""
+        u = np.arange(n) / SR
+        x = np.sin(2 * np.pi * (f * u + .9 * (1 - np.exp(-u * 45)))) * fall(n, long) * np.clip(u * 900, 0, 1)
+        x += soft(rng.normal(size=n), air) * fall(n, long * .55) * 1.5
+        for g, k, l in ring:
+            x += np.sin(2 * np.pi * g * u + rng.uniform(0, 6)) * fall(n, l) * k
+        return x
+
+    def out(name, x, loud):
+        x = x * np.clip((len(x) - np.arange(len(x))) / (.03 * SR), 0, 1)
+        write(name, (x / np.abs(x).max() * loud)[:, None])
+
+    n = int(.22 * SR)
+    out("car_door_handle", clicks(np.zeros(n), ((0, 1350, .35, .006), (.055, 2100, .7, .007), (.075, 900, .6, .012))), .6)
+    n = int(.3 * SR)
+    out("car_door_stop", thud(n, 105, .035, 600) + clicks(np.zeros(n), ((.012, 640, .12, .012),)), .5)
+    n = int(.5 * SR)
+    out("car_door_shut", thud(n, 74, .07, 750) + clicks(np.zeros(n), ((.006, 1500, .35, .007), (.03, 1050, .2, .01))), .85)
+    n = int(.6 * SR)
+    out("car_door_heavy", thud(n, 52, .11, 380, ((124, .5, .06), (187, .25, .045))) + clicks(np.zeros(n), ((.012, 820, .16, .01),)), .9)
+    n = int(.55 * SR)
+    ring = ((212, .3, .09), (347, .26, .07), (561, .2, .055), (908, .13, .04))
+    out("car_door_tin", thud(n, 98, .05, 1700, ring) + clicks(np.zeros(n), ((.004, 1900, .5, .008), (.036, 1300, .4, .012), (.07, 1700, .15, .01))), .85)
+
+
 def water(n, low, high, size):
     """Splashing water: noise that opens and closes, with many small bubbles that ring for a moment."""
     t = np.arange(n) / SR
@@ -257,6 +293,9 @@ def splashes():
     write("swim_stroke", (x * np.clip((.55 - t) * 12, 0, 1) / np.abs(x).max() * .7)[:, None])
 
 
+if "car_doors" in sys.argv:                              # only the car doors
+    car_doors()
+    sys.exit()
 if "splashes" in sys.argv:                               # only the water sounds
     splashes()
     sys.exit()
@@ -268,3 +307,4 @@ ding()
 thump()
 crash()
 door()
+car_doors()

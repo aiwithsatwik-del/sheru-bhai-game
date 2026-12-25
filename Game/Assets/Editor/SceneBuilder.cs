@@ -13,7 +13,7 @@ namespace SheruBhai.EditorTools
     /// Builds the first map from the models: mansion, gate, walls, beach road and sea.
     /// Mansion front faces +Z. Gate at z = 60, road at z = 80, beach after z = 92. Run it again after new models arrive.
     /// </summary>
-    public static class SceneBuilder
+    public static partial class SceneBuilder
     {
         public const string ScenePath = "Assets/Scenes/Estate.unity";
         const string Made = "Assets/Settings/Generated/";
@@ -26,6 +26,7 @@ namespace SheruBhai.EditorTools
         {
             materials.Clear();
             Directory.CreateDirectory(Made);
+            Directory.CreateDirectory(CalledCars);
             Directory.CreateDirectory("Assets/Scenes");
             AssetDatabase.Refresh();
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -85,6 +86,7 @@ namespace SheruBhai.EditorTools
             game.superBikePrefab = superBike;
             if (superBike != null) game.superBikeCredit = Credit("bike_super");
             game.moreBikes = moreBikes;
+            game.moreCars = BringCars();
             game.carPrefab = car;
             game.carName = special ? MainCarName : "Vajra";
             game.carPicture = special ? MainCar : "car_white_gold";
@@ -927,6 +929,7 @@ namespace SheruBhai.EditorTools
         {
             if (name == "water") return Mat("pool");                    // "water" is the sea
             if (name == "car inside") return CarInside(model);
+            if (CarPictures(model, name) is Material pictures) return pictures;
             var bake = AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Art/{model}/{model}_bake.png");
             Texture2D Get(string kind) => AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Art/Textures/tex_{(name == "black" ? "black_metal" : name)}_{kind}.png");
             if (bake == null || name == "glass" || name == "light" || name == "leaf" || Get("basecolor") == null || Get("normal") == null || Get("mask") == null) return Mat(name, model);
@@ -947,15 +950,19 @@ namespace SheruBhai.EditorTools
             m.SetColor("_BaseColor", Color.white);
             m.SetFloat("_Smoothness", .4f);
             Pictures(m, start);
-            var glow = AssetDatabase.LoadAssetAtPath<Texture2D>(start + "emission.png");
-            if (glow != null)
-            {
-                m.EnableKeyword("_EMISSION");
-                m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
-                m.SetTexture("_EmissionMap", glow);
-                m.SetColor("_EmissionColor", Color.white * 1.6f);
-            }
+            Glow(m, start);
             return materials[own] = m;
+        }
+
+        /// <summary>Lamps and screens shine, when the pictures say where.</summary>
+        static void Glow(Material m, string start)
+        {
+            var glow = AssetDatabase.LoadAssetAtPath<Texture2D>(start + "emission.png");
+            if (glow == null) return;
+            m.EnableKeyword("_EMISSION");
+            m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            m.SetTexture("_EmissionMap", glow);
+            m.SetColor("_EmissionColor", Color.white * 1.6f);
         }
 
         static string Clean(string name)
@@ -1598,6 +1605,8 @@ namespace SheruBhai.EditorTools
             car.topSpeed = 58;
             car.power = 14;
             car.rideClips = new[] { "car_drive" };
+            var extra = Extras.FirstOrDefault(e => e.name == name);
+            if (extra != null) Setup(car, extra);
             var asset = Load(name);
             if (asset != null) Fit((GameObject)PrefabUtility.InstantiatePrefab(asset, o.transform), name, car);
             else
@@ -1608,7 +1617,8 @@ namespace SheruBhai.EditorTools
                 car.rearWheels = new[] { Wheel(o.transform, new Vector3(-.82f, .35f, -1.35f), .35f, .27f), Wheel(o.transform, new Vector3(.82f, .35f, -1.35f), .35f, .27f) };
             }
             car.seat = Seat(o.transform, HasClip("car_drive") ? new Vector3(.41f, 0, -.06f) : new Vector3(.36f, -.25f, -.1f));    // right side, as in India
-            if (name == "car_roadster")
+            if (extra != null) Furnish(o, car, extra);
+            else if (name == "car_roadster")
             {
                 // See-through windows and a low roof, so he is smaller here. Tools/driver_fit.py shows these numbers in a picture.
                 car.hidesDriver = false;
@@ -1652,12 +1662,13 @@ namespace SheruBhai.EditorTools
             return Prefab(o);
         }
 
-        /// <summary>The driver's door swings up and outwards around its front end. The handle is counted from the hinge.</summary>
-        static void CarDoor(Car car, Vector3 axis, Vector3 handle)
+        /// <summary>The driver's door swings around its front end, outwards or also up. The handle is counted from the hinge.</summary>
+        static void CarDoor(Car car, Vector3 axis, Vector3 handle, float angle = 0)
         {
             if (car.door == null) return;
             car.doorAxis = axis.normalized;
-            car.doorAngle = 58;
+            car.doorRises = Mathf.Abs(car.doorAxis.y) < .7f;
+            car.doorAngle = angle > 0 ? angle : car.doorRises ? 70 : 60;       // one that goes up needs more, or he hits it with his head
             car.doorHandle = handle;
         }
 
@@ -1707,6 +1718,7 @@ namespace SheruBhai.EditorTools
                 car.door = Pivot(model, door, door.transform.position, home);
                 var size = door.GetComponent<Renderer>().bounds;
                 car.doorHandle = car.door.InverseTransformPoint(new Vector3(size.max.x, Mathf.Lerp(size.min.y, size.max.y, .55f), size.min.z + .16f));
+                DoorWay(car);
             }
             if (car.frontWheels.Length == 2 && car.rearWheels.Length == 2)
             {
@@ -1716,16 +1728,14 @@ namespace SheruBhai.EditorTools
                 car.rearRadius = rearRadius;
                 car.wheelRadius = Mathf.Min(frontRadius, rearRadius);
                 if (name == "car_white_gold") car.steeringLimit = 24;
-                // Only these legacy kits have closed or bridged liners. A new
-                // kit with inadequate clearance must fail the measurement.
-                if (name == "car_white_gold" || name == "car_roadster" || name == "car_black_blue")
-                {
-                    if (WheelRoom(car, car.frontWheels, frontRadius, car.steeringLimit) < .01f)
-                        OpenArches(car, name, car.frontWheels, frontRadius, car.steeringLimit);
-                    if (WheelRoom(car, car.rearWheels, rearRadius, 0f) < .01f)
-                        OpenArches(car, name, car.rearWheels, rearRadius, 0f);
-                }
-                car.roomFront = WheelRoom(car, car.frontWheels, frontRadius, car.steeringLimit);
+                // The front wheels are seen to turn only this far, so a narrow arch keeps its shape.
+                float shown = Mathf.Min(car.steeringShown, car.steeringLimit);
+                // Most kits have closed liners, so the arches are opened where they are too tight.
+                if (WheelRoom(car, car.frontWheels, frontRadius, shown) < .01f)
+                    OpenArches(car, name, car.frontWheels, frontRadius, shown);
+                if (WheelRoom(car, car.rearWheels, rearRadius, 0f) < .01f)
+                    OpenArches(car, name, car.rearWheels, rearRadius, 0f);
+                car.roomFront = WheelRoom(car, car.frontWheels, frontRadius, shown);
                 car.roomRear = WheelRoom(car, car.rearWheels, rearRadius, 0f);
                 Debug.Log($"G141 {name} radii {frontRadius:F3}/{rearRadius:F3}, room {car.roomFront:F3}/{car.roomRear:F3}");
                 if (car.roomFront < .01f || car.roomRear < .01f)
@@ -1845,6 +1855,7 @@ namespace SheruBhai.EditorTools
                     var inside = new List<int>();
                     var keep = new List<int>();
                     var next = new List<int>();
+                    var left = new List<Plane>();
                     for (int sub = 0; sub < indices.Length; sub++)
                     {
                         var src = mesh.GetTriangles(sub);
@@ -1860,9 +1871,21 @@ namespace SheruBhai.EditorTools
                             inside.Clear();
                             inside.Add(u); inside.Add(v); inside.Add(w);
                             changed = true;
-                            foreach (var plane in planes)
+                            left.Clear();
+                            left.AddRange(planes);
+                            while (inside.Count >= 3)
                             {
-                                if (inside.Count < 3) break;
+                                // The cut that keeps the largest piece comes first. That leaves far fewer small triangles.
+                                int best = -1;
+                                float most = 0;
+                                for (int k = 0; k < left.Count; k++)
+                                {
+                                    float kept = Outside(inside, offsets, left[k]);
+                                    if (kept > most) (best, most) = (k, kept);
+                                }
+                                if (best < 0) break;
+                                var plane = left[best];
+                                left.RemoveAt(best);
                                 next.Clear();
                                 keep.Clear();
                                 int prev = inside[inside.Count-1];
@@ -1880,7 +1903,7 @@ namespace SheruBhai.EditorTools
                                     prev = k;
                                     a = b;
                                 }
-                                for (int k = 2; k < keep.Count; k++)
+                                for (int k = 2; most > 1e-5f && k < keep.Count; k++)          // crumbs under 3 x 3 mm are dropped
                                 {
                                     dst.Add(keep[0]); dst.Add(keep[k-1]); dst.Add(keep[k]);
                                 }
@@ -1901,6 +1924,32 @@ namespace SheruBhai.EditorTools
                     filter.sharedMesh = Save(adjusted);
                 }
             }
+        }
+
+        /// <summary>How much of a flat polygon lies outside a plane, in square metres.</summary>
+        static float Outside(List<int> polygon, List<Vector3> points, Plane plane)
+        {
+            Vector3 sum = default, first = default, last = default;
+            int n = 0;
+            void Add(Vector3 p)
+            {
+                if (n == 0) first = p;
+                else if (n > 1) sum += Vector3.Cross(last - first, p - first);
+                last = p;
+                n++;
+            }
+            var from = points[polygon[polygon.Count - 1]];
+            float a = plane.GetDistanceToPoint(from);
+            foreach (int k in polygon)
+            {
+                var to = points[k];
+                float b = plane.GetDistanceToPoint(to);
+                if ((a > 0) != (b > 0)) Add(Vector3.Lerp(from, to, a / (a - b)));
+                if (b > 0) Add(to);
+                from = to;
+                a = b;
+            }
+            return sum.magnitude * .5f;
         }
 
         internal static IEnumerable<MeshFilter> Panels(Car car) =>
@@ -2000,7 +2049,7 @@ namespace SheruBhai.EditorTools
 
         static GameObject Prefab(GameObject o)
         {
-            var prefab = PrefabUtility.SaveAsPrefabAsset(o, Made + o.name + ".prefab");
+            var prefab = PrefabUtility.SaveAsPrefabAsset(o, PrefabPath(o.name));
             Object.DestroyImmediate(o);
             return prefab;
         }

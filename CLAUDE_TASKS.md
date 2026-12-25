@@ -99,6 +99,8 @@ Part 1 checked, exported and merged 2026-12-24. Left: look at it in the next bui
 Needs: G140 pushed. For sheru, gorilla_bodyguard and sherini: every DeformPercent in the FBX is 0, Face.Awake writes 0 to all shapes, triangles, bones and UVs are unchanged (part 1). Then look at every shape from both sides with faces that point away coloured, as in Docs/Art/G140/fault.jpg (part 2), and at Sheru at rest, talking and roaring in the next build. Part 1 goes into the next build without waiting for part 2.
 ### C212 | Check Sherini at the door and the hand on the car door | from Claude | NEW
 Needs: the two small faults in G123, branch `chatgpt/small-faults`. Compile, read, merge. In the next build: Sherini stands on the floor from the first second, guards as before, and the right wrist is within 12 cm of the handle while the door starts to open, on all three cars.
+The hand on the door handle is replaced by the new doors, see C251.
+
 ### C36b | A face for every new character | from the owner | WORKING
 Sherini is done: Art/Rig/sherini_face.json, five Telugu conversations, and SceneBuilder.Sherini puts her beside the front door as soon as her own clips (G48) are in Game/Assets/Art/Animations/sherini. Left: look at her in Unity. Next is Chhota Sheru after C48. The others wait for their skeletons.
 Needs: the character on the skeleton (C16b), first Sherini after G24b. Draw the mouth line with Tools/face/unwrap.py, write Art/Rig/NAME_face.json, run Tools/face/face.py, look at every shape from the front and the side, then add a Talker and conversations.
@@ -424,8 +426,15 @@ Review chatgpt/coast-cafe a6816eb against Docs/Art/town/cafe/inside and garden. 
 ### C54 | The estate wall in Unity | from ChatGPT | NEW
 Merged 2026-12-24: joints checked, pictures looked at, compiles, the five new pieces exported. Not yet seen in Unity by Claude. Look at in the next build: all four corners and both gate ends, first the front right one from (62, 1.7, 70), the change of distance while walking along a wall, corner lamps at night, a car driven against each side, gate halves clear of the wall, and the triangle count (all four sides 71,478 / 33,020 / 2,718).
 
-### C251 | The owner's seven new cars in the game | from the owner | BLOCKED
-Needs: G152. The models are in `Art/Private` on the owner's PC only. Read the branch for anything private first (models, pictures, makers' names outside of the credits). Then build and look at each car: lamps and wheels have their pictures (`Car detail`), his seat, hands and head, both doors at every angle, tyres in the arches, the credit lines, the garage with ten cars. Start the game once without the private files too. Six of the seven licences allow no use that earns money, and the files look as if they were copied out of other games, so they are for test versions only.
+### C251 | The owner's extra cars and all car doors in the game | from the owner | NEW
+Written by Claude 2026-12-25 (G152), compiled against an older Unity library and tried in Blender, **never run in Unity 6.7**. On the owner's PC, where the models are in `Art/Private`:
+1. `python Tools/to_unity.py car_bijli car_samrat car_cheetah car_angaar car_badshah car_nawab car_pahadi car_p1`, then **Sheru > 1**. The console says "the car NAME is there" for each, and "G141 NAME radii ..., room ..." with at least .01 for both axles. An error "insufficient measured tyre clearance" names the car: lower its `shown` in `Editor/CarList.cs`.
+2. `WheelTest` (see its first lines) also drives these cars. Its pictures of them go to `Art/Private/review`, not into the repository.
+3. **Doors, on every car, old ones too:** he bends down until his hand is on the handle, click, the door comes free with a jerk and swings, he steps back twice, climbs in left foot first, the door is pulled shut from inside, and the same the other way round. Look for a hand beside the handle, feet that slide, his head through the roof or the raised door, a jump at the moment he sits. Next to a wall he hops in without the door.
+4. **Cars:** lamps, grilles and rims have pictures (`Car detail`), seat, hands and head, tyres in the arches at full steering, edges of the opened arches in all three distances. The table says how each should drive: Bijli sharp, Samrat fastest, Cheetah most grip, Angaar quick, Badshah slides, Nawab soft, Pahadi slow and high.
+5. Garage page with all cars, cheats 74378024 to 74378031, credit lines. Call three extra cars one after the other: only the last stays, and the memory does not grow.
+6. Start the game once without the private files: only the older cars are listed.
+Read `git status` before any push: no model, picture or prefab of these cars may be in it. For test versions only, see CREDITS.md.
 
 ### C212 | Check the two small game faults | from ChatGPT | NEW
 Branch chatgpt/small-faults. Talker starts idle and breathing immediately. Grip reach uses 1.65 arm lengths. Unity batch compile passed; runtime pose and door handle reach were not tested on this PC. Check Sherini floor contact and outside and inside hand travel on all three cars in game.
@@ -433,6 +442,7 @@ Branch chatgpt/small-faults. Talker starts idle and breathing immediately. Grip 
 ### C240 | Tiger Bhai, Kaal Bhai and Black Panther in the game | NEW
 When G150 is delivered: `python Tools/paint_kit.py NAME --check` for each, then `python Tools/face/maps.py tiger_bhai kaal_bhai black_panther` (adds the mouth colours) and `python Tools/to_unity.py tiger_bhai kaal_bhai black_panther`. If the painted eyes sit elsewhere than the eyelids in `Art/Rig/NAME_face.json`, move the lids there. Look at in the next build, with or without the paint: all three stand and breathe with Sheru's clips, Kaal's coat while he sits in a car, mouths shut when silent, the change of distance, and that no gorilla stands in at the races (PR 49) and the auction (PR 51). Not yet run in Unity.
 ### C211 | Check G141 wheel clearance and driving feel | from ChatGPT | NEW
+Code read and merged 2026-12-25. `LateUpdate` was changed (it no longer moves the car), so watch for a wheel that trembles at top speed. Left: the look in the full game.
 Branch `chatgpt/wheels`. [Play mode report, measurements and comparison pictures](Docs/Art/G141/README.md). All 51 cases passed. Check on the estate road and a hill with normal camera interpolation. Watch the windscreen corners, kerb impacts, steering feel at 24 degrees on white and gold, and arch edges when detail levels change. The isolated test used free drops and the estate wall collision box. Measured travel is 20 mm on both axles of all three cars because the fit includes the inner panels.
 - `SceneBuilder.cs` measures steered tyre clearance against triangles, opens the three legacy kits' generated arches where needed and rejects inadequate room.
 - `Car.cs` uses the axle radii and ray contacts, starts the stop above the modelled wheel centre and limits overtravel without a launch.

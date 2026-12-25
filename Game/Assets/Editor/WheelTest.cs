@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -13,15 +14,17 @@ namespace SheruBhai.EditorTools
     // Do not pass -quit. Wait for the Play mode callback to finish the suite.
     public static class WheelTest
     {
-        static readonly string[] Cars = { "car_white_gold", "car_roadster", "car_black_blue" };
+        static IEnumerable<string> Cars => new[] { "car_white_gold", "car_roadster", "car_black_blue" }.Concat(SceneBuilder.OwnersCars);
         const string Key = "Sheru.WheelTest";
         const string Output = "../Docs/Art/G141/";
+        const string Hidden = "../Art/Private/review/G141/";        // this repository is public, so pictures of the owner's cars stay on the PC
         const string Generated = "Assets/Settings/Generated/";
 
         public static void Run()
         {
             if (!Application.isBatchMode) throw new InvalidOperationException("Use a separate batch editor.");
             Directory.CreateDirectory(Generated);
+            Directory.CreateDirectory(SceneBuilder.CalledCars);
             AssetDatabase.Refresh();
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             foreach (var name in Cars)
@@ -48,6 +51,8 @@ namespace SheruBhai.EditorTools
             EditorApplication.update += Suite;
         }
 
+        static string FolderOf(string car) => SceneBuilder.OwnersCars.Any(car.StartsWith) ? Hidden : Output;
+
         static GameObject Block(string name, Vector3 centre, Vector3 size)
         {
             var box = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -68,6 +73,7 @@ namespace SheruBhai.EditorTools
                 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
                 Physics.simulationMode = SimulationMode.Script;
                 Directory.CreateDirectory(Output);
+                Directory.CreateDirectory(Hidden);
                 Debug.Log($"G141 Play mode {Application.isPlaying} dt {Time.fixedDeltaTime}");
                 Lighting(Block("Road", new Vector3(0, -.5f, 500), new Vector3(2000, 1, 3000)));
                 using var summary = new StreamWriter(Output + "results.csv");
@@ -76,7 +82,7 @@ namespace SheruBhai.EditorTools
                 trace.WriteLine("car,scenario,tick,wheel,travelLeft_mm,paint_mm,roadError_mm");
                 foreach (var name in Cars)
                 {
-                    var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Generated + name + ".prefab");
+                    var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(SceneBuilder.PrefabPath(name));
                     Compare(prefab);
                     foreach (string mode in new[] { "stand", "accelerate", "brake", "kerb5", "kerb15", "kerb30",
                         "drop1", "drop3", "drop6", "left", "right", "left10", "right10", "speed", "gravity", "wall", "pair" })
@@ -136,7 +142,7 @@ namespace SheruBhai.EditorTools
             camera.targetTexture = null;
             RenderTexture.active = previous;
             RenderTexture.ReleaseTemporary(rt);
-            File.WriteAllBytes(Output + prefab.name + "_compare.jpg", sheet.EncodeToJPG(92));
+            File.WriteAllBytes(FolderOf(prefab.name) + prefab.name + "_compare.jpg", sheet.EncodeToJPG(92));
             Object.DestroyImmediate(sheet);
         }
 
@@ -190,7 +196,7 @@ namespace SheruBhai.EditorTools
                 camera.targetTexture = null;
                 RenderTexture.active = previous;
                 RenderTexture.ReleaseTemporary(rt);
-                File.WriteAllBytes(Output + file + ".jpg", sheet.EncodeToJPG(90));
+                File.WriteAllBytes(FolderOf(car.name) + file + ".jpg", sheet.EncodeToJPG(90));
                 Object.DestroyImmediate(sheet);
             }
         }
@@ -363,7 +369,7 @@ namespace SheruBhai.EditorTools
                     var w = wheels[i];
                     float radius = i < 2 ? car.frontRadius : car.rearRadius;
                     float remaining = (i < 2 ? car.roomFront : car.roomRear) - (w.localPosition.y - home[i].y);
-                    float gapPaint = gauges[i].Gap(w.localPosition.y-home[i].y, i < 2 ? car.SteerAmount * car.steeringLimit : 0);
+                    float gapPaint = gauges[i].Gap(w.localPosition.y-home[i].y, i < 2 ? car.SteerAmount * Mathf.Min(car.steeringShown, car.steeringLimit) : 0);
                     if (capture && remaining < pictureRoom - .00001f)
                     {
                         pictureRoom = remaining;

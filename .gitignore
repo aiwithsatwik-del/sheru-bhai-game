@@ -60,3 +60,9 @@ Game/Assets/Resources/Garage/car_nawab.png*
 Game/Assets/Art/car_pahadi/
 Game/Assets/Art/car_pahadi.meta
 Game/Assets/Resources/Garage/car_pahadi.png*
+
+# Made by the game's scene builder. The cars in it come from the private models
+Game/Assets/Settings/Generated/
+Game/Assets/Settings/Generated.meta
+Game/Assets/Resources/Cars/
+Game/Assets/Resources/Cars.meta

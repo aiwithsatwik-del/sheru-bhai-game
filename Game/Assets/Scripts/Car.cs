@@ -9,6 +9,12 @@ namespace SheruBhai
         public float roomFront = .10f, roomRear = .14f;
         public float frontRadius = .35f, rearRadius = .35f;
         public float steeringLimit = 28;
+        // What makes one car drive differently from another. The numbers of every extra car are in Editor/CarList.cs
+        public float springRest = .12f;             // a larger one lets it stand lower
+        public float balance = .25f;                // height of its weight
+        public float steerSpeed = 2.8f;
+        public float gripFront = .92f, gripRear = .8f, gripSlide = .16f;            // how much of a slide the tyres stop. The last is with the handbrake
+        public float holdFront = 17, holdRear = 16;                                 // the most they can hold, m/s2
         protected override float SteerAngle => steeringLimit;
         public LayerMask ground = ~0;
         public Cabin cabin = new Cabin();           // where DriverFit puts the driver
@@ -107,7 +113,7 @@ namespace SheruBhai
             // outside the chassis, especially at the speed cheat's top speed.
             rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
             rb.mass = 1200;
-            rb.centerOfMass = new Vector3(0, .25f, .05f);
+            rb.centerOfMass = new Vector3(0, balance, .05f);
             rb.angularDamping = 1.5f;
             wheels = new Transform[4];
             for (int i = 0; i < 2; i++)
@@ -125,7 +131,7 @@ namespace SheruBhai
             Speed = Vector3.Dot(rb.linearVelocity, transform.forward);
             // Smaller steering at high speed keeps the car easy to control
             float limit = Mathf.Lerp(1, .26f, Mathf.InverseLerp(4, 38, Mathf.Abs(Speed)));
-            steer = SteerTo(steer, SteerInput * limit, 2.8f, dt);
+            steer = SteerTo(steer, SteerInput * limit, steerSpeed, dt);
 
             SeatWheels(true);
             int touching = 0;
@@ -139,7 +145,7 @@ namespace SheruBhai
                 if (hit.collider == null || heights[i] < -springLength * .5f) continue;
                 touching++;
                 float rise = heights[i];
-                float press = Mathf.Clamp01((springLength - .12f + rise) / reach);
+                float press = Mathf.Clamp01((springLength - springRest + rise) / reach);
                 float closing = -Vector3.Dot(rb.GetPointVelocity(top), hit.normal);
                 float lift = Mathf.Max(0, press * spring + damper * closing / reach + BumpStop(rise, Room(i)));
                 rb.AddForceAtPosition(hit.normal * (lift * rb.mass * .25f), top);
@@ -150,9 +156,9 @@ namespace SheruBhai
                 var v = rb.GetPointVelocity(hit.point);
 
                 // Tyres stop sideways movement. The back tyres let go with the handbrake, so the car drifts.
-                float grip = front ? .92f : Handbrake && Driven ? .16f : .8f;
+                float grip = front ? gripFront : Handbrake && Driven ? gripSlide : gripRear;
                 float slide = -Vector3.Dot(v, side) * grip / dt;
-                float most = front ? 17 : Handbrake && Driven ? 6 : 16;
+                float most = front ? holdFront : Handbrake && Driven ? 6 : holdRear;
                 rb.AddForceAtPosition(side * Mathf.Clamp(slide, -most, most) * rb.mass * .25f, hit.point + transform.up * .12f);
 
                 float push = 0;

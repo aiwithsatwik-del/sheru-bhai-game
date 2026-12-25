@@ -17,6 +17,7 @@ namespace SheruBhai
         public GameObject bikePrefab, superBikePrefab, carPrefab, whiteCarPrefab, blueCarPrefab, fighterPrefab;
         public string superBikeCredit = "";        // from the license.txt that came with the model
         public ExtraBike[] moreBikes = new ExtraBike[0];
+        public ExtraCar[] moreCars = new ExtraCar[0];
         public Material goldMaterial;
         public Transform headBone;
         public Renderer[] sheruRenderers;
@@ -41,7 +42,8 @@ namespace SheruBhai
         public event System.Action<int> CoinsChanged;
 
         readonly Dictionary<Renderer, Material[]> normalLook = new Dictionary<Renderer, Material[]>();
-        readonly List<GameObject> called = new List<GameObject>();
+        readonly List<GameObject> called = new List<GameObject>(), extras = new List<GameObject>();
+        string wanted;                             // the extra car that is being loaded
         float headSize = 1, slow = 1;
         bool paused, everyoneDances;
         float danceUntil, momentUntil, moment = 1;
@@ -94,6 +96,7 @@ namespace SheruBhai
         void Update()
         {
             GameInput.ReadKeyboard();
+            if (extras.Count > 1 && Time.frameCount % 90 == 0) LetGoOfExtras(30);
             if (momentUntil > 0 && Time.unscaledTime > momentUntil)
             {
                 momentUntil = 0;
@@ -185,6 +188,7 @@ namespace SheruBhai
             if (superBikePrefab != null) c.Add("022", "Super bike", _ => Call(superBikePrefab), once: true);
             foreach (var b in moreBikes) c.Add(b.cheat, b.name, _ => Call(b.prefab), once: true);
             c.Add("023", "Black and blue supercar", _ => Call(blueCarPrefab), once: true);
+            foreach (var car in moreCars) c.Add(car.cheat, car.title, _ => BringCar(car), once: true);
             c.Add("101", "Super speed", on => Vehicle.SpeedCheat = on ? 1.8f : 1);
             c.Add("102", "Unlimited boost", on => Vehicle.EndlessBoost = on);
             c.Add("201", "Super jump", on => player.jumpBoost = on ? 6 : 1);
@@ -228,9 +232,60 @@ namespace SheruBhai
         public void BringWhiteCar() => Call(whiteCarPrefab);
         public void BringBlueCar() => Call(blueCarPrefab);
 
-        void Call(GameObject prefab)
+        /// <summary>Loads one of the owner's cars and then brings it. Only one of them is kept, so they do not fill the memory.</summary>
+        public void BringCar(ExtraCar car)
         {
-            if (prefab == null) return;
+            if (wanted == null) StartCoroutine(Fetch(car));
+            wanted = car.file;
+        }
+
+        System.Collections.IEnumerator Fetch(ExtraCar car)
+        {
+            yield return null;
+            string file;
+            GameObject prefab;
+            do
+            {
+                file = wanted;                                              // he may have picked another one in the meantime
+                var loading = Resources.LoadAsync<GameObject>("Cars/" + file);
+                yield return loading;
+                prefab = loading.asset as GameObject;
+            }
+            while (file != wanted);
+            wanted = null;
+            if (prefab == null) yield break;
+            LetGoOfExtras(0);
+            extras.Add(Call(prefab));
+        }
+
+        /// <summary>The older extra cars go away and their pictures leave the memory. The one he sits in stays until he has walked off.</summary>
+        void LetGoOfExtras(float away)
+        {
+            bool gone = false;
+            for (int i = extras.Count - 1; i >= 0; i--)
+            {
+                var old = extras[i];
+                if (old != null)
+                {
+                    if (player.Vehicle != null && player.Vehicle.gameObject == old || player.Climbing) continue;
+                    if (away > 0 && (i == extras.Count - 1 || Vector3.Distance(old.transform.position, player.transform.position) < away)) continue;
+                    Destroy(old);
+                }
+                extras.RemoveAt(i);
+                gone = true;
+            }
+            if (gone) StartCoroutine(Tidy());
+        }
+
+        static System.Collections.IEnumerator Tidy()
+        {
+            yield return null;                                              // Destroy works at the end of the frame
+            Resources.UnloadUnusedAssets();
+        }
+
+        GameObject Call(GameObject prefab)
+        {
+            if (prefab == null) return null;
             // A budget phone should not fill up with bikes, so the oldest one goes away
             called.RemoveAll(o => o == null);
             for (int i = 0; called.Count >= 3 && i < called.Count; i++)
@@ -244,7 +299,9 @@ namespace SheruBhai
             var place = from.position + from.right * 3.2f + from.forward * 1.5f;
             if (Physics.Raycast(place + Vector3.up * 6, Vector3.down, out var hit, 20, ~0, QueryTriggerInteraction.Ignore)) place = hit.point;
             if (player.Swim.InWater) place = player.LastDry;             // not into the sea
-            called.Add(Instantiate(prefab, place + Vector3.up * .4f, Quaternion.Euler(0, from.eulerAngles.y, 0)));
+            var made = Instantiate(prefab, place + Vector3.up * .4f, Quaternion.Euler(0, from.eulerAngles.y, 0));
+            called.Add(made);
+            return made;
         }
 
         /// <summary>Morning after sleep, for example. The rain stops, and the cheats for time and rain count as off.</summary>
