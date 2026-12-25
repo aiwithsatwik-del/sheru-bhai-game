@@ -4,7 +4,7 @@ using UnityEngine.UIElements;
 
 namespace SheruBhai
 {
-    /// <summary>The buttons on the screen while walking and driving, the minimap, coins and speed. Places and sizes follow the owner's reference pictures.</summary>
+    /// <summary>The buttons on the screen while walking and driving, the minimap, rupees and speed. Places and sizes follow the owner's reference pictures.</summary>
     [RequireComponent(typeof(UIDocument))]
     public class Hud : MonoBehaviour
     {
@@ -17,7 +17,7 @@ namespace SheruBhai
         VisualElement safe, stick, walk, drive, frame, map, arrow, healthBar, boostBar, speedRow, toast, homePin, coastPin;
         readonly List<VisualElement> bikePins = new List<VisualElement>(), carPins = new List<VisualElement>();
         float shownHealth = -1;
-        Label coins, speed, toastText, taskText, taskClock, bannerTitle, bannerText, badge;
+        Label balance, delta, speed, toastText, taskText, taskClock, bannerTitle, bannerText, badge;
         VisualElement task, banner, photo, fight, foe, foeBar;
         Label foeName;
         Fighter shownFoe;
@@ -38,7 +38,9 @@ namespace SheruBhai
         StatsPanel stats;
         Rect lastSafe;
         int lastSpeed = -1;
-        float shownCoins, toastUntil;
+        long shownBalance, fromBalance, recentChange;
+        float countStart, lastChange = -10, toastUntil;
+        internal PhoneScreen Phone => phone;
         bool wasDriving, first = true;
 
         Game game;
@@ -67,13 +69,68 @@ namespace SheruBhai
         void Start()
         {
             game = Game.Instance;
-            game.Quests.Finished += (name, reward) => Banner(name, Texts.Get("complete") + "  " + reward);
+            game.Quests.Finished += Reward;
+            game.MoneyChanged += MoneyChanged;
             game.Quests.Said += Toast;
             game.player.PhoneDropped += () => phone.Close();
             Build();
         }
 
-        void OnDestroy() => stats?.Dispose();
+        void OnDestroy()
+        {
+            if (game != null)
+            {
+                game.MoneyChanged -= MoneyChanged;
+                game.Quests.Finished -= Reward;
+                game.Quests.Said -= Toast;
+            }
+            stats?.Dispose();
+        }
+
+        void Reward(string name, string reward) => Banner(name, Texts.Get("complete") + "  " + reward);
+
+        void MoneyChanged(long total, long change)
+        {
+            float now = Time.unscaledTime;
+            recentChange = now - lastChange <= 1 ? recentChange + change : change;
+            fromBalance = shownBalance;
+            countStart = lastChange = now;
+            DisplayChange();
+        }
+
+        void DisplayChange()
+        {
+            delta.text = recentChange == 0 ? "" : Money.Change(recentChange);
+            delta.EnableInClassList("money-in", recentChange > 0);
+            FitBalance();
+        }
+
+        // Keep the phone button clear even at the account limit. Leave
+        // speed and balance on the baseline when the change needs more room.
+        void FitBalance()
+        {
+            balance.EnableInClassList("small-balance", wasDriving && balance.text.Length > 17);
+            delta.EnableInClassList("change-above", wasDriving || balance.text.Length + delta.text.Length > 23);
+        }
+
+        void UpdateBalance()
+        {
+            if (shownBalance != game.Rupees)
+            {
+                double t = (Time.unscaledTime - countStart) / .6;
+                long next = t >= 1 ? game.Rupees : fromBalance + (long)((game.Rupees - fromBalance) * t);
+                if (shownBalance != next)
+                {
+                    balance.text = Money.Short(shownBalance = next);
+                    FitBalance();
+                }
+            }
+            if (recentChange != 0 && Time.unscaledTime - lastChange >= 2)
+            {
+                recentChange = 0;
+                DisplayChange();
+            }
+        }
 
         /// <summary>Makes every screen again.</summary>
         public void Build()
@@ -135,18 +192,18 @@ namespace SheruBhai
             safe.Add(new RoundButton("camera", "VIEW", () => game.follow.NextView()).At(-105, 98, 132).Key("V"));
             safe.Add(new RoundButton("back", "MENU", OpenMenu).At(67, 330, 86));
 
-            // Speed and coins stand on the thin health line. The yellow part is boost.
+            // Speed and balance stand on the thin health line. The yellow part is boost.
             var line = Box("line", safe);
             speedRow = Box("speed", line);
             speed = Words("0", "speed-number", speedRow);
             Words(Texts.Get("kmh"), "speed-unit", speedRow);
-            var money = Box("coins", line);
-            Box("coin", money).style.backgroundImage = Icons.Find("pin_home");
-            coins = Words("", "coins-number", money);
+            balance = Words(Money.Short(shownBalance = game.Rupees), "balance spoken", line);
+            delta = Words("", "balance spoken change", line);
+            DisplayChange();
             var bars = Box("bars", safe);
             healthBar = Box("bar-fill bar-health", Box("bar", bars));
             boostBar = Box("bar-fill bar-boost", Box("bar bar-short", bars));
-            shownHealth = shownCoins = shownFoeHealth = -1;
+            shownHealth = shownFoeHealth = -1;
             atCoast = null;
 
             frame = Box("map-frame", safe);
@@ -170,7 +227,7 @@ namespace SheruBhai
             taskClock = Words("", "task-clock", taskBox);
             banner = Box("banner", safe);
             bannerTitle = Words("", "banner-title", banner);
-            bannerText = Words("", "banner-text", banner);
+            bannerText = Words("", "banner-text spoken", banner);
 
             // What somebody is saying, at the bottom in the middle
             speech = Box("speech", safe);
@@ -179,7 +236,7 @@ namespace SheruBhai
             speechText = Words("", "speech-text spoken", speechBox);
 
             toast = Box("toast", safe);
-            toastText = Words("", "toast-text", Box("toast-box", toast).Wear(Skin.Panel));
+            toastText = Words("", "toast-text spoken", Box("toast-box", toast).Wear(Skin.Panel));
 
             stats = new StatsPanel(safe) { Visible = statsOn };
             photo = Box("layer photo-mode", root);
@@ -216,7 +273,7 @@ namespace SheruBhai
             return l;
         }
 
-        void OpenPhone()
+        internal void OpenPhone()
         {
             phone.Open();
             game.player.PhoneOut = true;
@@ -355,6 +412,7 @@ namespace SheruBhai
                 drive.EnableInClassList("in-car", driving && player.Vehicle is Car);
                 speedRow.style.display = boostBar.parent.style.display = driving ? DisplayStyle.Flex : DisplayStyle.None;
                 wasDriving = driving;
+                FitBalance();
                 first = false;
             }
             bool swimming = player.Swim.InWater, edge = player.Swim.EdgeNear;
@@ -392,12 +450,7 @@ namespace SheruBhai
                 if (now != lastSpeed) speed.text = (lastSpeed = now).ToString();
                 boostBar.style.width = Length.Percent(Mathf.Round(Mathf.Clamp01(player.Vehicle.Boost) * 100));
             }
-            if (!Mathf.Approximately(shownCoins, game.Coins))
-            {
-                // Coins count up quickly instead of jumping
-                shownCoins = shownCoins < 0 ? game.Coins : Mathf.MoveTowards(shownCoins, game.Coins, Mathf.Max(60, Mathf.Abs(game.Coins - shownCoins) * 4) * Time.unscaledDeltaTime);
-                coins.text = Mathf.RoundToInt(shownCoins).ToString("N0");
-            }
+            UpdateBalance();
             float strong = driving ? player.Vehicle.Condition * 100 : player.Health;         // in a vehicle the green line is the vehicle
             if (!Mathf.Approximately(shownHealth, strong))
             {

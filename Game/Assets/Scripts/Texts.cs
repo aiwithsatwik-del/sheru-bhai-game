@@ -33,7 +33,7 @@ namespace SheruBhai
             ["locked"] = "Finish the quest before this one",
             ["complete"] = "Quest complete!",
             ["newmessage"] = "New message. Open your phone",
-            ["coins"] = "coins",
+            ["bank"] = "Sheru Bank",
             ["takephoto"] = "Take photos",
             ["nophotos"] = "No photos yet. Take your first one!",
             ["saved"] = "Photo saved",

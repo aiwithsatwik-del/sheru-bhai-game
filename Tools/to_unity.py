@@ -63,6 +63,12 @@ CHARACTERS = {
                 {"basecolor": "sherini_basecolor.png", "normal": "sherini_normal.png", "orm": "sherini_orm.png"}),
 }
 
+for person in ("cafe_host", "cafe_chef", "town_uncle", "town_girl"):
+    rig = f"Art/Rig/{person}_rigged.fbx"
+    if os.path.isfile(os.path.join(ROOT, rig)):
+        CHARACTERS[person] = (rig, "Art/Kits/" + person,
+                              {k: f"{person}_{k}.png" for k in ("basecolor", "normal", "orm")})
+
 SURFACES = ["tex_stone", "tex_marble", "tex_gold", "tex_glass", "tex_wood", "tex_black_metal", "tex_hedge",
             "tex_trim", "tex_leaf", "tex_paving", "tex_floor", "tex_parquet", "tex_cloth", "tex_plaster", "tex_paint", "tex_steel", "tex_rubber", "cream_stone/tex_cream_stone", "road/tex_road", "grass/tex_grass", "sand/tex_sand",
             "tex_asphalt", "tex_asphalt_old", "tex_concrete", "tex_lane_paving", "tex_kerb", "tex_red_earth", "city/city_street", "city/city_facade"]
@@ -320,7 +326,11 @@ def details(name, start=None):
 
 def main():
     want = sys.argv[1:] or [*STATIC, *CHARACTERS]
-    some = [n for n in want if n.startswith(("tex_", "city_", "town_"))]        # surfaces by name
+    if "cafe_food" in want or (not sys.argv[1:] and os.path.isdir(os.path.join(ROOT, "Art/Models/cafe_food"))):
+        from cafe.food_export import export
+        export(ROOT, OUT, details)
+        want = [n for n in want if n != "cafe_food"]
+    some = [n for n in want if n not in CHARACTERS and n.startswith(("tex_", "city_", "town_"))]        # surfaces by name
     if some:
         surfaces(some)
         want = [n for n in want if n not in some]

@@ -37,7 +37,7 @@ namespace SheruBhai
     {
         public string id, name, from, message, thanks;
         public string after;                   // the quest that opens this one. Null: the one before it in the list. "": open from the start
-        public int coins;
+        public long rupees;
         public bool fireworks;
         public QuestStep[] steps;
     }
@@ -49,7 +49,7 @@ namespace SheruBhai
         {
             new Quest
             {
-                id = "welcome", name = "Boss is back", from = "Bodyguards", coins = 300,
+                id = "welcome", name = "Boss is back", from = "Bodyguards", rupees = 30_000_000,
                 message = "గుడ్ మార్నింగ్ బాస్! మీరు వచ్చేశారని తీరమంతా తెలిసిపోయింది. గేట్ దగ్గరికి రండి, మీ గర్జన అందరికీ వినిపించండి!",    // Good morning, boss! The whole coast heard you are back. Come to the gate and let them hear you roar!
                 thanks = "బాస్, మీ గర్జనకి సముద్రంలో చేపలు కూడా ఎగిరిపడ్డాయి! వెల్‌కమ్ హోమ్.",    // Boss, even the fish jumped! Welcome home.
                 steps = new[]
@@ -61,14 +61,14 @@ namespace SheruBhai
             },
             new Quest
             {
-                id = "crowns", name = "Crown hunt", from = "Chhota Sheru", coins = 800,
+                id = "crowns", name = "Crown hunt", from = "Chhota Sheru", rupees = 80_000_000,
                 message = "నాన్నా! నేను రాజు ఆట ఆడుతూ నీ బంగారు కిరీటాలు తోటలో పోగొట్టేశా. మొత్తం ఎనిమిది! అమ్మ చూసేలోపు వెతికిపెట్టు, ప్లీజ్!",    // Bhai! I was playing king and I lost your golden crowns in the garden. Eight of them! Please find them before Sherini sees!
                 thanks = "అన్నీ దొరికేశాయి! నువ్వు సూపర్ నాన్నా. ఈసారి రెండే పోగొడతా, ప్రామిస్!",    // You found all of them! You are the best, Bhai. I will only lose two next time.
                 steps = new[] { QuestStep.Collect("Find the golden crowns", 0, -20, 30, 28, 40, -40, 12, 42, 24, -14, 50, 14, 52, -44, -24, 44, -26) }
             },
             new Quest
             {
-                id = "beach", name = "Beach round", from = "Tiger Bhai", coins = 1000,
+                id = "beach", name = "Beach round", from = "Tiger Bhai", rupees = 100_000_000,
                 message = "షేరూ, మిత్రమా! నీ కొత్త బైక్ ఫోటోల కోసమే అంటున్నారు అందరూ. బీచ్ రోడ్డు మీద ఒక రౌండ్ వేసి వాళ్ల నోళ్లు మూయించు.",    // Sheru, my friend! They say your new bike is only for photos. Do a round on the beach road and prove them wrong.
                 thanks = "సరే సరే, ఒప్పుకున్నా! ఆ బైక్ ఫోటోల కోసం మాత్రమే కాదు.",    // Okay, okay! That bike is not only for photos.
                 steps = new[]
@@ -79,7 +79,7 @@ namespace SheruBhai
             },
             new Quest
             {
-                id = "sweets", name = "Golden delivery", from = "Sherini", coins = 1200,
+                id = "sweets", name = "Golden delivery", from = "Sherini", rupees = 120_000_000,
                 message = "పక్కింటి వాళ్ల కోసం లడ్డూలు చేశాను. కారు తీసుకెళ్లి, వేడి తగ్గకముందే మూడు డబ్బాలూ ఇచ్చేసి రా. దారిలో తినకూడదు, చెప్తున్నా!",    // I made laddus for our neighbours. Take your car and deliver all three boxes while they are still warm. And no eating on the way!
                 thanks = "లడ్డూలు అందరికీ తెగ నచ్చాయి. కానీ ఒక డబ్బా సగం ఖాళీగా ఉందట... షేరూ?",    // Everyone loved the laddus. But one box was half empty... Sheru?
                 steps = new[]
@@ -92,7 +92,7 @@ namespace SheruBhai
             },
             new Quest
             {
-                id = "party", name = "Party mood", from = "Bodyguards", coins = 700,
+                id = "party", name = "Party mood", from = "Bodyguards", rupees = 70_000_000,
                 message = "బాస్, రోజంతా బొమ్మల్లా నిలబడే ఉంటున్నాం. మాకూ రెండు స్టెప్పులు నేర్పించండి, ప్లీజ్!",    // Boss, we stand all day like statues. Please teach us some steps!
                 thanks = "ప్రపంచంలోనే బెస్ట్ బాస్ మీరు! నడుం పట్టేసింది కానీ, మనసు హ్యాపీ.",    // Best boss in the world! Our backs hurt, but we are happy.
                 steps = new[]
@@ -105,7 +105,7 @@ namespace SheruBhai
             },
             new Quest
             {
-                id = "practice", name = "Morning practice", from = "Bodyguards", coins = 900,
+                id = "practice", name = "Morning practice", from = "Bodyguards", rupees = 90_000_000,
                 message = "బాస్, కాల్ భాయ్ తన మనుషుల్ని బీచ్‌కి పంపిస్తున్నాడట. ముందు మనం తోటలో ప్రాక్టీస్ చేద్దాం. నా మీద జాలి చూపించొద్దు!",    // Boss, we heard Kaal Bhai is sending his men to the beach. Let's practise in the garden first. Don't go easy on me!
                 thanks = "అబ్బా... అంటే, అదిరింది బాస్! నేను కాసేపు ఇక్కడే కూర్చుంటా.",    // Ouch. I mean... very good, boss. I will sit here for a while.
                 steps = new[]
@@ -116,21 +116,21 @@ namespace SheruBhai
             },
             new Quest
             {
-                id = "wheelie", name = "Front wheel up", from = "Chhota Sheru", coins = 1000,
+                id = "wheelie", name = "Front wheel up", from = "Chhota Sheru", rupees = 100_000_000,
                 message = "నాన్నా, నాలుగు సెకన్లు వీలీ ఎవరూ చేయలేరని నా ఫ్రెండ్స్ అంటున్నారు. మా నాన్న చేస్తాడని చెప్పేశా. నా పరువు కాపాడు, ప్లీజ్!",    // Bhai, my friends say nobody can hold a wheelie for four seconds. I told them you can. Please don't make me look silly!
                 thanks = "నాలుగు సెకన్లు! ఇప్పుడు అందరూ సైలెంట్. కానీ ముందు హెల్మెట్, అంతే కదా నాన్నా?",    // FOUR SECONDS! They are all quiet now. Helmet first, right Bhai?
                 steps = new[] { QuestStep.Wheelie("Hold a wheelie on the bike", 4) }
             },
             new Quest
             {
-                id = "speed", name = "Faster than the wind", from = "Tiger Bhai", coins = 1500,
+                id = "speed", name = "Faster than the wind", from = "Tiger Bhai", rupees = 150_000_000,
                 message = "నా పాత జీపే నూట యాభైలో వెళ్తుంది. మరి నీ స్టైలిష్ కారు ఎంతలో వెళ్తుంది?",    // My old jeep can do 150. What can that fancy car of yours do?
                 thanks = "ఆ గాలి ఇక్కడిదాకా తగిలింది. నా జీప్ సిగ్గుతో గ్యారేజ్‌లో దాక్కుంది.",    // I felt the wind from here. My jeep is hiding in the garage.
                 steps = new[] { QuestStep.Speed("Reach 170 km/h in a car", 170, QuestStep.By.Car) }
             },
             new Quest
             {
-                id = "beachfight", name = "Kaal Bhai's men", from = "Kaal Bhai", coins = 2000,
+                id = "beachfight", name = "Kaal Bhai's men", from = "Kaal Bhai", rupees = 200_000_000,
                 message = "అయితే తిరిగొచ్చావన్నమాట, తెల్ల సింహం. నా మనుషులు బీచ్‌లో ఎదురుచూస్తున్నారు. నీలో ఇంకా ఆ దమ్ము ఉందో లేదో చూద్దాం.",    // So you are back, white lion. My men are waiting at the beach. Let's see if you still have it.
                 thanks = "మావాళ్లు తల చుట్టూ నక్షత్రాలతో ఇంటికొచ్చారు. ఇది ఇక్కడితో అయిపోలేదు, షేరూ.",    // They came home with stars around their heads. This is not over, Sheru.
                 steps = new[]
@@ -141,7 +141,7 @@ namespace SheruBhai
             },
             new Quest
             {
-                id = "circle", name = "Full circle", from = "Kaal Bhai", coins = 2500, fireworks = true,
+                id = "circle", name = "Full circle", from = "Kaal Bhai", rupees = 250_000_000, fireworks = true,
                 message = "ఈ తీరానికి రాజునని చెప్పుకుంటున్నావా? రింగ్ రోడ్డు మొత్తం ఒక్క రౌండ్. నా టైమ్‌ని దాటు, అప్పుడు నేనే నిన్ను రాజా అంటా.",    // You call yourself king of this coast? One full round, the whole ring road. Beat my time and I will say it too.
                 thanks = "హ్మ్. సరే. ఈ తీరానికి రాజువి నువ్వే. కానీ వచ్చే రేస్ వరకే!",    // Hmm. Fine. King of the coast. But only until the next race!
                 steps = new[]

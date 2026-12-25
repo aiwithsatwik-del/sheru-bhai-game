@@ -1,0 +1,5 @@
+{
+    "name": "SheruBhai.CafeFocus",
+    "references": ["SheruBhai", "Unity.RenderPipelines.Core.Runtime", "Unity.RenderPipelines.Universal.Runtime"],
+    "autoReferenced": true
+}

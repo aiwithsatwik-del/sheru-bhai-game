@@ -1,0 +1,54 @@
+{
+  "items": [
+    {
+      "name": "Masala chai",
+      "key": "chai",
+      "price": 20
+    },
+    {
+      "name": "Filter coffee",
+      "key": "coffee",
+      "price": 30
+    },
+    {
+      "name": "Cold coffee",
+      "key": "cold_coffee",
+      "price": 60
+    },
+    {
+      "name": "Samosa",
+      "key": "samosa",
+      "price": 15
+    },
+    {
+      "name": "Masala dosa",
+      "key": "dosa",
+      "price": 50
+    },
+    {
+      "name": "Vada",
+      "key": "vada",
+      "price": 20
+    },
+    {
+      "name": "Pakora",
+      "key": "pakora",
+      "price": 40
+    },
+    {
+      "name": "Laddu",
+      "key": "laddu",
+      "price": 15
+    },
+    {
+      "name": "Jalebi",
+      "key": "jalebi",
+      "price": 20
+    },
+    {
+      "name": "Kaju katli",
+      "key": "kaju_katli",
+      "price": 40
+    }
+  ]
+}

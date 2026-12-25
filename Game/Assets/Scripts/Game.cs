@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace SheruBhai
 {
-    /// <summary>Starts everything, holds coins and cheats, and connects the player, world and screens.</summary>
+    /// <summary>Starts everything, holds rupees and cheats, and connects the player, world and screens.</summary>
     [DefaultExecutionOrder(-100)]
     public class Game : MonoBehaviour
     {
@@ -34,12 +34,14 @@ namespace SheruBhai
         }
 
         public CheatBook Cheats { get; private set; }
-        public int Coins { get; private set; }
+        Money.Account account;
+        public long Rupees => account.Balance;
+        public IReadOnlyList<Money.Entry> Bank => account.Entries;
         public Quests Quests { get; private set; }
         public Talks Talks { get; private set; }
         public MusicBox Music { get; private set; }
         public PhotoCamera Photos { get; private set; }
-        public event System.Action<int> CoinsChanged;
+        public event System.Action<long, long> MoneyChanged;
 
         readonly Dictionary<Renderer, Material[]> normalLook = new Dictionary<Renderer, Material[]>();
         readonly List<GameObject> called = new List<GameObject>(), extras = new List<GameObject>();
@@ -59,7 +61,7 @@ namespace SheruBhai
             gameObject.AddComponent<ViewKeeper>();
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
             GameInput.LookSpeed = PlayerPrefs.GetFloat("look", 1);
-            Coins = PlayerPrefs.GetInt("coins", 500);
+            account = MoneyTest.OpenAccount();
             if (clipTable != null)
             {
                 Move.Read(clipTable.text);
@@ -164,12 +166,17 @@ namespace SheruBhai
             Time.fixedDeltaTime = .02f * Mathf.Max(now, .1f);
         }
 
-        public void AddCoins(int amount)
+        public void Earn(long rupees, string what)
         {
-            Coins = Mathf.Max(0, Coins + amount);
-            PlayerPrefs.SetInt("coins", Coins);
-            PlayerPrefs.Save();
-            CoinsChanged?.Invoke(Coins);
+            long change = account.Move(rupees, true, what);
+            if (change != 0) MoneyChanged?.Invoke(Rupees, change);
+        }
+
+        public long Pay(long rupees, string what)
+        {
+            long change = account.Move(rupees, false, what);
+            if (change != 0) MoneyChanged?.Invoke(Rupees, change);
+            return -change;
         }
 
         public void Roar(Vector3 from)
@@ -212,7 +219,7 @@ namespace SheruBhai
             });
             c.Add("603", "Heavy rain", world.SetRain);
             c.Add("701", "Everyone dances", Dance);
-            c.Add("801", "Add 10,000 coins", _ => AddCoins(10000), once: true);
+            c.Add("801", "Add ₹100 crore", _ => Earn(1_000_000_000, "Cheat 801"), once: true);
             c.Add("912", "Fireworks show", _ => world.Fireworks(25), once: true);
             if (cheatList == null) return;
             foreach (var line in cheatList.text.Split('\n'))

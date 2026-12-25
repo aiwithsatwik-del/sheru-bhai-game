@@ -1488,7 +1488,8 @@ The owner, 2026-12-24, with the full story at 12:05 UTC, which replaces the earl
 - Your places for the café: `Game/Assets/Scripts/Cafe`, `Game/Assets/Editor/Cafe`, `Game/Assets/Resources/Cafe` and `Tools/cafe`. You may also add to your own `Scripts/Rest`.
 - What people say is Telugu and comes only from `Dialogue/Telugu/cafe_lines.csv`. Menus, buttons and the bank are English.
 
-### G130 | Rupees, and Sheru's bank account | from the owner | NEW
+### G130 | Rupees, and Sheru's bank account | from the owner | CHECK
+[Windows player checks](Docs/Art/money/640/report.txt) passed 47/47 at each size on chatgpt/money. [Bank at 640](Docs/Art/money/640/bank.png) and [bank at 1600](Docs/Art/money/1600/bank.png). C200 is ready.
 Needs: nothing. It is small, and later tasks use it. Branch `chatgpt/money`.
 You may change: `Game.cs`, `Hud.cs`, `PhoneScreen.cs`, `Quests.cs`, `QuestBook.cs`, `RepairBay.cs`, `Texts.cs`, `Sheru.uss`, `Docs/cheat-codes.md` (lines 801 to 804). New: `Scripts/Money.cs` and an icon `app_bank`.
 
@@ -1591,7 +1592,7 @@ Needs: G131's host on the skeleton, and G95. "Rules for every clip in G48 and G4
 Things in hands never go through fingers, table or body. A pose at 98 percent is not finished here, because the camera is 3 m away.
 Done when: frame sheets from three sides are in the review folders, and C202 is filled in. Push sprint, skid_stop, sprint_tray_one, serve_one, no_way and cook_pan first.
 
-### G133 | The café works: receptionist, chef and guests | from the owner | NEW
+### G133 | The café works: receptionist, chef and guests | from the owner | WORKING
 Needs: G130 merged, G62 merged and exported. Read `Docs/cafe.md` first, all of it: files, places, numbers. Until the models and clips of G131 and G132 are there, use the gorilla with `_Tint` and the nearest clip that exists.
 1. `CafePart.cs`, the walking grid, `Cafe.cs`, `Worker.cs`: the receptionist and the chef do real work the whole day, as in "The day in the café".
 2. `Guest.cs`: guests sit, order, get their food, eat, pay. No guest ever takes the last free seat Sheru could use in the tea room.
@@ -1599,7 +1600,7 @@ Needs: G130 merged, G62 merged and exported. Read `Docs/cafe.md` first, all of i
 4. `CafeTest.cs` with tests 1 to 3.
 Done when: tests 1 to 3 are all PASS, and a 60 second video, half from a table and half in the kitchen, looks like a busy café. Watch it without sound: can you say at each moment what each person is doing? If not, go on.
 
-### G134 | Sheru orders, and she runs | from the owner | NEW
+### G134 | Sheru orders, and she runs | from the owner | WORKING
 Seated menu art and interactive preview are in [Art/UI/cafe/selection](Art/UI/cafe/selection). [Screens and controls](Docs/Art/cafe_life/selection/README.md). The owner wants all ten choices visibly numbered 1 through 10. Keep the seat and order integration in G134.
 Needs: G133, and G96 and G98 merged.
 1. He sits down with E. The receptionist runs to him, asks what he needs, the player picks from 10 things, she runs to the kitchen, shouts, the chef cooks, she runs back with a plate or tray of the right size. It stands on his table **at most 30 seconds after ORDER**. Every step with its times is in "Sheru's order" in Docs/cafe.md.
@@ -1612,9 +1613,11 @@ Done when: tests 4 to 7 are all PASS, and a video of the whole visit at a booth,
 Needs: G131 to G134 and G136. All stand-ins out. Run all tests on Low, Medium and High. Then play 15 minutes: order ten times on ten seats, walk away in the middle, open the phone, stand in the way, bring the bodyguards if G100 is in, hit the receptionist, drive a bike to the door, come at night and in rain. Write down everything that looked wrong or took too long, and repair it. Give triangles, draw calls, memory and time.
 Done when: every line of the list in Docs/cafe.md is true, one video of a full visit is in `Docs/Art/cafe_life/`, and C205 is filled in.
 
-### G136 | Cutscene: ten news vans | from the owner | WORKING
-[Eight Tripo rigs and motion checks](Docs/Art/cafe_news/README.md). Fourteen press clips and six pieces of field equipment are ready for review. Shot assembly and game tests remain.
-Needs: G134. Do it before G135. The owner, 2026-12-24: 10 vans "really cool fastly drifts and come", 3 people in each, one of them with a camera, "crowded", "like in movies", they set up, Sheru goes outside, they praise the 1 crore tip and ask questions, and he is nonchalant and has aura. "I need the cutscene need to be very good." The whole scene with every shot is in **Docs/cafe_news.md**. Read it first.
+### G136 | Cutscene: three news vans | from the owner | WORKING
+The latest request sets the count to three vans with three people each. This supersedes the original ten-van plan. [Telugu dialogue and English meanings](Docs/Art/cafe_news/dialogue.md).
+
+[Eight Tripo rigs and motion checks](Docs/Art/cafe_news/README.md). Fourteen press clips and six pieces of field equipment are ready for review. [Full visit and 16 interview shots](Docs/Art/cafe_life/cafe_visit.mp4) and [sofa motion](Docs/Art/cafe_life/cafe_sofa.mp4) recorded in Unity. [Shot timings and counters](Docs/Art/cafe_news/shots.csv). Full interruption, traffic and weather coverage remains open.
+Needs: G134. Do it before G135. The owner, revised request: 3 vans "really cool fastly drifts and come", 3 people in each, one of them with a camera, "crowded", "like in movies", they set up, Sheru goes outside, they praise the 1 crore tip and ask questions, and he is nonchalant and has aura. "I need the cutscene need to be very good." The whole scene with every shot is in **Docs/cafe_news.md**. Read it first.
 1. **Draw it first:** a storyboard with one picture for each shot in `Docs/Art/cafe_news/board/`, painted over real pictures of the café and the road from the game. Change what does not work there, before you build.
 2. **Models:** `news_van` (6,000 / 1,500 / 300 triangles, own design, dish on the roof, sliding door as its own object, `NEWS` and a sign that you invent, never a real station; dye picture for five colours), `news_reporter` (hornbill woman, 35, blazer, 1.68 m), `news_camera` (buffalo calf man, 30, headphones, vest, 1.80 m), `news_sound` (heron man, 40, long and thin, cap, 1.85 m), each 7,000 / 2,500 / 500 and with a head that can talk and a dye picture, so 30 people do not look like three, and camera, tripod, microphone, sound pole, lamp on a stand, cable roll (one set, at most 400 each).
 3. **Clips** as listed in the document.
@@ -1635,7 +1638,7 @@ The owner, 2026-12-24: go to a chair or a bed, press E, and Sheru sits down, lie
 
 **What you may change:** new files in `Game/Assets/Scripts/Rest/`, `Game/Assets/Editor/Rest/` and `Tools/rest/`, clips in `Art/Animations`, and two icons, `Art/Icons/solid/hud_sit.png` and `hud_sleep.png` (G35 style; Claude copies them into the game, and until then the button shows words). Nothing else in Game. Furniture is not yours in this task. Read "Rules for game code" first. Code on the branch `chatgpt/rest`.
 
-### G95 | Clips for sitting | from the owner | NEW
+### G95 | Clips for sitting | from the owner | CHECK
 Same rig and 30 fps, `Art/Animations/sheru_<clip>.fbx`, exported with Tools/export_clip.py, a line for each in clips.csv.
 Put these blocks into Blender while you work (Sheru faces -Y there): a sofa 0.50 m high whose front edge is 0.06 m behind his origin, with a back rest from 0.50 to 0.90 m high that begins 0.64 m behind his origin at the bottom and 0.74 m at the top, and arms 0.62 m high, 0.36 m to each side. A chair is the same, but its front edge is 0.18 m behind the origin and its back rest begins 0.73 m behind it.
 
@@ -1655,7 +1658,7 @@ Put these blocks into Blender while you work (Sheru faces -Y there): a sofa 0.50
 Look at every frame from the front, the side and behind with the blocks in the picture. A passed number is not enough: the first walk passed, and the owner still disliked it.
 Done when: loops close to 0 mm, first and last frames match as written, a frame sheet with the sofa from three sides is in Art/Animations/review for each clip, and C95 has a line that the clips are ready.
 
-### G96 | Press E and sit: the code | from the owner | NEW
+### G96 | Press E and sit: the code | from the owner | CHECK
 Needs: G95. The connections are on main. They compile, but have not run in Unity, so write in C96 if one does not do what it says here.
 - `Player.Rest` (a `Func<bool>`): Player calls it in every Update when he is on foot, dry and not getting into a car. While it returns true, Player does nothing itself and throws away all other key presses after your method, so take the ones you need inside it: kick (E), jump, roar. `Player.Resting` and the event `Player.Moved` (he was teleported).
 - `FollowCamera.Own` (a `Shot?` with at on the ground, height, distance; it glides there and back by itself in half a second), `Hud.HideWalk` (hides all walk buttons, also USE and TALK), `Game.SetTimeOfDay(mood)`, and in the editor `SceneBuilder.Places()` with building, name, kind, at and yaw of every place in the world.
@@ -1724,7 +1727,7 @@ The back of the mane is thick: let it rest on the pillow and not sink through it
 - Camera: bed at = place, height 1.3, distance 3.4, start at the side of the bed he came from. Lounger height 1.0, distance 3.4.
 Done when: he sleeps in the big bed from both sides, in Sherini's bed and on a pool lounger. Today the beds have too many pillows and only about 1.6 m of flat mattress. The villa and building tasks clear them (G63 and G90 to G94). Until then test on a plain block 2.1 m long.
 
-### G98 | Seats at tables | from the owner | NEW
+### G98 | Seats at tables | from the owner | CHECK
 Needs: G96. At cafe tables, booths, bars and dining tables the table is only 0.36 to 0.46 m in front of S, so nobody can stand there. He gets in from the side: he sits down sideways with `sit_down`, looking away from the table's middle line, and then turns 90 degrees on the seat with his legs under the table.
 - Clip `seat_turn` (0.8 s, once, from and to frame 0 of sit_idle): he leans back a little, lifts both feet 12 cm and the knees with them, and puts them down again. The knees stay below 0.66 m, or they hit the table top at 0.71. The game turns him around S between the events `turn 4` and `down 20`.
 - Only for seats without arms: `cafe_booth_`, `cafe_chair_`, `cafe_stool_`, `cafe_terrace_`, `cafe_umbrella_`, `garage_stool_`, `kitchen_stool_`, `house_dining_`, `house_desk`. All other seats need the free front, or the last resort of G96.

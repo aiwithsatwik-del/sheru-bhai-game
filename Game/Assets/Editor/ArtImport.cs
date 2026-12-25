@@ -13,7 +13,8 @@ namespace SheruBhai.EditorTools
         static readonly string[,] Characters =
         {
             { "sheru", "" }, { "gorilla_bodyguard", "gorilla" }, { "sherini", "sherini" }, { "chhota_sheru", "chhota" },
-            { "tiger_bhai", "tiger" }, { "kaal_bhai", "kaal" }, { "black_panther", "panther" }
+            { "tiger_bhai", "tiger" }, { "kaal_bhai", "kaal" }, { "black_panther", "panther" },
+            { "cafe_host", "cafe" }, { "cafe_chef", "chef" }, { "town_uncle", "people" }, { "town_girl", "town_girl" }
         };
 
         public static string ClipsOf(string character)

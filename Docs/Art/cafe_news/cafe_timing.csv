@@ -1,0 +1,23 @@
+﻿file,speaker,in,out,seconds,telugu,english
+host_003.wav,Receptionist,"00:00:06,875","00:00:10,333",3.458,నమస్కారం సార్! మీకు ఏం కావాలి సార్?,"Namaskaram, sir! What would you like, sir?"
+sheru_040.wav,Sheru Bhai,"00:00:16,875","00:00:18,500",1.625,ఇవి తీసుకురా.,Bring these.
+host_006.wav,Receptionist,"00:00:18,500","00:00:21,667",3.167,ఇప్పుడే సార్! ఒక్క పరుగులో తెస్తాను!,"Right now, sir! I'll run and bring it!"
+host_007.wav,Receptionist,"00:00:21,875","00:00:25,208",3.333,షేరు భాయ్ వచ్చారు! షేరు భాయ్ వచ్చారు!,Sheru Bhai is here! Sheru Bhai is here!
+chef_001.wav,Chef,"00:00:25,208","00:00:28,292",3.083,జోక్ చేస్తున్నావా? నిజంగానా?!,Are you kidding me? Really?!
+chef_002.wav,Chef,"00:00:28,292","00:00:31,375",3.083,"వావ్! ఆగు, ఫాస్ట్‌గా చేసేస్తాను!","Wow! Wait, I'll make it fast!"
+host_010.wav,Receptionist,"00:00:36,500","00:00:40,250",3.75,"ఇదిగోండి సార్, వేడివేడిగా! మీ కోసమే.","Here you are, sir, piping hot! Just for you."
+sheru_041.wav,Sheru Bhai,"00:01:06,250","00:01:07,917",1.667,బాగుంది.,Good.
+host_011.wav,Receptionist,"00:01:07,917","00:01:10,667",2.75,ఎలా ఉంది సార్? ఇదిగోండి బిల్లు.,"How was it, sir? Here is the bill."
+host_012.wav,Receptionist,"00:01:10,667","00:01:15,917",5.25,సార్... ఏమీ అనుకోకపోతే... చిన్న టిప్ ఏమైనా?,Sir... if you don't mind... maybe a small tip?
+sheru_042.wav,Sheru Bhai,"00:01:15,917","00:01:21,250",5.333,"చిన్నదా? షేరు దగ్గర చిన్నవి ఉండవు. కోటి రూపాయలు, తీసుకో.","Small? Sheru has nothing small. One crore rupees, take it."
+host_013.wav,Receptionist,"00:01:21,250","00:01:26,583",5.333,కో... కోటి రూపాయలా?! మా అమ్మకి ఫోన్ చేయాలి సార్!,"One... one crore rupees?! I have to call my mother, sir!"
+host_015.wav,Receptionist,"00:01:26,583","00:01:29,000",2.417,చెఫ్! కోటి రూపాయల టిప్!,Chef! A tip of one crore rupees!
+reporter_001.wav,Coast Live,"00:01:49,958","00:01:54,250",4.292,షేరు భాయ్! నిజంగా కోటి రూపాయల టిప్ ఇచ్చారా?!,Sheru Bhai! Did you really give a tip of one crore rupees?!
+sheru_043.wav,Sheru Bhai,"00:01:54,458","00:01:56,125",1.667,టీ బాగుంది.,The tea was good.
+reporter_002.wav,City Desk,"00:01:56,500","00:01:59,667",3.167,కోటి రూపాయలు సార్! ఎందుకు ఇచ్చారు?,"One crore rupees, sir! Why did you give it?"
+sheru_044.wav,Sheru Bhai,"00:01:59,833","00:02:01,500",1.667,చిల్లర లేదు.,I didn't have change.
+reporter_003.wav,Morning News,"00:02:01,875","00:02:07,167",5.292,మీ మనసు బంగారం సార్! రాష్ట్రమంతా మీ గురించే మాట్లాడుతోంది!,"You have a heart of gold, sir! The whole state is talking about you!"
+sheru_045.wav,Sheru Bhai,"00:02:07,333","00:02:09,083",1.75,మాట్లాడనివ్వండి.,Let them talk.
+host_020.wav,Receptionist,"00:02:09,458","00:02:11,125",1.667,మా షేరు భాయ్!,Our Sheru Bhai!
+reporter_004.wav,Coast Live,"00:02:11,667","00:02:15,458",3.792,"సార్, ఒక్క చివరి ప్రశ్న! రేపు ఏం చేస్తారు?","Sir, one last question! What will you do tomorrow?"
+sheru_046.wav,Sheru Bhai,"00:02:15,667","00:02:17,417",1.75,మళ్లీ టీ తాగుతా.,I'll have tea again.

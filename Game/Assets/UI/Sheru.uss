@@ -31,14 +31,28 @@ Label { margin: 0; padding: 0; color: var(--cream); }
 .stick-ring { position: absolute; left: 135px; bottom: 201px; width: 284px; height: 284px; border-radius: 142px; align-items: center; justify-content: center; }
 .stick-knob { width: 144px; height: 144px; border-radius: 72px; }
 
-/* Bottom left: speed, coins, health and boost */
+/* Bottom left: speed, balance, health and boost */
 .line { position: absolute; left: 40px; bottom: 70px; height: 56px; flex-direction: row; align-items: flex-end; }
-.speed { flex-direction: row; align-items: flex-end; margin-right: 34px; }
+.speed { flex-direction: row; align-items: flex-end; margin-right: 16px; }
 .speed-number { font-size: 56px; -unity-text-align: lower-left; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6); }
 .speed-unit { font-size: 32px; margin-left: 8px; margin-bottom: 5px; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6); }
-.coins { flex-direction: row; align-items: center; height: 50px; }
-.coin { width: 34px; height: 34px; margin-right: 8px; -unity-background-scale-mode: scale-to-fit; -unity-background-image-tint-color: var(--gold); }
-.coins-number { font-size: 38px; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6); }
+.balance { font-size: 38px; white-space: nowrap; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.85); }
+.change { margin-left: 19px; }
+.small-balance { font-size: 31px; }
+.change-above { position: absolute; bottom: 49px; left: 0; margin-left: 0; }
+.money-in { color: #68f3a9; }
+.bank-card { border-radius: 32px; margin-top: 18px; padding: 23px 26px 20px 26px; }
+.bank-holder { flex-direction: row; justify-content: space-between; align-items: center; }
+.bank-owner { font-size: 40px; }
+.bank-account { font-size: 30px; color: #b9f5e9; }
+.bank-total { font-size: 59px; margin-top: 22px; white-space: nowrap; }
+.bank-total.compact { font-size: 47px; }
+.bank-full { font-size: 35px; color: #b9f5e9; white-space: nowrap; }
+.bank-heading { font-size: 38px; margin-top: 28px; }
+.bank-entry { padding: 10px 22px; margin-bottom: 12px; border-radius: 24px; }
+.bank-date, .bank-empty { font-size: 29px; color: #c7ccda; }
+.bank-what { font-size: 33px; flex-shrink: 1; white-space: normal; margin-right: 12px; }
+.bank-change { font-size: 32px; -unity-text-align: middle-right; }
 .bars { position: absolute; left: 40px; bottom: 52px; width: 293px; height: 11px; flex-direction: row; }
 .bar { flex-grow: 1; height: 11px; background-color: rgba(20, 21, 25, 0.5); }
 .bar-short { flex-grow: 0; width: 80px; margin-left: 4px; }
@@ -159,7 +173,7 @@ Button { background-color: rgba(0, 0, 0, 0); border-width: 0; margin: 0; padding
 .quest-locked { opacity: 0.45; }
 .quest-top { flex-direction: row; justify-content: space-between; align-items: center; }
 .quest-name { font-size: 40px; }
-.quest-coins { font-size: 30px; color: var(--gold); }
+.quest-reward { font-size: 28px; color: var(--gold); }
 .quest-done { font-size: 30px; color: #4be07b; }
 .quest-from { font-size: 28px; color: #b9bcc6; }
 .quest-buttons { flex-direction: row; height: 70px; margin-top: 14px; }
@@ -178,7 +192,8 @@ Button { background-color: rgba(0, 0, 0, 0); border-width: 0; margin: 0; padding
 .volume { height: 60px; margin: 0 8px; }
 .volume .unity-base-slider__tracker { height: 12px; border-radius: 6px; border-width: 0; background-color: rgba(255, 255, 255, 0.2); }
 .volume .unity-base-slider__dragger { width: 40px; height: 40px; border-radius: 20px; margin-top: -10px; border-width: 0; background-color: #ffffff; }
-.repair { flex-grow: 0; flex-basis: auto; width: 210px; height: 76px; }
+.repair { flex-grow: 0; flex-basis: auto; width: 278px; height: 76px; }
+.repair .tab-words { font-size: 28px; }
 .photos { flex-direction: row; flex-wrap: wrap; }
 .photo { width: 268px; height: 152px; margin: 4px; border-radius: 18px; -unity-background-scale-mode: scale-and-crop; }
 .full-photo { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background-color: #000000; -unity-background-scale-mode: scale-to-fit; }
