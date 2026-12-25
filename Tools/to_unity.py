@@ -11,12 +11,10 @@ import os
 import shutil
 import sys
 
-import bpy
 import numpy as np
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from far_rooms import far_room  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "Game", "Assets", "Art")
@@ -111,6 +109,7 @@ def surfaces(only=None):
 
 
 def join(objects, name):
+    import bpy
     bpy.ops.object.select_all(action="DESELECT")
     for o in objects:
         o.data = o.data.copy()
@@ -131,6 +130,7 @@ SHARES = {"palm": (.55, .28)}      # leaves with holes in them break if they los
 
 def distances(name, parts):
     """Medium and far versions for a model that came as one file."""
+    import bpy
     counts = []
     for lod, share in enumerate(SHARES.get(name, (.4, .12)), 1):
         total = 0
@@ -185,6 +185,8 @@ def baked(name, files):
 
 
 def static(name, folder, moving):
+    import bpy
+    from far_rooms import far_room
     files = [os.path.join(ROOT, folder, f"{name}_lod{i}.glb") for i in range(3)]
     files = [f for f in files if os.path.exists(f)]
     if not files:

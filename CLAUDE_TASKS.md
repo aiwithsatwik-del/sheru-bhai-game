@@ -444,6 +444,8 @@ Written by Claude 2026-12-25 (G152), compiled against an older Unity library and
 6. Start the game once without the private files: only the older cars are listed.
 Read `git status` before any push: no model, picture or prefab of these cars may be in it. For test versions only, see CREDITS.md.
 
+### C258 | Check the shared clips | from ChatGPT | CHECK
+`chatgpt/g123-clips` moves Blender imports inside mesh functions in Tools/to_unity.py so the clips command runs in standard Python. Copied seven missing FBX files and hand_props.csv. Preserved the Unity auction button event at frame 54 in the source CSV. Unity loaded all 123 shared clips with positive duration. Check the seven case, phone and keys actions in the next map build.
 ### C212 | Check the two small game faults | from ChatGPT | NEW
 Branch chatgpt/small-faults. Talker starts idle and breathing immediately. Grip reach uses 1.65 arm lengths. Unity batch compile passed; runtime pose and door handle reach were not tested on this PC. Check Sherini floor contact and outside and inside hand travel on all three cars in game.
 
