@@ -1,18 +1,18 @@
 clip,last_frame,seconds,loop,speed_mps,events,bake_check
 idle,84,2.8,yes,0,,loop gap 0.00 mm at Chest | lowest toe bone: 0.030 m at frame 21 (standing is about 0.030 m) | bake error 0.01 mm
-walk,34,1.1333,yes,1.5,L0 R17,loop gap 0.00 mm at RightToes | lowest toe bone: 0.028 m at frame 12 (standing is about 0.030 m) | bake error 0.00 mm
+walk,31,1.0333,yes,1.66,L0 R16,Tools/retarget_walk.py | bake error 0.00 mm
 sprint,16,0.5333,yes,7.5,L0 R8,loop gap 0.00 mm at UpperChest | lowest toe bone: 0.030 m at frame 0 (standing is about 0.030 m) | bake error 0.00 mm
 idle_look_around,148,4.9333,yes,0,,loop gap 0.00 mm at Chest | lowest toe bone: 0.030 m at frame 35 (standing is about 0.030 m) | bake error 0.01 mm
 run,20,0.6667,yes,4.9,L0 R10,loop gap 0.00 mm at UpperChest | lowest toe bone: 0.029 m at frame 4 (standing is about 0.030 m) | bake error 0.00 mm
-jump_start,17,0.5667,no,0,launch 14,lowest toe bone: 0.030 m at frame 7 (standing is about 0.030 m) | bake error 0.01 mm
-jump_air,16,0.5333,yes,0,,loop gap 0.00 mm at Spine | lowest toe bone: 0.142 m at frame 0 (standing is about 0.030 m) | bake error 0.00 mm
-jump_land,19,0.6333,no,0,land 5,lowest toe bone: 0.030 m at frame 10 (standing is about 0.030 m) | bake error 0.01 mm
+jump_start,26,0.8667,no,0,launch 10,Tools/retarget_jump.py | bake error 0.00 mm
+jump_air,36,1.2,from 16,0,top 0 and ready to land 16 to 36,Tools/retarget_jump.py | bake error 0.00 mm
+jump_land,24,0.8,no,0,land 0,Tools/retarget_jump.py | bake error 0.00 mm
 turn_left,30,1.0,no,0,L15 R28,lowest toe bone: 0.028 m at frame 15 (standing is about 0.030 m) | bake error 0.00 mm
 turn_right,30,1.0,no,0,R15 L28,lowest toe bone: 0.028 m at frame 13 (standing is about 0.030 m) | bake error 0.00 mm
 bike_ride,48,1.6,yes,0,seat anchor 0.19 m aft,loop gap 0.00 mm at UpperChest | lowest toe bone: 0.443 m at frame 27 (standing is about 0.030 m) | bake error 0.00 mm
 car_drive,72,2.4,yes,0,driver origin on steering axis at x=-0.412 y=0.06,loop gap 0.00 mm at Spine | lowest toe bone: 0.202 m at frame 59 (standing is about 0.030 m) | bake error 0.01 mm
 lion_roar,60,2.0,no,0,roar 22,lowest toe bone: 0.030 m at frame 11 (standing is about 0.030 m) | bake error 0.01 mm
-punch_1,14,0.4667,no,0,hit 4 reach 0.897,lowest toe bone: 0.029 m at frame 4 (standing is about 0.030 m) | bake error 0.00 mm
+punch_1,19,0.6333,no,0,hit 5 reach 0.856,Tools/retarget_fight.py | hips lowered up to 0.3 cm
 dance_1,60,2.0,yes,0,L0 R15 L30 R45,loop gap 0.00 mm at Chest | lowest toe bone: 0.030 m at frame 9 (standing is about 0.030 m) | bake error 0.01 mm
 bike_idle,60,2.0,yes,0,seat anchor 0.19 m aft,loop gap 0.00 mm at UpperChest | lowest toe bone: 0.055 m at frame 0 (standing is about 0.030 m) | bake error 0.00 mm
 bike_start,30,1.0,no,0,seat anchor 0.19 m aft,lowest toe bone: 0.055 m at frame 5 (standing is about 0.030 m) | bake error 0.00 mm
@@ -21,30 +21,30 @@ bike_lean_left,48,1.6,yes,0,seat anchor 0.19 m aft,loop gap 0.00 mm at UpperChes
 bike_lean_right,48,1.6,yes,0,seat anchor 0.19 m aft,loop gap 0.00 mm at UpperChest | lowest toe bone: 0.443 m at frame 32 (standing is about 0.030 m) | bake error 0.00 mm
 bike_wheelie,42,1.4,yes,0,seat anchor 0.19 m aft,loop gap 0.00 mm at UpperChest | lowest toe bone: 0.443 m at frame 37 (standing is about 0.030 m) | bake error 0.00 mm
 walk_start,24,0.8,no,0,R10 L24,lowest toe bone: 0.028 m at frame 7 (standing is about 0.030 m) | bake error 0.00 mm
-walk_stop,24,0.8,no,0,R12 L22,lowest toe bone: 0.029 m at frame 12 (standing is about 0.030 m) | bake error 0.00 mm
+walk_stop,26,0.8667,no,0,path in StepPath.cs,Tools/retarget_walk.py | bake error 0.00 mm
 run_start,16,0.5333,no,0,R6 L16,lowest toe bone: 0.028 m at frame 2 (standing is about 0.030 m) | bake error 0.00 mm
 run_stop,16,0.5333,no,0,R8 L15,lowest toe bone: 0.029 m at frame 2 (standing is about 0.030 m) | bake error 0.00 mm
 walk_to_run,24,0.8,no,0,L0 R13 L24,lowest toe bone: 0.029 m at frame 4 (standing is about 0.030 m) | bake error 0.00 mm
 run_to_walk,24,0.8,no,0,L0 R12 L24,lowest toe bone: 0.028 m at frame 2 (standing is about 0.030 m) | bake error 0.00 mm
 bike_get_on,64,2.1333,no,0,seat anchor 0.19 m aft,lowest toe bone: 0.029 m at frame 7 (standing is about 0.030 m) | bake error 0.00 mm
 bike_get_off,62,2.0667,no,0,seat anchor 0.19 m aft,lowest toe bone: 0.029 m at frame 55 (standing is about 0.030 m) | bake error 0.00 mm
-fight_idle,42,1.4,yes,0,,loop gap 0.00 mm at UpperChest | lowest toe bone: 0.029 m at frame 11 (standing is about 0.030 m) | bake error 0.00 mm
+fight_idle,99,3.3000,yes,0,,Tools/retarget_fight.py
 fight_step_forward,10,0.3333,yes,1.6,L5 R0,loop gap 0.00 mm at UpperChest | lowest toe bone: 0.028 m at frame 0 (standing is about 0.030 m) | bake error 0.00 mm
 fight_step_back,10,0.3333,yes,1.6,R5 L0,loop gap 0.00 mm at UpperChest | lowest toe bone: 0.028 m at frame 0 (standing is about 0.030 m) | bake error 0.00 mm
 fight_step_left,10,0.3333,yes,1.6,L5 R0,loop gap 0.00 mm at UpperChest | lowest toe bone: 0.029 m at frame 6 (standing is about 0.030 m) | bake error 0.00 mm
 fight_step_right,10,0.3333,yes,1.6,R5 L0,loop gap 0.00 mm at UpperChest | lowest toe bone: 0.029 m at frame 4 (standing is about 0.030 m) | bake error 0.00 mm
-punch_2,15,0.5,no,0,hit 5 reach 0.879,lowest toe bone: 0.029 m at frame 0 (standing is about 0.030 m) | bake error 0.00 mm
-punch_3,18,0.6,no,0,hit 7 reach 0.648,lowest toe bone: 0.028 m at frame 16 (standing is about 0.030 m) | bake error 0.00 mm
+punch_2,19,0.6333,no,0,hit 5 reach 0.856,Tools/retarget_fight.py | hips lowered up to 0.3 cm
+punch_3,24,0.8000,no,0,hit 6 reach 0.898,Tools/retarget_fight.py | hips lowered up to 0.3 cm
 kick_1,21,0.7,no,0,hit 8 reach 1.227,lowest toe bone: 0.029 m at frame 0 (standing is about 0.030 m) | bake error 0.00 mm
 kick_2,26,0.8667,no,0,hit 10 reach 1.125,lowest toe bone: 0.028 m at frame 2 (standing is about 0.030 m) | bake error 0.00 mm
-block,30,1.0,yes,0,,loop gap 0.00 mm at UpperChest | lowest toe bone: 0.029 m at frame 8 (standing is about 0.030 m) | bake error 0.00 mm
+block,40,1.3333,yes,0,,Tools/retarget_fight.py
 dodge,14,0.4667,no,0,,lowest toe bone: 0.028 m at frame 8 (standing is about 0.030 m) | bake error 0.00 mm
 throw,36,1.2,no,0,hit 14 reach 0.773,lowest toe bone: 0.028 m at frame 12 (standing is about 0.030 m) | bake error 0.00 mm
-finisher,36,1.2,no,0,hit 15 reach 0.832,lowest toe bone: 0.029 m at frame 6 (standing is about 0.030 m) | bake error 0.00 mm
+finisher,43,1.4333,no,0,hit 23 reach 0.660,Tools/retarget_fight.py | hips lowered up to 0.3 cm
 hit_light,11,0.3667,no,0,,lowest toe bone: 0.029 m at frame 1 (standing is about 0.030 m) | bake error 0.00 mm
 hit_heavy,21,0.7,no,0,,lowest toe bone: 0.029 m at frame 10 (standing is about 0.030 m) | bake error 0.00 mm
 dizzy_sit,54,1.8,no,0,loop_start 24,lowest toe bone: 0.029 m at frame 0 (standing is about 0.030 m) | bake error 0.00 mm
-get_up,36,1.2,no,0,,lowest toe bone: 0.029 m at frame 26 (standing is about 0.030 m) | bake error 0.00 mm
+get_up,64,2.1333,no,0,,Tools/retarget_fight.py
 phone_take_out,24,0.8,no,0,show 10,lowest toe bone: 0.030 m at frame 12 (standing is about 0.030 m) | bake error 0.00 mm
 phone_use,120,4.0,yes,0,tap 24 tap 47 tap 90,loop gap 0.00 mm at UpperChest | lowest toe bone: 0.030 m at frame 45 (standing is about 0.030 m) | bake error 0.00 mm
 phone_call,120,4.0,yes,0,ear,loop gap 0.00 mm at UpperChest | lowest toe bone: 0.030 m at frame 9 (standing is about 0.030 m) | bake error 0.00 mm
@@ -73,3 +73,21 @@ superbike_brake,60,2.0,yes,0,,made by Tools/superbike_clips.py
 superbike_wheelie,60,2.0,yes,0,,made by Tools/superbike_clips.py
 superbike_get_on,54,1.8,no,0,hands 11 seat 36 up 38,made by Tools/superbike_clips.py
 superbike_get_off,48,1.6,no,0,stand 5 free 40,made by Tools/superbike_clips.py
+walk_phone,31,1.0333,yes,1.66,L0 R16,Tools/retarget_walk.py | bake error 0.00 mm
+walk_left,36,1.2,yes,1.32,L0 R17 turns 30 degrees a second,Tools/retarget_walk.py | bake error 0.00 mm
+walk_left_phone,36,1.2,yes,1.32,L0 R17 turns 30 degrees a second,Tools/retarget_walk.py | bake error 0.00 mm
+walk_right,36,1.2,yes,1.32,L0 R19 turns 30 degrees a second,Tools/retarget_walk.py | bake error 0.00 mm
+walk_right_phone,36,1.2,yes,1.32,L0 R19 turns 30 degrees a second,Tools/retarget_walk.py | bake error 0.00 mm
+walk_back,36,1.2,yes,1.05,backwards,Tools/retarget_walk.py | bake error 0.00 mm
+walk_back_phone,36,1.2,yes,1.05,backwards,Tools/retarget_walk.py | bake error 0.00 mm
+walk_turn_left,30,1.0,no,0,path in StepPath.cs,Tools/retarget_walk.py | bake error 0.00 mm
+walk_turn_left_phone,30,1.0,no,0,path in StepPath.cs,Tools/retarget_walk.py | bake error 0.00 mm
+walk_turn_right,30,1.0,no,0,path in StepPath.cs,Tools/retarget_walk.py | bake error 0.00 mm
+walk_turn_right_phone,30,1.0,no,0,path in StepPath.cs,Tools/retarget_walk.py | bake error 0.00 mm
+walk_stop_phone,26,0.8667,no,0,path in StepPath.cs,Tools/retarget_walk.py | bake error 0.00 mm
+walk_stop_right,26,0.8667,no,0,path in StepPath.cs,Tools/retarget_walk.py | bake error 0.00 mm
+walk_stop_right_phone,26,0.8667,no,0,path in StepPath.cs,Tools/retarget_walk.py | bake error 0.00 mm
+idle_phone,84,2.8,yes,0,both hands on the phone,Tools/retarget_walk.py | bake error 0.00 mm
+punch_4,19,0.6333,no,0,hit 5 reach 0.841,Tools/retarget_fight.py | hips lowered up to 0.3 cm
+punch_5,26,0.8667,no,0,hit 7 reach 0.660,Tools/retarget_fight.py | hips lowered up to 0.3 cm
+block_hit,23,0.7667,no,0,,Tools/retarget_fight.py

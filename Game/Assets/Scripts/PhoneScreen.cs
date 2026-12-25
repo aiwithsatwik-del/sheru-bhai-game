@@ -31,16 +31,28 @@ namespace SheruBhai
             this.game = game;
             foreach (var n in PlayerPrefs.GetString(FoundKey, "").Split(',')) if (n != "") found.Add(n);
             shade = Hud.Box("phone-shade", root);
-            shade.pickingMode = PickingMode.Position;
-            shade.RegisterCallback<PointerDownEvent>(e => { if (e.target == shade) Close(); });
+            // Only the phone itself takes touches. Around it the game goes on.
             body = Hud.Box("phone", shade).Wear(Skin.Phone);
             body.pickingMode = PickingMode.Position;
+            // W, A, S, D and Space move him or the car, so they must not walk through the phone's buttons. In a text field they write.
+            body.RegisterCallback<NavigationMoveEvent>(Ignore, TrickleDown.TrickleDown);
+            body.RegisterCallback<NavigationSubmitEvent>(Ignore, TrickleDown.TrickleDown);
             var bar = Hud.Box("phone-bar", body);
             Corner(bar, "home", "⌂", Home);
             title = Hud.Words("", "phone-title", bar);
             Corner(bar, "close", "✕", Close);
             screen = Hud.Box("phone-screen", body);
         }
+
+        static void Ignore(EventBase e)
+        {
+            if (e.target is VisualElement v && (v is TextField || v.GetFirstAncestorOfType<TextField>() != null)) return;
+            e.StopImmediatePropagation();
+            (e.target as VisualElement)?.focusController?.IgnoreEvent(e);
+        }
+
+        /// <summary>True while he writes in a text field, so letters go there and not to the game.</summary>
+        public bool Writing => IsOpen && body.focusController?.focusedElement is VisualElement v && (v is TextField || v.GetFirstAncestorOfType<TextField>() != null);
 
         static void Corner(VisualElement bar, string icon, string words, System.Action press)
         {

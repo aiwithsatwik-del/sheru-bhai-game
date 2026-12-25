@@ -3,18 +3,19 @@ using UnityEngine;
 namespace SheruBhai
 {
     /// <summary>
-    /// Sheru's fighting. Punch again and again for jab, cross and hook. Kick pushes away, kick after a punch is a
+    /// Sheru's fighting. Punch again and again: right, left, right, left hook, right elbow. Kick pushes away, kick after a punch is a
     /// roundhouse. Hold block to guard, block at the last moment to throw him off balance, dodge to slip away.
     /// </summary>
     public class PlayerFight : MonoBehaviour
     {
         const float Look = 7;
-        static readonly Move[] Combo = { Move.Jab, Move.Cross, Move.Hook };
+        static readonly Move[] Combo = { Move.Jab, Move.Cross, Move.Straight, Move.Hook, Move.Elbow };
+        const float GetUp = 2.13f, BlockHit = .7f;                // seconds of the clips get_up and block_hit
 
         Player player;
         Move move;
         int combo;
-        float startAt = -9, contactAt, blockAt = -9, dodgeUntil, stunUntil, dizzyUntil, lastHurt, roarReady;
+        float startAt = -9, blockHitUntil, contactAt, blockAt = -9, dodgeUntil, stunUntil, dizzyUntil, lastHurt, roarReady;
         bool landed, punchNext, kickNext;
         Vector3 dash;
 
@@ -52,7 +53,7 @@ namespace SheruBhai
             bool punch = GameInput.TakePunch(), kick = GameInput.TakeKick(), dodge = GameInput.TakeDodge();
             if (Dizzy)
             {
-                if (Time.time > dizzyUntil - 1.15f && player.clips.Play(.15f, "get_up")) return;
+                if (Time.time > dizzyUntil - GetUp && player.clips.Play(.15f, "get_up")) return;
                 Fx.Dizzy(transform.position + Vector3.up * (player.clips.Has("dizzy_sit") ? 1.15f : 1.9f) * player.Size);
                 Blocking = false;
                 return;
@@ -63,8 +64,9 @@ namespace SheruBhai
             if (guard && !Blocking)
             {
                 blockAt = Time.time;
-                player.clips.Play(.07f, "block", "fight_idle", "idle");
+                blockHitUntil = 0;
             }
+            if (guard && Time.time >= blockHitUntil) player.clips.Play(Time.time < blockAt + .1f ? .07f : .15f, "block", "fight_idle", "idle");
             Blocking = guard;
 
             if (Attacking)
@@ -99,7 +101,7 @@ namespace SheruBhai
             }
             else
             {
-                combo = chain && move != Move.Hook && move != Move.Finisher ? combo % Combo.Length : 0;
+                combo = chain && move != Move.Elbow && move != Move.Finisher ? combo % Combo.Length : 0;
                 move = Combo[combo++];
             }
             startAt = Time.time;
@@ -156,6 +158,11 @@ namespace SheruBhai
                 bool perfect = Time.time - blockAt < .25f;
                 dash += way * m.push * .4f;
                 Jolt += new Vector2(4, 0);
+                if (player.clips.Has("block_hit"))
+                {
+                    player.clips.Restart(.05f, "block_hit");          // he leans away behind his arms
+                    blockHitUntil = Time.time + BlockHit;
+                }
                 Fx.Hit(transform.position - way * .4f + Vector3.up * 1.4f, false);
                 Game.Instance.Thump(.35f);
                 if (perfect) by.Parried();
@@ -173,7 +180,7 @@ namespace SheruBhai
             Fx.Hit(transform.position - way * .3f + Vector3.up * 1.5f, m.heavy);
             Game.Instance.Thump(m.heavy ? 1 : .7f);
             if (player.Hurt(m.damage * strength) > 0) return;
-            dizzyUntil = Time.time + 3.5f;
+            dizzyUntil = Time.time + 4;
             player.clips.Play(.15f, "dizzy_sit", "fight_idle", "idle");
             player.Heal(60);
             Lost?.Invoke();

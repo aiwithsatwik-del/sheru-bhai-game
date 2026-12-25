@@ -18,6 +18,15 @@ The owner, 2026-12-24: animations "very very good", rooms "very very good instea
 6. **Fast stays fast.** The triangle limits of each task and the 600,000 and 300,000 for the whole view stay. Quality comes from shape, light and texture, not from more triangles where nobody looks.
 7. **Every seat works.** The owner, 2026-12-24: Sheru must be able to sit on "every chair or bed or anything". Whatever looks like a seat or a bed, indoors, outdoors and in the city, gets its place and passes `Tools/check_seats.py`. See G109.
 
+### G151 | Put the owner's own animations into the game | from the owner | CLAUDE DOES THIS
+Nothing for you to do here. The owner, 2026-12-25, wants Claude to do this one. New from the owner's recordings: jump, walk (turns, backwards, stop), the phone while he walks and drives, `fight_idle`, `block`, `block_hit`, `punch_1` to `punch_5`, `finisher` and `get_up`. Do not make these again and do not replace them. The recordings for the car were not good enough, so **the way into and out of the car stays as it is**, and the line about his hand on the car door in G123 stays open for you.
+
+What to look at in the first version with them (C253):
+1. **Jump:** standing, walking, running, twice quickly, from the villa roof, into the sea.
+2. **Walk:** start, stop on either foot, gentle curves, turn round to both sides, backwards. His feet do not slide.
+3. **Phone:** out and away while he stands, walks, runs and jumps. It lies in the lower right corner with no button under it, and the game goes on. W, A, S, D and Space never press its buttons. While he drives, the left hand holds it. The menu button still stops the game.
+4. **Fight:** C five times gives right, left, right, left hook, right elbow, slowly and quickly. Hold block while he is hit. Get knocked down and get up. Beat a weak opponent with the finisher.
+
 ### G150 | Paint Tiger Bhai, Kaal Bhai and Black Panther on their UV sheets | from the owner | FIX
 **Changed on 2026-12-24, 19:40 UTC. The owner does not want pictures of the characters from the front, side and back.** Stop making those. Paint the texture itself, on the UV sheet, one named part at a time. The UVs are new too: a few large parts, like a sewing pattern, that a person can read. Pull main first, because older copies of the models no longer fit.
 What you already have is not wasted: your finished `face.png` and `front.png` of Tiger Bhai are the **colour reference**. Match their orange, stripes, eyes, velvet and shirt.
@@ -497,6 +506,8 @@ Overlaps in other clips, after that: keys_spin (left hand 11 cm in the body), ca
 Done when: `python Tools/check_walk.py walk|run|sprint FILE` and `python Tools/check_overlap.py FILE ...` both print PASS, you looked at every frame from the game camera, the clips are in Art/Animations and Game/Assets/Art/Animations, clips.csv is right, and C53 in CLAUDE_TASKS.md is set to NEW. Push walk, run and sprint first and alone, so they reach the next game build.
 
 ### G53 | Fighting like a real person: combos on C, styles and reactions | from the owner | NEW
+**Already done (2026-12-24, from the owner's own recordings, pull request 46). Start from it when it is on main, and do not make these again:** new `fight_idle`, `block`, `block_hit` (he leans away when a hit lands on his guard), `get_up` and `finisher` (left uppercut, then right elbow). C now gives five hits: `punch_1` right straight, `punch_2` left straight, `punch_4` right straight, `punch_3` left hook, `punch_5` right elbow. This takes the place of the Boxer style below, so `box_1` to `box_5` are not needed. All of them come from Tools/retarget_fight.py. Still open: the Kickboxer and Street hero styles, B to change the style, the `chain` frames, holding C, the rest after the fifth hit, and the reactions.
+
 Its place in the order is in G36. The clips go to main as always, the code on the branch `chatgpt/fighting`. Read "Rules for game code" first. The owner, 2026-12-24: more fighting styles, like a real human. Press C once: a hit with the right hand. C again: the left hand. And so on. You make the clips and also write the game code.
 
 **What is there.** Clips of G42, and Moves.cs, PlayerFight.cs, Fighter.cs. C already makes a chain, but it is always the same three hits, left jab, right cross, left hook, and then it begins again. Each clip goes all the way back to the guard, so it feels like three single hits.

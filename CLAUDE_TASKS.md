@@ -432,3 +432,6 @@ Branch chatgpt/small-faults. Talker starts idle and breathing immediately. Grip 
 
 ### C240 | Tiger Bhai, Kaal Bhai and Black Panther in the game | NEW
 When G150 is delivered: `python Tools/paint_kit.py NAME --check` for each, then `python Tools/face/maps.py tiger_bhai kaal_bhai black_panther` (adds the mouth colours) and `python Tools/to_unity.py tiger_bhai kaal_bhai black_panther`. If the painted eyes sit elsewhere than the eyelids in `Art/Rig/NAME_face.json`, move the lids there. Look at in the next build, with or without the paint: all three stand and breathe with Sheru's clips, Kaal's coat while he sits in a car, mouths shut when silent, the change of distance, and that no gorilla stands in at the races (PR 49) and the auction (PR 51). Not yet run in Unity.
+
+### C253 | The owner's animations in the first version with them | from Claude | NEW
+Merged 2026-12-25 with pull request 46: jump, walk, phone, fighting, getting up. Checked in Blender and compiled against Unity 2021.3 only, never run in Unity 6.7. In the next build run "Sheru" 1 again, then go through the four points of G151 in CHATGPT_TASKS.md.
