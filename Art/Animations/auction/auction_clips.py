@@ -96,8 +96,10 @@ CLIPS = {
                            (15, 19, dict(rw=(-.4, -.32, .84), sp=(19, 2, -3))), (18, 26, dict(hd=(3, 0, -9))), (26, 33, dict(hd=(3, 0, 9))), (33, 40, dict(hd=(3, 0, -4))),
                            (42, 64, {k: SIT[k] for k in ("rw", "rf", "rn", "rc", "sp", "hd", "sr", "hipr")})], "slam 14"),
     # both hands to the head, and he slides down in his chair
-    "shock": (SIT, 96, False, [(0, 5, dict(hd=(-10, 0, 0), sp=(-6, 0, 0), sl=10, sr=10)), (5, 18, dict(lw=(.235, -.17, 1.36), lf=(-.42, .25, .87), ln=(-.9, .3, -.2), lc=OPEN, le=(1, -.1, .1), rw=(-.235, -.17, 1.36), rf=(.42, .25, .87), rn=(.9, .3, -.2), rc=OPEN, re=(-1, -.1, .1), hd=(4, 0, 0))),
-                           (22, 58, dict(hip=(0, -.1, .565), hipr=(-20, 0, 0), sp=(8, 3, 0), hd=(12, 5, 6), la=(.24, -.55, .105), ra=(-.25, -.5, .105), lw=(.235, -.22, 1.3), rw=(-.235, -.22, 1.3))), (58, 74, dict(hd=(14, -3, -5))), (74, 94, dict(hd=(15, 2, 0)))], "gasp 5"),
+    # leans in, cannot believe it with both hands open in front of him, and then falls back into the chair
+    "shock": (SIT, 96, False, [(0, 5, dict(hd=(-10, 0, 0), sp=(-6, 0, 0), sl=8, sr=8)), (5, 16, dict(sp=(13, 0, 0), hd=(-12, 0, 0), lw=(.27, -.47, 1.02), lf=(.25, -.9, .36), ln=(-.3, .28, .9), lc=OPEN, le=(.75, .25, -.8), rw=(-.27, -.47, 1.02), rf=(-.25, -.9, .36), rn=(.3, .28, .9), rc=OPEN, re=(-.75, .25, -.8))),
+                           (22, 30, dict(hd=(-9, 5, 7))), (32, 40, dict(hd=(-9, -5, -7))), (46, 64, dict(hip=(0, -.1, .565), hipr=(-20, 0, 0), sp=(6, 3, 0), hd=(10, 5, 6), la=(.24, -.55, .105), ra=(-.25, -.5, .105), sl=0, sr=0, **{k: SIT[k] for k in ("lw", "lf", "ln", "lc", "le", "rw", "rf", "rn", "rc", "re")})),
+                           (70, 80, dict(hd=(13, -5, -7))), (84, 94, dict(hd=(14, 3, 4)))], "gasp 5"),
     "scoff": (SIT, 72, False, [(0, 14, dict(hd=(-9, 7, 22), sp=(-2, 3, 8), sl=6, sr=6)), (12, 24, dict(rw=(-.36, -.36, .98), rf=(-.45, -.8, .2), rn=(.0, .5, .85), rc=OPEN, re=(-.8, .4, -.8))), (24, 32, dict(hd=(-5, 7, 25))), (32, 40, dict(hd=(-9, 7, 21))), (48, 70, {k: SIT[k] for k in ("rw", "rf", "rn", "rc", "re", "hd", "sp", "sl", "sr")})], ""),
     "clap_sit": (SIT, 64, True, None, "clap"),
     # slow claps of somebody who knows when she is beaten

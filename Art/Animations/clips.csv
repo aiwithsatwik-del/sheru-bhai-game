@@ -90,7 +90,6 @@ auction_flick,54,1.8,no,0,bid 21,Art/Animations/auction/auction_clips.py
 auction_one_finger,150,5.0,no,0,finger 92,Art/Animations/auction/auction_clips.py
 auction_bid,60,2.0,no,0,paddle 14,Art/Animations/auction/auction_clips.py
 auction_angry,66,2.2,no,0,slam 14,Art/Animations/auction/auction_clips.py
-auction_shock,96,3.2,no,0,gasp 5,Art/Animations/auction/auction_clips.py
 auction_scoff,72,2.4,no,0,,Art/Animations/auction/auction_clips.py
 auction_clap_sit,64,2.1333,yes,0,clap 8,Art/Animations/auction/auction_clips.py
 auction_clap_slow,80,2.6667,yes,0,clap 40,Art/Animations/auction/auction_clips.py
@@ -104,3 +103,4 @@ auction_host_present,90,3.0,no,0,,Art/Animations/auction/auction_clips.py
 auction_host_point,60,2.0,no,0,,Art/Animations/auction/auction_clips.py
 auction_host_hammer,66,2.2,no,0,hammer 31,Art/Animations/auction/auction_clips.py
 auction_host_shock,96,3.2,no,0,,Art/Animations/auction/auction_clips.py
+auction_shock,96,3.2,no,0,gasp 5,Art/Animations/auction/auction_clips.py
