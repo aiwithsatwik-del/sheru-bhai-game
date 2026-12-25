@@ -582,7 +582,8 @@ The owner, 2026-12-24: the map must be "very good", improved "significantly". Th
 Trees with cut-out leaves: neem, rain tree, mango, coconut palm (use your palm), banana, bougainvillea, hedge (close 1,500, medium 350, far 8 as two crossed cards). Lake with lotus, park at Lion Circle with a lion statue and fountain, food carts, scooters and cars at the roadside, using cars that are in the game already (far version only, solid). Birds that fly up in front of a car, kites over Mango Colony, flags with a gold crown along Palace Avenue, sea birds at the harbour. One script moves all of them, and only near ones.
 Branch `chatgpt/city-life`, art to main, checking task C76.
 
-### G78 | The small map and the big map | from the owner | NEW
+### G78 | The small map and the big map | from the owner | CHECK
+See `Docs/Art/G78` for interactive chart checks on `chatgpt/city-map`.
 Needs: G70. The owner wants a map that is "very good". Now it is a photo from above, and too rough for a city this big.
 1. **The picture.** `Tools/city/draw_map.py` draws it from city.json, so a new road is on the map by itself: 4096 x 4096, the square x -1000 to 1000, z -1380 to 620, north up. Clean like the map of a good phone app, in the colours of the GUI (G35). Roads in three widths with a fine dark edge, highway in gold, bridges on top with a shadow, blocks in a soft colour for each district, buildings as slightly darker shapes from the plots of G71 once they exist, parks, lake, beach, sea with a light edge. No words in the picture. Below 6 MB on the phone.
 2. **In the game.** `DrawnMap(out Rect area)` in your CityPart gives the picture and its square to the game.
