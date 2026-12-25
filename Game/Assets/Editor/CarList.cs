@@ -60,12 +60,12 @@ namespace SheruBhai.EditorTools
                 body = new Vector3(0, .555f, .14f), bodySize = new Vector3(1.92f, .47f, 4.5f), top = new Vector3(0, .97f, -.12f), topSize = new Vector3(1.3f, .4f, 1.8f),
                 speed = 61, power = 18, steering = 3.2f, door = .92f
             },
-            new Extra                       // its back slides easily
+            new Extra                       // its back slides easily, about 20 degrees, and comes back. Less grip behind than this and it spins
             {
                 name = "car_badshah", title = "Badshah", cheat = "028", size = .86f, recline = 12,
                 seat = new Vector3(.369f, .08f, -.18f), hips = new Vector3(.369f, .41f, -.1f), ankle = new Vector3(.13f, .33f, .52f),
                 body = new Vector3(0, .6f, -.1f), bodySize = new Vector3(1.88f, .56f, 4.7f), top = new Vector3(0, 1.11f, -.4f), topSize = new Vector3(1.3f, .42f, 2.2f),
-                speed = 57, power = 15, front = .94f, rear = .62f, rearHold = 11.5f, slide = .1f, door = 1.05f
+                speed = 57, power = 15, rear = .7f, hold = 16.5f, rearHold = 15.1f, slide = .1f, door = 1.05f
             },
             new Extra                       // long, heavy and soft
             {
