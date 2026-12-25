@@ -98,13 +98,8 @@ Done when: each of the four is ridden or driven in Unity, with pictures from the
 The owner, 2026-12-24, wants you to build the new features yourself, game code included. Since 05:52 UTC on 2026-12-24 Claude builds nothing new at all: Claude checks, merges and makes the builds, and everything else is yours. This list replaces every older order. A step whose task is not written yet, or is BLOCKED, is skipped until it is there.
 **Who does what (owner, 2026-12-24, 11:50 UTC): you make every edit, Claude makes the versions.** Push finished work on its branch and set the task to CHECK. Claude checks, merges and builds when the owner asks for a new version.
 
-<<<<<<< HEAD
-**First of all, before every step below: G150**, painting Tiger Bhai, Kaal Bhai and Black Panther. **Claude does G51b, G56 and G310 itself since 2026-12-25, skip them.** **Claude also does G141 and G152 itself: tyres, and the owner's seven new cars with very good doors. Skip them.** Claude has made all eight models.
-In front of every other step: **G123** when it says FIX, because these are faults in the game the owner plays now. Open now: G140 part 2. The tyres (G141) and the hand on the car door are done by Claude.
-=======
-G150 is done, the owner painted it. **First of all, before every step below: G141, G152, G51b and G56**: tyres, the owner's seven new cars with very good doors, and riding the super bike. Claude has made all eight models.
-In front of every other step: **G123** when it says FIX, because these are faults in the game the owner plays now. Open now, in this order: **G141** tyres through the car body (G140 part 1, the open mouth, is merged), the two small ones (Sherini in the floor, hand on the car door), then G140 part 2.
->>>>>>> origin/main
+G150 is done, the owner painted it. **Claude does G51b, G56, G141, G152 and G310 itself since 2026-12-25, skip them**: tyres, car doors, the owner's cars and bikes, and riding them.
+In front of every other step: **G123** when it says FIX, because these are faults in the game the owner plays now. Open now: G140 part 2.
 0. G62 the Coast Cafe and G54 the estate wall are DONE and in the game. Next is **G57** steps 1 and 2: how Sheru stands and walks, relaxed and nonchalant. The owner sees it all the time and is still unhappy with it. Then **G130**: rupees and Sheru's bank account, which later tasks use. Then **G142**: test the whole game once. **G47** voices come in between as soon as there are files in Incoming/Voices, but nothing waits for them.
 1. The rest of **G57**, steps 3 to 6. Then **G51b** the riding clips for the owner's super bike (Claude makes the bike itself, G51) and **G56** trying them in the game, which the owner asked for again. Then life in the cafe: **G95 to G99** sitting down and lying down on every chair, sofa and bed, with the cafe and the search for missing seats from **G109**, and **G131 to G134, G136, G135** receptionist, chef, quick service for Sheru and the news van cutscene. Then **G90** surfaces, pictures and rugs, which make every building look less plain.
    After that **G110, G111, G112**: characters who give missions by talking, and the short beginning of the game.
