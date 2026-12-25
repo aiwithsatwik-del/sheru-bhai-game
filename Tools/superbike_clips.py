@@ -16,7 +16,7 @@ from scipy.interpolate import PchipInterpolator
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "Tools"))
 SEAT = (0, .243, .934)                  # his hip bone on the saddle
-GRIP = (.262, -.300, .932)              # wrists: the palm lies on the rubber
+GRIP = (.303, -.312, .919)              # wrists: the palm lies on the rubber
 PEG = (.262, .340, .488)                # ankles: the ball of the foot stands on the peg
 GROUND = (.42, .13, .105)               # left ankle with the foot flat on the road
 TANK = (.14, -.13, 1.075)               # right wrist: the palm rests on the front of the tank while the bike leans
@@ -57,7 +57,18 @@ def read(clip, frame=0):
 
 
 IDLE, IDLE_AT = read("idle")
-FIST, _ = read("bike_ride")
+FIST = {}
+
+
+def fist():
+    """Fingers closed around the rubber, thumb below it. Local X curls them."""
+    for s in ("Left", "Right"):
+        for part, curl, thumb in (("Proximal", 36, 25), ("Intermediate", 82, 25), ("Distal", 55, 25)):
+            for f in ("Index", "Middle", "Ring", "Little", "Thumb"):
+                FIST[s + f + part] = Quaternion((1, 0, 0), math.radians(thumb if f == "Thumb" else curl))
+
+
+fist()
 
 
 def frame(forward=0, right=0, left=0):
@@ -142,7 +153,7 @@ def poses(d):
                              chest @ V((x * (.55 + out), .55, -.55 - out * .2))))
         loose = Q.q[s + "Hand"]
         flat = hand(s, (-x * .15, -.93, -.3), (-x * .85, -.2, .1))
-        grip = hand(s, (x * .12, -.9, -.42), (-x * .92, .3, .22))
+        grip = hand(s, (-x * .25, -.87, -.42), (-x * .92, -.28, .14))
         thigh = hand(s, (x * .05, -.85, -.5), (-x * .9, .1, -.1))
         kind = d[k + "k"]
         placed = flat.slerp(grip, kind) if kind >= 0 else flat.slerp(thigh, -kind)
@@ -198,9 +209,9 @@ def shift(d, **more):
 
 
 TUCK = {**RIDE, **at("h", (0, .285, .930)), "hp": 34, "b1": 50, "b2": 60, "b3": 64, "np": 14, "mb": 46, "La": .12, "Ra": .12, "lo": .02, "ro": .02, "lp": 16, "rp": 16}
-BRAKE = {**RIDE, **at("h", (0, .262, .940)), "hp": 16, "b1": 26, "b2": 36, "b3": 43, "np": 9, "mb": -10, "La": .75, "Ra": .75, "Ls": 14, "Rs": 14, "lo": .03, "ro": .03, "lp": 4, "rp": 4}
+BRAKE = {**RIDE, **at("h", (0, .262, .940)), "hp": 18, "b1": 30, "b2": 41, "b3": 48, "np": 9, "mb": -10, "La": .75, "Ra": .75, "Ls": 14, "Rs": 14, "lo": .03, "ro": .03, "lp": 4, "rp": 4}
 WHEELIE = {**RIDE, **at("h", (0, .300, .938)), "hp": 26, "b1": 38, "b2": 46, "b3": 49, "np": -4, "nt": -10, "nl": 6, "bl": 3, "mb": 26, "La": .3, "Ra": .3, "Ls": 16, "Rs": 16, "lp": 16, "rp": 16}
-LEFT = {**RIDE, **at("h", (.105, .262, .905)), "hl": 14, "ht": -8, "hp": 28, "b1": 42, "b2": 51, "b3": 55, "bl": 21, "bt": -7, "np": 12, "nt": -22, "nl": 17, "mb": 20, "ms": -8,
+LEFT = {**RIDE, **at("h", (.105, .262, .905)), "hl": 14, "ht": -8, "hp": 31, "b1": 46, "b2": 55, "b3": 59, "bl": 19, "bt": -4, "np": 12, "nt": -22, "nl": 17, "mb": 20, "ms": -8,
         "La": .85, "Ra": .1, "Rs": 16, "lo": .95, "lu": .12, "lt": 26, "lp": 16, "ro": -.05, "rp": 14}
 
 
@@ -216,7 +227,7 @@ def other(d):
     return out
 
 
-SIT = {**RIDE, **at("h", (.012, .232, .926)), "hp": 12, "b1": 23, "b2": 32, "b3": 39, "np": 5, "hl": 1.5, "bl": -1, "mb": 0,
+SIT = {**RIDE, **at("h", (.012, .232, .926)), "hp": 14, "b1": 27, "b2": 36, "b3": 43, "np": 5, "hl": 1.5, "bl": -1, "mb": 0,
        **at("L", (.235, .035, .985)), "Lk": -1, "Lf": .25, "La": .75, "Ra": .35, **at("l", GROUND), "lp": 0, "lt": 14, "lo": .35, "lu": .35, "Rs": 10}
 
 
@@ -257,20 +268,21 @@ ON = {   # getting on: the frames of the moments are also in clips.csv
         **at("l", (.72, .16, .165)), "lp": 14, "La": 1.0, "Lf": .1, "Rf": .05},
     11: {**at("h", (.52, .17, .915)), "hp": 22, "b1": 33, "b2": 41, "b3": 46, "bt": 16, "np": 24, **at("L", leaned(GRIP)), "Lh": 1, "Lk": 1, "Lf": .9, "La": 1.3,
          **at("R", TANK), "Rh": 1, "Rk": 0, "Rf": .1, "Ra": .8, **at("l", (.56, .17, .105)), "lp": 0},
-    16: {**at("h", (.45, .185, .925)), "hp": 28, "b1": 38, "b2": 44, "b3": 47, "hl": 5, "bl": 6, "np": 18, "nt": 6, "Lf": 1, **at("r", (.33, .30, .20)), "rp": 34, "ru": -.3},
-    21: {**at("h", (.38, .20, .965)), "hp": 38, "b1": 42, "b2": 43, "b3": 43, "hl": 14, "bl": 11, "ht": 14, "bt": 6, **at("r", (.33, .72, .72)), "rp": 58, "ro": .9, "ru": -.5, "rt": 20},
-    26: {**at("h", (.29, .21, 1.00)), "hp": 40, "b1": 42, "b2": 42, "b3": 41, "hl": 20, "bl": 12, "ht": 10, **at("r", (-.02, .78, 1.19)), "rp": 50, "ro": 1.3, "ru": .2, "rt": 28},
-    31: {**at("h", (.20, .23, 1.00)), "hp": 30, "b1": 38, "b2": 43, "b3": 46, "hl": 12, "bl": 8, "ht": 0, "bt": 0, **at("r", (-.36, .60, .82)), "rp": 26, "ro": .9, "ru": .5, "rt": 16},
-    36: {**at("h", leaned((0, .235, .945))), "hp": 17, "b1": 28, "b2": 35, "b3": 40, "hl": 7, "bl": 4, "np": 12, "nt": 0, **at("r", leaned(mirror(PEG))), "rp": 10, "ro": .2, "rt": 8,
+    16: {**at("h", (.45, .185, .925)), "hp": 28, "b1": 38, "b2": 44, "b3": 47, "hl": 5, "bl": 6, "np": 18, "nt": 6, "Lf": 1, **at("r", (.52, .42, .34)), "rp": 40, "ru": -.3},
+    21: {**at("h", (.38, .20, .965)), "hp": 38, "b1": 42, "b2": 43, "b3": 43, "hl": 14, "bl": 11, "ht": 14, "bt": 6, **at("r", (.60, .70, .93)), "rp": 56, "ro": 1.2, "ru": .1, "rt": 24},
+    23: {**at("r", (.46, .77, 1.22)), "ro": 1.5, "ru": .5},
+    26: {**at("h", (.29, .21, 1.00)), "hp": 40, "b1": 42, "b2": 42, "b3": 41, "hl": 20, "bl": 12, "ht": 10, **at("r", (-.02, .74, 1.27)), "rp": 46, "ro": 1.4, "ru": .5, "rt": 28},
+    31: {**at("h", (.20, .23, 1.00)), "hp": 30, "b1": 38, "b2": 43, "b3": 46, "hl": 12, "bl": 8, "ht": 0, "bt": 0, **at("r", (-.40, .58, .90)), "rp": 26, "ro": 1.1, "ru": .6, "rt": 16},
+    36: {**at("h", leaned((0, .235, .945))), "hp": 18, "b1": 31, "b2": 39, "b3": 44, "hl": 7, "bl": 4, "np": 12, "nt": 0, **at("r", leaned(mirror(PEG))), "rp": 10, "ro": .2, "rt": 8,
          "La": .6},
     39: {**at("l", (.49, .15, .135)), "lp": 8},          # a small step inwards, he sits lower now
-    42: {**at("h", (.07, .232, .928)), "hp": 14, "b1": 25, "b2": 34, "b3": 41, "hl": 3, "bl": 1, "np": 7, **at("r", leaned(mirror(PEG), 4)), **at("R", leaned(mirror(GRIP), 4)), "Rk": 1, "Rf": .9,
+    42: {**at("h", (.07, .232, .928)), "hp": 15, "b1": 28, "b2": 37, "b3": 44, "hl": 3, "bl": 1, "np": 7, **at("r", leaned(mirror(PEG), 4)), **at("R", leaned(mirror(GRIP), 4)), "Rk": 1, "Rf": .9,
          **at("L", leaned(GRIP, 4)), "ru": .5, **at("l", GROUND), "lp": 0},
-    47: {**at("h", (.015, .232, .926)), "hp": 12, "b1": 23, "b2": 32, "b3": 39, "np": 4, **at("r", mirror(PEG)), **at("R", mirror(GRIP)), "Rf": 1, **at("L", (.265, -.21, .99)), "Lf": .7, "Lk": .5},
+    47: {**at("h", (.015, .232, .926)), "hp": 14, "b1": 27, "b2": 36, "b3": 43, "np": 4, **at("r", mirror(PEG)), **at("R", mirror(GRIP)), "Rf": 1, **at("L", (.265, -.21, .99)), "Lf": .7, "Lk": .5},
     54: SIT,
 }
 # Getting off is not only the same backwards: he looks where he steps and lets go late
-OFF_AT = {54: 0, 47: 5, 42: 11, 36: 15, 39: 13, 31: 21, 26: 26, 21: 31, 16: 36, 11: 40, 6: 44, 0: 48}
+OFF_AT = {54: 0, 47: 5, 42: 11, 36: 15, 39: 13, 31: 21, 26: 26, 23: 29, 21: 31, 16: 36, 11: 40, 6: 44, 0: 48}
 
 
 def off():
@@ -306,7 +318,7 @@ def make(clip):
             return shift(d, nt=34 * look, np=2 * look, bt=5 * look, hx=.004 * math.sin(a), bl=.8 * math.sin(a), gas=16 * twist, b3=.6 * twist)
         return 120, True, pose
     if clip == "start":
-        go = keys({0: {}, 6: {**at("L", GRIP), "Lk": 1, "Lf": 1, "La": .55, "hp": 14, "b1": 25, "b2": 34, "b3": 41, "np": 5, "hy": SEAT[1]},
+        go = keys({0: {}, 6: {**at("L", GRIP), "Lk": 1, "Lf": 1, "La": .55, "hp": 15, "b1": 28, "b2": 37, "b3": 44, "np": 5, "hy": SEAT[1]},
                    10: {**at("l", (.41, .20, .115)), "lp": 14, "gas": 14, "hp": 17, "b1": 28, "b2": 37, "b3": 44, "Ra": .5},
                    14: {**at("l", (.40, .38, .20)), "lp": 34, "lu": .1},
                    20: {**at("l", (.33, .43, .47)), "lp": 22, "lo": .3, "gas": 6},
@@ -398,7 +410,7 @@ def places_of(file):
     if not os.path.exists(file):
         return None
     p = json.load(open(file))
-    step = {"seat": (0, 0, 0), "grip": (-.026, .075, -.075), "peg": (0, .1, -.06)}
+    step = {"seat": (0, 0, 0), "grip": (.015, .062, -.062), "peg": (0, .1, -.06)}
     game = {k: [a + b for a, b in zip(p[k], step[k])] for k in step}
     return {k: (v[0], -v[2], v[1]) for k, v in game.items()}
 

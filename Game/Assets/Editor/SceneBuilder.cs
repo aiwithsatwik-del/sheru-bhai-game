@@ -1523,7 +1523,7 @@ namespace SheruBhai.EditorTools
             var d = JsonUtility.FromJson<BikeData>(File.ReadAllText(file));
             Vector3 Point(float[] a) => new Vector3(Mathf.Abs(a[0]), a[1], a[2]);
             if (d.seat?.Length == 3) bike.rider.hips = new Vector3(0, d.seat[1], d.seat[2]);
-            if (d.grip?.Length == 3) bike.rider.wrist = Point(d.grip) + new Vector3(-.026f, .075f, -.075f);          // the palm lies on the grip
+            if (d.grip?.Length == 3) bike.rider.wrist = Point(d.grip) + new Vector3(.015f, .062f, -.062f);          // the palm lies on the grip
             if (d.peg?.Length == 3)
             {
                 bike.rider.ankle = Point(d.peg) + new Vector3(0, .1f, -.06f);                                       // the ball of the foot stands on it

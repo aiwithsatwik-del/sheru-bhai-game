@@ -23,7 +23,7 @@ namespace SheruBhai
         public static readonly Places ClipPlaces = new Places
         {
             hips = new Vector3(0, .934f, -.243f),
-            wrist = new Vector3(.262f, .932f, .30f),
+            wrist = new Vector3(.303f, .919f, .312f),
             ankle = new Vector3(.262f, .488f, -.34f)
         };
         /// <summary>First word of the riding clips made for this bike, such as "superbike". Empty: RiderFit poses him alone.</summary>
@@ -152,9 +152,12 @@ namespace SheruBhai
             // The bike turns around the wheel that stays on the ground
             float pivotZ = wheelie > 0 ? -wheelBase * .5f : wheelBase * .5f;
             var tilt = Quaternion.Euler(-wheelie, 0, lean);
-            var pivot = new Vector3(0, 0, pivotZ);
+            // in a wheelie around its axle, and in a corner around the middle of its round tyre, so no tyre sinks into the road
+            var pivot = new Vector3(0, wheelRadius, pivotZ);
+            var tyre = new Vector3(0, .085f * Mathf.InverseLerp(9, 25, Mathf.Abs(lean)), 0);
+            var pitch = Quaternion.Euler(-wheelie, 0, 0);
             visible.localRotation = tilt;
-            visible.localPosition = pivot - Quaternion.Euler(-wheelie, 0, 0) * pivot;
+            visible.localPosition = pivot - pitch * pivot + pitch * (tyre - Quaternion.Euler(0, 0, lean) * tyre);
         }
     }
 }
