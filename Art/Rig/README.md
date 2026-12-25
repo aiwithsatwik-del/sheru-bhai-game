@@ -82,7 +82,7 @@ In loops that stay on the spot (walk, run), a planted foot slides backwards at a
 
 ## Tiger Bhai, Kaal Bhai and Black Panther
 
-`tiger_bhai_rigged`, `kaal_bhai_rigged`, `black_panther_rigged` (`.blend`, `.fbx`, `.glb`). 56 bones with the names above, so Sheru's clips fit; each has a tail of four bones. Triangles close, medium and far, mouth included: Tiger Bhai 17,869 / 7,070 / 2,149, Kaal Bhai 17,920 / 7,050 / 2,143, Black Panther 17,761 / 6,913 / 2,155.
+`tiger_bhai_rigged`, `kaal_bhai_rigged`, `black_panther_rigged` (`.blend`, `.fbx`, `.glb`). 56 bones with the names above, so Sheru's clips fit; each has a tail of four bones. Triangles close, medium and far, mouth included: Tiger Bhai 17,931 / 7,150 / 2,149, Kaal Bhai 17,922 / 7,053 / 2,142, Black Panther 17,911 / 6,955 / 2,155.
 
 They came as heavy models from Meshy without colours. How they were made, and how to make the next one:
 
@@ -93,7 +93,7 @@ They came as heavy models from Meshy without colours. How they were made, and ho
 5. Write `NAME_face.json` (read the mouth from `Tools/face/unwrap.py`), `python Tools/face/maps.py NAME`, `python Tools/face/face.py Art/Rig/NAME_face.json`.
 6. A line for NAME in `Tools/to_unity.py` and in `ArtImport.Characters`, then `python Tools/to_unity.py NAME`.
 
-When ChatGPT's pictures arrive in `Art/Textures/NAME`, run `Tools/face/maps.py NAME` and `Tools/to_unity.py NAME`. Nothing else is needed, as long as the UVs stay the same.
+The paint: `Art/Textures/NAME/owner_sheet.png` is the sheet as the owner painted it. `python Tools/fit_sheet.py NAME Art/Textures/NAME/owner_sheet.png` lines every part up, repairs the parts listed in `Art/Kits/NAME/NAME_repairs.json` and makes the normal and orm maps. Then `Tools/face/maps.py NAME` and `Tools/to_unity.py NAME`. Kaal Bhai's right coat front wears the mirrored paint of the left one (`Tools/mirror_uv.py`).
 
 ## Faces
 

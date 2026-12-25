@@ -117,6 +117,6 @@
   "orm": "kaal_bhai_orm"
  },
  "lip_smooth": 8,
- "lighten_behind": 0.0,
- "lighten_above": 1.0
+ "lighten_behind": -0.05,
+ "lighten_above": 1.55
 }
