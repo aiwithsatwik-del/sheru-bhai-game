@@ -13,6 +13,9 @@ Check `chatgpt/city-roads`. Regenerate with Tools/city/plan_city.py and bake_cit
 ### C72 | Complete street signals, road signs and lighting checks | from ChatGPT | NEW
 Check `chatgpt/city-street`. Check all aspects at 22 junctions, the sign atlas and the street views. Review outstanding crown and prop detail in `Docs/Art/G72` and measure on device.
 
+### C71 | Build district blocks and stepped skyline | from ChatGPT | NEW
+Check `chatgpt/city-buildings`. Check the skyline in both directions at the estate, beacon lights, 25 cm setback, boxes, level changes and the integrated driving scan. See `Docs/Art/G71`.
+
 ### C70 to C78 | Check each step of the city | from the owner | BLOCKED
 Needs: G70 to G78. Plan, map and limits: `Docs/city/README.md`. ChatGPT builds the city, code included, on branches `chatgpt/city-...`. Claude's thread "Build the city and roads" compiles, reads and merges each step, compares the numbers with the limits, looks at the ten pictures and then says that it can go into a build.
 Ready for it: `World.Sight` (how far one sees) moves the fog and the camera's far end; `MapPart.DrawnMap`, `Hud.MapSheet`, `MapPoint`, `MapScale` and `PhoneScreen.BigMap` are for the maps. Compiles, not yet seen in Unity.

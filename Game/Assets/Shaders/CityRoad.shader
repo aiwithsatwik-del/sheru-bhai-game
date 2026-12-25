@@ -218,7 +218,7 @@ Shader "Sheru/CityRoad"
                 if (_RoadMode < -1.5)
                 {
                     // Window bays have UV0 repeats per storey and a shared seed in UV1.
-                    float2 cell = floor(i.uv0) + floor(i.uv * .7);
+                    float2 cell = floor(i.uv0) + float2(i.uv.y, i.uv.y*.35);
                     float3 bits = frac(cell.xyx * float3(.1031,.1030,.0973));
                     bits += dot(bits,bits.yzx + 33.33);
                     half room = frac((bits.x + bits.y) * bits.z);
@@ -227,8 +227,37 @@ Shader "Sheru/CityRoad"
                     half inside = (1 - smoothstep(.34,.40,pane.y)) * (1 - smoothstep(.38,.43,pane.x));
                     half3 lamp = lerp(half3(.33,.55,.74),half3(1,.65,.31),step(.12,room));
                     s.emission = lamp * _CityNight * inside * step(room,.35) * (.42 + .41 * fade);
+                    // Profiles share a single material and draw. Filter the thin mullions
+                    // and steel diagonals before they become smaller than a pixel.
+                    float profile=floor((i.uv.x+.15)*.5);
+                    if (profile>.5)
+                    {
+                        float u=i.uv.x-2*profile;
+                        float2 f=frac(i.uv0);
+                        float2 aa=max(fwidth(i.uv0),.0001);
+                        float edgeDist=min(u,1-u);
+                        float fw=max(fwidth(u),.0001);
+                        half corners=1-smoothstep(.013-fw,.013+fw,edgeDist);
+                        half band=1-smoothstep(.18-aa.y,.18+aa.y,abs(f.y-.5));
+                        half sill=1-smoothstep(.03-aa.y,.03+aa.y,min(f.y,1-f.y));
+                        half fin=1-smoothstep(.093-2*aa.x,.093+2*aa.x,abs(frac(i.uv0.x*2)-.5));
+                        float2 braceUV=float2(i.uv0.x+i.uv0.y,i.uv0.x-i.uv0.y)*.24;
+                        float2 dBrace=abs(frac(braceUV)-.5);
+                        float width=max(.0001,(aa.x+aa.y)*.24);
+                        half brace=1-smoothstep(.018-width,.018+width,min(dBrace.x,dBrace.y));
+                        half frame=profile<1.5 ? max(band,fin*.25) :
+                                   profile<2.5 ? max(fin,sill*.44) : max(brace,fin*.22);
+                        frame=max(frame,corners);
+                        half3 glass=lerp(half3(.042,.066,.086),half3(.125,.19,.24),saturate(i.w.y/115));
+                        glass*=.84+.26*room;
+                        half3 stone=profile<1.5 ? half3(.58,.62,.64) : half3(.46,.51,.54);
+                        s.albedo=lerp(glass,stone,frame)*lerp(1,paint,.27);
+                        s.smoothness=lerp(.78,.29,frame);
+                        s.metallic=lerp(.31,.045,frame);
+                        s.emission*=1-frame;
+                    }
                     if (i.c.a < .05)
-                        s.emission = half3(3,.03,.01) * step(.54,sin(_Time.y * 3.4 + i.uv.x)) * _CityNight;
+                        s.emission = half3(3,.03,.01) * step(.54,sin(_Time.y * 3.4 + i.uv.y)) * _CityNight;
                 }
                 else if (_RoadMode < -.5 && i.uv.y > 6.5)
                 {

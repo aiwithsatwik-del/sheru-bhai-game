@@ -460,7 +460,8 @@ Test and report, all of it in your checking task C70:
 - The old quests still work: ring road race, beach race, Golden delivery.
 Branch `chatgpt/city-roads`. Push as soon as CityMap compiles, because the people and police need it, and again when the roads are done.
 
-### G71 | The city: a thousand simple buildings | from the owner | NEW
+### G71 | The city: a thousand simple buildings | from the owner | CHECK
+Review the 1,000 buildings on `chatgpt/city-buildings` above G72. `Docs/Art/G71` has the views, load and build figures, and two collision checks.
 Needs: G70 on its branch. Do not wait for the check.
 Now the city gets its real shape, with plain stand-ins, so that the owner can drive through a skyline early.
 1. **`Editor/City/Plots.cs`** cuts every block into plots along its roads. Fixed random number, the same result each time. Plot fronts: towers 28 to 45 m, offices 35 to 60, bazaar 7 to 12, beach 30 to 50, harbour 30 to 60, homes 16 to 26, village 18 to 35 with gaps. Depth at most half of the block. Corners get their own corner plot. Keep the plots in `places` free, 25 m around each police station for the station itself, and 12 m under and beside the flyover for parking and food stalls.

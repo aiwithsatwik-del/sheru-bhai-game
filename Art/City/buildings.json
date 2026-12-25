@@ -1,0 +1,100 @@
+{
+  "types": [
+    {
+      "name": "towers_stepped",
+      "district": "towers",
+      "width": 28,
+      "wide": 45,
+      "depth": 16,
+      "height": 25,
+      "tall": 180,
+      "target": 205,
+      "weight": 1,
+      "corner": true
+    },
+    {
+      "name": "offices_stepped",
+      "district": "offices",
+      "width": 35,
+      "wide": 60,
+      "depth": 18,
+      "height": 15,
+      "tall": 60,
+      "target": 62,
+      "weight": 1,
+      "corner": true
+    },
+    {
+      "name": "bazaar_stepped",
+      "district": "bazaar",
+      "width": 7,
+      "wide": 12,
+      "depth": 8,
+      "height": 7,
+      "tall": 14,
+      "target": 370,
+      "weight": 1,
+      "corner": true
+    },
+    {
+      "name": "beach_stepped",
+      "district": "beach",
+      "width": 30,
+      "wide": 50,
+      "depth": 16,
+      "height": 7,
+      "tall": 26,
+      "target": 45,
+      "weight": 1,
+      "corner": true
+    },
+    {
+      "name": "harbour_stepped",
+      "district": "harbour",
+      "width": 30,
+      "wide": 60,
+      "depth": 18,
+      "height": 8,
+      "tall": 14,
+      "target": 73,
+      "weight": 1,
+      "corner": true
+    },
+    {
+      "name": "homes_stepped",
+      "district": "homes",
+      "width": 16,
+      "wide": 26,
+      "depth": 12,
+      "height": 6,
+      "tall": 19,
+      "target": 170,
+      "weight": 1,
+      "corner": true
+    },
+    {
+      "name": "village_stepped",
+      "district": "village",
+      "width": 18,
+      "wide": 35,
+      "depth": 12,
+      "height": 4,
+      "tall": 7,
+      "target": 60,
+      "weight": 1,
+      "corner": true
+    },
+    {
+      "name": "hill_stepped",
+      "district": "hill",
+      "width": 11,
+      "wide": 19,
+      "depth": 8,
+      "height": 5,
+      "tall": 10,
+      "target": 15,
+      "weight": 1,
+      "corner": true
+    }
+  ]
+}
