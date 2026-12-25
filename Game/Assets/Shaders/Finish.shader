@@ -240,5 +240,23 @@ Shader "Sheru/Finish"
             half4 frag (V i) : SV_Target { clip(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).a - _Cutoff); return i.p.z; }
             ENDHLSL
         }
+
+        // The same, with the way each point looks. Unity 6.7 asks for this one for the shaded corners, and then takes the distance from it
+        // too. Without it everything counted as endlessly far away: a film camera's blur lay over the whole picture, faces included.
+        Pass
+        {
+            Tags { "LightMode"="DepthNormals" }
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            struct V { float4 p : SV_POSITION; float2 uv : TEXCOORD0; half3 n : TEXCOORD1; };
+            V vert (A v) { V o; UNITY_SETUP_INSTANCE_ID(v); o.p = TransformObjectToHClip(v.p.xyz); o.uv = TRANSFORM_TEX(v.uv, _BaseMap); o.n = TransformObjectToWorldNormal(v.n); return o; }
+            half4 frag (V i, FRONT_FACE_TYPE side : FRONT_FACE_SEMANTIC) : SV_Target
+            {
+                clip(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).a - _Cutoff);
+                return half4(normalize(i.n) * IS_FRONT_VFACE(side, 1, -1), 0);
+            }
+            ENDHLSL
+        }
     }
 }

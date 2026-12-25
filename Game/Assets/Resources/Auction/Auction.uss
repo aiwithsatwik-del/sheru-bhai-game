@@ -11,15 +11,15 @@
 .lot-price { font-size: 62px; margin-top: 6px; }
 .lot-leader { font-size: 34px; color: #ff9a7a; }
 .lot-leader.his { color: #58e2b6; }
-.call { position: absolute; left: 0; right: 0; top: 190px; font-size: 92px; color: #ffc53d; -unity-text-align: middle-center; text-shadow: 0 4px 10px rgba(0, 0, 0, 0.7); }
-.purse { position: absolute; left: 40px; bottom: 60px; width: 560px; }
+.call { position: absolute; left: 0; right: 0; top: 6px; font-size: 76px; -unity-text-outline-width: 1px; -unity-text-outline-color: #1a0d02; color: #ffc53d; -unity-text-align: middle-center; text-shadow: 0 4px 10px rgba(0, 0, 0, 0.7); }
+.purse { position: absolute; left: 40px; top: 450px; width: 560px; padding: 16px 30px 22px 30px; border-radius: 28px; }
 .purse-bank { font-size: 30px; color: #b9bcc6; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.7); }
 .purse-next { font-size: 40px; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.7); }
 .purse-aura { font-size: 30px; color: #ffc53d; margin-top: 10px; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.7); }
 .aura-bar { height: 16px; width: 480px; margin-top: 6px; background-color: rgba(20, 21, 25, 0.6); }
 .aura-fill { height: 16px; background-color: #ffc53d; transition-property: width; transition-duration: 0.35s; }
-.said { position: absolute; left: 640px; right: 640px; bottom: 130px; padding: 14px 32px 18px 32px; border-radius: 28px; }
+.said { position: absolute; left: 640px; right: 640px; bottom: 14px; padding: 12px 32px 14px 32px; border-radius: 28px; }
 .auction-pin { position: absolute; width: 18px; height: 18px; border-radius: 9px; border-width: 3px; border-color: #ffffff; background-color: #ffc53d; }
 
 .fade { position: absolute; left: -200px; right: -200px; top: -200px; bottom: -200px; background-color: #000000; opacity: 0; }
-.call.huge { top: 700px; font-size: 150px; text-shadow: 0 6px 26px rgba(255, 170, 40, 0.75); }
+.call.huge { top: 850px; font-size: 170px; -unity-text-outline-width: 3px; text-shadow: 0 6px 26px rgba(255, 170, 40, 0.75); }

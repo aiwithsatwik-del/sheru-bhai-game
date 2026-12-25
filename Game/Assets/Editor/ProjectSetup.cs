@@ -29,6 +29,7 @@ namespace SheruBhai.EditorTools
             AssetDatabase.Refresh();
             // The rig comes first, because every clip borrows its avatar
             if (File.Exists("Assets/Art/sheru/sheru.fbx")) AssetDatabase.ImportAsset("Assets/Art/sheru/sheru.fbx", ImportAssetOptions.ForceUpdate);
+            ArtImport.AllFingers();
             if (AssetDatabase.IsValidFolder("Assets/Art/Animations"))
                 AssetDatabase.ImportAsset("Assets/Art/Animations", ImportAssetOptions.ImportRecursive | ImportAssetOptions.ForceUpdate);
             Graphics();

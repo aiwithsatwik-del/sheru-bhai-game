@@ -47,6 +47,7 @@ namespace SheruBhai
         public Transform phone, hammerInHand, hammerOnDesk;
         public Transform[] boards;                                           // one for each rival
         public Transform[] pendulums;
+        public GameObject doorShade, doorTrim;
         public Light spot, rim, stage, stageBack, doorway, portrait, flash, fillLeft, fillRight;
         public Volume lens;
 
@@ -87,7 +88,7 @@ namespace SheruBhai
         Face sheru;
         Camera cam;
         Film playing, cover, cut;
-        float clock, began, cutBegan, coverBegan, slowFrom, gold, musicLoud, musicGoal;
+        float clock, began, cutBegan, coverBegan, slowUntil, slowTo, gold, musicLoud, musicGoal;
         int nextAct, nextCutAct;
         bool open, onPhone, closing;
         string sheruRest = "sit_calm";
@@ -101,10 +102,18 @@ namespace SheruBhai
         Transform[][] rivalHands;
         Quaternion leftShut, rightShut;
         Light[] roomLamps = new Light[0];
+        ReflectionProbe mirror;                                              // what gold and lacquer in the hall reflect
+        Transform[][] crowdHands;
+        Transform[] crowdPhones;
+        Vector3[] crowdHomes;
+        float[] crowdUp;
         float[] roomPower;
         DepthOfField focus;
         int lightsPerThing;
-        object lastShot;
+        float shadowsFrom;
+        /// <summary>For AuctionTest: "film,shot" on the screen now, and how far it is, 0 to 1.</summary>
+        internal string Showing { get; private set; } = "";
+        internal float Part { get; private set; }
 
         // ------------------------------------------------------------ beginning and end
 
@@ -120,6 +129,11 @@ namespace SheruBhai
             (sheruHand, sheruKnuckle, sheruIndex, sheruLittle) = Hand(player.GetComponentInChildren<Animator>(true));
             (hostHand, hostKnuckle, hostIndex, hostLittle) = Hand(owner.host.root.GetComponentInChildren<Animator>(true));
             rivalHands = owner.rivals.Select(r => { var h = Hand(r.root.GetComponentInChildren<Animator>(true)); return new[] { h.Item1, h.Item2, h.Item3, h.Item4 }; }).ToArray();
+            crowdHands = owner.crowd.Select(r => { var a = r.root.GetComponentInChildren<Animator>(true); return a == null || !a.isHuman ? new Transform[2] : new[] { a.GetBoneTransform(HumanBodyBones.LeftMiddleProximal), a.GetBoneTransform(HumanBodyBones.RightMiddleProximal) }; }).ToArray();
+            phone.localScale = Vector3.one * 1.15f;                          // for big hands
+            crowdPhones = owner.crowd.Select(_ => { var p = Instantiate(phone, phone.parent); p.gameObject.SetActive(false); return p; }).ToArray();
+            crowdHomes = owner.crowd.Select(p => p.root.localPosition).ToArray();
+            crowdUp = new float[owner.crowd.Length];
             leftShut = doorLeft.rotation;
             rightShut = doorRight.rotation;
             fade.Set(1);
@@ -153,7 +167,8 @@ namespace SheruBhai
         {
             open = true;
             closing = false;
-            clock = 0;
+            clock = slowUntil = 0;
+            doorTrim.SetActive(true);
             later.Clear();
             var clip = Resources.Load<AudioClip>("Auction/crowd");
             if (music == null)
@@ -175,21 +190,25 @@ namespace SheruBhai
             doors.Set(0);
             fade.Set(0);
             fade.To(1, .9f, clock);
+            Fade = 0;
             foreach (var l in Lights) l.enabled = true;
             var rooms = FindObjectsByType<Rooms>().SelectMany(r => r.rooms).FirstOrDefault(r => r.name == "auctionhall");
             roomLamps = rooms != null ? rooms.lamps : new Light[0];
             roomPower = roomLamps.Select(l => l.intensity).ToArray();
+            mirror = FindObjectsByType<ReflectionProbe>().Where(p => p.bounds.Contains(seat.position + Vector3.up)).OrderByDescending(p => p.importance).FirstOrDefault();
             foreach (var d in new[] { doorLeft, doorRight }) if (d.TryGetComponent<Rigidbody>(out var body)) body.isKinematic = true;
             if (dust == null)
             {
                 dust = Particles("Gold dust", 260, -.012f, .03f);
-                paper = Particles("Confetti", 420, .16f, .07f);
+                paper = Particles("Confetti", 420, .16f, .1f);
             }
             // The rooms of the game have one or two lights for each thing. A film needs more, and nothing else is drawn meanwhile.
             if (QualitySettings.GetQualityLevel() > 0 && GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset look)
             {
                 lightsPerThing = look.maxAdditionalLightsCount;
                 look.maxAdditionalLightsCount = 6;
+                shadowsFrom = look.shadowDistance;                           // finer shadows for close pictures; the hall is not bigger
+                look.shadowDistance = Mathf.Min(shadowsFrom, 20);
             }
             if (lens.profile.TryGet(out focus)) focus.active = QualitySettings.GetQualityLevel() >= 2;
         }
@@ -224,6 +243,16 @@ namespace SheruBhai
                 if (d.TryGetComponent<Rigidbody>(out var body)) body.isKinematic = false;
             }
             Curtains(1);
+            doorShade.SetActive(false);
+            doorTrim.SetActive(false);
+            slowUntil = 0;
+            if (mirror != null) mirror.intensity = 1;
+            for (int i = 0; i < crowdHomes.Length; i++)
+            {
+                crowdUp[i] = 0;
+                auction.crowd[i].root.localPosition = crowdHomes[i];
+                crowdPhones[i].gameObject.SetActive(false);
+            }
             lens.weight = 0;
             gold = 0;
             fade.Set(1);
@@ -248,7 +277,11 @@ namespace SheruBhai
 
         void GiveLightsBack()
         {
-            if (lightsPerThing > 0 && GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset look) look.maxAdditionalLightsCount = lightsPerThing;
+            if (lightsPerThing > 0 && GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset look)
+            {
+                look.maxAdditionalLightsCount = lightsPerThing;
+                look.shadowDistance = shadowsFrom;
+            }
             lightsPerThing = 0;
         }
 
@@ -287,6 +320,7 @@ namespace SheruBhai
 
         void Settle()
         {
+            slowUntil = 0;
             foreach (var l in later.OrderBy(l => l.at).ToArray()) l.what();
             later.Clear();
             for (; nextAct < playing.acts.Length; nextAct++)
@@ -400,7 +434,8 @@ namespace SheruBhai
                     break;
                 case "flash": Flash(); break;
                 case "slow":
-                    game.SlowMoment(a.to, a.over);
+                    slowTo = a.to;
+                    slowUntil = clock + a.over;
                     break;
                 case "bidword": auction.ShowBid(); break;
                 case "sold": auction.ShowSold(); break;
@@ -441,14 +476,17 @@ namespace SheruBhai
                 later.RemoveAt(i--);
                 what();
             }
+            if (clock < slowUntil) game.SlowMoment(slowTo, .001f);           // on the clock of the film, so a recording is slow for as long as the game
             foreach (var s in new[] { house, stageLight, spotLight, doorLight, curtain, doors, hush, fade }) s.Tick(clock);
             Fade = fade.now;
             Curtains(curtain.now);
             // Outwards. The left leaf hangs on his left when he looks out.
             doorLeft.rotation = leftShut * Quaternion.Euler(0, doors.now, 0);
             doorRight.rotation = rightShut * Quaternion.Euler(0, -doors.now, 0);
+            doorShade.SetActive(doors.now < .4f);
             Walk();
             Resting();
+            BesideChairs();
             Fading();
             Dust();
         }
@@ -507,6 +545,24 @@ namespace SheruBhai
                 break;
             }
             player.clips.Move(pace / player.Size, .25f);
+        }
+
+        /// <summary>
+        /// A clip has its hips at one place, but nobody can stand where the cushion is. So whoever gets up goes a step forward, and
+        /// while he sits down his feet stay where they are and his body goes back into the chair.
+        /// </summary>
+        void BesideChairs()
+        {
+            float picture = player.clips.Clock * 30, off = -1;
+            if (player.clips.Playing == Full("sit_down")) off = .435f * (1 - Mathf.SmoothStep(0, 1, (picture - 6) / 28));
+            else if (player.clips.Playing == Full("stand_up")) off = .25f * Mathf.SmoothStep(0, 1, (picture - 22) / 22);
+            if (off >= 0 && path == null) player.transform.position = seat.position + seat.forward * off;
+            for (int i = 0; i < crowdUp.Length; i++)
+            {
+                var root = auction.crowd[i].root;
+                crowdUp[i] = Mathf.MoveTowards(crowdUp[i], auction.crowd[i].clips.Playing == Full("ovation") ? 1 : 0, Auction.Step / .5f);
+                root.localPosition = crowdHomes[i] + root.localRotation * Vector3.forward * (.42f * Mathf.SmoothStep(0, 1, crowdUp[i]));
+            }
         }
 
         void Curtains(float shut)
@@ -628,7 +684,7 @@ namespace SheruBhai
                         position = transform.TransformPoint(new Vector3(x + Random.Range(-1f, 1f), 6.2f, -13.5f + Random.Range(-1.5f, 1.5f))),
                         velocity = new Vector3(-x * Random.Range(.2f, 1.3f), Random.Range(0, 2.5f), Random.Range(-1f, 6)),
                         startLifetime = Random.Range(3.5f, 6.5f),
-                        startSize = Random.Range(.03f, .07f),
+                        startSize = Random.Range(.05f, .1f),
                         startColor = colours[Random.Range(0, colours.Length)]
                     }, 1);
         }
@@ -670,7 +726,9 @@ namespace SheruBhai
             if (f == null) return;
             int i = 0;
             while (i + 1 < f.shots.Length && t >= f.shots[i].seconds) t -= f.shots[i++].seconds;
-            Look(f.shots[i], Mathf.Clamp01(t / f.shots[i].seconds));
+            Showing = f.name + "," + f.shots[i].name;
+            Part = Mathf.Clamp01(t / f.shots[i].seconds);
+            Look(f.shots[i], Part);
         }
 
         /// <summary>The house lights go down like in a theatre. World sets these colours anew in each frame, so nothing has to be put back.</summary>
@@ -682,13 +740,13 @@ namespace SheruBhai
             RenderSettings.ambientEquatorColor *= air;
             RenderSettings.ambientGroundColor *= air;
             for (int i = 0; i < roomLamps.Length; i++) roomLamps[i].intensity = roomPower[i] * house.now;
-            spot.intensity = 30 * spotLight.now;
-            rim.intensity = 34 * Mathf.Max(spotLight.now, .25f);
-            stage.intensity = 46 * stageLight.now;
-            stageBack.intensity = 24 * stageLight.now;
-            doorway.intensity = 60 * doorLight.now;
+            spot.intensity = 32 * spotLight.now;
+            rim.intensity = 46 * Mathf.Max(spotLight.now, .25f);
+            stage.intensity = 85 * stageLight.now;
+            stageBack.intensity = 34 * stageLight.now;
+            doorway.intensity = 26 * doorLight.now;
             // The guests are never black, also in the dark: a little light comes back from the stage
-            fillLeft.intensity = fillRight.intensity = 7 + 9 * house.now;
+            fillLeft.intensity = fillRight.intensity = 11 + 8 * house.now;
         }
 
         /// <summary>
@@ -711,8 +769,8 @@ namespace SheruBhai
             bool on = onPhone && path == null && (clip == Full("sit_boss") || clip == Full("flick"));
             if (phone.gameObject.activeSelf != on) phone.gameObject.SetActive(on);
             if (on && Grip(sheruHand, sheruKnuckle, sheruIndex, sheruLittle, out var along, out var across, out var palm))
-                phone.SetPositionAndRotation(sheruKnuckle.position + palm * .045f + along * .03f, Quaternion.LookRotation(palm, along));
-            on = auction.host.clips.Playing == Full("host_hammer");
+                phone.SetPositionAndRotation(sheruKnuckle.position + palm * .045f + along * .06f, Quaternion.LookRotation(palm, along));
+            on = auction.host.clips.Playing == Full("host_hammer") && auction.host.clips.Clock < 1.33f;      // after the blow it stays on the desk
             if (hammerInHand.gameObject.activeSelf != on)
             {
                 hammerInHand.gameObject.SetActive(on);
@@ -720,6 +778,14 @@ namespace SheruBhai
             }
             if (on && Grip(hostHand, hostKnuckle, hostIndex, hostLittle, out along, out across, out palm))
                 hammerInHand.SetPositionAndRotation(hostKnuckle.position + palm * .035f, Quaternion.LookRotation(along, across));
+            for (int i = 0; i < crowdPhones.Length; i++)
+            {
+                // Whoever takes a picture has a phone between his hands, with the screen to himself
+                Transform a = crowdHands[i][0], b = crowdHands[i][1];
+                on = a != null && b != null && auction.crowd[i].clips.Playing == Full("photo") && Vector3.Distance(a.position, b.position) < .34f;
+                if (crowdPhones[i].gameObject.activeSelf != on) crowdPhones[i].gameObject.SetActive(on);
+                if (on) crowdPhones[i].SetPositionAndRotation((a.position + b.position) / 2 + Vector3.up * .03f, Quaternion.LookRotation(-auction.crowd[i].root.forward, auction.crowd[i].root.right));
+            }
             for (int i = 0; i < boards.Length; i++)
             {
                 on = auction.rivals[i].clips.Playing == Full("bid");
@@ -766,7 +832,22 @@ namespace SheruBhai
             cam.fieldOfView = One(s.lens, u);
             // A soft light from the side for the one we look at
             bool person = s.on != "hall" && s.on != "table" && s.on != "seat" && s.on != "sheru";
-            portrait.intensity = person ? 7.5f : 0;
+            bool him = !person && (s.on == "sheru" || path != null || s.name == "rise" || s.name == "chair" || s.name == "gone");      // the light also goes along when he walks
+            bool dark = s.on == "kaal_bhai" || s.on == "black_panther";
+            bool beside = s.on == "seat" && s.eye != null && s.eye.Length > 2 && Mathf.Abs(s.eye[0]) > .9f && s.eye[2] > 0;      // and a little from the side of the camera
+            portrait.intensity = person ? (dark ? 12 : 8.5f) * (s.name != "paddle" ? 1 : dark ? .85f : .65f) : him ? 7 : beside ? 4 : 0;
+            if (beside)
+            {
+                portrait.transform.position = From("seat", new Vector3(Mathf.Sign(s.eye[0]) * 1.5f, 2.3f, 1.9f));
+                portrait.transform.rotation = Quaternion.LookRotation(From("seat", new Vector3(0, SeatedEyes, 0)) - portrait.transform.position);
+            }
+            if (him)
+            {
+                portrait.transform.position = player.transform.TransformPoint(new Vector3(1.2f, 2.7f, s.name == "gone" ? -2.4f : 2.4f) / Mathf.Max(.01f, player.transform.lossyScale.y));
+                portrait.transform.rotation = Quaternion.LookRotation(player.transform.position + Vector3.up * 1.35f - portrait.transform.position);
+            }
+            bool thing = s.on == "table" || s.lookOn == "table";
+            if (mirror != null) mirror.intensity = thing ? 1.7f : 1;                              // a dark hall makes gold brown
             if (person)
             {
                 float side = s.eye[0] > 0 ? -1.25f : 1.25f;
@@ -774,14 +855,16 @@ namespace SheruBhai
                 portrait.transform.rotation = Quaternion.LookRotation(From(s.on, new Vector3(0, SeatedEyes, 0)) - portrait.transform.position);
             }
             // What is behind him becomes soft in the close pictures
-            bool close = cam.fieldOfView < 41 && s.on != "hall";
+            bool close = s.lens[s.lens.Length - 1] < 41 && s.on != "hall";
             lens.weight = focus != null && focus.active && close ? 1 : 0;
             if (lens.weight <= 0) return;
             // On the eyes. They are in front of the head bone, and a big lion's head is deep.
-            var head = s.on == "table" ? look : s.on == "seat" || s.on == "sheru" ? sheru.Head.position : (Who(s.on).FirstOrDefault() ?? auction.host).face.Head.position;
-            float away = Vector3.Dot(head - eye, cam.transform.forward) - (s.on == "table" ? 0 : .13f);
+            bool low = s.on == "sheru" && s.look[1] < 1;                        // his shoes
+            thing |= low;
+            var head = thing ? look : s.on == "seat" || s.on == "sheru" ? sheru.Head.position : (Who(s.on).FirstOrDefault() ?? auction.host).face.Head.position;
+            float away = Vector3.Dot(head - eye, cam.transform.forward) - (thing ? 0 : .13f);
             focus.focusDistance.Override(Mathf.Max(.5f, away));
-            focus.focalLength.Override(s.on == "table" ? 38 : 26 * Mathf.Sqrt(Mathf.Max(1, away) * 2.2f));
+            focus.focalLength.Override(thing ? s.on == "seat" ? 60 : 34 : 26 * Mathf.Sqrt(Mathf.Max(1, away) * 2.2f));
         }
     }
 }

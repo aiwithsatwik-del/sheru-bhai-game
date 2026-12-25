@@ -182,6 +182,7 @@ namespace SheruBhai
         {
             InScene = true;
             skip = false;
+            screen.Refresh();                                                // now, or the walking buttons are there for one more picture
             yield return film.Play(name);
             Call = "";
             Huge = false;
@@ -261,6 +262,7 @@ namespace SheruBhai
         internal IEnumerator Demo()
         {
             Running = true;
+            CanJoin = false;
             Count = 2;
             film.Open();
             yield return Film("arrive");

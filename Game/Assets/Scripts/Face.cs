@@ -39,6 +39,7 @@ namespace SheruBhai
         static readonly float[] samples = new float[256];
 
         AudioSource voice;
+        AudioClip said;
         Transform head, neck, lookAt;
         Quaternion headBase, headMade, neckBase, neckMade;
         Mood mood;
@@ -88,6 +89,7 @@ namespace SheruBhai
             loud = 1;
             talking = sounds.Count > 0;
             if (voice != null) voice.Stop();
+            said = clip;
             if (clip == null) return length;
             if (voice == null)
             {
@@ -174,10 +176,15 @@ namespace SheruBhai
 
         void Speak()
         {
-            if (voice != null && voice.isPlaying)
+            bool filmed = Time.captureFramerate > 0 && said != null && clock < said.length;      // a recording is slower than the sound, so it reads the file
+            if (filmed || voice != null && voice.isPlaying)
             {
-                clock = voice.time;
-                voice.GetOutputData(samples, 0);
+                if (filmed) said.GetData(samples, Mathf.Min((int)(clock * said.frequency), Mathf.Max(0, said.samples - samples.Length)));
+                else
+                {
+                    clock = voice.time;
+                    voice.GetOutputData(samples, 0);
+                }
                 float sum = 0;
                 foreach (var s in samples) sum += s * s;
                 loud = Mathf.Lerp(loud, Mathf.Clamp(Mathf.Sqrt(sum / samples.Length) * 9, 0, 1.35f), .5f);

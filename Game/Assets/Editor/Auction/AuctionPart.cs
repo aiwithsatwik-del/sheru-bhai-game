@@ -158,6 +158,14 @@ namespace SheruBhai.EditorTools
             if (leaves.Length != 2) throw new System.InvalidOperationException("The auction house should have two front doors, and has " + leaves.Length);
             f.doorLeft = leaves[0].name.Contains("left") ? leaves[0].transform : leaves[1].transform;
             f.doorRight = leaves[0].name.Contains("left") ? leaves[1].transform : leaves[0].transform;
+            // Daylight shines through the gaps around the leaves. In a dark hall that is a bright line, so the films put a dark sheet behind them.
+            f.doorShade = Put("black", new Shapes().Box(V(0, 1.85f, 0), V(3.4f, 3.7f, .02f)).Make("shade"), hall, V(0, .2f, -.06f), "door_shade");
+            f.doorShade.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
+            f.doorShade.SetActive(false);
+            // With open doors the sunny wall outside shows as a white line around the frame, which only films come close enough to see
+            f.doorTrim = Put("wood", new Shapes().Box(V(0, 3.515f, 0), V(2.9f, .17f, .02f)).Box(V(1.37f, 1.8f, 0), V(.16f, 3.3f, .02f)).Box(V(-1.37f, 1.8f, 0), V(.16f, 3.3f, .02f)).Make("trim"), hall, V(0, 0, -.26f), "door_trim");
+            f.doorTrim.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
+            f.doorTrim.SetActive(false);
         }
 
         // ------------------------------------------------------------ people
@@ -257,7 +265,7 @@ namespace SheruBhai.EditorTools
             var head = V(0, 1.5f, -11.75f);
             f.spot = Lamp("Light on Sheru", V(1.9f, 5.4f, -14.9f), head, 34, warm, 9);
             f.rim = Lamp("Light behind Sheru", V(-1.1f, 4.4f, -8.7f), head + V(0, .1f, 0), 40, gold, 7);
-            f.stage = Lamp("Stage light", V(2.2f, 7.4f, -14.8f), V(0, 1.6f, -19.5f), 62, new Color(1, .94f, .84f), 13);
+            f.stage = Lamp("Stage light", V(2.6f, 5.6f, -13.4f), V(0, 1.7f, -19.5f), 58, new Color(1, .94f, .84f), 13);
             f.stageBack = Lamp("Light behind the stage", V(-4.2f, 6.6f, -22.6f), V(0, 1.6f, -19.4f), 66, cool, 11);
             f.doorway = Lamp("Light from the door", V(0, 3.4f, 2.6f), V(0, 1, -5.5f), 64, new Color(1, .84f, .6f), 15);
             f.portrait = Lamp("Portrait light", V(0, 3, -9), V(0, 1.3f, -11), 58, warm, 6);
