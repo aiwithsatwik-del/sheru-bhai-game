@@ -795,7 +795,7 @@ namespace SheruBhai.EditorTools
             var levels = new List<Renderer>[3];
             foreach (var r in o.GetComponentsInChildren<Renderer>(true))
             {
-                int i = r.name.IndexOf("_LOD", System.StringComparison.OrdinalIgnoreCase);
+                int i = r.name.LastIndexOf("_LOD", System.StringComparison.OrdinalIgnoreCase);     // some parts are named Wheel_rear_LOD0_LOD1
                 int level = i >= 0 && i + 4 < r.name.Length ? r.name[i + 4] - '0' : -1;
                 if (level < 0 || level > 2) level = r.name.EndsWith(".001") ? 1 : r.name.EndsWith(".002") ? 2 : 0;
                 (levels[level] ??= new List<Renderer>()).Add(r);
