@@ -12,6 +12,7 @@ namespace SheruBhai
         public static Vector2 TouchMove;
         public static Vector2 TouchLook;
         public static bool TouchRun, TouchGas, TouchBrake, TouchHandbrake, TouchLeft, TouchRight, TouchWheelie, TouchLeanForward, TouchBoost, TouchBlock, TouchDown, TouchUp;
+        static bool viewHeld;
         static bool jump, use, dance, talk, roar, punch, kick, dodge, phone, view;
         /// <summary>He types in a text field of the phone, so letters are not for the game.</summary>
         public static bool Writing;
@@ -57,7 +58,7 @@ namespace SheruBhai
             TouchRun = TouchGas = TouchBrake = TouchHandbrake = TouchLeft = TouchRight = false;
             TouchWheelie = TouchLeanForward = TouchBoost = false;
             TouchBlock = TouchDown = TouchUp = false;
-            jump = use = talk = dance = roar = punch = kick = dodge = false;
+            jump = use = talk = dance = roar = punch = kick = dodge = view = false;
         }
 
         public static Vector2 Move
@@ -113,8 +114,18 @@ namespace SheruBhai
             kick |= Pad.Kick;
             dodge |= Pad.Dodge;
             if (Pressed(K.Tab)) phone = true;
-            if (Pressed(K.V)) view = true;
-            Pad.Read(ref jump, ref use, ref dance, ref roar, ref punch, ref phone, ref view);
+            // A press can land between input updates without wasPressedThisFrame.
+            // Track the physical buttons even while typing, so closing a menu cannot replay a held V.
+#if ENABLE_INPUT_SYSTEM
+            var key = Keyboard.current?.vKey;
+            var stick = Gamepad.current?.rightStickButton;
+            bool down = key?.isPressed == true || stick?.isPressed == true;
+            view = !Writing && !viewHeld && (down || key?.wasPressedThisFrame == true || stick?.wasPressedThisFrame == true);
+            viewHeld = down;
+#else
+            view = false;
+#endif
+            Pad.Read(ref jump, ref use, ref dance, ref roar, ref punch, ref phone);
         }
 
         /// <summary>A game controller, on a PC or connected to a phone.</summary>
@@ -142,7 +153,7 @@ namespace SheruBhai
                 }
             }
 
-            public static void Read(ref bool jump, ref bool use, ref bool dance, ref bool roar, ref bool punch, ref bool phone, ref bool view)
+            public static void Read(ref bool jump, ref bool use, ref bool dance, ref bool roar, ref bool punch, ref bool phone)
             {
                 if (G == null) return;
                 jump |= G.buttonSouth.wasPressedThisFrame;
@@ -151,7 +162,6 @@ namespace SheruBhai
                 use |= G.buttonNorth.wasPressedThisFrame;
                 dance |= G.dpad.up.wasPressedThisFrame;
                 phone |= G.startButton.wasPressedThisFrame;
-                view |= G.rightStickButton.wasPressedThisFrame;
             }
 #else
             public static Vector2 Move => Vector2.zero;
@@ -165,7 +175,7 @@ namespace SheruBhai
             public static bool Boost => false;
             public static bool Kick => false;
             public static bool Dodge => false;
-            public static void Read(ref bool jump, ref bool use, ref bool dance, ref bool roar, ref bool punch, ref bool phone, ref bool view) { }
+            public static void Read(ref bool jump, ref bool use, ref bool dance, ref bool roar, ref bool punch, ref bool phone) { }
 #endif
         }
 

@@ -366,6 +366,7 @@ namespace SheruBhai
 
         public void PhoneClosed()
         {
+            GameInput.Writing = false;
             game.player.PhoneOut = false;
             MakeRoom(false);
             if (stopped) game.Pause(false);
@@ -379,10 +380,13 @@ namespace SheruBhai
             GameInput.PressUse();
         }
 
-        public void Toast(string words)
+        public void Toast(string words) => Toast(words, 2.2f);
+
+        internal void Toast(string words, float seconds)
         {
+            if (toastText == null) return;
             toastText.text = words;
-            toastUntil = Time.unscaledTime + 2.2f;
+            toastUntil = Time.unscaledTime + seconds;
             toast.AddToClassList("show");
         }
 
@@ -463,7 +467,6 @@ namespace SheruBhai
                 if (phone.IsOpen) phone.Close();
                 else OpenPhone();
             }
-            if (GameInput.TakeView()) game.follow.NextView();
             MoveMap(player);
         }
 

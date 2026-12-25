@@ -133,7 +133,8 @@ Then go on with step 0 of G36. Push each task alone on its own branch, set it to
 4. **Test**, a program that can be run again: every car and every bike, `Condition` 1, .45, .2 and 0, hit from the left and from the right, flat road, only W for 10 seconds. The direction changes by less than 0.5 degrees and the vehicle moves less than 0.3 m sideways. Steering left and right are equally strong. After `Repair()` it is the same as new.
 Branch `chatgpt/straight-driving`. Push it alone and at once.
 
-### G321 | The V key: every view, everywhere | from the owner | NEW
+### G321 | The V key: every view, everywhere | from the owner | CHECK
+`chatgpt/view-key` tested all 15 state/view combinations by day and night, including V after phone close, controller, button callback, wall clearance, look drag and restart. See `Docs/Art/G321` for the table and pictures.
 Now V (and the VIEW button and the right stick) calls `FollowCamera.NextView`, which only changes the distance between three steps. The owner says V must work. We read it as this camera key.
 1. First find out whether V reaches the game in every state: on foot, car, bike, swimming, while a menu was open before. Repair what swallows it.
 2. Views in a vehicle: near, normal, far, **from the driver's seat** (hands, wheel and dashboard in sight, his own head hidden, look around by dragging), and bonnet. On a bike: near, normal, far, over the handlebar. On foot: near, normal, far.

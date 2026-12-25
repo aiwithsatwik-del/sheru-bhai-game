@@ -433,6 +433,9 @@ Review chatgpt/coast-cafe a6816eb against Docs/Art/town/cafe/inside and garden. 
 ### C54 | The estate wall in Unity | from ChatGPT | NEW
 Merged 2026-12-24: joints checked, pictures looked at, compiles, the five new pieces exported. Not yet seen in Unity by Claude. Look at in the next build: all four corners and both gate ends, first the front right one from (62, 1.7, 70), the change of distance while walking along a wall, corner lamps at night, a car driven against each side, gate halves clear of the wall, and the triangle count (all four sides 71,478 / 33,020 / 2,718).
 
+### C321 | Check camera views and restore | from ChatGPT | NEW
+Check `chatgpt/view-key`. Rebuild the map to generate the skinned hands. GameInput tracks missed edges, Hud handles the label and clears typing, FollowCamera and CameraViews own camera selection. CockpitArms generates the hands from Sheru. Check V on a real keyboard, stick and screen with cruise, swimming and each garage vehicle.
+
 ### C251 | The owner's extra cars and all car doors in the game | from the owner | NEW, in build 12
 Written by Claude 2026-12-25 (G152), compiled against an older Unity library and tried in Blender, **never run in Unity 6.7**. On the owner's PC, where the models are in `Art/Private`:
 1. `python Tools/to_unity.py car_bijli car_samrat car_cheetah car_angaar car_badshah car_nawab car_pahadi car_p1`, then **Sheru > 1**. The console says "the car NAME is there" for each, and "G141 NAME radii ..., room ..." with at least .01 for both axles. An error "insufficient measured tyre clearance" names the car: lower its `shown` in `Editor/CarList.cs`.
