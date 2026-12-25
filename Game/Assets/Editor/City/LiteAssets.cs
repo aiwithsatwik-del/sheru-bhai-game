@@ -7,6 +7,12 @@ namespace SheruBhai.EditorTools
     public static class LiteAssets
     {
         public const string Scenery="City surfaces";
+        // These always-resident surfaces kept mip 0 on the loading camera even
+        // after a mip request. Let the selected global mip limit own their chain.
+        public static bool FixedChain(string path)=>
+            path.StartsWith("Assets/Art/Textures/tex_grass_") ||
+            path.StartsWith("Assets/Art/bike_sport/bike_sport_");
+
         public static void Prepare()
         {
             if(!TextureMipmapLimitGroups.HasGroup(Scenery))TextureMipmapLimitGroups.CreateGroup(Scenery);
@@ -22,6 +28,18 @@ namespace SheruBhai.EditorTools
                 s.FindProperty("m_IgnoreMipmapLimit").boolValue=false;
                 s.FindProperty("m_MipmapLimitGroupName").stringValue=Scenery;
                 s.ApplyModifiedPropertiesWithoutUndo();
+            }
+            foreach(var folder in new[]{"Assets/Art/Textures","Assets/Art/bike_sport"})
+            {
+                if(!AssetDatabase.IsValidFolder(folder))continue;
+                foreach(var id in AssetDatabase.FindAssets("t:Texture2D",new[]{folder}))
+                {
+                    var file=AssetDatabase.GUIDToAssetPath(id);
+                    if(!FixedChain(file) || AssetImporter.GetAtPath(file) is not TextureImporter importer ||
+                        !importer.streamingMipmaps)continue;
+                    importer.streamingMipmaps=false;
+                    importer.SaveAndReimport();
+                }
             }
             // Existing imports also need the new player compression rules.
             foreach(var id in AssetDatabase.FindAssets("t:AudioClip",new[]{"Assets/Resources","Assets/Art"}))
