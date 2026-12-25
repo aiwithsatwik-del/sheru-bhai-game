@@ -275,7 +275,7 @@
         {"at": 3.3, "what": "clip", "who": "guests", "a": "ovation", "over": 1.3},
         {"at": 4.4, "what": "flash"},
         {"at": 6.2, "what": "say", "who": "tiger_bhai", "a": "AskPrice"},
-        {"at": 6.2, "what": "clip", "who": "tiger_bhai", "a": "whisper"},
+        {"at": 6.2, "what": "clip", "who": "tiger_bhai", "a": "scoff"},
         {"at": 6.2, "what": "feel", "who": "tiger_bhai", "a": "Sad"},
         {"at": 6.25, "what": "walk", "who": "0,-12.3; -0.95,-12.6; -0.95,-10.7; 0,-9.3; 0,4.0", "to": 1.62},
         {"at": 9.6, "what": "say", "who": "sheru", "a": "LastWord"},
