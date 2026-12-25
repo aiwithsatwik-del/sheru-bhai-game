@@ -97,8 +97,8 @@ Needs: G55. ChatGPT makes it now (owner, 2026-12-24), Claude only checks: open A
 ### C49 | Each character plays his own clips | from Claude | CHECK
 Done and compiles, not yet seen in Unity. Sheru's clips are in the top folder Game/Assets/Art/Animations. A character with a folder of his own there (`sherini`, `chhota`) gets only the clips in it, with his own avatar and his own speeds from Art/Animations/<folder>/clips.csv. Everyone else, such as the bodyguard, still uses Sheru's. In those folders idle, walk, skip, run, talk and listen go round, and all other clips play once. A new character needs one line in ArtImport.Characters.
 Look at: Sheru, the bodyguard and the fighters move as before.
-### C210 | Check Sheru's closed mouth | from the owner | WORKING
-Part 1 checked, exported and merged 2026-12-24. Left: look at it in the next build, then part 2.
+### C210 | Check Sheru's closed mouth | from the owner | CHECK
+Build 10 confirmed part 1 points 1–3. Check `chatgpt/mouth` (a52720d) with `chatgpt/g123-guest-faces` (8327648) for the export stop and neutral defaults. Check `chatgpt/mouth-inside` for the mouth seams, tongue and lower teeth. Unity passed the gate dialogue, movement clips and roar. See `Docs/Art/G140/README.md` for the 15 poses at both distances, comparisons and test limits.
 Needs: G140 pushed. For sheru, gorilla_bodyguard and sherini: every DeformPercent in the FBX is 0, Face.Awake writes 0 to all shapes, triangles, bones and UVs are unchanged (part 1). Then look at every shape from both sides with faces that point away coloured, as in Docs/Art/G140/fault.jpg (part 2), and at Sheru at rest, talking and roaring in the next build. Part 1 goes into the next build without waiting for part 2.
 ### C212 | Check Sherini at the door and the hand on the car door | from Claude | NEW
 Needs: the two small faults in G123, branch `chatgpt/small-faults`. Compile, read, merge. In the next build: Sherini stands on the floor from the first second, guards as before, and the right wrist is within 12 cm of the handle while the door starts to open, on all three cars.

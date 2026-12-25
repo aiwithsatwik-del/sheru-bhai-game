@@ -130,7 +130,8 @@ Goal: never more than 600,000 triangles on High, 450,000 on Medium and 300,000 o
 5. Measured in build 8: on High, ViewKeeper saves little, at most 8,500 triangles in one view and often none, and nothing goes missing. On Low the numbers with it on and off differ both ways, once 125,243 with it on against 35,447 without, at the garage. Find out why. Let the picture settle before you count.
 You may change ViewKeeper.cs, DetailKeeper.cs and the quality numbers in ProjectSetup.cs. Branch `chatgpt/speed`. Checking task C181 with the table before and after.
 
-### G123 | Faults in the newest build | from Claude | FIX
+### G123 | Faults in the newest build | from Claude | CHECK
+Build 12 review queue, each change on its own branch. Startup recovery 17c2b9f (C255), café text 04dddb7 (C256), saved materials a692478 (C257), shared clips 712d345 (C258), neutral guests 8327648 (C259), face export a52720d and interior repair on `chatgpt/mouth-inside` (C210). Keep the individual fault descriptions until Claude checks the combined build.
 Looked at in build 10 (main b144473): Sheru's mouth is closed and Sherini stands on the floor, both good. The tyres and the hand on the car door are repaired by Claude since then, see C211 and C251.
 You and Claude write the faults of new builds here, each with place, picture and what should be there. When the status is FIX, repair them before anything else, one push or branch for each, and delete the line when Claude has seen it repaired. Open now:
 Build 12 (2026-12-25, everything joined) is good: he stands upright, the cafe visit looks like Final.mp4, the auction film plays. Its faults:
@@ -138,7 +139,7 @@ Build 12 (2026-12-25, everything joined) is good: he stands upright, the cafe vi
 - **Cafe text:** the subtitle box covers the phone button and part of the money. The "Preparing" bar covers part of the FPS box. Every size of screen.
 - **Badshah spins in hard turns:** done by Claude in PR 59, only to be test driven. ChatGPT: skip it.
 - **Every new material made while the game runs** needs a real material with the same shader keywords in the project, or things are invisible in the finished game (see KeepPeopleVisible in CafePart.cs). Every new clip must also be in Game/Assets/Art/Animations: run `python Tools/to_unity.py clips` and commit it.
-- **G140**: part 1 is good in build 10. Left for you: point 4 of part 1, and part 2.
+- **G140 CHECK** on `chatgpt/mouth` and `chatgpt/mouth-inside` (C210). See the pose sheets in `Docs/Art/G140`.
 
 ### G142 | Test the game in Unity | from the owner | NEW
 The owner wants the deep testing done by you as well. Claude only makes the versions and looks whether they start. So test your own work in your Unity copy before every push, and go through this list once, at its place in G36. Repair what is yours to repair, one commit for each fault, and write the others as lines into G123. Never use or change the owner's saved game, and never close a game the owner has open: give your test copy its own product name.
@@ -155,8 +156,8 @@ Not looked at on a screen yet:
 10. **Feet**: SheruBhai.exe -motiontest FOLDER for walk, run and sprint, no sliding.
 Done when: a table with good or faulty for each point, with a picture, is in `Docs/Art/G142/`, and there is a short checking task C213 for Claude. Do this list again, in short, after each large step of G36.
 
-### G140 | Sheru's mouth hangs open | from the owner | FIX
-Part 1, points 1 to 3: done (204186d). Claude checked it and made the Unity export: all 20 stored weights are 0 in the three characters, points, bones, UVs and triangles unchanged. Not yet seen in Unity. **Still to do:** part 1 point 4 (the stop in to_unity.py) and all of part 2.
+### G140 | Sheru's mouth hangs open | from the owner | CHECK
+Part 1, points 1 to 3: done (204186d). Claude checked it and made the Unity export: all 20 stored weights are 0 in the three characters, points, bones, UVs and triangles unchanged. Build 10 confirmed the closed mouth. **CHECK** for point 4 on `chatgpt/mouth` (a52720d) and part 2 on `chatgpt/mouth-inside`. Unity portraits and Play Mode results in `Docs/Art/G140/README.md`.
 The owner, 2026-12-24, with a picture from the game: "why sheru bhai mouth, fix that". Picture: `Docs/Art/G140/fault.jpg`. 1 is the game, 2 is our model with all face shapes switched on, 3 and 4 are how he must look when he does not talk. The fault is Claude's.
 
 **Cause.** The mouth in the model is closed. But all ten face shapes are stored in the files at full strength (100) instead of 0:
