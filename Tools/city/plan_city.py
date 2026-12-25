@@ -9,6 +9,7 @@ crossings, and stops with a message when a rule at the end (check) is broken.
 import json
 import math
 import os
+import sys
 
 import networkx as nx
 import numpy as np
@@ -74,7 +75,7 @@ ROADS = [
     ("Mill Lane", "lane", 60, [(620, -840), (600, -750), (560, -650)], None),
     ("Coconut Lane", "lane", 60, [(620, -1030), (640, -1150)], None),
     ("Temple Hill Road", "hill", 28, [(-900, -640), (-590, -640), (-560, -700), (-600, -750), (-790, -750), (-825, -800), (-790, -850), (-620, -850), (-580, -900), (-620, -960), (-790, -960), (-830, -1010), (-790, -1060), (-470, -1060), (-430, -1000), (-430, -900), (-480, -820), (-430, -760), (-330, -760)],
-     [(0, 0), (.03, 0), (.62, 50), (.68, 50), (.97, 0), (1, 0)]),
+     [(0, 0), (.03, 0), (.62, 50), (.63, 50), (.977, 0), (1, 0)]),
 ]
 PLACES = {      # free plots for special things, as x, z and the size of the plot
     "Lion Circle": (0, -500, 60, 60), "Stadium": (240, -960, 130, 110), "Lake": (-240, -940, 110, 130),
@@ -160,6 +161,9 @@ def main():
                 for c in (lines[one].coords[0], lines[one].coords[-1]):
                     if lines[other].distance(Point(c)) < 9:
                         found.append(lines[other].interpolate(lines[other].project(Point(c))))
+            # GEOS may return the two ends of the ring or bridge in either order.
+            if {a,b} in ({'Coast Highway','Ring Road'},{'Coast Highway','Lighthouse Bridge'}):
+                found.sort(key=lambda p:p.x)
             for g in found:
                 da, db = lines[a].project(g), lines[b].project(g)
                 if abs(level(a, da) - level(b, db)) > 4.5:
@@ -287,9 +291,16 @@ def main():
         stations=stations,
         places=[dict(name=n, x=x, z=z, wide=w, deep=d) for n, (x, z, w, d) in PLACES.items()])
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    with open(OUT, "w") as f:
-        json.dump(data, f, separators=(",", ":"))
-    draw(data, blocks, roads)
+    # A no-op run must preserve the exported data and its cartography.
+    previous = None
+    if os.path.isfile(OUT):
+        with open(OUT) as f:
+            previous = json.load(f)
+    if previous != data:
+        with open(OUT, "w") as f:
+            json.dump(data, f, separators=(",", ":"))
+    if previous != data or not os.path.isfile(PICTURE) or "--redraw" in sys.argv:
+        draw(data, blocks, roads)
     print(f"{len(roads)} roads, {sum(r['length'] for r in roads) / 1000:.1f} km, {len(junctions)} junctions, {len(blocks)} blocks, {len(walks)} walking loops, {len(crossings)} crossings, {os.path.getsize(OUT) // 1024} KB")
     print("\n".join(problems) if problems else "PASS")
     return 1 if problems else 0

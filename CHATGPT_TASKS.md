@@ -427,7 +427,8 @@ You may write C# now. Several people work in the game at once, so this keeps any
 8. The game is for ages 13 and up. A person who is hit jumps aside or tumbles in a funny way, gets up and complains. Nobody dies or bleeds. Police have no guns: they chase, whistle and stop Sheru, and he pays a fine or gets away. Never real police names or badges.
 9. What people say is Telugu. Menus and signs of the game are English. No real brands on buildings.
 
-### G70 | The city: roads and land you can drive | from the owner | NEW
+### G70 | The city: roads and land you can drive | from the owner | CHECK
+`chatgpt/city-roads` · 185 roads, 30.2 km, 108 junctions. Clean 274,948-sample scan, 12 physics runs, gate walk and three quest checkpoint tests. High peak city surface count 38,034 triangles, 129 draws. See Docs/Art/G70 and Art/City/review.
 The owner, 2026-12-24: "add skyscrapers ... so many buildings and make the road very good, and like so many different routes". You build all of it, models and code. Read `Docs/city/README.md` first: it has the map, all measurements, the districts, the limits and how it stays fast. The road plan is ready in `Game/Assets/Resources/City/city.json` (185 pieces, 30 km). "Rules for game code" above count for every step from G70 to G78.
 
 This step: the whole road network, solid and smooth, with the materials the game has now (`Mat("road")`, `"paving"`, `"paint"`, `"grass"`, `"sand"`). No buildings yet.

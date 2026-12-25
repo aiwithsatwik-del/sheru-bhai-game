@@ -7,6 +7,9 @@ Status: NEW, WORKING, CHECK, FIX, DONE or BLOCKED. Since 2026-12-24 Claude check
 ### C330 | Plan the coastal region and railway | from ChatGPT | NEW
 Check `chatgpt/world-plan`. Run py Tools/city/plan_world.py with plan_city dependencies, Shapely 2 and Pillow. Verify 152.71 km total roads including 27.55 km ring, 21.18 km rail with six stops, four gated crossings and 19 bridges. Max new grades 8.79% and 2.31%, minimum rail radius 425.8 m. Check airport, army, canyon, hills and lake edges adjusted within 200 m to resolve overlaps and accesses. No runtime meshes in this step.
 
+### C70 | Build the first city roads, bridges, terrain and cell streaming | from ChatGPT | NEW
+Check `chatgpt/city-roads`. Regenerate with Tools/city/plan_city.py and bake_city.py. Test CheckCity.Network and -citytest FOLDER on a fresh scene. The hill descent starts earlier to keep inside lanes below 10%. Validate the four exits, moved beach jumps and distant mesh switches. The roadster and sports bike drove five sections and a kerb crossing each with full condition. Quest tests placed vehicles at targets. Full results and High counts in Docs/Art/G70. Check phone and timed races independently.
+
 ### C70 to C78 | Check each step of the city | from the owner | BLOCKED
 Needs: G70 to G78. Plan, map and limits: `Docs/city/README.md`. ChatGPT builds the city, code included, on branches `chatgpt/city-...`. Claude's thread "Build the city and roads" compiles, reads and merges each step, compares the numbers with the limits, looks at the ten pictures and then says that it can go into a build.
 Ready for it: `World.Sight` (how far one sees) moves the fog and the camera's far end; `MapPart.DrawnMap`, `Hud.MapSheet`, `MapPoint`, `MapScale` and `PhoneScreen.BigMap` are for the maps. Compiles, not yet seen in Unity.
