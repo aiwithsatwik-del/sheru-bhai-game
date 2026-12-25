@@ -6,6 +6,7 @@ namespace SheruBhai
     public static class Fx
     {
         static ParticleSystem dots;
+        static int ordinal;
 
         static ParticleSystem Dots
         {
@@ -36,6 +37,7 @@ namespace SheruBhai
 
         static void Emit(Vector3 at, Vector3 speed, Color color, float size, float life)
         {
+            if (Quality.Lite && (++ordinal & 3) != 0) return;
             var p = new ParticleSystem.EmitParams { position = at, velocity = speed, startColor = color, startSize = size, startLifetime = life };
             Dots.Emit(p, 1);
         }

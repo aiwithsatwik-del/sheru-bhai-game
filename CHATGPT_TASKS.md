@@ -162,7 +162,8 @@ Needs: G361, G362.
 3. At most 4 ms of loading work in a frame. Saved games, quests, teleport and bodyguards still work with places that are not loaded.
 Test: drive through everything at top speed: holes, longest frame, highest memory. Branch `chatgpt/lite-loading`.
 
-### G364 | Lite: simple light and effects | from the owner | NEW
+### G364 | Lite: simple light and effects | from the owner | WORKING
+Captured 40 day/night comparisons and revised the three washed-out interiors on `chatgpt/lite-light`. See Docs/Art/G364.
 Needs: G360.
 1. Draw the 3D picture at 540 lines (render scale from the real screen height, never above 1). Buttons and text stay at full sharpness.
 2. No live shadows: a soft dark spot under people, animals, cars and bikes. No extra live lamps: light baked into buildings, lamp glow as a flat picture.

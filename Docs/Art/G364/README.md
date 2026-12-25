@@ -1,0 +1,8 @@
+# Lite light · 10 locations × 2 times × 2 levels
+
+The four sheets show Low on the left and Lite on the right. A Windows development player draws the same 960 × 540 scene from fixed positions with a separate QA profile. The CSV order is Low day, Low night, Lite day, Lite night. Each block has ten samples. The probe targets 540 lines, not the device's full-screen UI.
+
+- The three day3 files show the initial Lite café, villa and garage. A second direct sun term on the light atlas washed out the floor, stair carpet and garage wall. The corrected shader takes interior light from the window and lamp channels. Inside Rooms, the camera also fades the live directional light down to 20% to avoid bleaching unbaked trim. Some surfaces still look brighter and flatter than Low.
+- Lite shares one lighting function across Finish and CityRoad. It bypasses PBR on the main world surfaces. Painted cars and metal see a fixed 32 × 16 strip. Signals and façade windows still emit. Separate effects, water, sky, skin and UI shaders remain.
+- A single dynamic mesh draws soft contact patches under nearby ClipPlayers and Vehicles. Patches use the local floor normal. Lite limits registered particle systems to one quarter and 150 summed slots. The periodic scan can miss newly spawned systems for up to two seconds. Verify the cap with all vehicle and mission effects on device.
+- Lite uses the URP profile without additional lights or live shadows. Small lights in the city are emissive. The camera disables post effects, MSAA and HDR while Lite is active. Check UI sharpness and render scale on a real high-resolution phone. The 540-line test alone does not prove scaling.

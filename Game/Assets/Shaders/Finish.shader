@@ -51,6 +51,7 @@ Shader "Sheru/Finish"
         HLSLINCLUDE
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+        #include "../Resources/City/LiteLighting.hlsl"
         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
         TEXTURE2D(_DetailMap); SAMPLER(sampler_DetailMap); TEXTURE2D(_BumpMap); SAMPLER(sampler_BumpMap); TEXTURE2D(_MaskMap);
         TEXTURE2D(_WearMap); SAMPLER(sampler_WearMap);
@@ -127,6 +128,22 @@ Shader "Sheru/Finish"
                 c = half4(_Tint.rgb, 1);
                 paint = lerp(1, paint, _MeshPaint);
                 #endif
+                UNITY_BRANCH if (_LiteWorld > .5)
+                {
+                    #if defined(_DETAIL)
+                    c.rgb *= SAMPLE_TEXTURE2D(_DetailMap, sampler_DetailMap, i.uv0).rgb;
+                    #endif
+                    #if defined(_BUILDING)
+                    c.rgb *= lerp(.54,1,bake.r);
+                    #endif
+                    n *= IS_FRONT_VFACE(side, 1, -1);
+                    half3 ambient = SampleSH(n);
+                    #if defined(_ROOM)
+                    ambient = baked.r * _RoomDay.rgb + baked.g * _RoomLamp.rgb;
+                    #endif
+                    return LiteSurface(c.rgb * paint,n,GetWorldSpaceNormalizeViewDir(i.w),
+                        ambient,metallic,_Coat,0,i.fog.x);
+                }
                 #if defined(_DETAIL)
                 c.rgb *= SAMPLE_TEXTURE2D(_DetailMap, sampler_DetailMap, i.uv0).rgb;
                 half4 mask = SAMPLE_TEXTURE2D(_MaskMap, sampler_DetailMap, i.uv0);

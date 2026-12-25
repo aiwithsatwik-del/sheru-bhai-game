@@ -87,7 +87,7 @@ namespace SheruBhai
             if (rain != null)
             {
                 var emission = rain.emission;
-                emission.rateOverTime = 420 * rainAmount;
+                emission.rateOverTime = (Quality.Lite ? 105 : 420) * rainAmount;
                 rain.transform.position = eye.position + eye.forward * 5 + Vector3.up * 9;
             }
             if (Time.time < fireworksUntil && Time.time > nextRocket)
@@ -141,7 +141,7 @@ namespace SheruBhai
             var ahead = Vector3.ProjectOnPlane(eye.forward, Vector3.up).normalized;
             var centre = eye.position + ahead * Random.Range(45, 75) + Vector3.Cross(Vector3.up, ahead) * Random.Range(-28, 28) + Vector3.up * Random.Range(22, 38);
             var color = Color.HSVToRGB(Random.value < .4f ? .12f : Random.value, .75f, 1);
-            for (int i = 0; i < 70; i++)
+            for (int i = 0; i < (Quality.Lite ? 17 : 70); i++)
                 sparks.Emit(new ParticleSystem.EmitParams
                 {
                     position = centre,
