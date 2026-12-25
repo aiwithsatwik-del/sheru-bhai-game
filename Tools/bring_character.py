@@ -8,6 +8,8 @@ Writes Art/Kits/NAME/NAME_lod0.glb and NAME_basecolor/normal/orm.png. The second
 and only takes the colours again, from a textured download of the same model. Whiskers become loose needles in a light
 model, so --whiskers flattens them between two heights. The mouth of Tools/face/face.py needs an empty square in the
 pictures: its place is printed as "patch" and kept in NAME_patch.json.
+Run it once to see him, run Tools/paint_kit.py for the guides, write NAME_regions.json and NAME_marks.json from them, and
+run both again: then the UVs are a few large named parts (Tools/uv_parts.py) instead of many small ones.
 Next: Tools/lods.mjs, Tools/joints_from_shape.py, Tools/rig_biped.py, Tools/face/face.py, Tools/to_unity.py.
 Needs: pip install bpy numpy pillow scipy xatlas
 """
@@ -103,6 +105,11 @@ def shave(ob, low, high):
     new = spsolve(M.tocsc(), fixed)
     for v, q in zip(thin, new):
         v.co = q
+    # what was a whisker is now a heap of crushed triangles, and they would eat the whole triangle budget
+    bmesh.ops.remove_doubles(bm, verts=thin, dist=.0016)
+    bmesh.ops.dissolve_degenerate(bm, edges=list({e for v in thin if v.is_valid for e in v.link_edges}), dist=.0004)
+    bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3])
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
     bm.to_mesh(me)
     bm.free()
     print("whisker points flattened", n, "loose", len(small))
@@ -120,9 +127,9 @@ def lighten(ob, target, height, keep, tail_top, collar):
     step(90000)
     p = points(ob.data) / height
     face = np.clip((p[:, 2] - .83) / .02, 0, 1) * np.clip((.02 - p[:, 1]) / .03, 0, 1)
-    hands = np.clip((np.abs(p[:, 0]) - .235) / .02, 0, 1)
-    tail = .5 * ((p[:, 1] > .10) & (p[:, 2] < tail_top))
-    w = 1 - np.max([face * .8, hands * .75, tail], 0)
+    hands = np.clip((np.abs(p[:, 0]) - .265) / .02, 0, 1)
+    tail = .3 * ((p[:, 1] > .10) & (p[:, 2] < tail_top))
+    w = 1 - np.max([face * .8, hands * .6, tail], 0)
     if keep:                                           # a chain or another fine thing on the chest
         z = p[:, 2] * height
         w[(z > keep[0]) & (z < keep[1]) & (np.abs(p[:, 0]) < .09) & (p[:, 1] < -.03)] = .1
@@ -134,7 +141,8 @@ def lighten(ob, target, height, keep, tail_top, collar):
         g.add(np.nonzero(w.round(2) == v)[0].tolist(), float(v), "REPLACE")
     step(target, "less")
     ob.vertex_groups.clear()
-    print("triangles", len(ob.data.polygons))
+    a = np.empty(len(ob.data.polygons)); ob.data.polygons.foreach_get("area", a)
+    print("triangles", len(a), "smaller than 1 square mm:", int((a < 1e-6).sum()))
 
 
 def unwrap(ob, height):
@@ -256,7 +264,13 @@ def main():
         lighten(low, a.tris, a.height, a.keep, a.tail_top, a.collar)
         while low.data.uv_layers:
             low.data.uv_layers.remove(low.data.uv_layers[0])
-        json.dump(unwrap(low, a.height), open(out("patch.json"), "w"))
+        if os.path.exists(out("regions.json")) and os.path.exists(out("marks.json")):
+            from uv_parts import unwrap as by_parts
+            patch, parts = by_parts(low, json.load(open(out("regions.json"))), json.load(open(out("marks.json"))), PATCH)
+            json.dump(parts, open(out("parts.json"), "w"), indent=0)
+        else:
+            patch = unwrap(low, a.height)
+        json.dump(patch, open(out("patch.json"), "w"))
         low.name = low.data.name = a.name
     for o in (high, low):
         o.data.shade_smooth()
@@ -266,6 +280,10 @@ def main():
     low.data.materials.clear()
     low.data.materials.append(m)
 
+    if os.environ.get("UV_ONLY"):                       # quick look at the sheet
+        activate(low)
+        bpy.ops.wm.save_as_mainfile(filepath=os.environ["UV_ONLY"])
+        return
     if not a.colour_only:
         n = bake("NORMAL", high, low, a.size)
         mask = n[..., 3] > .5

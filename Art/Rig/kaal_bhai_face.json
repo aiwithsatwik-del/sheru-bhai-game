@@ -1,0 +1,122 @@
+{
+ "name": "kaal_bhai",
+ "rigged": "Art/Rig/kaal_bhai_rigged",
+ "bodies": [
+  "kaal_bhai",
+  "kaal_bhai.001"
+ ],
+ "whole": [
+  [
+   "kaal_bhai"
+  ],
+  [
+   "kaal_bhai.001"
+  ]
+ ],
+ "axis": [0, -0.1],
+ "mouth": [
+  [-40, 1.7425],
+  [-32, 1.7338],
+  [-24, 1.726],
+  [-16, 1.7228],
+  [-8, 1.7258],
+  [0, 1.7325],
+  [8, 1.7258],
+  [16, 1.7228],
+  [24, 1.726],
+  [32, 1.7338],
+  [40, 1.7425]
+ ],
+ "chin": 1.668,
+ "hinge": [-0.04, 1.78],
+ "jaw_degrees": 13,
+ "jaw_back": 95,
+ "throat": 0.022,
+ "size": 1,
+ "lip_edge": 0.008,
+ "lip_edge_medium": 0.014,
+ "lid_edge": 0.007,
+ "groove": 0.005,
+ "groove_edge": 0.01,
+ "lighten_to": [15250, 9000],
+ "brow_from": 0.003,
+ "cheek": 90,
+ "face_front_of": -0.1,
+ "eyes": {
+  "right": {
+   "deep": 0.025,
+   "above": 0.01,
+   "upper": [
+    [-0.0796, 1.8457],
+    [-0.0721, 1.847],
+    [-0.0613, 1.8482],
+    [-0.05, 1.8473],
+    [-0.0414, 1.8412],
+    [-0.0372, 1.8329]
+   ],
+   "lower": [
+    [-0.0796, 1.8457],
+    [-0.0721, 1.8404],
+    [-0.063, 1.8329],
+    [-0.0513, 1.8287],
+    [-0.043, 1.8291],
+    [-0.0372, 1.8329]
+   ]
+  },
+  "left": {
+   "deep": 0.025,
+   "above": 0.01,
+   "upper": [
+    [0.0372, 1.8329],
+    [0.0414, 1.8412],
+    [0.05, 1.8473],
+    [0.0613, 1.8482],
+    [0.0721, 1.847],
+    [0.0796, 1.8457]
+   ],
+   "lower": [
+    [0.0372, 1.8329],
+    [0.043, 1.8291],
+    [0.0513, 1.8287],
+    [0.063, 1.8329],
+    [0.0721, 1.8404],
+    [0.0796, 1.8457]
+   ]
+  }
+ },
+ "teeth": {
+  "fang": 0.009,
+  "small": 0.004
+ },
+ "patch": [
+  947,
+  414,
+  39
+ ],
+ "patch_margin": 4,
+ "colours": {
+  "lip": [
+   40,
+   28,
+   28
+  ],
+  "mouth": [
+   122,
+   48,
+   50
+  ]
+ },
+ "maps": {
+  "basecolor": "Art/Kits/kaal_bhai/game/kaal_bhai_basecolor.png",
+  "normal": "Art/Kits/kaal_bhai/game/kaal_bhai_normal.png",
+  "orm": "Art/Kits/kaal_bhai/game/kaal_bhai_orm.png"
+ },
+ "image_names": {
+  "basecolor": "kaal_bhai_basecolor",
+  "normal": "kaal_bhai_normal",
+  "orm": "kaal_bhai_orm"
+ },
+ "lip_smooth": 8,
+ "lighten_behind": 0.0,
+ "lighten_above": 1.0
+}

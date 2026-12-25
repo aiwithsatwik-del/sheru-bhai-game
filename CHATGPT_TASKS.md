@@ -18,69 +18,49 @@ The owner, 2026-12-24: animations "very very good", rooms "very very good instea
 6. **Fast stays fast.** The triangle limits of each task and the 600,000 and 300,000 for the whole view stay. Quality comes from shape, light and texture, not from more triangles where nobody looks.
 7. **Every seat works.** The owner, 2026-12-24: Sheru must be able to sit on "every chair or bed or anything". Whatever looks like a seat or a bed, indoors, outdoors and in the city, gets its place and passes `Tools/check_seats.py`. See G109.
 
-### G151 | Put the owner's own animations into the game and test them | from the owner | NEW
-The owner, 2026-12-24: ChatGPT implements all of these. Do this before G150 if you have not begun that. The clips and the code are made and lie in **pull request 46** (branch `claude/project-thread-lhndxk`). The code passes a compile check against Unity 2021.3, but **nothing in it has ever run in Unity 6.7**. Your work is to get it running, look at every clip in the game, and repair what is wrong.
+### G151 | Put the owner's own animations into the game | from the owner | CLAUDE DOES THIS
+Nothing for you to do here. The owner, 2026-12-25, wants Claude to do this one. New from the owner's recordings: jump, walk (turns, backwards, stop), the phone while he walks and drives, `fight_idle`, `block`, `block_hit`, `punch_1` to `punch_5`, `finisher` and `get_up`. Do not make these again and do not replace them. The recordings for the car were not good enough, so **the way into and out of the car stays as it is**, and the line about his hand on the car door in G123 stays open for you.
 
-**What is in it**
-| Part | Clips | Code |
-|---|---|---|
-| Jump | `jump_start`, `jump_air`, `jump_land` | Player.cs, ClipPlayer.cs |
-| Walk | `walk`, `walk_left`, `walk_right`, `walk_back`, `walk_turn_left`, `walk_turn_right`, `walk_stop`, `walk_stop_right` | Player.cs, ClipPlayer.cs, StepPath.cs |
-| Phone while he walks and drives | `idle_phone` and a `_phone` version of every walking clip | HandHold.cs, DriverFit.cs, Hud.cs, PhoneScreen.cs, Sheru.uss |
-| Fighting | `fight_idle`, `block`, `block_hit`, `punch_1` to `punch_5`, `finisher`, `get_up` | Moves.cs, PlayerFight.cs, Fighter.cs |
-| Car | `car_get_in`, `car_get_out` | CarStep.cs, CarSteps.cs, Car.cs, Player.cs |
-
-**Do it in this order**
-1. Pull main. Make the branch `chatgpt/owner-animations` from it and merge `origin/claude/project-thread-lhndxk` into it. Work in your own Unity copy with its own product name. Never touch the owner's saved game or a game that is open.
-2. Compile in Unity 6.7 and repair every error. Run menu "Sheru" 1 again, so that the new clips and the cars are made anew. Check that every clip of the table is in the player and that none is missing in the log.
-3. Go through the list below in Play mode, with pictures. Repair a fault where it is, one commit for each.
-4. Push, run the list again on the finished branch, merge it into main without force, and set this task to CHECK. Write down what you saw for each line, also what you could not test.
-
-**The list**
-1. **Jump:** standing, walking, running, twice quickly, from the villa roof, into the sea. No foot in the ground, no snap when he lands.
+What to look at in the first version with them (C253):
+1. **Jump:** standing, walking, running, twice quickly, from the villa roof, into the sea.
 2. **Walk:** start, stop on either foot, gentle curves, turn round to both sides, backwards. His feet do not slide.
-3. **Phone:** out and away while he stands, walks, runs and jumps. It lies in the lower right corner, no button is under it, and the game goes on. W, A, S, D and Space never press its buttons. While he drives, the left hand holds the phone and the right one steers. The menu button still stops the game.
-4. **Fight:** C five times gives right, left, right, left hook, right elbow, slowly and quickly. Hold block while he is hit. Get knocked down and get up. Beat a weak opponent with the finisher. The opponents use the same clips.
-5. **Getting into and out of `car_white_gold`, `car_black_blue` and `car_roadster`:** he walks round the car, bends down, takes the handle, the door comes up with his hand, he climbs in, pulls the door shut and takes the wheel. Then the way back. Measure the right wrist against `Car.Handle` while `CarSteps` has the hand on the door: at most 12 cm. No jump of the body when the clip hands over to the driving pose, and none when he stands beside the car again. His head does not go through the roof or the door.
-6. **When something is in the way:** a car against a wall, a car on a slope, the door button pressed twice, the stick moved while he walks to the car, leaving while the car still rolls, falling into the sea or being sent home in the middle of the clip. He never gets stuck and never loses his size.
+3. **Phone:** out and away while he stands, walks, runs and jumps. It lies in the lower right corner with no button under it, and the game goes on. W, A, S, D and Space never press its buttons. While he drives, the left hand holds it. The menu button still stops the game.
+4. **Fight:** C five times gives right, left, right, left hook, right elbow, slowly and quickly. Hold block while he is hit. Get knocked down and get up. Beat a weak opponent with the finisher.
 
-**Known weak places, look at them first**
-- `DriverFit` takes over 0.33 s before the end of `car_get_in`. If his hips jump, repair it in `Player.StepByDoor`.
-- `car_get_out` starts with almost no fade, because it begins in the driving pose of the white and gold car. The other two cars may show a small jump.
-- His mane touches the raised door for a few frames. Moving him a few centimetres is fine. Do not make the door open less than 78 degrees, or he goes through it.
-- `focusController.IgnoreEvent` in PhoneScreen.cs is new in Unity 6 and was never compiled.
-- `punch_4`: his left hand touches the coat for 3 frames. `get_up`: his left hand lies on his knee, that is meant.
+### G150 | Paint Tiger Bhai, Kaal Bhai and Black Panther on their UV sheets | from the owner | FIX
+**Changed on 2026-12-24, 19:40 UTC. The owner does not want pictures of the characters from the front, side and back.** Stop making those. Paint the texture itself, on the UV sheet, one named part at a time. The UVs are new too: a few large parts, like a sewing pattern, that a person can read. Pull main first, because older copies of the models no longer fit.
+What you already have is not wasted: your finished `face.png` and `front.png` of Tiger Bhai are the **colour reference**. Match their orange, stripes, eyes, velvet and shirt.
 
-**Rules**
-- The clips come from the owner's recordings. Repair them with `Tools/retarget_jump.py`, `retarget_walk.py`, `retarget_fight.py` or `retarget_car.py`, or say what is wrong. Do not replace them with clips of your own. The recordings themselves never go into this repository, because it is public. If you need one to run a tool, ask the owner for the file.
-- The numbers in CarSteps.cs are written by `retarget_car.py`. Do not change them by hand.
-- **New cars** need no new clip. `CarStep` moves him from the car's own door handle to its own seat. A car needs `door_right` with its origin on the hinge, and `doorHandle`, `doorAxis`, `doorAngle`, seat and Cabin in `CarPrefab`, as the three cars have. Test every new car with line 5.
-- This takes the place of `chatgpt/door-hand` and of the clips `car_door_open`, `car_get_in`, `car_get_out` and `car_door_close` in your older lists.
-- G53 says which parts of the fighting are still open. They are not part of this task.
+Kits: `Art/Kits/tiger_bhai`, `kaal_bhai`, `black_panther`. Branch: `chatgpt/rivals-paint`. Tiger Bhai first, push, then Kaal Bhai, then Black Panther. Do not change the models or their UVs, because Claude is making the skeletons and faces on them.
 
-### G150 | Paint Tiger Bhai, Kaal Bhai and Black Panther with your image generation | from the owner | NEW
-The owner, 2026-12-24: "give a task to ChatGPT to texture it using image gen". This comes before everything else in G36. Claude has made the owner's three models light and is giving them skeletons and talking faces now, so **do not change the models or their UVs**. Only paint.
+**The guides, all 2048 x 2048 on the same UV sheet**
+| File | What it shows |
+|---|---|
+| `NAME_uv_labels.png` | Every part with its name, in its material colour |
+| `NAME_uv_edges.png` | Edge map: seams, folds, pockets, buttons, eyes, mouth and carved stripes as dark lines |
+| `NAME_uv_relief.png` | The same shapes in grey, like a plaster model laid flat |
+| `NAME_basecolor_starter.png` | Flat real colours. Your starting sheet |
+| `NAME_normal.png`, `NAME_ao.png` | Baked from the heavy model |
 
-Kits: `Art/Kits/tiger_bhai`, `kaal_bhai` and `black_panther`, read the README there. Branch: `chatgpt/rivals-paint`. Finish Tiger Bhai first, push, then Kaal Bhai, then Black Panther.
+**How to make the colour sheet**, for each part:
+1. `python Tools/uv_crop.py list tiger_bhai` shows the parts. Start with `face`, then `head back`, jacket or coat, sleeves, legs, hands, tail, shoes, and the linings last.
+2. `python Tools/uv_crop.py cut tiger_bhai "face" WORK/face` makes `starter.png`, `relief.png`, `edges.png` and `mask.png` of only this part, 1536 px square.
+3. Give `relief.png` and `edges.png` to your image generation together with the colour reference: "Paint this flat texture part. Keep every line, the outline and the size exactly where they are. Flat colour texture for a game, even light, no shadows, no shine, plain white outside the outline, no red line." It looks like a face or a jacket pulled flat. That is right. Do not turn it back into a normal picture.
+4. `python Tools/uv_crop.py paste tiger_bhai "face" PAINTED.png Art/Textures/tiger_bhai/tiger_bhai_basecolor.png` lays it on the sheet and touches no other part. It prints how well the outline fits: both numbers must be under 3%. Lay the picture over `edges.png` too: eyes, mouth, buttons and pockets within 6 px. If not, generate it again.
+5. Look at it on the model after every few parts: `python Tools/paint_kit.py tiger_bhai --check Art/Textures/tiger_bhai/tiger_bhai_basecolor.png Docs/Art/G150/tiger_bhai`. These five pictures are only for checking.
+6. Repair the seams on the sheet: where two parts meet (jacket front and back, sleeves, legs, cheeks and back of the head, tail) colour, weave and stripes must go on. Small bits of a wrong colour in the labels at the rim of a part are rough borders: the name of the part and the shape in the edge map win. Use plain matching cloth for the linings. Leave the pink "keep empty" square alone.
 
-1. Run `python Tools/paint_kit.py tiger_bhai` once. It makes `texels.npz`, which step 4 needs.
-2. Give `guides_clay/face.png` to your image generation as the picture to edit: "colour this exact picture", with the colours below. Then `front`, `back`, `left` and `right`, each time with the finished face picture as the reference, so that he is the same person in all five. "Left" is his own left side.
-3. **Nothing may move.** Same outline, pose, framing and square shape, on plain white, 2048 px. Lay each picture over its guide at half strength: eyes, nose, mouth line, fingers and hems must lie within 6 px. Generate again if they do not. Paint colour only, with no cast shadows, no strong light and no shine.
-4. Save them as `Art/Textures/tiger_bhai/painted/face.png` and so on, then put them on the model:
-   `python Tools/project_views.py Art/Kits/tiger_bhai Art/Textures/tiger_bhai/painted Art/Textures/tiger_bhai/tiger_bhai_basecolor.png`
-5. Repair by hand on the flat picture what no view shows: under the arms, between the legs, inside the ears and collar, soles. No seams, no white edges, no doubled stripes. Leave the pink square of the UV layout alone.
-6. Make `tiger_bhai_orm.png`: red is `tiger_bhai_ao.png` from the kit, green is roughness, blue is metal. Different for each material, with fine variation, see G50. Copy `tiger_bhai_normal.png` from the kit and add only fine weave, leather grain and fur to it. All three 2048 x 2048, in `Art/Textures/tiger_bhai`.
-7. Look at the finished model from all sides and close to the face, and repair what you see. Pictures go in `Docs/Art/G150/`.
+**Then the other two sheets**, in the same folder: `NAME_orm.png` (red is `NAME_ao.png`, green is roughness, blue is metal, different for each material and with fine variation, see G50) and `NAME_normal.png` (the kit's picture plus fine weave, leather grain and fur). All 2048 x 2048.
 
-| Tiger Bhai | Colour in guides_id | Paint |
+| Tiger Bhai | Colour in the labels | Paint |
 |---|---|---|
 | Fur, tail, hands | #C8A060, #40B060, #30D0D0 | Bright orange with black stripes that follow the carved ones, white muzzle, cheeks, chin, throat and above the eyes. Rings on the tail with a black tip. Dark claws |
 | Eyes, nose | in the fur, #FF6000 | Warm amber eyes with round black pupils, a small light spot and black rims. Pink-brown nose, dark lip line, whisker dots |
 | Blazer | #E05050 | Emerald green velvet, with slightly darker satin lapels and dark buttons |
-| Shirt | #E8E8FF | White cotton, small white buttons |
+| Shirt | #E8E8FF | White cotton, small white buttons. The throat above the collar is white fur |
 | Trousers, shoes | #4060E0, #804020 | Cream wool with a crease. Brown leather with darker soles and laces |
 
-| Kaal Bhai | Colour in guides_id | Paint |
+| Kaal Bhai | Colour in the labels | Paint |
 |---|---|---|
 | Mane, tip of the tail | #404040 | Black with dark brown roots and **one red streak** in the big lock above his right eye. Black beard |
 | Face, hands, tail | #C8A060, #30D0D0, #40B060 | Dark brown fur, a little lighter round the muzzle. Black claws |
@@ -90,7 +70,7 @@ Kits: `Art/Kits/tiger_bhai`, `kaal_bhai` and `black_panther`, read the README th
 | Chain | #FFD000 | Heavy aged bronze, metal 1 |
 | Trousers, boots | #4060E0, #804020 | Black cloth. Black leather with bronze buckles and dark rubber soles |
 
-| Black Panther | Colour in guides_id | Paint |
+| Black Panther | Colour in the labels | Paint |
 |---|---|---|
 | Fur, tail, forearms and hands | #C8A060, #40B060, #30D0D0 | Smooth dark navy fur, nearly black, with faint darker spots and a slightly lighter muzzle and inner ears. Dark claws |
 | Eyes, nose | in the fur, #FF6000 | Bright green eyes with round black pupils, a small light spot and black rims. Black nose |
@@ -100,13 +80,55 @@ Kits: `Art/Kits/tiger_bhai`, `kaal_bhai` and `black_panther`, read the README th
 
 She wears no mask, no suit with a necklace and no symbol: nothing that recalls a known film hero.
 Whiskers were taken off the models, so paint only a few fine ones flat on the cheek, or none. No writing, brands or logos.
-Done when the three pictures of each are pushed and set to CHECK. Claude then adds the mouth colours and puts them into the races and the auction (C240). If G28 or G29 name these three, this task replaces them there.
+Done when the three sheets of a character are pushed with its five checking pictures, and it is set to CHECK. Claude then adds the mouth colours and puts them into the races and the auction (C240). If G28 or G29 name these three, this task replaces them there.
+
+### G152 | The owner's seven new cars in the game, with very good doors | from the owner | NEW
+(Number G152, because G151 is the task for the owner's own animations.)
+The owner, 2026-12-24: "reptolize all these and tell chatgpt to add to the game", under 27,000 triangles, no engine, "make the car opening and closing animation very very good and improve it". Claude made the light models. Putting them into the game and the door animation are yours. Branch `chatgpt/seven-cars`.
+
+**Where the files are:** `Art/Private/<name>/` on the owner's PC, never in the repository. If a folder is missing, unpack `seven_cars_and_super_bike.zip`, which the owner has, into `Art/Private/`. If you do not have the zip either, set this task to BLOCKED and tell the owner in one line which file you need.
+| Folder and model name | Name in the game | Looks like | Doors |
+|---|---|---|---|
+| `car_bijli` | Bijli | white supercar with a black roof and a rear wing | outwards |
+| `car_samrat` | Samrat | light blue and dark blue, long and round | up and outwards |
+| `car_cheetah` | Cheetah | black and blue race car with a fin | up and outwards |
+| `car_angaar` | Angaar | red with a black roof | up and outwards |
+| `car_badshah` | Badshah | white wide coupe with a big wing | outwards |
+| `car_nawab` | Nawab | cream and brown limousine, light seats | outwards, only the front ones |
+| `car_pahadi` | Pahadi | grey pickup for sand and hills | outwards, only the front ones |
+Every folder has three versions (`_lod0/1/2.glb`), two sets of pictures (`_inside_*`, `_detail_*`), `<name>.json`, `preview.png` for the phone, `license.txt` and a README. The names are Claude's proposal. Never show the real makers' or models' names anywhere, except in the credit lines.
+
+**Rights, must hold.** Test versions only. No store release and no version that earns money with these cars, until written permission is on file. Models, pictures and Unity files of them never go into the public repository: `.gitignore` already lists `Art/Private/`, `Game/Assets/Art/car_*` of these seven and their garage pictures. Look at `git status` before every push. Without the files the game must start and run as before, so every use asks first whether the model is there, as for `bike_super`. Each car needs its own credit line on the Credits page while it is in the game, with the text at the end of its `license.txt`, "test version only" and what was changed: badges and hidden parts removed, simplified, steering wheel moved to the right, doors and wheels separated, pictures baked. `to_unity.py` copies `license.txt` into `Game/Assets/Art/<name>/`, so read the text from there, and no name of a private car has to stand in the code.
+
+**1. Into Unity.** `python Tools/to_unity.py car_bijli car_samrat car_cheetah car_angaar car_badshah car_nawab car_pahadi`. The parts have the same names as in the three older cars: `Body`, `Inside`, `Door_left`, `Door_right`, `Steering_wheel` and four `Wheel_`.
+New is the material `Car detail` for lamps, grilles and wheels. Give it its own material like `CarInside` in `SceneBuilder.cs`, from `<name>_detail_basecolor/normal/mask.png`. Without it lamps and wheels are plain white. A car without an `_emission.png` has no glowing screens, that is no fault. The front lamps may glow at night.
+
+**2. Numbers come from the file.** `<name>.json`, in metres from the middle of the car on the ground, x right, y up, z forward: `hinge_right`, `door_axis`, `door_angle`, `door_handle` (counted from the hinge), `steering`, `steering_axis`, `steering_radius`, `wheels` with side, height, forward place, radius and width for front and rear, `triangles`, `title`. Read them in `CarPrefab` as `Seating` does for the super bike, so that a new car needs no new code. Both doors have the same numbers, mirrored for the left one.
+Sheru's seat, hips, ankle and size are not in the file. Find them with `Tools/driver_fit.py`: a line in `CARS` for each car, pictures from the side, from above and through the windscreen. His head stays under the roof, his hands on the rim, his feet on the floor, nothing through the seat. Then save them as `<name>_driver.json` in the car's folder and read them in the same way. In the high cars (Badshah, Nawab, Pahadi) he can probably sit at full size.
+Bumpers (box colliders) for each car from its real size: the Pahadi is 2.03 m high and has an open load bed, the Nawab is 5.47 m long.
+
+**3. Wheels** follow G141, for these cars too: measured room for front and rear, radius for each axle, never through the body or the road. Finish G141 first.
+
+**4. The doors, very good.** Today a door turns with one smooth curve in .42 s, while his hand hangs far from the handle. Make it like the best open world games, for all ten cars:
+- **Opening from outside:** he walks to the door, takes the real handle, the handle moves a little, a click, then the door comes free with a short jerk, swings quickly, slows down and stops softly with one small bounce (about 3 degrees). Outward doors .7 to .9 s. Doors that go up .9 to 1.1 s: slow at first, then the gas strut lifts them, soft stop at the top.
+- **His hand holds the handle** until the door is a third open, within 2 cm, in every picture. Then it lets go. His body steps back so that the door never goes through him.
+- **Closing from inside:** he reaches for the inner side of the door, pulls it, it gains speed and shuts with weight: the last 5 degrees fast, a tiny shake of the car's body (under 1 degree, gone after .3 s) and a full sound at the exact moment. Getting out is the same the other way round, and he pushes the door shut from outside with a turn of the body, not with a dead arm.
+- The glass, the mirror and the inner panel move with the door. Nothing goes through the front wing, the sill or the roof: test each car at every 5 degrees, and correct axis or angle in its json if something touches.
+- If something stands beside the car, the door opens only as far as there is room, and he takes the other side or waits. While driving all doors are shut.
+- Moving while he gets in or pressing E again must never leave a door open, a hand on a handle or him outside of the car. Phone and city traffic do not start any of this.
+- Separate sounds for handle, opening, end stop and shutting. The Nawab sounds heavy and soft, the Pahadi like tin.
+Put the movement into one small class (`CarDoor.cs`) with its curve and times as numbers for each car, so that police and bodyguard cars use it too. If his arm needs new clips, make them for both kinds of door (outwards, upwards) and for both high and low cars.
+
+**5. In the phone's garage and as cheats.** All seven with picture and name. The next free cheat numbers after 74378023, checked against `Game.cs`. The garage page must scroll and look tidy with ten cars. Each car drives differently, and the numbers stay in one table: Bijli fast and sharp, Samrat the highest top speed, Cheetah the most grip, Angaar light and quick, Badshah slides easily, Nawab heavy, soft and quiet, Pahadi slow, high on soft springs and good on sand and hills. Only one of the ten has to be loaded at a time besides the parked ones, because each has 2048 pictures: on Low use half size.
+
+**6. Test** as in G142, for each of the seven: get in, drive 2 minutes on the road, over a kerb and against a wall, get out, call another car. Under 27,000 triangles close up, 60 pictures a second on the owner's PC, and no slower than with an older car. Look at every car from the front, rear, both sides, with open doors and through the windscreen. **These models were only looked at in Blender, never in Unity.** Known small faults: a white fleck in the nose of the Cheetah and grey patches on its fin, a round black plate on the Badshah's bonnet, a slightly crumpled nose on the Pahadi, a faint outline on the Angaar's bonnet. Tidy them if they show in the game. Report faults in a model itself (holes, wrong shading, missing parts) with a picture and repair them in the model in `Art/Private`. The script is `Tools/light_cars/many.py`. Then do the riding of the super bike, G51b and G56: its model is ready.
+Done when: all seven are in the garage, start, drive and stop without faults, the doors look as described in a video of each car (keep the videos in `Art/Private`, not in the repository), the game also runs without the private files, and the checking task C251 for Claude is set to CHECK with your numbers.
 
 ### G36 | The order now | from Claude | NEW
 The owner, 2026-12-24, wants you to build the new features yourself, game code included. Since 05:52 UTC on 2026-12-24 Claude builds nothing new at all: Claude checks, merges and makes the builds, and everything else is yours. This list replaces every older order. A step whose task is not written yet, or is BLOCKED, is skipped until it is there.
 **Who does what (owner, 2026-12-24, 11:50 UTC): you make every edit, Claude makes the versions.** Push finished work on its branch and set the task to CHECK. Claude checks, merges and builds when the owner asks for a new version.
 
-**First of all, before every step below: G150**, painting Tiger Bhai, Kaal Bhai and Black Panther.
+**First of all, before every step below: G150**, painting Tiger Bhai, Kaal Bhai and Black Panther. **Then G141, G152, G51b and G56**: tyres, the owner's seven new cars with very good doors, and riding the super bike. Claude has made all eight models.
 In front of every other step: **G123** when it says FIX, because these are faults in the game the owner plays now. Open now, in this order: **G141** tyres through the car body (G140 part 1, the open mouth, is merged), the two small ones (Sherini in the floor, hand on the car door), then G140 part 2.
 0. G62 the Coast Cafe and G54 the estate wall are DONE and in the game. Next is **G57** steps 1 and 2: how Sheru stands and walks, relaxed and nonchalant. The owner sees it all the time and is still unhappy with it. Then **G130**: rupees and Sheru's bank account, which later tasks use. Then **G142**: test the whole game once. **G47** voices come in between as soon as there are files in Incoming/Voices, but nothing waits for them.
 1. The rest of **G57**, steps 3 to 6. Then **G51b** the riding clips for the owner's super bike (Claude makes the bike itself, G51) and **G56** trying them in the game, which the owner asked for again. Then life in the cafe: **G95 to G99** sitting down and lying down on every chair, sofa and bed, with the cafe and the search for missing seats from **G109**, and **G131 to G134, G136, G135** receptionist, chef, quick service for Sheru and the news van cutscene. Then **G90** surfaces, pictures and rugs, which make every building look less plain.
@@ -143,7 +165,7 @@ Looked at in build 10 (main b144473): Sheru's mouth is closed and Sherini stands
 You and Claude write the faults of new builds here, each with place, picture and what should be there. When the status is FIX, repair them before anything else, one push or branch for each, and delete the line when Claude has seen it repaired. Open now:
 - **G140**: part 1 is good in build 10. Left for you: point 4 of part 1, and part 2.
 - **The tyres come up through the bodywork** of the cars, beside the windscreen. A wheel must never pass through the body, in any situation. Cause, picture, repair and test: **G141**. Do it right after G140.
-- **Sheru's hand hangs at his side while the car door opens.** Pull request 46 has a new way into and out of the car that brings his hand to the handle. Test it with G151, line 5. Do not work on `chatgpt/door-hand` any more.
+- **Sheru's hand hangs at his side while the car door opens. Second try needed:** the longer reach (1.65) did not solve it. Build 10, `car_black_blue`, nearest wrist to `Handle(false)`: 0.51 m with the door 17 % open, 0.43 at 33 %, 0.50 at 49 %, 0.67 at 66 %, 0.81 m fully open. So the arm starts too late and he stands too far away for his arm. Do it like this: measure shoulder to handle for each car, let him stand so near (and bend so low) that it is at most 0.95 arm lengths, start the hand before the door moves, and move the door only when the wrist is within 12 cm. Branch `chatgpt/door-hand`, seen in Play mode with pictures before CHECK. What was found first (build 8: the right wrist never gets nearer to the handle than 0.82 m on `car_roadster`, 0.59 m on `car_white_gold`, 0.73 m on `car_black_blue`). Likely cause, not proven: `HandHold.LateUpdate` lets a place go when it is 1.35 arm lengths away or more, and the handles are low while he stands at `Car.DoorStep`. Find out first which it is. What should be there: he bends his knees and back a little, takes the handle, and his hand goes up with the door until it is open. The body does not go through the car. If he cannot follow the handle to the top, he lets go in a natural way. The same when he shuts the door from outside. House doors stay as they are. You may change `HandHold.cs`, `Car.cs` (`DoorStep`, `Handle`), `Player.Board` and the closing part of `Player.cs`, and make a better `car_door_open` clip. Pictures of all three cars at shut, half and open. Same branch and checking task, its own commit.
 
 ### G142 | Test the game in Unity | from the owner | NEW
 The owner wants the deep testing done by you as well. Claude only makes the versions and looks whether they start. So test your own work in your Unity copy before every push, and go through this list once, at its place in G36. Repair what is yours to repair, one commit for each fault, and write the others as lines into G123. Never use or change the owner's saved game, and never close a game the owner has open: give your test copy its own product name.
@@ -711,7 +733,8 @@ Every frame of the first three clips was looked at from three sides (Tools/look_
 5. `swim_under`: approved. You put his body 0.88 m above the origin, deeper than the other clips. That is good, keep it, and the game follows it now. So `swim_dive` ends there and `swim_up` starts there. If you touch it again: a stronger kick, with the knees bending to about 60 degrees before the feet snap down.
 Go on with the other clips of G46 first, then make these three better.
 
-### G51 | The owner's super bike, made light: under 18,000 triangles | from the owner | CLAUDE MAKES IT
+### G51 | The owner's super bike, made light: under 18,000 triangles | from the owner | DONE
+**Done by Claude on 2026-12-24.** 17,544, 6,885 and 1,986 triangles, in `Art/Private/bike_super` on the PC, or in `seven_cars_and_super_bike.zip`. Differences from the text below: the UVs have no overlap and no stretching but about 3,700 pieces, because the engine is made of many small parts, so paint on the model and not on the sheet. The mirrors sit on the fairing, not on the bars. The three versions end in `_lod0/1/2`. There is no `compare.jpg`. Only seen in Blender, not in Unity.
 **Claude makes this model, not ChatGPT.** The owner, 2026-12-24 18:10 UTC: "you do the kawasaki along with the 7 cars". Skip this task and go on with the next step. G51b (riding clips) and G56 (trying it in the game) stay yours.
 The owner, 2026-12-24: retopologise this bike to under 18,000 triangles, and you do it, not Claude. It is an extra bike beside `bike_sport`.
 Source, only on the PC: `Incoming/Models/astra/bike_super.zip` (glTF, 226,754 triangles, no pictures, colours in 23 materials). `bike_super_parts.png` beside it shows it from four sides, one colour for each material. Never change or upload the zip. Unpack it outside the repository.
@@ -774,8 +797,8 @@ The owner, 2026-12-24: animations for this bike, made by you. Do it straight aft
 Compare with film of real riders on sports bikes. He is 2 m tall and heavy, so he fills the bike, and the clips must show that. Look at every frame from the game camera (behind, a little above) and from both sides.
 Done when: the first and last frames match as the table says, loops close to 0 mm, `python Tools/check_overlap.py` was run on every clip, clips.csv has the events, there is a review video with the bike in it in `Art/Private/bike_super/`, and a checking task for Claude is in CLAUDE_TASKS.md. Push `get_on`, `ride`, `lean_left` and `lean_right` first. If something is missing, the game uses the old riding pose.
 
-### G56 | Try the super bike's riding in Unity and finish it | from the owner | BLOCKED
-Needs: G51 and G51b. The owner wants all work done by you, so testing and tuning is yours too. Claude only checks the result.
+### G56 | Try the super bike's riding in Unity and finish it | from the owner | NEW
+Needs: G51b. The model (G51) is ready. The owner wants all work done by you, so testing and tuning is yours too. Claude only checks the result.
 The code is written and compiles, but has never run in Unity and never seen a real clip. Without the clips or the bike, everything stays as before. You may change RiderFit.cs, Bike.cs, the bike parts of Player.cs (StartClimbing, WalkToBike, SitDown, GetOn, GetOff, StepOut), `ClipPlayer.Blend`, and `Seating` and `BikePrefab` in SceneBuilder.cs. Branch `chatgpt/superbike`.
 
 **How it works**
