@@ -156,7 +156,7 @@ Not looked at on a screen yet:
 Done when: a table with good or faulty for each point, with a picture, is in `Docs/Art/G142/`, and there is a short checking task C213 for Claude. Do this list again, in short, after each large step of G36.
 
 ### G140 | Sheru's mouth hangs open | from the owner | FIX
-Part 1, points 1 to 3: done (204186d). Claude checked it and made the Unity export: all 20 stored weights are 0 in the three characters, points, bones, UVs and triangles unchanged. Not yet seen in Unity. **Still to do:** part 1 point 4 (the stop in to_unity.py) and all of part 2.
+Part 1, points 1 to 3: done (204186d). Claude checked it and made the Unity export: all 20 stored weights are 0 in the three characters, points, bones, UVs and triangles unchanged. Not yet seen in Unity. **Part 1 point 4 CHECK** on `chatgpt/mouth`. The character exporter rejects both nonzero DeformPercent and matching numeric mesh properties before copying. Tested the first and last shape in all three rigs, plus a mesh-only failure. Part 2 is separate.
 The owner, 2026-12-24, with a picture from the game: "why sheru bhai mouth, fix that". Picture: `Docs/Art/G140/fault.jpg`. 1 is the game, 2 is our model with all face shapes switched on, 3 and 4 are how he must look when he does not talk. The fault is Claude's.
 
 **Cause.** The mouth in the model is closed. But all ten face shapes are stored in the files at full strength (100) instead of 0:

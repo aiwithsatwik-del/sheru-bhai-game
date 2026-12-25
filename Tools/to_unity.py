@@ -271,7 +271,79 @@ def static(name, folder, moving):
     print(name, counts, sorted(m.name for m in bpy.data.materials if m.users))
 
 
+def check_face_defaults(path):
+    """Read binary FBX nodes directly so the importer cannot reset a bad default."""
+    import struct
+    with open(path, "rb") as src:
+        if src.read(23) != b"Kaydara FBX Binary  \0\x1a\0":
+            raise ValueError(f"{path}: expected a binary FBX to verify face weights")
+        version, = struct.unpack("<I", src.read(4))
+        header = struct.Struct("<QQQB" if version >= 7500 else "<IIIB")
+
+        def nodes(start, limit):
+            while start + header.size <= limit:
+                src.seek(start)
+                end, count, size, length = header.unpack(src.read(header.size))
+                if not end:
+                    break
+                name = src.read(length)
+                data = src.tell()
+                if end > limit or end < data + size:
+                    raise ValueError(f"{path}: invalid FBX node at {start}")
+                yield name, data, data + size, end
+                start = end
+
+        for tag, _, children, stop in nodes(27, os.path.getsize(path)):
+            if tag != b"Objects":
+                continue
+            channels, defaults = set(), []
+            for obj, begin, fields, end in nodes(children, stop):
+                # Blender also writes animated number properties on the mesh.
+                # Unity can use these even if DeformPercent itself is zero.
+                if obj == b"Geometry":
+                    for field, _, first, last in nodes(fields, end):
+                        if field != b"Properties70":
+                            continue
+                        for kind, start, finish, _ in nodes(first, last):
+                            if kind != b"P":
+                                continue
+                            src.seek(start)
+                            data = src.read(finish - start)
+                            if data[:1] != b"S":
+                                continue
+                            n = 5 + struct.unpack_from("<I", data, 1)[0]
+                            if data[n:n+11] == b"S\x06\x00\x00\x00Number" and data[-9:-8] == b"D":
+                                defaults.append((data[5:n].decode("utf8", "replace"), struct.unpack("<d", data[-8:])[0]))
+                if obj != b"Deformer":
+                    continue
+                src.seek(begin)
+                props = src.read(fields - begin)
+                if not props.endswith(b"BlendShapeChannel"):
+                    continue
+                # Blender writes channel id (L), name (S), type (S).
+                channel = props[14:].split(b"\0", 1)[0].decode("utf8", "replace")
+                channels.add(channel)
+                for key, pos, after, _ in nodes(fields, end):
+                    if key != b"DeformPercent":
+                        continue
+                    src.seek(pos)
+                    kind = src.read(1)
+                    if kind not in (b"D", b"F"):
+                        raise ValueError(f"{path}: unsupported DeformPercent for {channel}")
+                    weight, = struct.unpack("<d" if kind == b"D" else "<f", src.read(after - pos - 1))
+                    if weight != 0:
+                        raise ValueError(f"{path}: {channel} has DeformPercent {weight:g}. "
+                                         "Set all face shapes to 0 and export the rig again.")
+            for channel, weight in defaults:
+                if channel in channels and weight != 0:
+                    raise ValueError(f"{path}: mesh property {channel} is {weight:g}. "
+                                     "Set all face shapes to 0 and export the rig again.")
+            return
+        raise ValueError(f"{path}: missing FBX Objects section")
+
+
 def character(name, fbx, maps, files):
+    check_face_defaults(os.path.join(ROOT, fbx))
     os.makedirs(os.path.join(OUT, name), exist_ok=True)
     shutil.copy2(os.path.join(ROOT, fbx), os.path.join(OUT, name, name + ".fbx"))
     for kind, f in files.items():
