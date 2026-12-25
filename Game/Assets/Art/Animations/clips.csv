@@ -91,16 +91,22 @@ superbike_wheelie,60,2.0,yes,0,,made by Tools/superbike_clips.py
 superbike_lean_left,60,2.0,yes,0,,made by Tools/superbike_clips.py
 superbike_lean_right,60,2.0,yes,0,,made by Tools/superbike_clips.py
 superbike_brake,60,2.0,yes,0,,made by Tools/superbike_clips.py
+sit_down,39,1.3,no,0,touch 31,lowest toe bone: 0.030 m at frame 29 (standing is about 0.030 m) | bake error 0.00 mm
+sit_idle,120,4.0,yes,0,,loop gap 0.00 mm at LeftToes | lowest toe bone: 0.030 m at frame 1 (standing is about 0.030 m) | bake error 0.00 mm
+sit_relaxed,150,5.0,yes,0,,loop gap 0.00 mm at RightToes | lowest toe bone: 0.030 m at frame 1 (standing is about 0.030 m) | bake error 0.00 mm
+throne_idle,150,5.0,yes,0,,loop gap 0.00 mm at RightToes | lowest toe bone: 0.030 m at frame 3 (standing is about 0.030 m) | bake error 0.00 mm
+sit_nod,150,5.0,yes,0,,loop gap 0.00 mm at RightToes | lowest toe bone: 0.030 m at frame 1 (standing is about 0.030 m) | bake error 0.00 mm
+sit_get_up,33,1.1,no,0,free 11,lowest toe bone: 0.030 m at frame 25 (standing is about 0.030 m) | bake error 0.00 mm
+seat_turn,24,0.8,no,0,turn 4 down 20,lowest toe bone: 0.030 m at frame 0 (standing is about 0.030 m) | bake error 0.00 mm
+seat_slide,18,0.6,no,0,lift 4 down 14,lowest toe bone: 0.030 m at frame 0 (standing is about 0.030 m) | bake error 0.00 mm
 auction_sit,120,4.0,yes,0,,Art/Animations/auction/auction_clips.py
 auction_sit_boss,150,5.0,yes,0,,Art/Animations/auction/auction_clips.py
 auction_sit_calm,120,4.0,yes,0,,Art/Animations/auction/auction_clips.py
-auction_sit_down,78,2.6,no,0,seat 34 | cross 64,Art/Animations/auction/auction_clips.py
 auction_stand_up,84,2.8,no,0,button 54,Art/Animations/auction/auction_clips.py
 auction_flick,54,1.8,no,0,bid 21,Art/Animations/auction/auction_clips.py
 auction_one_finger,150,5.0,no,0,finger 92,Art/Animations/auction/auction_clips.py
 auction_bid,60,2.0,no,0,paddle 14,Art/Animations/auction/auction_clips.py
 auction_angry,66,2.2,no,0,slam 14,Art/Animations/auction/auction_clips.py
-auction_shock,96,3.2,no,0,gasp 5,Art/Animations/auction/auction_clips.py
 auction_scoff,72,2.4,no,0,,Art/Animations/auction/auction_clips.py
 auction_clap_sit,64,2.1333,yes,0,clap 8,Art/Animations/auction/auction_clips.py
 auction_clap_slow,80,2.6667,yes,0,clap 40,Art/Animations/auction/auction_clips.py
@@ -114,3 +120,5 @@ auction_host_present,90,3.0,no,0,,Art/Animations/auction/auction_clips.py
 auction_host_point,60,2.0,no,0,,Art/Animations/auction/auction_clips.py
 auction_host_hammer,66,2.2,no,0,hammer 31,Art/Animations/auction/auction_clips.py
 auction_host_shock,96,3.2,no,0,,Art/Animations/auction/auction_clips.py
+auction_shock,96,3.2,no,0,gasp 5,Art/Animations/auction/auction_clips.py
+auction_sit_down,96,3.2,no,0,seat 32 | cross 77,Art/Animations/auction/auction_clips.py

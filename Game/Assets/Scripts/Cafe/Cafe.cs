@@ -372,7 +372,7 @@ namespace SheruBhai
                     visits++;
                     int count=PlayerPrefs.GetInt(NewsKey,0)+1;
                     PlayerPrefs.SetInt(NewsKey,count);
-                    pending=(count-1)%5==0;
+                    pending=true;                              // the owner wants the reporters after every tip
                     menu.Notice("TIP     /     Rs 1,00,00,000");
                     Play("confirm",.53f);
                     yield return Speak("host_013",host.face);
