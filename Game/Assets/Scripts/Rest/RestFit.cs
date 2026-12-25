@@ -5,7 +5,8 @@ namespace SheruBhai
     [DefaultExecutionOrder(-60)]
     public sealed class RestFit : BodyFit
     {
-        public Seat seat;
+        // Without NonSerialized Unity stores an empty seat instead of none, and pulls him 48 cm down everywhere
+        [System.NonSerialized] public Seat seat;
         public bool transition, slide;
         protected override void Update() { }
         public void Restore() => PutBack();
