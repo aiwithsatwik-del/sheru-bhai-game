@@ -499,12 +499,12 @@ def cabriole(r, at, x, y, sx, sy, high, s=1.):
 def wing_chair(r, at, tint):
     """Deep velvet chair with a tufted back, wings, rolled arms and gold paws: for the rivals."""
     for sx in (-1, 1):
-        cabriole(r, at, sx * .3, -.33, sx, -1, .3, .8)
+        cabriole(r, at, sx * .3, -.13, sx, -1, .3, .8)
         pipe(r, at, [(sx * .28, .33, .3), (sx * .29, .38, 0)], [.03, .02], sides=7)
     r.at, r.tint = at, WHITE
-    box(r, at, -.37, -.37, .26, .37, .36, .315, "gold", WHITE, .018, "")
+    box(r, at, -.37, -.19, .26, .37, .36, .315, "gold", WHITE, .018, "")
     r.tint = tint
-    r.puff(-.36, -.38, .3, .36, .33, .37, "cloth", .03, .0, False), r.puff(-.275, -.4, .35, .275, .24, .475, "cloth", .055, .035)
+    r.puff(-.36, -.195, .3, .36, .33, .37, "cloth", .03, .0, False), r.puff(-.275, -.215, .35, .275, .24, .475, "cloth", .055, .035)
     lean = lambda u, d, z: at(u, d + (z - .4) * .2, z)
     half = lambda t: .3 + .07 * t
     shape = lambda s, t: ((s - .5) * 2 * half(t), .42 + .8 * t + .09 * math.sin(math.pi * s) * t)
@@ -520,12 +520,12 @@ def wing_chair(r, at, tint):
         def arm(s, t, sx=sx):
             a = tau * s
             q = .068 * (1 + .1 * math.sin(math.pi * t))
-            return sx * (.37 + q * math.cos(a)), -.37 + .62 * t, .6 + q * math.sin(a) + .02 * t
+            return sx * (.37 + q * math.cos(a)), -.25 + .5 * t, .6 + q * math.sin(a) + .02 * t
         sheet(r, at, arm, n, 5, "cloth", tint, close=True, flip=True)
         r.at, r.tint = at, tint
         a, b = sorted((sx * .31, sx * .41))
-        r.puff(a, -.36, .33, b, .3, .62, "cloth", .03, .0, False)
-        turned(r, at, [(.07, 0), (.062, -.012), (.05, -.012), (.045, -.02), (.02, -.02), (0, -.03)][::-1], "gold", sx * .37, -.37, .6, 14, WHITE, "d")
+        r.puff(a, -.2, .33, b, .3, .62, "cloth", .03, .0, False)
+        turned(r, at, [(.07, 0), (.062, -.012), (.05, -.012), (.045, -.02), (.02, -.02), (0, -.03)][::-1], "gold", sx * .37, -.25, .6, 14, WHITE, "d")
         # wing
         w = [(.315, .28, .62), (.345, .1, .68), (.355, .02, .85), (.36, .05, 1.05), (.365, .28, 1.2)]
         for side in (1, -1):
@@ -545,14 +545,15 @@ def lion_chair(r, at, IV=(.93, .88, .78)):
     """Sheru's chair: carved gold, white velvet, a lion on the crown of the back and lion heads on the arms."""
     from mansion_room import SMALL
     for sx in (-1, 1):
-        cabriole(r, at, sx * .4, -.4, sx, -1, .32, 1.15)
+        cabriole(r, at, sx * .4, -.17, sx, -1, .32, 1.15)
         cabriole(r, at, sx * .38, .38, sx, 1, .32, 1.)
-    box(r, at, -.47, -.47, .28, .47, .46, .37, "gold", WHITE, .025, "")
+    # The seat ends behind his knees (.47 deep), or his shins go through it. In the clips: feet at -.38, calves at -.28
+    box(r, at, -.47, -.235, .28, .47, .46, .37, "gold", WHITE, .025, "")
     for i in range(7):                                     # carved front rail
         u = -.36 + .12 * i
-        leaf3(r, lambda a, d, z: at(a, d - .47, z), (u, .285), (u, .365), .045, .5)
+        leaf3(r, lambda a, d, z: at(a, d - .235, z), (u, .285), (u, .365), .045, .5)
     r.at, r.tint = at, IV
-    r.puff(-.37, -.49, .35, .37, .3, .5, "cloth", .06, .04)
+    r.puff(-.37, -.265, .35, .37, .3, .5, "cloth", .06, .04)
     r.tint = WHITE
     lean = lambda u, d, z: at(u, d + (z - .45) * .17, z)
     half = lambda t: .36 + .05 * math.sin(math.pi * t * .9)
@@ -582,14 +583,14 @@ def lion_chair(r, at, IV=(.93, .88, .78)):
             r.poly([tuple(v[i]) for i in tri], "gold")
     lion(0, .3, 1.78, .3)
     for sx in (-1, 1):
-        arm = curve([(sx * .44, .33, .86), (sx * .47, .05, .8), (sx * .47, -.25, .76), (sx * .47, -.42, .74)], 4)
+        arm = curve([(sx * .44, .33, .86), (sx * .47, .05, .8), (sx * .47, -.2, .76), (sx * .47, -.36, .745)], 4)
         pipe(r, at, arm, [.04] * len(arm), sides=10)
         r.at, r.tint = at, IV
         a, b = sorted((sx * .425, sx * .51))
-        r.puff(a, -.28, .785, b, .2, .85, "cloth", .028, .012, False)
+        r.puff(a, -.24, .785, b, .2, .85, "cloth", .028, .012, False)
         r.tint = WHITE
-        lion(sx * .47, -.45, .755, .125)
-        pipe(r, at, curve([(sx * .47, -.38, .72), (sx * .44, -.45, .58), (sx * .46, -.36, .46), (sx * .44, -.4, .34)], 4), [.035] * 13, sides=8)
+        lion(sx * .47, -.39, .76, .125)
+        pipe(r, at, curve([(sx * .47, -.33, .73), (sx * .445, -.36, .6), (sx * .455, -.24, .48), (sx * .44, -.18, .35)], 4), [.035] * 13, sides=8)
         for y in (-.18, .02, .2):                          # little turned posts under the arm
             turned(r, at, [(.02, 0), (.032, .06), (.018, .14), (.036, .24), (.018, .32), (.026, .4)], "gold", sx * .455, y, .37, 9)
     laurel(r, lambda u, d, z: lean(u, d + .29, z), .16, 1.58, 1, .3), laurel(r, lambda u, d, z: lean(u, d + .29, z), -.16, 1.58, -1, .3)

@@ -68,13 +68,18 @@ CLIPS = {
                                   (40, 70, dict(rt=(9, 0, 1), hd=(17, 2, -6))), (90, 132, dict(rt=(0, 0, 1), hd=BOSS["hd"])), (84, 96, dict(lc=(8, 30, 38, 42, 16))), (100, 108, dict(lc=BOSS["lc"]))], ""),
     "sit_calm": (CALM, 120, True, [(40, 66, dict(rt=(7, 0, 1), hd=(-2, 0, 2))), (80, 112, dict(rt=(0, 0, 1), hd=CALM["hd"]))], ""),
     # walks up, turns outside of this clip, then sits down like a king: hand on the arm, slowly back, and the leg goes over
-    "sit_down": (STAND, 78, False, [
+    # and he leans away from the leg that he lifts: knee up first, then the foot goes over, and only then everything rests
+    "sit_down": (STAND, 96, False, [
         (0, 14, dict(lw=(.36, .05, .93), rw=(-.36, .05, .93), hd=(8, 0, 6), sp=(8, 0, 0), hipr=(8, 0, 0))),
-        (6, 34, dict(hip=(0, .05, .615), hipr=(12, 0, 0), sp=(16, 0, 0), la=(.18, -.36, .105), ra=(-.18, -.36, .105), lk=(.2, -1, .2), rk=(-.2, -1, .2))),
-        (14, 32, dict(lw=(.475, -.2, .915), lf=(-.06, -.93, -.36), ln=(0, .3, -.95), lc=BOSS["lc"], le=BOSS["le"], rw=(-.475, -.2, .915), rf=CALM["rf"], rn=CALM["rn"], re=CALM["re"], rc=CALM["rc"])),
-        (30, 52, dict(hip=BOSS["hip"], hipr=BOSS["hipr"], sp=(9, 0, 0), hd=(-3, 0, 0), lw=BOSS["lw"], rw=CALM["rw"])),
-        (44, 54, dict(ra=(-.16, -.50, .62), rk=(-.5, -1, .5), rt=(-10, 0, .5))), (54, 66, dict(ra=BOSS["ra"], rk=BOSS["rk"], rt=(0, 0, 1), la=BOSS["la"])),
-        (62, 78, dict(hd=CALM["hd"], sp=CALM["sp"]))], "seat 34 | cross 64"),
+        (6, 32, dict(hip=(0, .03, .592), hipr=(13, 0, 0), sp=(17, 0, 0), la=(.18, -.37, .105), ra=(-.18, -.37, .105), lk=(.2, -1, .2), rk=(-.2, -1, .2))),
+        (14, 31, dict(lw=(.475, -.2, .915), lf=(-.06, -.93, -.36), ln=(0, .3, -.95), lc=BOSS["lc"], le=BOSS["le"], rw=(-.475, -.2, .915), rf=CALM["rf"], rn=CALM["rn"], re=CALM["re"], rc=CALM["rc"])),
+        (32, 38, dict(hip=(0, .03, .615))),                # the velvet gives a little and lifts him again
+        (34, 54, dict(hip=(.012, .03, .61), hipr=(-15, 0, 4), sp=(7, 0, -3), hd=(-1, 0, 2), sl=2, sr=4, lw=BOSS["lw"], rw=CALM["rw"])),
+        (46, 58, dict(ra=(-.17, -.50, .44), rk=(-.35, -1, .7), rt=(-14, -4, .3))),
+        (56, 66, dict(ra=(-.06, -.585, .765), rk=(-.7, -.9, .45), rt=(-10, 0, .7), hipr=(-18, 0, 5))),
+        (64, 77, dict(ra=(.125, -.42, .70), rk=BOSS["rk"], rt=(4, 0, 1), la=BOSS["la"])),
+        (74, 86, dict(ra=BOSS["ra"], rt=(0, 0, 1), hip=BOSS["hip"], hipr=BOSS["hipr"], sp=CALM["sp"], sl=0, sr=0)),
+        (78, 95, dict(hd=CALM["hd"]))], "seat 32 | cross 77"),
     # gets up without hurry and closes his jacket
     "stand_up": (CALM, 84, False, [
         (0, 14, dict(ra=(-.16, -.50, .55), rk=(-.4, -1, .4), rt=(-8, 0, .5), hd=(4, 0, 0))), (12, 24, dict(ra=(-.17, -.32, .105), rk=(-.2, -1, .2), rt=(0, -9, 0), la=(.17, -.3, .105), sp=(18, 0, 0), hipr=(10, 0, 0))),
