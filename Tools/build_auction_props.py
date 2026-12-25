@@ -284,7 +284,7 @@ for s, name in ((-1, "curtain_left"), (1, "curtain_right")):       # its outer e
     drape(p, f, a, b, .02, 6.6, .16, 21, CRIMSON)
     n = len(p.f)
     for x in range(3):
-        emblem(r_at(p, front(0, -.21)), .8, a + (b - a) * (x + .5) / 3, 0, 2.4, .012)
+        emblem(r_at(p, front(0, -.3)), 1.05, a + (b - a) * (x + .5) / 3, 0, 2.4, .012)
 p = thing("pedestal")                                      # what a small thing stands on. Its top is at .92
 turned(p, f, [(0, 0), (.4, 0), (.4, .05), (.37, .07), (.33, .1)], "marble", sides=32)
 turned(p, f, [(.335, .1), (.35, .115), (.335, .13), (.3, .135)], "gold", sides=32)

@@ -57,6 +57,13 @@ namespace SheruBhai
             AskPrice = new Said("auction_tiger_004", "ఇతను అసలు ధర చూశాడా?"),
             LastWord = new Said("auction_sheru_007", "ధర చూసేవాళ్లు కొనలేరు.");
 
+        /// <summary>A line by its name in the films.</summary>
+        public static Said Find(string name) => name switch
+        {
+            "Welcome" => Welcome, "Begin" => Begin, "Car" => Car, "Antique" => Antique, "Once" => Once, "Twice" => Twice, "Sold" => Sold,
+            "NoBid" => NoBid, "Shock" => Shock, "End" => End, "AskPrice" => AskPrice, "LastWord" => LastWord, _ => null
+        };
+
         /// <summary>After a bid that is far too high. He never says it louder than needed.</summary>
         public static readonly Said[] Aura =
         {

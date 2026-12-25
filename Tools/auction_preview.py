@@ -69,6 +69,10 @@ class Person:
         if picture:
             for o in new:
                 for s in o.material_slots if o.type == "MESH" else ():
+                    if not any(n.type == "TEX_IMAGE" for n in s.material.node_tree.nodes):
+                        n = s.material.node_tree.nodes.new("ShaderNodeTexImage")
+                        n.image = bpy.data.images.load(str(picture), check_existing=True)
+                        s.material.node_tree.nodes.active = n
                     for n in s.material.node_tree.nodes:
                         if n.type == "TEX_IMAGE" and any(l.to_socket.name == "Base Color" for x in n.outputs for l in x.links):
                             n.image = bpy.data.images.load(str(picture), check_existing=True)
@@ -159,7 +163,7 @@ class Stage:
                 o.location = U(self.table + Vector((0, .06 if n != "table" else 0, 0)) + Vector((0, .92 if n == thing and thing not in TALL else 0, 0)))
         host = SPOT_HOST
         self.people = {}
-        for who, like, spot, picture in [("sheru", "sheru", "auction_sheru", None), ("tiger_bhai", "tiger_bhai", "auction_tiger", None), ("kaal_bhai", "kaal_bhai", "auction_kaal", None), ("black_panther", "black_panther", "auction_panther", None), ("vip", "town_uncle", "auction_vip", None)]:
+        for who, like, spot, picture in [("sheru", "sheru", "auction_sheru", None), ("tiger_bhai", "tiger_bhai", "auction_tiger", ROOT / "Game/Assets/Art/tiger_bhai/tiger_bhai_basecolor.png"), ("kaal_bhai", "kaal_bhai", "auction_kaal", ROOT / "Game/Assets/Art/kaal_bhai/kaal_bhai_basecolor.png"), ("black_panther", "black_panther", "auction_panther", ROOT / "Game/Assets/Art/black_panther/black_panther_basecolor.png"), ("vip", "town_uncle", "auction_vip", None)]:
             self.people[who] = Person(who, like, picture)
             self.sit(self.people[who], SPOT[spot]["at"], SPOT[spot]["yaw"])
         like = {"guest_jackal": "news_jackal", "guest_bear": "news_bear", "guest_tigress": "news_tigress", "guest_hornbill": "news_reporter"}
@@ -170,7 +174,7 @@ class Stage:
         h = self.people["host"] = Person("host", "auctioneer")
         h.at, h.yaw, h.clip, h.rest = Vector(host[:3]), host[3], "host_idle", "host_idle"
         d = self.props["desk"]
-        d.location, d.rotation_mode, d.rotation_euler = U(h.world((0, 0, .5))), "XYZ", (0, 0, -math.radians(host[3]) + math.pi)
+        d.location, d.rotation_mode, d.rotation_euler = U(h.world((0, -.16, .5))), "XYZ", (0, 0, -math.radians(host[3]))
         self.car = None
         if car:
             self.car = [o for o in model(ROOT / f"Art/Kits/{car}/{car}_lod1.glb") if o.parent is None]
@@ -290,7 +294,7 @@ class Stage:
         self.cam.data.clip_start = .05
 
 
-SPOT_HOST = (4.7, 1.05, -17.0, -14)
+SPOT_HOST = (4.7, 1.21, -17.0, -14)
 DOOR, RIGHT_OF = 1, {}
 
 

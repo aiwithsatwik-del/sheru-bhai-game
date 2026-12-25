@@ -8,7 +8,7 @@ namespace SheruBhai
     {
         readonly Auction auction;
         readonly Hud hud;
-        VisualElement layer, card, bar, speech, top, bottom, pin;
+        VisualElement layer, card, bar, speech, top, bottom, pin, fade;
         Label title, about, worth, price, leader, next, bank, call, name, words, auraWords;
         RoundButton join, bid, pass, aura, skip;
         bool hiding;
@@ -28,6 +28,7 @@ namespace SheruBhai
             layer = Hud.Box("layer auction", extra);
             var sheet = Resources.Load<StyleSheet>("Auction/Auction");
             if (sheet != null) layer.styleSheets.Add(sheet);
+            fade = Hud.Box("fade", layer);
             top = Hud.Box("bars-top", layer);
             bottom = Hud.Box("bars-bottom", layer);
 
@@ -87,7 +88,9 @@ namespace SheruBhai
             bid.style.opacity = a.Leads ? .35f : 1;
             top.EnableInClassList("in", a.InScene);
             bottom.EnableInClassList("in", a.InScene);
-            Show(card, a.Lot != null);
+            fade.style.opacity = a.Running ? 1 - a.film.Fade : 0;
+            call.EnableInClassList("huge", a.Huge);
+            Show(card, a.Lot != null && !a.film.Aura);                      // nothing is in the way of his big moment
             Show(bar.parent.parent, a.Bidding);
             Show(speech, a.Line != "");
             Write(name, a.Speaker);

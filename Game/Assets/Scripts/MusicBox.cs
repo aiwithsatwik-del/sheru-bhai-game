@@ -16,6 +16,8 @@ namespace SheruBhai
 
         public int Playing { get; private set; } = -1;
         public float Volume { get; private set; }
+        /// <summary>Silent for a while, for example in a film with its own music.</summary>
+        public bool Hush { set => source.mute = value; }
 
         void Awake()
         {

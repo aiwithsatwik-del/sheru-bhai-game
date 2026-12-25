@@ -7,12 +7,11 @@ using UnityEngine;
 namespace SheruBhai
 {
     /// <summary>
-    /// The auction beside the café. Sheru walks to the gold ring and joins. Four things are sold, against three rich rivals.
+    /// The auction house beside the café. Sheru walks to the gold ring at its door and joins. Four things are sold, against three rich rivals.
     /// Waiting calmly until the auctioneer calls "twice" fills his aura, and a full aura allows one bid that is far too high.
-    /// This file has the rules. AuctionScenes.cs has the films, AuctionHud.cs the screen and AuctionBook.cs the things and lines.
+    /// This file has the rules. AuctionFilm.cs plays the films, AuctionHud.cs the screen and AuctionBook.cs the things and lines.
     /// </summary>
-    [DefaultExecutionOrder(55)]                      // after FollowCamera, before Rooms and ViewKeeper
-    public partial class Auction : MonoBehaviour
+    public class Auction : MonoBehaviour
     {
         [System.Serializable]
         public class Person
@@ -23,14 +22,15 @@ namespace SheruBhai
             public Transform root;
             public ClipPlayer clips;
             public Face face;
+            [System.NonSerialized] public string rest;      // the loop he goes back to
         }
 
-        public Transform table, spot, door, gavel, marker;
+        public AuctionFilm film;
+        public Transform table, door, marker, people;
         public Transform[] parking;
         public GameObject[] shown, owned;            // the antiques on the table, and in the row of things he has won. Names are ids.
         public Person host;
         public Person[] rivals, crowd;
-        public Light flash, glow;
 
         const int Selling = 4;
         const float JoinReach = 1.7f, OnceAfter = 3.2f, TwiceAfter = 5.4f, SoldAfter = 7.6f, AuraBid = 10;
@@ -48,6 +48,7 @@ namespace SheruBhai
         public bool Leads { get; private set; }
         public float Aura { get; private set; } = .5f;
         public string Call { get; private set; } = "";
+        public bool Huge { get; private set; }
         public string Speaker { get; private set; } = "";
         public string Line { get; private set; } = "";
         public long Next => Price == 0 ? AuctionBook.Clean(Lot.worth * .4) : Price + AuctionBook.StepFor(Price);
@@ -58,19 +59,18 @@ namespace SheruBhai
         Face sheru;
         AuctionHud screen;
         System.Func<bool> otherRest;
-        Camera cam;
         GameObject car;                              // the one on the table
-        bool bid, pass, aura, skip, onPhone, parked, told;
-        float lineUntil;
+        bool bid, pass, aura, skip, parked, told;
+        float lineUntil, hugeUntil;
 
         void Start()
         {
             game = Game.Instance;
             player = game.player;
             sheru = player.GetComponentInChildren<Face>(true);
-            cam = game.follow.GetComponent<Camera>();
             foreach (var id in PlayerPrefs.GetString("auction_won", "").Split(',')) if (id != "") won.Add(id);
-            foreach (var p in rivals.Concat(crowd).Append(host)) Tint(p);
+            foreach (var p in rivals) Tint(p);
+            film.Setup(this);
             foreach (var o in shown) o.SetActive(false);
             ShowOwned();
             screen = new AuctionHud(this, Hud.Now);
@@ -78,6 +78,8 @@ namespace SheruBhai
             otherRest = player.Rest;
             player.Rest = Rest;
         }
+
+        public IEnumerable<Person> Everybody => rivals.Concat(crowd).Append(host);
 
         void OnDestroy()
         {
@@ -140,8 +142,7 @@ namespace SheruBhai
             if (game == null) return;
             float away = Vector3.Distance(player.transform.position, transform.position);
             bool near = away < 45;
-            if (host.face.enabled != near)
-                foreach (var p in rivals.Concat(crowd).Append(host)) p.face.enabled = near;
+            if (people.gameObject.activeSelf != near) people.gameObject.SetActive(near);
             if (!parked && away < 90)
             {
                 parked = true;                        // his cars from before only take memory when he comes here
@@ -155,20 +156,66 @@ namespace SheruBhai
             marker.gameObject.SetActive(!Running && near);
             marker.Rotate(0, 40 * Time.deltaTime, 0, Space.World);
             if (Line != "" && Clock > lineUntil) Speaker = Line = "";
-            if (Running)
+            if (Huge && Clock > hugeUntil)
             {
-                Clock += Step;
-                player.PhoneOut = onPhone;
-                flash.intensity = Mathf.MoveTowards(flash.intensity, 0, 60 * Step);
+                Huge = false;
+                Call = "";
             }
+            if (Running) Clock += Step;
             screen.Refresh();
         }
 
         /// <summary>Seconds of the show. It goes on in slow motion, and stops while the phone is open.</summary>
         public float Clock { get; private set; }
-        static float Step => Time.timeScale <= 0 ? 0 : Mathf.Min(Time.unscaledDeltaTime, .1f);
+        public static float Step => Time.timeScale <= 0 ? 0 : Time.captureFramerate > 0 ? 1f / Time.captureFramerate : Mathf.Min(Time.unscaledDeltaTime, .1f);
 
         public void PressSkip() => skip = true;
+        public bool SkipAsked => skip;
+
+        // ------------------------------------------------------------ what the films ask for
+
+        IEnumerator Film(string name)
+        {
+            InScene = true;
+            skip = false;
+            yield return film.Play(name);
+            Call = "";
+            Huge = false;
+            InScene = false;
+        }
+
+        /// <summary>Somebody says a line of the book. Nobody means Sheru.</summary>
+        public void Tell(Person p, string key)
+        {
+            var b = AuctionBook.Find(key);
+            if (p == null) SheruSays(key == "Aura" ? Pick(AuctionBook.Aura) : key == "Won" ? Pick(AuctionBook.Won) : b);
+            else Say(p, key == "$bid" ? AuctionBook.Rivals[p.id][0] : key == "$win" ? AuctionBook.Rivals[p.id][2] : b);
+        }
+
+        static AuctionBook.Said Pick(AuctionBook.Said[] all) => all[Random.Range(0, all.Length)];
+
+        /// <summary>The number of the big bid, over the whole screen.</summary>
+        public void ShowBid()
+        {
+            Call = Money.Short(Price);
+            Huge = true;
+            hugeUntil = Clock + 1.7f;
+        }
+
+        public void ShowSold() => Call = "SOLD TO " + (Leads ? "SHERU BHAI" : Leader.ToUpperInvariant());
+
+        public void Hush() => Speaker = Line = "";
+
+        void Say(Person p, AuctionBook.Said said) => Say(p.title, p.face, said);
+        void SheruSays(AuctionBook.Said said) => Say("Sheru Bhai", sheru, said);
+
+        void Say(string who, Face face, AuctionBook.Said said)
+        {
+            if (said == null) return;
+            Speaker = who;
+            Line = said.text;
+            lineUntil = Clock + .3f + Mathf.Max(face.Say(said.text, Resources.Load<AudioClip>("Voices/" + said.id)), 1 + said.text.Length * .045f);
+        }
 
         // ------------------------------------------------------------ the show
 
@@ -178,8 +225,8 @@ namespace SheruBhai
             bid = pass = aura = skip = false;
             var lots = Lots();
             Count = lots.Count;
-            foreach (var p in rivals.Concat(crowd).Append(host)) p.face.LookAt(sheru.Head);
-            yield return Arrive();
+            film.Open();
+            yield return Film("arrive");
             for (Number = 1; Number <= Count; Number++)
             {
                 Lot = lots[Number - 1];
@@ -191,29 +238,104 @@ namespace SheruBhai
                 PutAway();
             }
             Lot = null;
-            yield return Leave();
+            yield return Film("leave");
             Finish();
+        }
+
+        /// <summary>All films in a row, for AuctionTest. Nothing is bought and nothing is saved.</summary>
+        internal IEnumerator Demo()
+        {
+            Running = true;
+            Count = 2;
+            film.Open();
+            yield return Film("arrive");
+            Number = 1;
+            Lot = AuctionBook.Lots.First(l => l.id == "solid_gold");
+            yield return Present();
+            Bidding = true;
+            film.Cover();
+            yield return Wait(3.2f);
+            yield return Raise(rivals[0]);
+            yield return Raise(null);
+            yield return Raise(rivals[1]);
+            Aura = 1;
+            Price = Lot.worth * (long)AuraBid;
+            Leader = "Sheru Bhai";
+            Leads = true;
+            Bidding = false;
+            yield return Film("aura");
+            film.SaidIt = true;
+            yield return Film("win");
+            PutAway();
+            Number = 2;
+            Lot = AuctionBook.Lots.First(l => l.id == "gramophone");
+            Price = 0;
+            Leader = "";
+            Leads = false;
+            yield return Present();
+            Bidding = true;
+            film.Cover();
+            yield return Wait(1.5f);
+            yield return Raise(rivals[2]);
+            Bidding = false;
+            yield return Lose(rivals[2]);
+            PutAway();
+            Lot = null;
+            yield return Film("leave");
+            Finish();
+        }
+
+        IEnumerator Raise(Person who)
+        {
+            Price = Next;
+            Leads = who == null;
+            Leader = who == null ? "Sheru Bhai" : who.title;
+            film.Bidder = who;
+            film.Cut(who == null ? "sheru_bid" : "rival_bid");
+            yield return Wait(2.6f);
+        }
+
+        IEnumerator Wait(float seconds)
+        {
+            for (float t = 0; t < seconds; t += Step) yield return null;
         }
 
         void Finish()
         {
-            Running = InScene = Bidding = onPhone = false;
+            Running = InScene = Bidding = Huge = false;
             player.PhoneOut = false;
             Lot = null;
-            view = null;
-            cut = null;
             Call = Speaker = Line = "";
-            flash.intensity = 0;
-            foreach (var p in rivals.Concat(crowd).Append(host))
-            {
-                p.face.Quiet();
-                p.face.LookAt(null);
-                p.clips.Play(.3f, "idle", "breathing");
-            }
-            sheru.Quiet();
-            sheru.LookAt(null);
+            film.Close();
+            player.Teleport(door.position, door.rotation * Quaternion.Euler(0, 180, 0));
+            player.clips.Play(.01f, "idle", "breathing");
             GameInput.Clear();
             game.follow.Snap();
+        }
+
+        /// <summary>The curtain opens, and there it is.</summary>
+        IEnumerator Present()
+        {
+            table.localRotation = Quaternion.Euler(0, Lot.IsCar ? -24 : 0, 0);
+            if (Lot.IsCar)
+            {
+                car = MakeCar(Lot);
+                car.transform.SetParent(table, true);
+                car.transform.SetLocalPositionAndRotation(Vector3.up * .07f, Quaternion.identity);
+            }
+            else foreach (var o in shown) o.SetActive(o.name == Lot.id);
+            film.Lover = rivals.Where(r => r.lovesCars == Lot.IsCar).OrderBy(_ => Random.value).FirstOrDefault() ?? rivals[0];
+            StartCoroutine(Spin(Lot));
+            yield return Film(Lot.IsCar ? "present_car" : "present_thing");
+        }
+
+        IEnumerator Spin(AuctionLot lot)
+        {
+            while (Running && Lot == lot)
+            {
+                table.Rotate(0, 6 * Step, 0);
+                yield return null;
+            }
         }
 
         /// <summary>One thing, from the first bid to the hammer.</summary>
@@ -226,9 +348,7 @@ namespace SheruBhai
             int called = 0;
             bool out_ = false;
             Bidding = true;
-            onPhone = true;                           // he bids without looking up
-            player.clips.Play(.3f, "idle", "breathing");
-            view = Watch;
+            film.Cover();
             bid = pass = aura = false;
             while (true)
             {
@@ -243,7 +363,7 @@ namespace SheruBhai
                     Leader = "Sheru Bhai";
                     Leads = true;
                     Bidding = false;
-                    yield return AuraScene();
+                    yield return Film("aura");
                     yield return Win(true);
                     yield break;
                 }
@@ -260,7 +380,7 @@ namespace SheruBhai
                         quiet = called = 0;
                         Call = "";
                         rivalIn = Random.Range(1.2f, 6.2f);
-                        Cut(SheruClose, 1.1f);
+                        film.Cut("sheru_bid");
                         game.Ding();
                     }
                 }
@@ -278,9 +398,8 @@ namespace SheruBhai
                         Leads = false;
                         quiet = called = 0;
                         Call = "";
-                        Say(leader, AuctionBook.Rivals[leader.id][0]);
-                        var who = leader;
-                        Cut(() => Portrait(who), 1.3f);
+                        film.Bidder = leader;
+                        film.Cut("rival_bid");
                         game.Ding();
                         // Sometimes they push each other up. Otherwise they wait for him.
                         if (Random.value < .4f || out_) rivalIn = Random.Range(1.6f, 3f);
@@ -298,13 +417,27 @@ namespace SheruBhai
                     called = now;
                     Call = now == 1 ? "GOING ONCE" : "GOING TWICE";
                     Say(host, now == 1 ? AuctionBook.Once : AuctionBook.Twice);
+                    host.clips.Restart(.2f, "auction_host_point", "idle");
                 }
                 if (quiet > SoldAfter) break;
             }
             Bidding = false;
-            onPhone = false;
             if (Leads) yield return Win(false);
             else yield return Lose(leader);
+        }
+
+        IEnumerator Win(bool withAura)
+        {
+            Buy();
+            film.SaidIt = withAura;
+            if (withAura) game.world.Fireworks(6);
+            yield return Film("win");
+        }
+
+        IEnumerator Lose(Person winner)
+        {
+            film.Bidder = winner;
+            yield return Film(winner == null ? "nobid" : "lose");
         }
 
         /// <summary>The money goes, and the thing is his from now on, also after the game is closed.</summary>

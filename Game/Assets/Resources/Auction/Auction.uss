@@ -20,3 +20,6 @@
 .aura-fill { height: 16px; background-color: #ffc53d; transition-property: width; transition-duration: 0.35s; }
 .said { position: absolute; left: 640px; right: 640px; bottom: 130px; padding: 14px 32px 18px 32px; border-radius: 28px; }
 .auction-pin { position: absolute; width: 18px; height: 18px; border-radius: 9px; border-width: 3px; border-color: #ffffff; background-color: #ffc53d; }
+
+.fade { position: absolute; left: -200px; right: -200px; top: -200px; bottom: -200px; background-color: #000000; opacity: 0; }
+.call.huge { top: 700px; font-size: 150px; text-shadow: 0 6px 26px rgba(255, 170, 40, 0.75); }
