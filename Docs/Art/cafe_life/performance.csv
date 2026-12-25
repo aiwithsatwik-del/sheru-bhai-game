@@ -1,0 +1,4 @@
+quality,interior_fps,interior_draw_calls,interior_triangles,street_fps,street_peak_triangles,street_peak_draw_calls,peak_used_bytes
+Low,157.9,158,149350,161,228655,360,479819020
+Medium,210.68,203,346467,166,511277,468,587949991
+High,188.97,276,341985,151,604555,618,631288188
