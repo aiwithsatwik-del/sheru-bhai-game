@@ -471,7 +471,8 @@ Now the city gets its real shape, with plain stand-ins, so that the owner can dr
 Test: pictures and numbers from the same ten places and from the villa's balcony. No building on a road, a pavement or in another building: the test checks all boxes against all roads. Loading takes at most 6 seconds longer than before on the PC. Write the size of the scene file and of the build.
 Branch `chatgpt/city-buildings`, checking task C71.
 
-### G72 | The city: roads that look very good | from the owner | NEW
+### G72 | The city: roads that look very good | from the owner | CHECK
+Street review on `chatgpt/city-street` above G70. See `Docs/Art/G72` for 60 pictures, the driving reel, signal results and remaining drainage, prop and device checks.
 Needs: G70. The owner wants the road "ten times better" than today, and the road fills half the screen, so this comes right after the first roads you can drive, before the buildings. Where a point needs something that is not there yet, such as shop windows, do it when it is. First one picture of each road kind as the goal, in `Art/Concepts/city`.
 1. **Judge it from the driver's camera**, 4.4 m behind and 2 m above the road, at a standstill and at 60 km/h. The nearest asphalt is 4 m away and has to show single stones.
    Surfaces, five files each, following G50 (they pass `Tools/check_surface.py`):

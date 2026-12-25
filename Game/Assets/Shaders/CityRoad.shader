@@ -128,7 +128,7 @@ Shader "Sheru/CityRoad"
                 clip(c.a - _Cutoff);
                 half metallic = _Metallic, smoothness = _Smoothness, shadow = 1;
                 half3 n = normalize(i.n), flat_ = n;
-                half3 paint = _RoadMode > .5 ? 1 : i.c.rgb;
+                half3 paint = _RoadMode >= 0 ? 1 : i.c.rgb;
                 #if defined(_BUILDING)
                 half3 bake = lerp(half3(1, 0, 0), c.rgb, _Baked);
                 c = half4(_Tint.rgb, 1);
@@ -211,7 +211,14 @@ Shader "Sheru/CityRoad"
                 SurfaceData s = (SurfaceData)0;
                 s.albedo = c.rgb * paint; s.metallic = metallic; s.smoothness = smoothness; s.occlusion = shadow; s.alpha = 1;
                 // Positive UV1.y values on fittings are one-based lens and lamp tags.
-                if (_RoadMode < -.5 && i.uv.y > .5)
+                #if defined(_DETAIL)
+                if (_RoadMode < -.5 && i.uv.y > 6.5)
+                {
+                    half3 signColour = SAMPLE_TEXTURE2D(_BaseMap,sampler_BaseMap,i.uv0).rgb;
+                    s.albedo=signColour;
+                    s.emission=signColour*(.1+.4*_CityNight);
+                }
+                else if (_RoadMode < -.5 && i.uv.y > .5)
                 {
                     half4 state = SAMPLE_TEXTURE2D_LOD(_SignalBank,sampler_SignalBank,float2(i.uv.x,.5),0);
                     float tag = round(i.uv.y);
@@ -220,6 +227,7 @@ Shader "Sheru/CityRoad"
                     s.emission = paint * (on * 3.5 + .028);
                     s.albedo *= .06;
                 }
+                #endif
                 half4 lit = UniversalFragmentPBR(d, s);
                 half edge = 1 - saturate(dot(n, d.viewDirectionWS));
                 lit.rgb += s.albedo * d.bakedGI * (_Fuzz * edge * edge * edge * 2.5 * shadow);

@@ -45,6 +45,19 @@ namespace SheruBhai.EditorTools
                 Quad(p,Ring(a),Ring(a+Mathf.PI/4),Ring(a+Mathf.PI/2),tag);
             }
         }
+        public void Panel(Vector3 at,Vector3 across,int sign)
+        {
+            paint=Color.white;
+            Vector3 u=across*.5f,v=Vector3.up*across.magnitude*.125f;
+            Quad(at-u-v,at-u+v,at+u+v,at+u-v,7);
+            Picture((sign%4)*.25f,1-(1+sign/4)/16f,.25f,.0625f);
+        }
+        public void Picture(float x,float y,float w,float h)
+        {
+            int k=uv.Count-4;
+            uv[k]=new Vector2(x,y);uv[k+1]=new Vector2(x,y+h);
+            uv[k+2]=new Vector2(x+w,y+h);uv[k+3]=new Vector2(x+w,y);
+        }
         public Mesh Make(string name)
         {
             var m=new Mesh{name=name};
