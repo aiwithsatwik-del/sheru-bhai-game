@@ -3,6 +3,7 @@ Usage: python Tools/superbike_clips.py [clip ...]              writes Art/Animat
        python Tools/superbike_clips.py --look OUT.jpg BIKE.glb [clip:frame ...]      pictures with a bike under him, nothing is saved
 All places are on the bike "bike_super" standing upright: Blender metres, the bike looks to -Y, his left is +X. The game moves
 hips, hands and feet onto the places of each bike by itself, see RiderFit.cs.      Needs: pip install bpy numpy scipy pillow"""
+import json
 import math
 import os
 import sys
@@ -323,9 +324,26 @@ CLIPS = ["get_on", "get_off", "idle", "start", *LOOPS]
 EVENTS = {"get_on": "hands 11 seat 36 up 38", "get_off": "stand 5 free 40", "start": "go 10"}
 
 
-def bones_of(clip, f, pose):
+def fitted(d, places, degrees):
+    """What RiderFit.cs does for another bike: hips, hands and feet move with its seat, grips and pegs, as far as they are near them."""
+    d = dict(d)
+
+    def move(k, mine, its, near, far):
+        here = Vector((d[k + "x"], d[k + "y"], d[k + "z"]))
+        share = min(max((far - (here - Vector(leaned(mine, degrees))).length) / (far - near), 0), 1)
+        d.update(at(k, here + (Vector(leaned(its, degrees)) - Vector(leaned(mine, degrees))) * share))
+    move("h", SEAT, places["seat"], .16, .45)
+    for k, mine, its in (("L", GRIP, places["grip"]), ("l", PEG, places["peg"])):
+        move(k, mine, its, .05, .2)
+        move(k.upper() == k and "R" or "r", mirror(mine), mirror(its), .05, .2)
+    return d
+
+
+def bones_of(clip, f, pose, places=None):
     """Local turns for one frame. At the ends beside the bike it is exactly the idle clip."""
     d = pose(f)
+    if places:
+        d = fitted(d, places, lean_of(clip, f))
     turns, hips = local(poses(d))
     near = {"get_on": f / 8, "get_off": (48 - f) / 8}.get(clip, 1)
     if near < 1:
@@ -375,9 +393,20 @@ def save(names):
     open(table, "w", encoding="utf-8", newline="\n").write("\n".join(lines) + "\n")
 
 
+def places_of(file):
+    """Hips, wrists and ankles for a bike, from its json. The same steps are in SceneBuilder.Seating."""
+    if not os.path.exists(file):
+        return None
+    p = json.load(open(file))
+    step = {"seat": (0, 0, 0), "grip": (-.026, .075, -.075), "peg": (0, .1, -.06)}
+    game = {k: [a + b for a, b in zip(p[k], step[k])] for k in step}
+    return {k: (v[0], -v[2], v[1]) for k, v in game.items()}
+
+
 def look(out, bike, wanted):
-    """Pictures from the left, from behind right and from the front."""
+    """Pictures from the left, from behind right and from the front. A json beside the bike says where its seat, grips and pegs are."""
     from PIL import Image, ImageDraw
+    places = places_of(bike.replace("_lod0.glb", ".json"))
     before = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=bike)
     root = bpy.data.objects.new("bike", None)
@@ -408,7 +437,7 @@ def look(out, bike, wanted):
     sheet = Image.new("RGB", (n * len(wanted), n * 3))
     for i, w in enumerate(wanted):
         clip, f = w.split(":")
-        turns, hips, d = bones_of(clip, int(f), make(clip)[2])
+        turns, hips, d = bones_of(clip, int(f), make(clip)[2], places)
         show(turns, hips)
         side = float(lean_of(clip, int(f)))
         root.rotation_euler = (0, math.radians(side), 0)
