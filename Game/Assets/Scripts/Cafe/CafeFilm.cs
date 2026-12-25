@@ -74,7 +74,7 @@ namespace SheruBhai
             else if(sitting || phase=="finished")
             {
                 aim=hero-up*.165f;
-                eye=aim+new Vector3(1.69f,-.13f,.12f);
+                eye=aim+new Vector3(1.23f,-.072f,.12f);
                 if(t>.98f || phase=="finished")
                     eye=aim+new Vector3(1.19f,-.21f,-1.03f);
                 lens=49;
@@ -134,7 +134,9 @@ namespace SheruBhai
                 if(shot==0 || shot==3)
                 {
                     aim=Vector3.Lerp(food,hero,.55f);
-                    eye=aim+f*.8f+r*(shot==0?.91f:-.94f)+up*.13f;lens=44;view="taste";
+                    eye=aim+f*.8f+r*(shot==0?.91f:-.94f)+up*.13f;lens=44;
+                    if(dish<3)eye=aim+f*1.14f-r*.22f+up*.19f;
+                    view="taste";
                 }
                 if(shot==1)
                 {
@@ -142,7 +144,7 @@ namespace SheruBhai
                 }
                 if(shot==2)
                 {
-                    aim=hero-up*.10f;eye=aim+f*.8f+r*.51f+up*.025f;lens=37;view="sip";
+                    aim=hero-up*.10f;eye=aim+f*.89f-r*.34f+up*.06f;lens=37;view="sip";
                 }
                 if(shot==4)
                 {

@@ -434,10 +434,12 @@ namespace SheruBhai
                 index++;
             }
         }
+        float cupHeight;
         void NextDish()
         {
             dish=basket.Dequeue();
             plate=foodOnTray[0];foodOnTray.RemoveAt(0);dishPlace=plate.transform.position;
+            if(dish<3)cupHeight=plate.GetComponentInChildren<Renderer>().bounds.size.y;
         }
         void EmptyPlate()
         {
@@ -485,7 +487,7 @@ namespace SheruBhai
                 spine.rotation=rotation*spine.rotation;
                 head.rotation=Quaternion.AngleAxis(-lean*.68f,p.right)*head.rotation;
             }
-            float rim=drink?plate.GetComponentInChildren<Renderer>().bounds.size.y:.05f;
+            float rim=drink?cupHeight:.05f;
             float sip=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.46f,.56f,bite))
                 *(1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.59f,.69f,bite)));
             Vector3 mouth=head.position+p.forward*.237f+Vector3.up*.04f;
@@ -498,6 +500,9 @@ namespace SheruBhai
             var grip=drink?centre+tilt*Vector3.up*(rim*.48f):Vector3.Lerp(edge+Vector3.up*.05f,mouth,lift);
             Vector3 reach=Vector3.Lerp(p.right*.108f+Vector3.up*.061f-p.forward*.041f,
                 p.right*.116f-Vector3.up*.049f+p.forward*.014f,lift);
+            // Keep the palm on the near wall of the tumbler. A tilted
+            // renderer's world-space bounds would make the rim bob.
+            if(drink)reach=tilt*(p.right*.109f-p.forward*.066f)+Vector3.up*.027f*(1-lift);
             Vector3 aim=grip+reach;
             float arc=Ease(0,.103f,bite)*(1-Ease(.103f,.245f,bite))
                 +Ease(.766f,.865f,bite)*(1-Ease(.865f,1,bite));
@@ -514,22 +519,61 @@ namespace SheruBhai
             if(knuckle)
             {
                 var contact=grip+p.right*.006f+p.forward*.016f+Vector3.up*(arc*.10f);
+                if(drink)contact=grip+tilt*(p.right*.049f+p.forward*.027f)+Vector3.up*(arc*.10f);
                 var align=Quaternion.FromToRotation(knuckle.position-hand.position,contact-hand.position);
                 hand.rotation=Quaternion.Slerp(Quaternion.identity,align,blend)*hand.rotation;
                 float curl=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.13f,.29f,bite))*
                     (1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.76f,.91f,bite)));
+                if(drink)
+                {
+                    HoldCup(hand,knuckle,tilt*Vector3.up,p.right,tilt*p.forward,curl);
+                    return;
+                }
                 for(int digit=0;digit<4;digit++)
                 {
                     var joint=(HumanBodyBones)((int)HumanBodyBones.RightIndexProximal+3*digit);
                     var baseJoint=animator.GetBoneTransform(joint);
                     var bend=animator.GetBoneTransform(joint+1);
                     var tip=animator.GetBoneTransform(joint+2);
-                    float gripAngle=(drink?22:30)+digit*2;
+                    float gripAngle=30+digit*2;
                     if(baseJoint)baseJoint.localRotation*=Quaternion.Euler(gripAngle*.59f*curl,0,0);
                     if(bend)bend.localRotation*=Quaternion.Euler(gripAngle*curl,0,0);
                     if(tip)tip.localRotation*=Quaternion.Euler(12*curl,0,0);
                 }
             }
+        }
+        // Roll the palm so fingers stack along the glass and curl around
+        // the far side. Use bone directions instead of assuming local axes.
+        void HoldCup(Transform hand,Transform middle,Vector3 up,Vector3 right,Vector3 forward,float weight)
+        {
+            var index=animator.GetBoneTransform(HumanBodyBones.RightIndexProximal);
+            var little=animator.GetBoneTransform(HumanBodyBones.RightLittleProximal);
+            if(!index || !little)return;
+            var axis=(middle.position-hand.position).normalized;
+            var span=Vector3.ProjectOnPlane(index.position-little.position,axis);
+            float roll=Vector3.SignedAngle(span,Vector3.ProjectOnPlane(up,axis),axis);
+            hand.rotation=Quaternion.AngleAxis(roll*weight,axis)*hand.rotation;
+            void Bend(Transform joint,Transform child,Vector3 target)
+            {
+                if(!joint || !child)return;
+                var turn=Quaternion.FromToRotation(child.position-joint.position,target);
+                joint.rotation=Quaternion.Slerp(Quaternion.identity,turn,weight)*joint.rotation;
+            }
+            for(int digit=0;digit<4;digit++)
+            {
+                var bone=(HumanBodyBones)((int)HumanBodyBones.RightIndexProximal+3*digit);
+                var a=animator.GetBoneTransform(bone);
+                var b=animator.GetBoneTransform(bone+1);
+                var c=animator.GetBoneTransform(bone+2);
+                Bend(a,b,-right+forward*(.58f-.06f*digit));
+                Bend(b,c,-right-forward*(.28f+.08f*digit));
+                if(c)c.rotation=Quaternion.AngleAxis(-36*weight,up)*c.rotation;
+            }
+            var thumb=animator.GetBoneTransform(HumanBodyBones.RightThumbProximal);
+            var mid=animator.GetBoneTransform(HumanBodyBones.RightThumbIntermediate);
+            var end=animator.GetBoneTransform(HumanBodyBones.RightThumbDistal);
+            Bend(thumb,mid,-right+up*.62f);
+            Bend(mid,end,-right+forward*.16f);
         }
         internal void StopReturn()
         {
