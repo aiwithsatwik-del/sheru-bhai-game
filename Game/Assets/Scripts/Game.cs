@@ -239,6 +239,13 @@ namespace SheruBhai
         public void BringWhiteCar() => Call(whiteCarPrefab);
         public void BringBlueCar() => Call(blueCarPrefab);
 
+        /// <summary>Any other vehicle, such as a car he won. It stands next to him.</summary>
+        public Vehicle Bring(GameObject prefab)
+        {
+            var called = Call(prefab);
+            return called != null ? called.GetComponent<Vehicle>() : null;
+        }
+
         /// <summary>Loads one of the owner's cars and then brings it. Only one of them is kept, so they do not fill the memory.</summary>
         public void BringCar(ExtraCar car)
         {

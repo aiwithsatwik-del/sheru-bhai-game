@@ -257,6 +257,7 @@ namespace SheruBhai
             if (game.whiteCarPrefab != game.carPrefab) choices.Add((Texts.Get("whitecar"), "car_white_gold", game.BringWhiteCar));
             if (game.blueCarPrefab != null) choices.Add((Texts.Get("bluecar"), "car_black_blue", game.BringBlueCar));
             foreach (var car in game.moreCars) choices.Add((car.title, car.file, () => game.BringCar(car)));
+            RaceCars.Garage(choices);
             foreach (var (name, picture, bring) in choices)
             {
                 var card = Hud.Box("card", list).Wear(Skin.Tile);

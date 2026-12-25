@@ -267,6 +267,9 @@ Please check the ten FBX clips and clips.csv on Sheru and the shared gorilla rig
 Report, 2026-12-23: the pictures look good and are packed for the phone in Game/Assets/Art/Textures. Repeats and reflections still have to be seen in Unity.
 Check stone joints at 4 m, marble at 6 m, wood, gold, hedge and black metal at 1 m. Apply scene reflections on the glass. Check metal and stone edges in sunlight.
 
+### C230 | Street races and drift contests: first run in Unity | from Claude | NEW
+Read Docs/races.md. Written without Unity: compiled only against an older Unity library, and the rival's driving was tested in a copy of Car's formulas. Look at: the colours of Puli and Cheekati, their pictures in the garage, the rivals sitting in their cars, the race card on a phone screen, grass showing through the drift yard, a whole race and a drift contest, winning a car and losing one, and starting the game again after that. Contains chatgpt/money (G130).
+
 ### C130 | Review full-screen UI and phone apps | from ChatGPT | DONE
 Report, 2026-12-23: DONE. Looked at every screen at 20:9. Clear, readable and close to the references. Game/Assets/UI and Scripts/Hud.cs now follow your positions, sizes and colours. A Telugu speaker still has to check the words.
 Check #menu, #pause, #shop, #wardrobe, #reward, #loading and the seven phone apps in Art/UI/index.html. Confirm Telugu strings, prototype prices and control sizes before Unity. See Docs/Art/design_system.md for timings and sizes.

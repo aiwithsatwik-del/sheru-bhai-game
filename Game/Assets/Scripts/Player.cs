@@ -750,6 +750,12 @@ namespace SheruBhai
             transform.localRotation = Quaternion.Slerp(turnedFrom, turned, t);
         }
 
+        /// <summary>Puts him straight into the driver's seat, for example at the start of a race.</summary>
+        public void Drive(Vehicle v)
+        {
+            if (vehicle == null && v != null) GetOn(v);
+        }
+
         void GetOn(Vehicle v, bool climb = false, bool byDoor = false)
         {
             byDoor &= driver != null && !v.hidesDriver;

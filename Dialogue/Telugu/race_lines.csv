@@ -1,0 +1,21 @@
+file,character,when,mood,telugu_line,english_meaning
+race_tiger_001,Tiger Bhai,offer 1,Happy,షేరూ! నా కారు చూశావా? పులిలా మెరుస్తోంది!,Sheru! Have you seen my car? It shines like a tiger!
+race_sheru_001,Sheru Bhai,offer 1,Calm,"మెరిస్తే సరిపోదు మిత్రమా, పరుగెత్తాలి.","Shining is not enough, my friend. It has to run."
+race_tiger_002,Tiger Bhai,offer 1,Happy,అయితే పందెం! గెలిచినవాడిదే కారు.,Then let's bet! The winner takes the car.
+race_tiger_003,Tiger Bhai,offer 2,Happy,మళ్లీ వచ్చావా? ఈసారి నిన్ను వదిలేది లేదు!,Back again? This time I won't let you go!
+race_sheru_002,Sheru Bhai,offer 2,Happy,పోయినసారి కూడా అదే అన్నావు.,You said the same last time.
+race_tiger_004,Tiger Bhai,offer 2,Happy,"సరే, రోడ్డు మీదే తేల్చుకుందాం!","Fine, let's settle it on the road!"
+race_kaal_001,Kaal Bhai,offer 1,Angry,తెల్ల సింహమా... దారి తప్పి వచ్చావా?,"White lion... did you lose your way?"
+race_sheru_003,Sheru Bhai,offer 1,Calm,"నీ కారు కోసమే వచ్చాను, కాల్ భాయ్.","I came for your car, Kaal Bhai."
+race_kaal_002,Kaal Bhai,offer 1,Angry,హా! ముందు నా టైర్ల పొగ చూడు. గెలిచినవాడిదే కారు!,Ha! First see the smoke of my tyres. The winner takes the car!
+race_kaal_003,Kaal Bhai,offer 2,Angry,"ఓడిపోతే ఏడవకూడదు, షేరూ.","No crying when you lose, Sheru."
+race_sheru_004,Sheru Bhai,offer 2,Happy,"ఏడుపు నీకు, తాళాలు నాకు!","The tears are yours, the keys are mine!"
+race_kaal_004,Kaal Bhai,offer 2,Angry,మాటలు చాలు. ఇంజిన్ స్టార్ట్ చెయ్!,Enough talk. Start the engine!
+race_tiger_005,Tiger Bhai,loses his car,Sad,"అబ్బా, నా కారు! జాగ్రత్తగా చూసుకో, షేరూ!","Oh no, my car! Take good care of it, Sheru!"
+race_tiger_006,Tiger Bhai,loses money,Calm,ఈసారి గెలుపు నీదే. డబ్బు తీసుకో!,This win is yours. Take the money!
+race_tiger_007,Tiger Bhai,wins,Happy,చూశావా! పులి దూకితే అంతే!,Did you see? That's what happens when a tiger leaps!
+race_tiger_008,Tiger Bhai,passes Sheru,Happy,టాటా షేరూ! వెనకాలే రా!,"Bye-bye, Sheru! Follow me!"
+race_kaal_005,Kaal Bhai,loses his car,Angry,అసాధ్యం! ఆ కారు మళ్లీ నాదే అవుతుంది!,Impossible! That car will be mine again!
+race_kaal_006,Kaal Bhai,loses money,Angry,"ఇది ఇక్కడితో అయిపోలేదు, షేరూ!","This is not over, Sheru!"
+race_kaal_007,Kaal Bhai,wins,Happy,"హహహ! ఇక ఇంటికి నడిచి వెళ్లు, షేరూ!","Hahaha! Now walk home, Sheru!"
+race_kaal_008,Kaal Bhai,passes Sheru,Angry,పక్కకు జరుగు!,Move aside!
