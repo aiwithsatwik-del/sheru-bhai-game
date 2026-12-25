@@ -10,6 +10,7 @@ namespace SheruBhai
     /// <summary>
     /// Gets on every bike, rides it and gets off again, and saves one picture sheet for each bike and a report.
     /// It only wakes up when the game is started like this: SheruBhai.exe -ridetest C:\some\folder
+    /// Names of extra cars after the folder, such as car_p1, are tried too: getting in by the door, driving, turning and getting out.
     /// Top row from the left, middle row from the front, bottom row from behind on the right. Then it closes the game.
     /// </summary>
     [DefaultExecutionOrder(1000)]
@@ -79,6 +80,7 @@ namespace SheruBhai
             if (game.superBikePrefab != null) bikes.Add(("bike_super", game.superBikePrefab));
             foreach (var b in game.moreBikes) bikes.Add((b.picture, b.prefab));
             foreach (var (name, prefab) in bikes) yield return Ride(name, prefab);
+            foreach (var c in game.moreCars) if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), c.file) > 0) yield return Drive(c.file);
             File.WriteAllText(Path.Combine(folder, "report.txt"), report.ToString());
             Application.Quit();
         }
@@ -164,10 +166,71 @@ namespace SheruBhai
         {
             yield return new WaitForEndOfFrame();
             if (measure) Measure(bike, what);
-            var middle = bike.transform.position + Vector3.up * .95f;
-            foreach (var at in new[] { new Vector3(-7, .5f, 0), new Vector3(0, .7f, 7), new Vector3(3.6f, 1.8f, -5.6f) })
+            Pictures(bike.transform, new Vector3(-7, .5f, 0), new Vector3(0, .7f, 7), new Vector3(3.6f, 1.8f, -5.6f));
+        }
+
+        /// <summary>The car's three rows: from its right side, from the front right, and close to the driver's door.</summary>
+        IEnumerator Drive(string file)
+        {
+            Let();
+            var car = Instantiate(Resources.Load<GameObject>("Cars/" + file), new Vector3(0, 90.4f, 0), Quaternion.identity).GetComponent<Car>();
+            player.Teleport(new Vector3(3, 90.1f, -2), Quaternion.identity);
+            yield return new WaitForSeconds(1.5f);
+            Say(file + ": door " + (car.door != null));
+            IEnumerator Look()
             {
-                cam.transform.position = middle + bike.transform.rotation * at;
+                yield return new WaitForEndOfFrame();
+                Pictures(car.transform, new Vector3(13, .6f, 0), new Vector3(7, 2, 10), new Vector3(7, 2.2f, -3.5f));
+            }
+            GameInput.PressUse();
+            for (int i = 0; i < 12; i++)
+            {
+                yield return new WaitForSeconds(.45f);
+                yield return Look();
+                Say($"  getting in {i * .45f + .45f:0.0} s: inside {player.Vehicle == car}, door {car.DoorOpen:0.00}");
+            }
+            gas = true;
+            yield return new WaitForSeconds(2);
+            yield return Look();
+            left = true;
+            yield return new WaitForSeconds(1);
+            yield return Look();
+            left = false;
+            right = true;
+            yield return new WaitForSeconds(1.4f);
+            yield return Look();
+            right = false;
+            yield return new WaitForSeconds(4);
+            Say($"  {car.Speed * 3.6f:0} km/h");
+            yield return Look();
+            gas = false;
+            brake = true;
+            float wait = 0;
+            while (car.Speed > .5f && wait < 12)
+            {
+                wait += Time.deltaTime;
+                yield return null;
+            }
+            brake = false;
+            yield return new WaitForSeconds(.6f);
+            player.GetOff();
+            for (int i = 0; i < 8; i++)
+            {
+                yield return new WaitForSeconds(.45f);
+                yield return Look();
+                Say($"  getting out {i * .45f + .45f:0.0} s: inside {player.Vehicle == car}, door {car.DoorOpen:0.00}");
+            }
+            Save(file);
+            Destroy(car.gameObject);
+            yield return null;
+        }
+
+        void Pictures(Transform it, params Vector3[] places)
+        {
+            var middle = it.position + Vector3.up * .95f;
+            foreach (var at in places)
+            {
+                cam.transform.position = middle + it.rotation * at;
                 cam.transform.LookAt(middle);
                 cam.Render();
                 RenderTexture.active = cam.targetTexture;
