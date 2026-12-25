@@ -17,7 +17,7 @@ Check `chatgpt/lite-light`. Finish and CityRoad select Lite lighting. World and 
 Check `chatgpt/lite-loading`. ProjectSetup runs StreamBake during scene creation. LiteRoom accepts late mesh links. Check jumps, save and companion recovery and area coverage in Docs/Art/G363.
 
 ### C362 | Apply Lite texture limits and compress short clips | from ChatGPT | NEW
-Check `chatgpt/lite-memory`. Inspect the measurements and remaining device checks in Docs/Art/G362.
+Check `chatgpt/lite-memory`. ArtImport now leaves the mip level of six grass and sport-bike maps to the quality profile. See Docs/Art/G362/resident.md for measured memory and the phone checks still needed.
 
 ### C361 | Limit Lite sight distance and bake lighter character and room meshes | from ChatGPT | NEW
 Check `chatgpt/lite-triangles`. Inspect the measurements and remaining device checks in Docs/Art/G361.
