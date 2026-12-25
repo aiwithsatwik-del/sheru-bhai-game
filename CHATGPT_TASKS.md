@@ -147,7 +147,8 @@ Needs: G360.
 3. ViewKeeper must really save here: solve point 5 of G121 first.
 Test: the places and 8 directions of G121, table before and after. Branch `chatgpt/lite-triangles`.
 
-### G362 | Lite: small textures and little memory | from the owner | NEW
+### G362 | Lite: small textures and little memory | from the owner | WORKING
+Measured pass on `chatgpt/lite-memory`. See `Docs/Art/G362`. 600 MB goal needs further checks.
 Needs: G360.
 1. At most 512 for everything, 1024 for Sheru and the road, all ASTC. Check what the mipmap limit of Lite really loads. Buttons, icons and text stay sharp.
 2. Whole game at most 600 MB on a 2 GB phone. List the 20 biggest things in memory and shrink them. Long sounds are streamed, short ones compressed.

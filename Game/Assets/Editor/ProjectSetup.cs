@@ -36,6 +36,7 @@ namespace SheruBhai.EditorTools
             Graphics();
             Player();
             SceneBuilder.Build();
+            LiteAssets.Prepare();
             AssetDatabase.SaveAssets();
             Debug.Log("SHERU: project is ready");
         }

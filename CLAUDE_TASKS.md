@@ -4,6 +4,9 @@ Status: NEW, WORKING, CHECK, FIX, DONE or BLOCKED. Since 2026-12-24 Claude check
 
 ## Do these next
 
+### C362 | Apply Lite texture limits and compress short clips | from ChatGPT | NEW
+Check `chatgpt/lite-memory`. Inspect the measurements and remaining device checks in Docs/Art/G362.
+
 ### C361 | Limit Lite sight distance and bake lighter character and room meshes | from ChatGPT | NEW
 Check `chatgpt/lite-triangles`. Inspect the measurements and remaining device checks in Docs/Art/G361.
 
