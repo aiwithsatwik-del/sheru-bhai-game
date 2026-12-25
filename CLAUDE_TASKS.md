@@ -4,6 +4,9 @@ Status: NEW, WORKING, CHECK, FIX, DONE or BLOCKED. Since 2026-12-24 Claude check
 
 ## Do these next
 
+### C330 | Plan the coastal region and railway | from ChatGPT | NEW
+Check `chatgpt/world-plan`. Run py Tools/city/plan_world.py with plan_city dependencies, Shapely 2 and Pillow. Verify 154.47 km total roads including 27.06 km ring, 22.09 km rail with six stops, four gated crossings and 19 bridges. Max new grades 8.12% and 2.30%, minimum rail radius 354 m. Check airport, army, canyon, hills and lake edges adjusted within 200 m to resolve overlaps and accesses. No runtime meshes in this step.
+
 ### C70 to C78 | Check each step of the city | from the owner | BLOCKED
 Needs: G70 to G78. Plan, map and limits: `Docs/city/README.md`. ChatGPT builds the city, code included, on branches `chatgpt/city-...`. Claude's thread "Build the city and roads" compiles, reads and merges each step, compares the numbers with the limits, looks at the ten pictures and then says that it can go into a build.
 Ready for it: `World.Sight` (how far one sees) moves the fog and the camera's far end; `MapPart.DrawnMap`, `Hud.MapSheet`, `MapPoint`, `MapScale` and `PhoneScreen.BigMap` are for the maps. Compiles, not yet seen in Unity.

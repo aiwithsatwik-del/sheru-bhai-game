@@ -218,7 +218,8 @@ A building of its own beside the road, "Sher Gym", in the open and with a full i
 4. NPC 11 as trainer, five others who train, a boxing match with the trainer.
 Branch `chatgpt/gym`, art to main.
 
-### G330 | The big map: plan it as data | from the owner | NEW
+### G330 | The big map: plan it as data | from the owner | CHECK
+`chatgpt/world-plan` · Tools/city/plan_world.py PASS. See Docs/city/world_map.png. Global IDs continue city.json at 108 and 185. Four gates 7, 6, 5 and 25. The first city stays fixed. Terrain shading is illustrative.
 Read `Docs/bigmap.md`: size, places, rails, limits. It counts for G330 to G338.
 1. `Tools/city/plan_world.py` writes `world.json` and `Docs/city/world_map.png`: roads, junctions, rails, stations, runways, police stations, outlines of places, free plots for landmarks and for the models of the owner. Same form as city.json, so `CityMap` reads both as one net.
 2. Four real connections from the first city, planned **before** G70 is built. G70 point 7 changes: no hills that close the edge where a road goes on.
