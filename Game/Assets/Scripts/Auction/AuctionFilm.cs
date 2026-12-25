@@ -95,7 +95,7 @@ namespace SheruBhai
         float pathDone, pace;
         AudioSource music, crowd, effects;
         AudioClip nextMusic;
-        float nextMusicFrom;
+        float nextMusicFrom, under = 1;
         ParticleSystem dust, paper;
         Transform sheruHand, sheruKnuckle, sheruIndex, sheruLittle, hostHand, hostKnuckle, hostIndex, hostLittle;
         Transform[][] rivalHands;
@@ -556,7 +556,8 @@ namespace SheruBhai
                 nextMusic = null;
                 musicGoal = musicLoud = 1;
             }
-            music.volume = musicLoud * .55f * Mathf.Max(.25f, game.Music.Volume * 1.6f);
+            under = Mathf.MoveTowards(under, auction.Voice ? .4f : 1, dt * 3);
+            music.volume = under * musicLoud * .55f * Mathf.Max(.25f, game.Music.Volume * 1.6f);
             crowd.volume = Mathf.MoveTowards(crowd.volume, open ? hush.now * .4f : 0, dt * .8f);
             if (!closing || musicLoud > 0 || crowd.volume > 0) return;
             closing = false;

@@ -79,8 +79,8 @@ namespace SheruBhai
         /// <summary>Turns the head to somebody. Null looks straight ahead again.</summary>
         public void LookAt(Transform who) => lookAt = who;
 
-        /// <summary>Says a line and returns how many seconds it takes. The sound may be missing.</summary>
-        public float Say(string line, AudioClip clip = null)
+        /// <summary>Says a line and returns how many seconds it takes. The sound may be missing. Up to "near" metres away it is at full loudness.</summary>
+        public float Say(string line, AudioClip clip = null, float near = 4)
         {
             length = Spell(line, sounds);
             clock = 0;
@@ -94,9 +94,9 @@ namespace SheruBhai
                 voice = gameObject.AddComponent<AudioSource>();
                 voice.playOnAwake = false;
                 voice.spatialBlend = .8f;
-                voice.minDistance = 4;
-                voice.maxDistance = 30;
             }
+            voice.minDistance = near;
+            voice.maxDistance = near * 7.5f;
             // The letters are stretched over the recording, and the loudness does the exact timing
             float stretch = clip.length / Mathf.Max(length, .01f);
             for (int i = 0; i < sounds.Count; i++)
