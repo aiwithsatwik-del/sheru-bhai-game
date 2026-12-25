@@ -56,7 +56,8 @@ namespace SheruBhai
             var to = transform.InverseTransformPoint(RaceRoad.At(along + look, aside, out _));
             to.y = 0;
             float bend = 2 * to.x / Mathf.Max(1, to.sqrMagnitude);
-            float angle = Mathf.Atan(bend * 2 * car.wheelCorner.z) * Mathf.Rad2Deg;
+            float axles = Vector3.Dot(car.frontWheels[0].position - car.rearWheels[0].position, transform.forward);      // metres between the front and the rear wheels
+            float angle = Mathf.Atan(bend * axles) * Mathf.Rad2Deg;
             float limit = Mathf.Lerp(1, .26f, Mathf.InverseLerp(4, 38, Mathf.Abs(speed)));            // as in Car
             pilot.steer = Mathf.Clamp(angle / 28 / limit, -1, 1);
             if (to.z < 0) pilot.steer = to.x < 0 ? -1 : 1;

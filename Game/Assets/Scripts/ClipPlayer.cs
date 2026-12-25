@@ -10,6 +10,7 @@ namespace SheruBhai
     /// there is no controller to edit. Clip names leave out the character: "idle", "walk", "bike_ride".
     /// </summary>
     [RequireComponent(typeof(Animator))]
+    [DefaultExecutionOrder(5)]                       // after Player, or in a recording the sitting pose is put back over the new one
     public class ClipPlayer : MonoBehaviour
     {
         public AnimationClip[] clips;

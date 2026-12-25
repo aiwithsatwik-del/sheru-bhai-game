@@ -76,6 +76,15 @@ namespace SheruBhai.EditorTools
             keep.SetTexture("_BumpMap",normal);
             keep.EnableKeyword("_NORMALMAP");
             EditorUtility.SetDirty(keep);
+            // The same for the vans' lamps and the phone's screen, which only glow and have no pictures
+            const string glow="Assets/Resources/Cafe/LampLit.mat";
+            var lamp=AssetDatabase.LoadAssetAtPath<Material>(glow);
+            if(!lamp) { lamp=new Material(lit); AssetDatabase.CreateAsset(lamp,glow); }
+            lamp.shader=lit;
+            lamp.globalIlluminationFlags=MaterialGlobalIlluminationFlags.None;      // else Unity switches the glow off again
+            lamp.SetColor("_EmissionColor",Color.white);
+            lamp.EnableKeyword("_EMISSION");
+            EditorUtility.SetDirty(lamp);
             AssetDatabase.SaveAssets();
         }
         public static void FabricTest()
