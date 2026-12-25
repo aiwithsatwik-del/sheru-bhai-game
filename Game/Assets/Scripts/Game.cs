@@ -16,12 +16,21 @@ namespace SheruBhai
         public string carName = "Vajra", carPicture = "car_white_gold";
         public GameObject bikePrefab, superBikePrefab, carPrefab, whiteCarPrefab, blueCarPrefab, fighterPrefab;
         public string superBikeCredit = "";        // from the license.txt that came with the model
+        public ExtraBike[] moreBikes = new ExtraBike[0];
         public Material goldMaterial;
         public Transform headBone;
         public Renderer[] sheruRenderers;
         public TextAsset cheatList, clipTable;
         public AudioSource voice;
         public AudioClip roarClip;
+
+        /// <summary>A bike the owner brought. SceneBuilder lists those whose files are there.</summary>
+        [System.Serializable]
+        public class ExtraBike
+        {
+            public GameObject prefab;
+            public string name, picture, cheat, credit;
+        }
 
         public CheatBook Cheats { get; private set; }
         public int Coins { get; private set; }
@@ -174,6 +183,7 @@ namespace SheruBhai
             c.Add("002", "Sports car", _ => Call(carPrefab), once: true);
             c.Add("021", "White and gold supercar", _ => Call(whiteCarPrefab), once: true);
             if (superBikePrefab != null) c.Add("022", "Super bike", _ => Call(superBikePrefab), once: true);
+            foreach (var b in moreBikes) c.Add(b.cheat, b.name, _ => Call(b.prefab), once: true);
             c.Add("023", "Black and blue supercar", _ => Call(blueCarPrefab), once: true);
             c.Add("101", "Super speed", on => Vehicle.SpeedCheat = on ? 1.8f : 1);
             c.Add("102", "Unlimited boost", on => Vehicle.EndlessBoost = on);
@@ -213,6 +223,7 @@ namespace SheruBhai
 
         public void BringBike() => Call(bikePrefab);
         public void BringSuperBike() => Call(superBikePrefab);
+        public void BringBike(ExtraBike b) => Call(b.prefab);
         public void BringCar() => Call(carPrefab);
         public void BringWhiteCar() => Call(whiteCarPrefab);
         public void BringBlueCar() => Call(blueCarPrefab);

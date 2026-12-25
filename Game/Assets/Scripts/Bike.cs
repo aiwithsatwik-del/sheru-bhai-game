@@ -19,6 +19,13 @@ namespace SheruBhai
         }
 
         public Places rider = new Places();
+        /// <summary>The places the riding clips were made for, those of the super bike. RiderFit moves him from these to the ones of his bike.</summary>
+        public static readonly Places ClipPlaces = new Places
+        {
+            hips = new Vector3(0, .934f, -.243f),
+            wrist = new Vector3(.262f, .932f, .30f),
+            ankle = new Vector3(.262f, .488f, -.34f)
+        };
         /// <summary>First word of the riding clips made for this bike, such as "superbike". Empty: RiderFit poses him alone.</summary>
         public string riding = "";
         /// <summary>He is getting on or off. The bike does not listen to him and leans on its stand as far as Stand says, from 0 to 1.</summary>

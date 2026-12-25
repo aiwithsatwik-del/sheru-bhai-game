@@ -64,6 +64,8 @@ namespace SheruBhai.EditorTools
             var blueCar = Load("car_black_blue") != null ? CarPrefab("car_black_blue") : null;
             Place(bike, new Vector3(9, .02f, 22), 0);
             if (superBike != null) Place(superBike, new Vector3(-9, .02f, 22), 0);
+            var moreBikes = BringBikes();
+            for (int i = 0; i < moreBikes.Length; i++) Place(moreBikes[i].prefab, new Vector3(-10.5f - 1.5f * i, .02f, 22), 0);
             Place(car, new Vector3(13, .02f, 16.5f), 60);       // the two car places in mansion.json
             Place(special ? whiteCar : car, new Vector3(-13, .02f, 16.5f), -60);
             if (blueCar != null || special) Place(blueCar != null ? blueCar : car, new Vector3(21, .02f, 21), 60);
@@ -81,7 +83,8 @@ namespace SheruBhai.EditorTools
             game.crowd = crowd.Where(c => c != null).ToArray();
             game.bikePrefab = bike;
             game.superBikePrefab = superBike;
-            if (superBike != null && File.Exists(SuperBike + "license.txt")) game.superBikeCredit = File.ReadAllText(SuperBike + "license.txt").Trim();
+            if (superBike != null) game.superBikeCredit = Credit("bike_super");
+            game.moreBikes = moreBikes;
             game.carPrefab = car;
             game.carName = special ? MainCarName : "Vajra";
             game.carPicture = special ? MainCar : "car_white_gold";
@@ -1469,13 +1472,37 @@ namespace SheruBhai.EditorTools
         // ---------------------------------------------------------------- vehicles
 
         /// <summary>
-        /// The owner's super bike, made light by ChatGPT (G51). TEST VERSION ONLY: its parts seem to come from another game, so its
-        /// files are never in the repository. Without this folder the game has one bike, as before.
+        /// The bikes the owner brought, made light with Tools/light_bikes. The files of all but bike_zx10r are only on the owner's PC,
+        /// for test versions. A bike without its folder in Assets/Art is left out.
         /// </summary>
-        const string SuperBike = "Assets/Art/bike_super/";
+        static readonly (string name, string title, string cheat, float top, float power)[] MoreBikes =
+        {
+            ("bike_zx10r", "Panna", "041", 60, 16),
+            ("bike_h2", "Raftaar", "042", 68, 18),
+            ("bike_cbr", "Kaajal", "043", 54, 14.5f)
+        };
+
+        internal static IEnumerable<string> OwnersBikes => MoreBikes.Select(b => b.name).Prepend("bike_super");
+
+        static Game.ExtraBike[] BringBikes()
+        {
+            var ready = MoreBikes.Where(b => Load(b.name) != null).ToArray();
+            for (int i = 0; i < ready.Length; i++) Debug.Log("SHERU: the bike " + ready[i].title + " is there");
+            return ready.Select(b => new Game.ExtraBike { prefab = BikePrefab(b.name), name = b.title, picture = b.name, cheat = b.cheat, credit = Credit(b.name) }).ToArray();
+        }
+
+        /// <summary>The line the licence asks for, or all of its text if it has no such line.</summary>
+        static string Credit(string name)
+        {
+            string file = "Assets/Art/" + name + "/license.txt", mark = "Credit line for the Credits page:";
+            if (!File.Exists(file)) return "";
+            var text = File.ReadAllText(file);
+            int at = text.IndexOf(mark, System.StringComparison.Ordinal);
+            return (at < 0 ? text : text.Substring(at + mark.Length)).Trim();
+        }
 
 #pragma warning disable 0649
-        /// <summary>bike_super.json: metres from the middle of the bike on the ground, x right, y up, z forward.</summary>
+        /// <summary>bike_NAME.json: metres from the middle of the bike on the ground, x right, y up, z forward.</summary>
         [System.Serializable]
         class BikeData
         {
@@ -1483,13 +1510,13 @@ namespace SheruBhai.EditorTools
         }
 #pragma warning restore 0649
 
-        /// <summary>His places on a bike, from the points of the bike itself. The steps between them were measured on bike_sport.</summary>
+        /// <summary>His places on a bike, from the points of the bike itself. The same steps are in Tools/superbike_clips.py.</summary>
         static void Seating(Bike bike, string file)
         {
             var d = JsonUtility.FromJson<BikeData>(File.ReadAllText(file));
             Vector3 Point(float[] a) => new Vector3(Mathf.Abs(a[0]), a[1], a[2]);
             if (d.seat?.Length == 3) bike.rider.hips = new Vector3(0, d.seat[1], d.seat[2]);
-            if (d.grip?.Length == 3) bike.rider.wrist = Point(d.grip) + new Vector3(-.065f, .075f, -.075f);          // the palm lies on the grip
+            if (d.grip?.Length == 3) bike.rider.wrist = Point(d.grip) + new Vector3(-.026f, .075f, -.075f);          // the palm lies on the grip
             if (d.peg?.Length == 3)
             {
                 bike.rider.ankle = Point(d.peg) + new Vector3(0, .1f, -.06f);                                       // the ball of the foot stands on it
@@ -1498,19 +1525,32 @@ namespace SheruBhai.EditorTools
             if (d.steer_low?.Length == 3 && d.steer_high?.Length == 3) bike.forkAxis = (V(d.steer_high) - V(d.steer_low)).normalized;
         }
 
-        static Material SuperBikeMaterial(string material)
+        /// <summary>The bike's own paint. The medium and far versions have their own small pictures, if they are there.</summary>
+        static Material BikeMaterial(string bike, string material)
         {
-            string own = "bike_super " + (material.ToLowerInvariant().Contains("glass") ? "glass" : "paint");
+            string low = material.ToLowerInvariant(), start = "Assets/Art/" + bike + "/" + bike + "_";
+            string far = low.EndsWith("_medium") ? "medium_" : low.EndsWith("_far") ? "far_" : "";
+            if (!File.Exists(start + far + "basecolor.png")) far = "";
+            string own = bike + " " + (low.Contains("glass") ? "glass" : far + "paint");
             if (materials.TryGetValue(own, out var found)) return found;
             if (own.EndsWith("glass")) return materials[own] = SeeThrough(own, new Color(.55f, .66f, .74f, .35f), .95f);
             var made = New(own, "Universal Render Pipeline/Lit");
-            made.SetColor("_BaseColor", Pictures(made, SuperBike + "bike_super_") ? Color.white : new Color(.05f, .05f, .06f));
+            made.SetColor("_BaseColor", Pictures(made, start + far) ? Color.white : new Color(.05f, .05f, .06f));
+            var glow = AssetDatabase.LoadAssetAtPath<Texture2D>(start + far + "emission.png");
+            if (glow != null)
+            {
+                made.SetTexture("_EmissionMap", glow);
+                made.SetColor("_EmissionColor", Color.white * 1.6f);
+                made.EnableKeyword("_EMISSION");
+                made.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            }
             return materials[own] = made;
         }
 
         static GameObject BikePrefab(string name)
         {
-            bool strong = name == "bike_super";
+            var more = MoreBikes.FirstOrDefault(b => b.name == name);
+            bool owners = name != "bike_sport";
             var o = new GameObject(name) { layer = 2 };
             var bike = o.AddComponent<Bike>();
             bike.ground = ~(1 << 2);
@@ -1519,13 +1559,14 @@ namespace SheruBhai.EditorTools
             bike.visible = visible;
             bike.wheelRadius = .32f;
             bike.cameraDistance = 4.6f;
-            bike.topSpeed = strong ? 64 : 50;
-            bike.power = strong ? 17 : 13;
-            if (strong && File.Exists(SuperBike + "bike_super.json")) Seating(bike, SuperBike + "bike_super.json");
+            bike.topSpeed = more.top > 0 ? more.top : owners ? 64 : 50;
+            bike.power = more.top > 0 ? more.power : owners ? 17 : 13;
+            string places = "Assets/Art/" + name + "/" + name + ".json";
+            if (owners && File.Exists(places)) Seating(bike, places);
             bike.rideClips = new[] { "bike_ride" };
-            if (strong) bike.riding = "superbike";                    // clips made for it (G51b), once they are there
+            if (HasClip("superbike_ride")) bike.riding = "superbike";       // made by Tools/superbike_clips.py
             var asset = Load(name);
-            if (asset != null) Fit((GameObject)PrefabUtility.InstantiatePrefab(asset, visible), name, bike, strong ? SuperBikeMaterial : null);
+            if (asset != null) Fit((GameObject)PrefabUtility.InstantiatePrefab(asset, visible), name, bike, owners ? m => BikeMaterial(name, m) : null);
             else
             {
                 Part(visible, "body", new Shapes().Box(new Vector3(0, .62f, .1f), new Vector3(.3f, .4f, 1.05f)).Box(new Vector3(0, .86f, -.45f), new Vector3(.24f, .1f, .7f))

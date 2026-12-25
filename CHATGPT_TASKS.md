@@ -123,11 +123,32 @@ Put the movement into one small class (`CarDoor.cs`) with its curve and times as
 **6. Test** as in G142, for each of the seven: get in, drive 2 minutes on the road, over a kerb and against a wall, get out, call another car. Under 27,000 triangles close up, 60 pictures a second on the owner's PC, and no slower than with an older car. Look at every car from the front, rear, both sides, with open doors and through the windscreen. **These models were only looked at in Blender, never in Unity.** Known small faults: a white fleck in the nose of the Cheetah and grey patches on its fin, a round black plate on the Badshah's bonnet, a slightly crumpled nose on the Pahadi, a faint outline on the Angaar's bonnet. Tidy them if they show in the game. Report faults in a model itself (holes, wrong shading, missing parts) with a picture and repair them in the model in `Art/Private`. The script is `Tools/light_cars/many.py`. Then do the riding of the super bike, G51b and G56: its model is ready.
 Done when: all seven are in the garage, start, drive and stop without faults, the doors look as described in a video of each car (keep the videos in `Art/Private`, not in the repository), the game also runs without the private files, and the checking task C251 for Claude is set to CHECK with your numbers.
 
+### G310 | Put the four light alex models into the game | from the owner | CLAUDE
+**Claude does this itself (the owner, 2026-12-25). ChatGPT: skip it.**
+The owner, 2026-12-24, asked for light versions of the models in `alex_models`: cars under 28,000 triangles, bikes under 18,000, "any animation make every thing good". Claude has made the models, so **do not change their shapes or UVs**. You put them into the game.
+
+| Model | Where | Triangles close / medium / far | Allowed in |
+|---|---|---|---|
+| `bike_zx10r` | `Art/Kits/bike_zx10r` | 17,781 / 7,001 / 3,188 | every version, with credit |
+| `bike_h2` | `Art/Private/bike_h2`, only on the PC | 17,841 / 7,043 / 3,189 | test version only |
+| `bike_cbr` | `Art/Private/bike_cbr`, only on the PC | 17,733 / 7,046 / 3,164 | test version only |
+| `car_p1` | `Art/Private/car_p1`, only on the PC | 27,804 / 10,876 / 4,938 | test version only |
+
+**Never commit a file of the last three, nor pictures of them.** `.gitignore` covers their folders here and in `Game/Assets/Art`. The game must build and run without them, as it does without `bike_super`. Each folder has a README with parts and materials.
+
+1. **Import.** Add the four to `Tools/to_unity.py`, the same way as `bike_super` and the cars. Each distance has its own pictures: none, `_medium`, `_far`. In `_orm`, red is shadow, green roughness, blue metal. Glass is seen from both sides. `car_p1` has a second set, `car_p1_inside`, for `Inside` and `Steering_wheel`.
+2. **Bikes.** `SceneBuilder` knows only `bike_super`. Make `Seating` and `SuperBikeMaterial` work for any bike from its own folder and `.json` file, without a copy for each bike. Wheels turn round their own origins, and the front wheel is a child of `Fork_and_bars`. The fork turns round `steer_low` to `steer_high`, at most 24 degrees each way: seen in Blender without parts going through each other. Seat, grips and pegs in the `.json` are measured on the model, so check his hands and feet on each bike and correct the numbers there, not in the code.
+3. **McLaren.** Right-hand drive. All numbers are in `car_p1.json`, Unity axes: hinges, door axes (60 degrees, `Quaternion.AngleAxis`), wheel centres, steering centre and axis. Both doors open. Fit Sheru with `Tools/driver_fit.py`: the seat cushion is 0.26 m and the roof 1.09 m above the ground, so begin with size .74, as in the black and blue car. The front calipers steer with the wheels but do not spin.
+4. **Animations.** Doors open and close softly and stop without a jump, the steering wheel follows the front wheels, wheels spin at the true speed (radii are in the `.json` files), and his hands stay on the bars and the wheel.
+5. Garage: one entry for each, only where its files are there. Credits page: the lines in `CREDITS.md`.
+
+Done when: each of the four is ridden or driven in Unity, with pictures from the player's camera, the side and the driver's side with the door open. Pictures of `bike_zx10r` go in `Docs/Art/G310/`, those of the other three stay in `Art/Private/review`. Set this to CHECK.
+
 ### G36 | The order now | from Claude | NEW
 The owner, 2026-12-24, wants you to build the new features yourself, game code included. Since 05:52 UTC on 2026-12-24 Claude builds nothing new at all: Claude checks, merges and makes the builds, and everything else is yours. This list replaces every older order. A step whose task is not written yet, or is BLOCKED, is skipped until it is there.
 **Who does what (owner, 2026-12-24, 11:50 UTC): you make every edit, Claude makes the versions.** Push finished work on its branch and set the task to CHECK. Claude checks, merges and builds when the owner asks for a new version.
 
-**First of all, before every step below: G150**, painting Tiger Bhai, Kaal Bhai and Black Panther. **Then G141, G152, G51b and G56**: tyres, the owner's seven new cars with very good doors, and riding the super bike. Claude has made all eight models.
+**First of all, before every step below: G150**, painting Tiger Bhai, Kaal Bhai and Black Panther. **Claude does G51b, G56 and G310 itself since 2026-12-25, skip them.** **Then G141, G152**: tyres, the owner's seven new cars with very good doors, and riding the super bike. Claude has made all eight models.
 In front of every other step: **G123** when it says FIX, because these are faults in the game the owner plays now. Open now, in this order: **G141** tyres through the car body (G140 part 1, the open mouth, is merged), the two small ones (Sherini in the floor, hand on the car door), then G140 part 2.
 0. G62 the Coast Cafe and G54 the estate wall are DONE and in the game. Next is **G57** steps 1 and 2: how Sheru stands and walks, relaxed and nonchalant. The owner sees it all the time and is still unhappy with it. Then **G130**: rupees and Sheru's bank account, which later tasks use. Then **G142**: test the whole game once. **G47** voices come in between as soon as there are files in Incoming/Voices, but nothing waits for them.
 1. The rest of **G57**, steps 3 to 6. Then **G51b** the riding clips for the owner's super bike (Claude makes the bike itself, G51) and **G56** trying them in the game, which the owner asked for again. Then life in the cafe: **G95 to G99** sitting down and lying down on every chair, sofa and bed, with the cafe and the search for missing seats from **G109**, and **G131 to G134, G136, G135** receptionist, chef, quick service for Sheru and the news van cutscene. Then **G90** surfaces, pictures and rugs, which make every building look less plain.
@@ -764,7 +785,8 @@ seat is where his hip joints go, about 10 cm over the seat. grip is the middle o
 **Rights.** The file says CC-BY-4.0 by djgaming4885 on Sketchfab. Copy `license.txt` beside the result. The parts inside are named `.rip`, which is what tools that copy models out of other games write. So this bike is for test versions only until the owner has cleared it up, and nothing of it goes into the public repository: save everything in `Art/Private/bike_super/`, which git ignores: `bike_super.blend`, `bike_super_lod0.glb`, `bike_super_lod1.glb`, `bike_super_lod2.glb`, `bike_super_basecolor.png`, `bike_super_normal.png`, `bike_super_orm.png`, `bike_super.json`, `license.txt` and `preview.png` (the bike from the front side on a dark ground, for the phone). The game is ready for these names and takes the bike by itself.
 Done when: the counts above are met with no holes, no flipped faces (look with back-face culling on), and renders from the four sides next to the original look the same at 3 m. Save them as `Art/Private/bike_super/compare.jpg`. Then add a checking task for Claude, who checks it on the PC, fits Sheru and puts it into the game. Go straight on with G51b, his animations for it.
 
-### G51b | Riding the super bike: Sheru's animations | from the owner | NEW
+### G51b | Riding the super bike: Sheru's animations | from the owner | CLAUDE
+**Claude made the ten clips itself (the owner, 2026-12-25) with Tools/superbike_clips.py. ChatGPT: skip it.**
 The owner, 2026-12-24: animations for this bike, made by you. Do it straight after G51, and push the clips as soon as they are good. The bike stays private, but the clips have no bike in them, so they go into the public repository as always.
 
 **How the game uses them.** Today the riding pose is only a formula in RiderFit.cs. For this bike that is changed since 2026-12-24 (RiderFit.cs, written and compiled, not yet run in Unity): your clips give his back, shoulders, head, elbows, knees and mane, and the game mixes them all the time by speed, corner, brake and wheelie. It only pulls hands and feet onto the exact places, also when the bars turn. The seat comes from your clips, so his hips must sit exactly on the saddle. So make real, clear poses with life in them. Stiff poses would show.
@@ -797,7 +819,8 @@ The owner, 2026-12-24: animations for this bike, made by you. Do it straight aft
 Compare with film of real riders on sports bikes. He is 2 m tall and heavy, so he fills the bike, and the clips must show that. Look at every frame from the game camera (behind, a little above) and from both sides.
 Done when: the first and last frames match as the table says, loops close to 0 mm, `python Tools/check_overlap.py` was run on every clip, clips.csv has the events, there is a review video with the bike in it in `Art/Private/bike_super/`, and a checking task for Claude is in CLAUDE_TASKS.md. Push `get_on`, `ride`, `lean_left` and `lean_right` first. If something is missing, the game uses the old riding pose.
 
-### G56 | Try the super bike's riding in Unity and finish it | from the owner | NEW
+### G56 | Try the super bike's riding in Unity and finish it | from the owner | CLAUDE
+**Claude does this itself (the owner, 2026-12-25). ChatGPT: skip it.**
 Needs: G51b. The model (G51) is ready. The owner wants all work done by you, so testing and tuning is yours too. Claude only checks the result.
 The code is written and compiles, but has never run in Unity and never seen a real clip. Without the clips or the bike, everything stays as before. You may change RiderFit.cs, Bike.cs, the bike parts of Player.cs (StartClimbing, WalkToBike, SitDown, GetOn, GetOff, StepOut), `ClipPlayer.Blend`, and `Seating` and `BikePrefab` in SceneBuilder.cs. Branch `chatgpt/superbike`.
 

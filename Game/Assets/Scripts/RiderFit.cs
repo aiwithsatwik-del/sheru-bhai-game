@@ -130,7 +130,7 @@ namespace SheruBhai
                     phase = Phase.Ride;
                     bike.parked = false;
                     bike.stand = 0;
-                    Begin();
+                    hold = 0;
                     Sit(.12f);
                     break;
                 case Phase.Ride:
@@ -203,9 +203,9 @@ namespace SheruBhai
             float dt = Time.deltaTime;
             if (own)
             {
-                if (!Riding) return;                                    // getting on and off is all in the clip
                 Remember();
-                KeepOnBike(bike.visible, Mathf.SmoothStep(0, 1, stop));
+                if (!Riding) Carry(bike.visible);
+                else KeepOnBike(bike.visible, Mathf.SmoothStep(0, 1, stop));
                 EaseIn(dt);
                 return;
             }
@@ -215,16 +215,60 @@ namespace SheruBhai
             EaseIn(dt);
         }
 
+        /// <summary>
+        /// Getting on and off is in the clip, made on the super bike. On another bike his hips, hands and feet move with its
+        /// seat, grips and pegs, as far as they are near them. Tools/superbike_clips.py shows the same in pictures (fitted).
+        /// </summary>
+        void Carry(Transform b)
+        {
+            Places(out var hands, out var feet);
+            var hips = b.InverseTransformPoint(bones[Hips].position);
+            var mine = Bike.ClipPlaces;
+            bones[Hips].position += b.TransformVector((bike.rider.hips - mine.hips) * Near(hips, mine.hips, .16f, .45f));
+            for (int s = Left; s <= Right; s += Right - Left)
+            {
+                float x = s == Left ? -1 : 1;
+                Vector3 hand = hands[s == Left ? 0 : 1], foot = feet[s == Left ? 0 : 1];
+                Vector3 wrist = Mirror(mine.wrist, x), ankle = Mirror(mine.ankle, x);
+                hand += b.TransformVector((Mirror(bike.rider.wrist, x) - wrist) * Near(b.InverseTransformPoint(hand), wrist, .05f, .2f));
+                foot += b.TransformVector((Mirror(bike.rider.ankle, x) - ankle) * Near(b.InverseTransformPoint(foot), ankle, .05f, .2f));
+                Pull(s + UpperArm, s + LowerArm, s + Hand, hand, 1, Vector3.zero, bones[s + Hand].rotation);
+                Pull(s + UpperLeg, s + LowerLeg, s + Foot, foot, 1, Vector3.zero, bones[s + Foot].rotation);
+            }
+        }
+
+        static float Near(Vector3 at, Vector3 place, float near, float far) => 1 - Mathf.InverseLerp(near, far, Vector3.Distance(at, place));
+
+        readonly Vector3[] handsWere = new Vector3[2], feetWere = new Vector3[2];
+
+        /// <summary>Where the clip has his hands and feet, before his hips move.</summary>
+        void Places(out Vector3[] hands, out Vector3[] feet)
+        {
+            hands = handsWere;
+            feet = feetWere;
+            hands[0] = bones[Left + Hand].position;
+            hands[1] = bones[Right + Hand].position;
+            feet[0] = bones[Left + Foot].position;
+            feet[1] = bones[Right + Foot].position;
+        }
+
         /// <summary>The clip has posed him. Hands and feet go exactly onto grips and pegs, and he keeps his head level in corners.</summary>
         void KeepOnBike(Transform b, float down)
         {
             var space = b.rotation;
             var ahead = b.forward;
+            Places(out _, out var feet);
+            bones[Hips].position += b.TransformVector(bike.rider.hips - Bike.ClipPlaces.hips);          // onto the seat of this bike
             if (bones[Neck] != null) bones[Neck].rotation = Quaternion.AngleAxis(-roll * .2f, ahead) * bones[Neck].rotation;
             bones[Head].rotation = Quaternion.AngleAxis(-roll * .4f, ahead) * bones[Head].rotation;
 
             var bars = bike.fork != null ? b.InverseTransformPoint(bike.fork.position) : Vector3.zero;
             var barTurn = bike.fork != null ? Quaternion.AngleAxis(bike.SteerAmount * 20, bike.forkAxis) : Quaternion.identity;
+            // Bars that are farther away than those of the super bike: he bends a little more until his right hand reaches
+            var right = b.TransformPoint(bars + barTurn * (bike.rider.wrist - bars));
+            var head = bones[Head].rotation;
+            for (int tries = 0; tries < 6 && Reach(Right, right) > .98f; tries++) bones[Spine].rotation = Quaternion.AngleAxis(2, b.right) * bones[Spine].rotation;
+            bones[Head].rotation = head;
             string now = clips.Playing;
             // While he stands and sets off, the clip has his left hand and his feet somewhere else
             bool free = now == bike.riding + "_idle" || now == bike.riding + "_start";
@@ -238,7 +282,9 @@ namespace SheruBhai
                 Pull(s + UpperArm, s + LowerArm, s + Hand, grip, s == Left ? on : 1, space * new Vector3(x * .75f, -.55f, -.35f), turned);
 
                 var place = Vector3.Lerp(bike.rider.ankle, bike.rider.ankleDown, s == Left && noIdle ? down : 0);
-                Pull(s + UpperLeg, s + LowerLeg, s + Foot, b.TransformPoint(Mirror(place, x)), on, space * new Vector3(x * .22f, .45f, .9f), bones[s + Foot].rotation);
+                // Only the left foot goes to the ground
+                var foot = s == Left ? Vector3.Lerp(feet[0], b.TransformPoint(Mirror(place, x)), on) : b.TransformPoint(place);
+                Pull(s + UpperLeg, s + LowerLeg, s + Foot, foot, 1, space * new Vector3(x * .22f, .45f, .9f), bones[s + Foot].rotation);
             }
         }
 

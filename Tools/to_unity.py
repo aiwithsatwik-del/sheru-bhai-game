@@ -48,6 +48,9 @@ STATIC = {  # name: folder, and parts that must stay separate because they move
 # The owner's seven cars and the super bike: test versions only, on the owner's PC, never in the repository
 PRIVATE_CARS = ("car_bijli", "car_samrat", "car_cheetah", "car_angaar", "car_badshah", "car_nawab", "car_pahadi")
 STATIC.update({name: ("Art/Private/" + name, ("steer", "wheel", "door", "inside")) for name in PRIVATE_CARS})
+# The owner's bikes and the P1, each with its own pictures for every distance. Only the first may be public, see CREDITS.md
+OWNERS = {"bike_zx10r": "Art/Kits/bike_zx10r", **{name: "Art/Private/" + name for name in ("bike_h2", "bike_cbr", "car_p1")}}
+STATIC.update({name: (folder, ("wheel", "fork") if name.startswith("bike_") else ("steer", "wheel", "door", "inside")) for name, folder in OWNERS.items()})
 CHARACTERS = {
     "sheru": ("Art/Rig/sheru_rigged.fbx", "Art/Models/sheru/maps",
               {"basecolor": "sheru_basecolor.png", "normal": "sheru_normal.png", "orm": "sheru_orm.png"}),
@@ -268,16 +271,39 @@ def character(name, fbx, maps, files):
 
 
 def private(name):
-    """Pictures of the super bike, and for it and the owner's cars the places, credit text and picture for the phone."""
-    folder = os.path.join(ROOT, "Art/Private", name)
+    """Pictures of the owner's bikes and cars, their places, credit text and picture for the phone."""
+    folder = os.path.join(ROOT, OWNERS.get(name, "Art/Private/" + name))
     if not os.path.isdir(os.path.join(OUT, name)):
         return
     details(name, os.path.join(folder, name))
+    sets(name, os.path.join(folder, name))
     for f in (name + ".json", "license.txt", "preview.png"):
         if os.path.exists(os.path.join(folder, f)):
             shutil.copy2(os.path.join(folder, f), os.path.join(OUT, name, f))
         else:
             print(name, "has no", f)
+
+
+def sets(name, start):
+    """Pictures of the medium and far versions, where a model has its own for them, and the lamps that glow."""
+    for part in ("", "_medium", "_far", "_inside_medium", "_inside_far"):
+        if os.path.exists(f"{start}{part}_emission.png"):
+            shutil.copy2(f"{start}{part}_emission.png", os.path.join(OUT, name, f"{name}{part}_emission.png"))
+        if not part or not os.path.exists(f"{start}{part}_orm.png"):
+            continue
+        for kind in ("basecolor", "normal"):
+            shutil.copy2(f"{start}{part}_{kind}.png", os.path.join(OUT, name, f"{name}{part}_{kind}.png"))
+        shadow, roughness, metal = np.moveaxis(np.asarray(Image.open(f"{start}{part}_orm.png").convert("RGB")), 2, 0)
+        mask(os.path.join(OUT, name, f"{name}{part}_mask.png"), metal, shadow, roughness)
+
+
+def animations():
+    clips = os.path.join(ROOT, "Art", "Animations")
+    os.makedirs(os.path.join(OUT, "Animations"), exist_ok=True)
+    for f in sorted(os.listdir(clips)):
+        if f.endswith((".fbx", ".csv")):
+            shutil.copy2(os.path.join(clips, f), os.path.join(OUT, "Animations", f))
+            print("clip", f)
 
 
 def details(name, start=None):
@@ -298,23 +324,21 @@ def main():
     if some:
         surfaces(some)
         want = [n for n in want if n not in some]
+    if "clips" in want:                                         # only the animations
+        animations()
+        want.remove("clips")
     for n in want:
         if n in STATIC:
             static(n, *STATIC[n])
             if n in ("bike_sport", "car_gold_sport", "fountain"):
                 details(n)
-            if n == "bike_super" or n in PRIVATE_CARS:
+            if n == "bike_super" or n in PRIVATE_CARS or n in OWNERS:
                 private(n)
         else:
             character(n, *CHARACTERS[n])
     if not sys.argv[1:]:
         surfaces()
-        clips = os.path.join(ROOT, "Art", "Animations")
-        os.makedirs(os.path.join(OUT, "Animations"), exist_ok=True)
-        for f in sorted(os.listdir(clips)):
-            if f.endswith((".fbx", ".csv")):
-                shutil.copy2(os.path.join(clips, f), os.path.join(OUT, "Animations", f))
-                print("clip", f)
+        animations()
         for f in ("lion_40", "lion_100", "lion_350", "lion_1200"):
             shutil.copy2(os.path.join(ROOT, "Art/Kits/mansion", f + "_normal.png"), os.path.join(OUT, "mansion", f + "_normal.png"))
 
