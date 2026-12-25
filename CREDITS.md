@@ -73,3 +73,25 @@ This work is based on "2020 Jeep Gladiator" (https://sketchfab.com/3d-models/202
 This work is based on "Kawasaki ninja h2r    super bike 3d model" (https://sketchfab.com/3d-models/kawasaki-ninja-h2r-super-bike-3d-model-f8edaf55a497426ab38a2650b51448a2) by djgaming4885 (https://sketchfab.com/djgaming4885) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
 
 The seven cars and the bike are changed: badges and hidden parts removed, simplified, moving parts separated, new pictures. In the cars the steering wheel moved to the right. They stay out of a store release and out of any version that earns money until written permission is on file. The models are not in this repository.
+
+## Vehicle horns · G322
+
+The game uses original sound effects generated for this project with [OpenAI Sound](https://help.openai.com/en/articles/20001764-generating-sound-in-chatgpt-and-codex), then edited, looped and mastered in mono. These are generated effects, not samples taken from third-party vehicles or recordings. For each row below the rights basis is the account holder's generated output under [OpenAI Terms of Use, Ownership of content](https://openai.com/policies/terms-of-use/) and [Service Terms](https://openai.com/policies/service-terms/). These files contain no voice-conversation output. No CC0 grant is claimed.
+
+| File under Resources/Horns | Source effect and edits |
+|---|---|
+| horn_0.ogg | Sound compact car horn |
+| super.ogg | Layered, retuned Sound SUV and sports bike horns |
+| suv.ogg | Sound heavy twin horn, pitched down |
+| bike.ogg | Sound motorcycle diaphragm horn |
+| scooter.ogg | Sound high scooter buzzer |
+| horn_3.ogg | Sound auto rickshaw reed horn |
+| bus.ogg | Sound municipal bus air horn |
+| horn_1.ogg | Sound Indian lorry air horn call |
+| police.ogg | Sound emergency vehicle warning horn |
+| horn_4.ogg | Sound locomotive multichime |
+| ship.ogg | Sound low ship foghorn |
+| horn_2.ogg | Sound lion roar |
+| horn_5.ogg | Sound royal novelty horn |
+
+The separate test-only vehicle model restrictions above still apply.

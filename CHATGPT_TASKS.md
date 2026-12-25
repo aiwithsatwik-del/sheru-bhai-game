@@ -140,7 +140,8 @@ Now V (and the VIEW button and the right stick) calls `FollowCamera.NextView`, w
 3. The name of the view shows for one second. The choice is kept separately for foot, car and bike, also after a restart. The change glides in 0.25 s and never goes through a wall or the roof.
 Done when: a table of all states and views with pictures. Branch `chatgpt/view-key`.
 
-### G322 | Real horns for every vehicle | from the owner | NEW
+### G322 | Real horns for every vehicle | from the owner | CHECK
+`chatgpt/horns` · 13 original Sound effects, 16 stock tunings and six workshop upgrades. Isolated Unity PASS on hold, tap, cabin, echo, idle guard and pilot reply. Mono 44.1 kHz, -16.03 to -15.99 LUFS, max 32,261 bytes. See Docs/Art/G322 and CREDITS.md. Phone speaker and future G80/G82 crowds still need checks.
 `Scripts/Tuning/Horn.cs` plays `Resources/Horns/horn_N`, which a program made. The owner wants them dubbed with real sounds.
 1. Real recorded horns, or a sound tool of the owner's: small car, supercar, SUV, sports bike, scooter, auto rickshaw, town bus, Indian truck with its musical horn, police, train, ship. Only sounds whose licence allows a sold game (CC0 or bought). Write source and licence of each into CREDITS.md.
 2. Each vehicle has its own stock horn. The six horns of the workshop stay for sale, in better sound.

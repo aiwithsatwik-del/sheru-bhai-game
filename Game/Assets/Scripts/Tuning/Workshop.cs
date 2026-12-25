@@ -20,6 +20,9 @@ namespace SheruBhai.Tuning
         readonly HashSet<Vehicle> seen = new HashSet<Vehicle>();
         Hud hud;
         VisualElement open, horn;
+        bool touchHorn, honking;
+        HornPlayer sounding;
+        Vehicle source;
         WorkshopScreen screen;
         float nextLook;
 
@@ -66,16 +69,16 @@ namespace SheruBhai.Tuning
             {
                 Ignore();
                 if (vehicle == null || game.player.Vehicle != vehicle) Close();
-                else if (Pressed(false)) Horn.Blow(vehicle.gameObject, screen.Look.horn);
+                else HornInput(vehicle, screen.Look.horn);
                 return;
             }
             var mine = game.player.Vehicle;
             bool here = mine != null && Mathf.Abs(mine.Speed) < .6f && InBay(mine.transform.position);
             Show(horn, mine != null);
             Show(open, here);
-            if (Time.timeScale <= 0 || mine == null) return;            // the phone is open
-            if (Pressed(false)) Horn.Blow(mine);
-            if (here && Pressed(true)) Open();
+            if (Time.timeScale <= 0 || mine == null || game.player.PhoneOut) { Silence(); return; }
+            HornInput(mine, -1);
+            if (here && OpenPressed()) Open();
         }
 
         static void Show(VisualElement e, bool on)
@@ -85,11 +88,47 @@ namespace SheruBhai.Tuning
             if (e.style.display != want) e.style.display = want;
         }
 
-        static bool Pressed(bool workshop)
+        void Silence()
+        {
+            if (sounding) sounding.Release();
+            sounding = null;
+            source = null;
+            honking = touchHorn = false;
+        }
+
+        void OnDisable() => Silence();
+
+        void TouchHorn(bool down)
+        {
+            touchHorn = down;
+            var player = Game.Instance.player;
+            if (down && !IsOpen && Time.timeScale > 0 && player.Vehicle != null && !player.PhoneOut)
+                HornInput(player.Vehicle, -1);
+        }
+
+        void HornInput(Vehicle v, int preview)
+        {
+            if (source && source != v) Silence();
+            bool down = touchHorn, tap = false;
+#if ENABLE_INPUT_SYSTEM
+            var key = Keyboard.current?.hKey;
+            down |= key?.isPressed == true;
+            tap = key?.wasPressedThisFrame == true;
+#endif
+            if (!honking && (down || tap))
+            {
+                source = v;
+                sounding = Horn.Sound(v.gameObject, preview < 0 ? Horn.Choice(v) : preview, true, preview < 0);
+                honking = true;
+            }
+            if (!down && honking) Silence();
+        }
+
+        static bool OpenPressed()
         {
 #if ENABLE_INPUT_SYSTEM
             var keys = Keyboard.current;
-            return keys != null && (workshop ? keys.uKey : keys.hKey).wasPressedThisFrame;
+            return keys != null && keys.uKey.wasPressedThisFrame;
 #else
             return false;
 #endif
@@ -97,7 +136,7 @@ namespace SheruBhai.Tuning
 
         void Buttons(VisualElement layer)
         {
-            layer.Add(horn = new RoundButton("horn", "HORN", () => Horn.Blow(Game.Instance.player.Vehicle)).At(-264, 98, 110).Key("H"));
+            layer.Add(horn = new RoundButton("horn", "HORN", null, TouchHorn).At(-264, 98, 110).Key("H"));
             layer.Add(open = new RoundButton("workshop", "TUNE", Open).At(-330, 348, 130).Key("U"));
             horn.style.display = open.style.display = DisplayStyle.None;
         }
@@ -126,6 +165,7 @@ namespace SheruBhai.Tuning
         {
             var game = Game.Instance;
             if (IsOpen || game.player.Vehicle == null || Time.timeScale <= 0) return;
+            Silence();
             vehicle = game.player.Vehicle;
             game.Pause(true);
             game.follow.enabled = false;
@@ -141,6 +181,7 @@ namespace SheruBhai.Tuning
         public void Close()
         {
             if (!IsOpen) return;
+            Silence();
             screen.Remove();
             screen = null;
             var game = Game.Instance;

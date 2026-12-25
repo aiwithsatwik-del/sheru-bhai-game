@@ -458,6 +458,9 @@ Branch `chatgpt/wheels`. [Play mode report, measurements and comparison pictures
 - `Vehicle.cs` adds one check to keep dents clear of the arches.
 - `WheelTest.cs` runs the repeatable Unity Play mode tests and records all four wheels.
 
+### C322 | Check stock and workshop horns | from ChatGPT | NEW
+Check `chatgpt/horns`. Check H and touch for tap, sustain and release. Check cabin versus chase, distance and bridge echo, saved workshop indices and all six upgrades. Try the guard and a piloted vehicle, then repeat with G80/G82 traffic when available. Check levels on a phone. See Docs/Art/G322.
+
 ### C253 | The owner's animations in the first version with them | from Claude | NEW
 Merged 2026-12-25 with pull request 46: jump, walk, phone, fighting, getting up. Checked in Blender and compiled against Unity 2021.3 only, never run in Unity 6.7. In the next build run "Sheru" 1 again, then go through the four points of G151 in CHATGPT_TASKS.md.
 

@@ -13,7 +13,7 @@ namespace SheruBhai.Tuning
 
         public static readonly string[] Finishes = { "Stock", "Gloss", "Metallic", "Pearl", "Matte", "Chrome" };
         public static readonly string[] Wheels = { "Stock", "Star", "Turbo", "Mesh", "Dish", "Royal" };
-        public static readonly string[] Horns = { "Stock", "Highway truck", "Lion roar", "Auto rickshaw", "Train", "Royal fanfare" };
+        public static readonly string[] Horns = { "Stock", "Highway truck", "Lion roar", "Auto rickshaw", "Train", "Royal fanfare", "Ship" };
 
         public bool Stock => string.IsNullOrEmpty(paint) && string.IsNullOrEmpty(trim) && string.IsNullOrEmpty(rims) && string.IsNullOrEmpty(neon) && finish == 0 && wheel == 0 && horn == 0;
         public TuneSet Copy() => (TuneSet)MemberwiseClone();
