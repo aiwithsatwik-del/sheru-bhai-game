@@ -194,7 +194,6 @@ namespace SheruBhai.EditorTools
             m.SetFloat("_Smoothness", .6f);
             Pictures(m, start);
             Glow(m, start);
-            if (set == model || set == model + "_medium" || set == model + "_far") m.SetFloat("_Cull", 0);      // the roof is seen from inside too
             return materials[own] = m;
         }
     }
