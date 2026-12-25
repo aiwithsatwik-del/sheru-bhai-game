@@ -1616,7 +1616,7 @@ namespace SheruBhai.EditorTools
         {
             if (car.door == null) return;
             car.doorAxis = axis.normalized;
-            car.doorAngle = 78;             // high enough that his head and shoulders pass behind it
+            car.doorAngle = 58;
             car.doorHandle = handle;
         }
 
