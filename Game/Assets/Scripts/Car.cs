@@ -5,8 +5,11 @@ namespace SheruBhai
     /// <summary>Easy arcade car. Four springs hold it up, tyres grip sideways, and the handbrake lets the back slide.</summary>
     public class Car : Vehicle
     {
-        public Vector3 wheelCorner = new Vector3(.82f, .45f, 1.35f);
         public float springLength = .35f, spring = 32, damper = 3.6f;
+        public float roomFront = .10f, roomRear = .14f;
+        public float frontRadius = .35f, rearRadius = .35f;
+        public float steeringLimit = 28;
+        protected override float SteerAngle => steeringLimit;
         public LayerMask ground = ~0;
         public Cabin cabin = new Cabin();           // where DriverFit puts the driver
 
@@ -36,7 +39,8 @@ namespace SheruBhai
             if (doorOpen <= 0) Game.Instance.Door(.8f);
         }
 
-        readonly float[] squash = new float[4];
+        readonly RaycastHit[] hits = new RaycastHit[4];
+        readonly float[] heights = new float[4];
         Vector3[] wheelHome;
         Transform[] wheels;
 
@@ -44,6 +48,9 @@ namespace SheruBhai
         {
             base.Awake();
             if (door != null) doorRest = door.localRotation;
+            // Swept collision avoids speculative contacts with low kerbs
+            // outside the chassis, especially at the speed cheat's top speed.
+            rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
             rb.mass = 1200;
             rb.centerOfMass = new Vector3(0, .25f, .05f);
             rb.angularDamping = 1.5f;
@@ -65,26 +72,22 @@ namespace SheruBhai
             float limit = Mathf.Lerp(1, .26f, Mathf.InverseLerp(4, 38, Mathf.Abs(Speed)));
             steer = SteerTo(steer, SteerInput * limit, 2.8f, dt);
 
+            SeatWheels();
             int touching = 0;
             for (int i = 0; i < 4; i++)
             {
                 bool front = i < 2;
-                var local = new Vector3(i % 2 == 0 ? -wheelCorner.x : wheelCorner.x, wheelCorner.y, front ? wheelCorner.z : -wheelCorner.z);
-                var top = transform.TransformPoint(local);
-                float reach = springLength + wheelRadius;
-                if (!Physics.Raycast(top, -transform.up, out var hit, reach, ground, QueryTriggerInteraction.Ignore))
-                {
-                    squash[i] = 0;
-                    PlaceWheel(i, 0);
-                    continue;
-                }
+                float radius = Radius(i);
+                var top = transform.TransformPoint(wheelHome[i]) + transform.up * .12f;
+                float reach = springLength + radius;
+                var hit = hits[i];
+                if (hit.collider == null || heights[i] < -springLength * .5f) continue;
                 touching++;
-                float press = 1 - hit.distance / reach;
-                float change = (press - squash[i]) / dt;
-                squash[i] = press;
-                PlaceWheel(i, press * reach);
-                float lift = Mathf.Max(0, press * spring + change * damper) * rb.mass * .25f;
-                rb.AddForceAtPosition(hit.normal * lift, top);
+                float rise = heights[i];
+                float press = Mathf.Clamp01((springLength - .12f + rise) / reach);
+                float closing = -Vector3.Dot(rb.GetPointVelocity(top), hit.normal);
+                float lift = Mathf.Max(0, press * spring + damper * closing / reach + BumpStop(rise, Room(i)));
+                rb.AddForceAtPosition(hit.normal * (lift * rb.mass * .25f), top);
 
                 var turn = transform.rotation * Quaternion.Euler(0, front ? steer * SteerAngle : 0, 0);
                 var forward = Vector3.ProjectOnPlane(turn * Vector3.forward, hit.normal).normalized;
@@ -109,12 +112,66 @@ namespace SheruBhai
             else rb.AddRelativeTorque(new Vector3(0, SteerInput * 1.5f, 0), ForceMode.Acceleration);
         }
 
-        void PlaceWheel(int i, float up)
+        float Radius(int i) => i < 2 ? frontRadius : rearRadius;
+        float Room(int i) => i < 2 ? roomFront : roomRear;
+
+        // The damper uses contact velocity, so acquiring a ray after a jump
+        // does not differentiate a fictitious previous compression of zero.
+        static float BumpStop(float rise, float room)
         {
-            if (wheels[i] == null) return;
-            var p = wheelHome[i];
-            p.y += Mathf.Clamp(up - springLength * .55f, -springLength * .5f, springLength * .4f);
-            wheels[i].localPosition = Vector3.Lerp(wheels[i].localPosition, p, .4f);
+            float t = Mathf.Clamp01(3 * rise / room - 2);
+            return 32 * t * t;
+        }
+
+        // Resolve overtravel along the four parallel spring axes. Only cancel
+        // velocity into the stop. A positional error must never become a kick.
+        void SeatWheels()
+        {
+            Vector3 up = transform.up;
+            float correction = 0;
+            for (int i = 0; i < 4; i++)
+            {
+                var home = wheelHome[i];
+                var top = transform.TransformPoint(home) + up * springLength;
+                float radius = Radius(i);
+                float reach = radius + springLength * 1.5f;
+                bool hitRoad = Physics.Raycast(top, -up, out hits[i], reach, ground, QueryTriggerInteraction.Ignore);
+                float rise = hitRoad ? Vector3.Dot(hits[i].point + up * radius - transform.TransformPoint(home), up)
+                                     : -springLength * .5f;
+                heights[i] = rise;
+                correction = Mathf.Max(correction, rise - Room(i));
+            }
+            if (correction > 0)
+            {
+                // Rigidbody.position alone leaves the visible transform at
+                // the old height until the following physics step.
+                rb.position += correction * up;
+                transform.position = rb.position;
+                float closing = Vector3.Dot(rb.linearVelocity, up);
+                if (closing < 0) rb.linearVelocity -= closing * up;
+            }
+            for (int i = 0; i < 4; i++)
+            {
+                heights[i] -= correction;
+                if (wheels[i] != null)
+                    wheels[i].localPosition = wheelHome[i] + Vector3.up * Mathf.Max(-springLength * .5f, heights[i]);
+            }
+        }
+
+        // Refresh after the physics step, including landings and sharp kerbs.
+        void LateUpdate() => SeatWheels();
+
+        internal bool ProtectArch(Vector3 worldPoint)
+        {
+            var p = transform.InverseTransformPoint(worldPoint);
+            for (int i = 0; i < 4; i++)
+            {
+                var d = p - wheelHome[i];
+                // Protect the whole steered volume plus the maximum dent depth.
+                if (Mathf.Abs(d.x) < Radius(i) + .29f && Mathf.Abs(d.z) < Radius(i) + .29f
+                    && d.y < Radius(i) + Room(i) + .25f) return true;
+            }
+            return false;
         }
     }
 }

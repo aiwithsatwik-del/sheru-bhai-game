@@ -432,3 +432,9 @@ Branch chatgpt/small-faults. Talker starts idle and breathing immediately. Grip 
 
 ### C240 | Tiger Bhai, Kaal Bhai and Black Panther in the game | NEW
 When G150 is delivered: `python Tools/paint_kit.py NAME --check` for each, then `python Tools/face/maps.py tiger_bhai kaal_bhai black_panther` (adds the mouth colours) and `python Tools/to_unity.py tiger_bhai kaal_bhai black_panther`. If the painted eyes sit elsewhere than the eyelids in `Art/Rig/NAME_face.json`, move the lids there. Look at in the next build, with or without the paint: all three stand and breathe with Sheru's clips, Kaal's coat while he sits in a car, mouths shut when silent, the change of distance, and that no gorilla stands in at the races (PR 49) and the auction (PR 51). Not yet run in Unity.
+### C211 | Check G141 wheel clearance and driving feel | from ChatGPT | NEW
+Branch `chatgpt/wheels`. [Play mode report, measurements and comparison pictures](Docs/Art/G141/README.md). All 51 cases passed. Check on the estate road and a hill with normal camera interpolation. Watch the windscreen corners, kerb impacts, steering feel at 24 degrees on white and gold, and arch edges when detail levels change. The isolated test used free drops and the estate wall collision box. Measured travel is 20 mm on both axles of all three cars because the fit includes the inner panels.
+- `SceneBuilder.cs` measures steered tyre clearance against triangles, opens the three legacy kits' generated arches where needed and rejects inadequate room.
+- `Car.cs` uses the axle radii and ray contacts, starts the stop above the modelled wheel centre and limits overtravel without a launch.
+- `Vehicle.cs` adds one check to keep dents clear of the arches.
+- `WheelTest.cs` runs the repeatable Unity Play mode tests and records all four wheels.
