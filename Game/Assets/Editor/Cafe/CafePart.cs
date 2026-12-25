@@ -36,6 +36,7 @@ namespace SheruBhai.EditorTools
             var cafe=new GameObject("Coast Cafe Service").AddComponent<Cafe>();
             cafe.game=game;
             cafe.lit=Shader.Find("Universal Render Pipeline/Lit");
+            KeepPeopleVisible(cafe.lit);
             CafeDress.Build(cafe);
             cafe.telugu=AssetDatabase.LoadAssetAtPath<Font>("Assets/UI/Fonts/AnekTelugu-SemiBold.ttf");
             foreach(var row in File.ReadAllLines("../Dialogue/Telugu/cafe_lines.csv"))
@@ -61,6 +62,21 @@ namespace SheruBhai.EditorTools
             if(!cafe.pan || Array.Exists(cafe.trays,t=>!t) || !cafe.lit || !cafe.telugu || !cafe.food || cafe.plates.Contains(null) || cafe.icons.Contains(null) || cafe.empty.Contains(null))
                 throw new Exception("Coast Café assets incomplete");
             Debug.Log($"CAFE3 connected {cafe.lines.Count} lines, {items.Length} items, register {cafe.counter}");
+        }
+        // The people get their material while the game runs. Unity leaves shader variants out of a build that no material in the
+        // project uses, and then the reporters and the chef are not drawn. This material is only there to keep theirs.
+        static void KeepPeopleVisible(Shader lit)
+        {
+            const string at="Assets/Resources/Cafe/PeopleLit.mat";
+            var normal=AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Resources/Cafe/cafe_chef_tripo_normal.png");
+            if(!lit || !normal) throw new Exception("Coast Café: the people's shader or normal map is missing");
+            var keep=AssetDatabase.LoadAssetAtPath<Material>(at);
+            if(!keep) { keep=new Material(lit); AssetDatabase.CreateAsset(keep,at); }
+            keep.shader=lit;
+            keep.SetTexture("_BumpMap",normal);
+            keep.EnableKeyword("_NORMALMAP");
+            EditorUtility.SetDirty(keep);
+            AssetDatabase.SaveAssets();
         }
         public static void FabricTest()
         {
