@@ -125,7 +125,8 @@ The owner wants a map the size of GTA 5, living streets, trains, planes, a flyin
 6. The big map: **G331** terrain and loading, **G332** roads, **G333** Crown City and houses, **G334** airport and planes, **G335** army base, **G336** trains, **G337** country and hills, **G338** speed and polish.
 Then go on with step 0 of G36. Push each task alone on its own branch, set it to CHECK, and add a checking task with the same number (C320 for G320) to CLAUDE_TASKS.md. Models the owner makes in Tripo are listed in `Docs/tripo-big-map.md` and arrive in `Incoming/Models`. Never wait for them: use a stand-in and swap it later. "Rules for game code" count everywhere.
 
-### G320 | A damaged vehicle turns by itself when only W is pressed | from the owner | FIX
+### G320 | A damaged vehicle turns by itself when only W is pressed | from the owner | CHECK
+`chatgpt/straight-driving` passed all 160 player cases and 16 pilot checks. Across all conditions the worst drift was 0.007585 m and worst yaw 0.008423°. Test and numbers in `Docs/Art/G320`.
 **Cause, read in the code, not yet driven:** `Vehicle.cs`, `SteerInput` adds `pullSide * Mathf.Clamp01(.5f - Condition) * Mathf.Clamp01(Mathf.Abs(Speed) / 8)` to the player's steering. Under 50 percent condition it steers for him, up to half of full steering. It was made on purpose, and the owner does not want it.
 1. Take it out completely: `pullSide`, its line in `OnCollisionEnter`, and the term in `SteerInput`. Cars, bikes, police and computer drivers all use this line.
 2. Damage still makes the vehicle slower and smoky. Never let it steer, shake sideways or lose grip on one side only, also not in G124.

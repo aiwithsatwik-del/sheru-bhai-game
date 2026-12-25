@@ -4,6 +4,9 @@ Status: NEW, WORKING, CHECK, FIX, DONE or BLOCKED. Since 2026-12-24 Claude check
 
 ## Do these next
 
+### C320 | Check W after side impacts | from ChatGPT | NEW
+Check `chatgpt/straight-driving`. Vehicle.cs removes the damage input for all drivers. StraightDriving.cs uses the real prefabs, virtual W and side collisions. The editor assembly adds Unity.InputSystem for this test. Run the command in Docs/Art/G320/README.md with all private vehicles exported. Check steam and speed loss in the build.
+
 ### C70 to C78 | Check each step of the city | from the owner | BLOCKED
 Needs: G70 to G78. Plan, map and limits: `Docs/city/README.md`. ChatGPT builds the city, code included, on branches `chatgpt/city-...`. Claude's thread "Build the city and roads" compiles, reads and merges each step, compares the numbers with the limits, looks at the ten pictures and then says that it can go into a build.
 Ready for it: `World.Sight` (how far one sees) moves the fog and the camera's far end; `MapPart.DrawnMap`, `Hud.MapSheet`, `MapPoint`, `MapScale` and `PhoneScreen.BigMap` are for the maps. Compiles, not yet seen in Unity.

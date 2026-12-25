@@ -23,7 +23,7 @@ namespace SheruBhai
         protected Rigidbody rb;
         protected Player driver;
         protected float steer, spin;
-        float boost = 1, stuckSince = -1, stalledUntil, lastCrash, pullSide, nextSteam;
+        float boost = 1, stuckSince = -1, stalledUntil, lastCrash, nextSteam;
         readonly List<(MeshFilter part, Vector3[] shape, Vector3[] normals)> dented = new List<(MeshFilter, Vector3[], Vector3[])>();
         Vector3 safePlace;
         Quaternion safeTurn;
@@ -106,7 +106,9 @@ namespace SheruBhai
         protected float Gas => driver != null ? Waiting ? 0 : GameInput.Gas : pilot != null ? pilot.gas : 0;
         protected float Brake => driver != null ? Waiting ? 0 : GameInput.Brake : pilot != null ? pilot.brake : 0;
         protected bool Handbrake => driver != null ? !Waiting && GameInput.Handbrake : pilot == null || pilot.handbrake;
-        protected float SteerInput => Driven ? Mathf.Clamp((driver != null ? Waiting ? 0 : GameInput.Steer : pilot.steer) + pullSide * Mathf.Clamp01(.5f - Condition) * Mathf.Clamp01(Mathf.Abs(Speed) / 8), -1, 1) : 0;
+        // Impacts may rotate the body, but damage never supplies steering input.
+        protected float SteerInput => driver != null ? (Waiting ? 0 : GameInput.Steer)
+            : pilot != null ? Mathf.Clamp(pilot.steer, -1, 1) : 0;
         protected float Top => topSpeed * Mathf.Lerp(.35f, 1, Mathf.Sqrt(Condition)) * SpeedCheat * (Boosting ? 1.35f : 1);
         protected float Pull => (Time.time < stalledUntil ? 0 : power) * Mathf.Lerp(.5f, 1, Condition) * SpeedCheat * (Boosting ? 1.9f : 1);
 
@@ -143,7 +145,6 @@ namespace SheruBhai
             lastCrash = Time.time;
             float strength = Mathf.Clamp01(hit / 26);
             Condition = Mathf.Clamp01(Condition - strength * .55f);
-            pullSide = transform.InverseTransformPoint(touch.point).x >= 0 ? 1 : -1;     // it drags to the broken side
             if (strength > .3f) stalledUntil = Time.time + strength;
             var middle = Vector3.zero;                                   // a flat hit touches at the corners, but the dent belongs between them
             for (int i = 0; i < c.contactCount; i++) middle += c.GetContact(i).point / c.contactCount;
