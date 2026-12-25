@@ -51,7 +51,10 @@ namespace SheruBhai
             for(int i=0;i<44 && (i<10||rest.Offer!=seat);i++)yield return null;
             Debug.Log($"CAFE3 offer {rest.Offer?.name} ground {p.OnGround} at {p.transform.position}");
             if(rest.Offer!=seat){Fail("seat offer");yield break;}
-            if(movie) {StartCoroutine(capture.Record(c,folder));yield return new WaitForSeconds(.55f);}
+            if(movie) {StartCoroutine(capture.Record(c,folder));yield return new WaitForSeconds(2.55f);}
+            float inside=Time.realtimeSinceStartup;int startFrame=Time.frameCount;
+            using var draws=ProfilerRecorder.StartNew(ProfilerCategory.Render,"Draw Calls Count");
+            using var faces=ProfilerRecorder.StartNew(ProfilerCategory.Render,"Triangles Count");
             GameInput.PressKick();
             for(int i=0;i<340 && !c.menu.Open;i++)
             {
@@ -104,6 +107,7 @@ namespace SheruBhai
                 }
                 yield return null;
             }
+            Debug.Log($"CAFE4 interior {(Time.frameCount-startFrame)/(Time.realtimeSinceStartup-inside):F2} fps {draws.LastValue} calls {faces.LastValue} triangles {Screen.width}x{Screen.height}");
             Debug.Log($"CAFE3 delivered {c.delivered:F2}s; billed {money-game.Rupees}");
             if(c.delivered<=0 || c.delivered>30){Fail("late service");yield break;}
             if(!c.pending || !ate || money-game.Rupees!=Cafe.Tip+c.menu.Total){Fail("bill or tip "+c.phase+" delta "+(money-game.Rupees));yield break;}

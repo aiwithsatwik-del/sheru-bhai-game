@@ -22,6 +22,48 @@ namespace SheruBhai
         readonly Label[] amount=new Label[10];
         readonly VisualElement[] rows=new VisualElement[10];
         int active;
+        float opened,paid=-1,selected;
+        readonly Sprite[] photos=new Sprite[10];
+        VisualElement transfer,bill;
+        Label due,served;
+        float printed;
+        readonly VisualElement[] sparks=new VisualElement[25];
+        void Photo(VisualElement el,int i)
+        {
+            if(photos[i])el.style.backgroundImage=new StyleBackground(photos[i]);
+            else el.style.backgroundImage=owner.icons[i];
+        }
+        internal void Animate()
+        {
+            if(Open)
+            {
+                float u=Mathf.SmoothStep(0,1,(Time.time-opened)*3.7f);
+                card.style.left=44-160*(1-u);
+                card.style.opacity=u;
+                art.style.opacity=u;
+                float s=Mathf.SmoothStep(.92f,1,(Time.time-selected)*5);
+                art.style.scale=new Scale(new Vector3(s,s,1));
+            }
+            if(bill!=null && bill.style.display.value==DisplayStyle.Flex)
+            {
+                float tBill=Mathf.SmoothStep(0,1,(Time.time-printed)*3);
+                bill.style.left=66-94*(1-tBill);bill.style.opacity=tBill;
+            }
+            if(owner.phase=="tip" && bill.style.display.value==DisplayStyle.Flex)Show(bill,false);
+            if(paid<0)return;
+            float t=Time.time-paid;
+            if(t>3.45f){Show(transfer,false);paid=-1;return;}
+            transfer.style.opacity=Mathf.SmoothStep(0,1,t*6)*(1-Mathf.SmoothStep(0,1,(t-2.95f)*2));
+            float size=.88f+.12f*Mathf.SmoothStep(0,1,t*3)+.032f*Mathf.Sin(t*9)*Mathf.Exp(-2*t);
+            transfer.style.scale=new Scale(new Vector3(size,size,1));
+            for(int i=0;i<sparks.Length;i++)
+            {
+                float u=Mathf.Repeat(t*.66f+i*.39f,1);
+                sparks[i].style.top=168-u*205;
+                sparks[i].style.left=18+i*24+Mathf.Sin(i+t*3)*17;
+                sparks[i].style.opacity=Mathf.Sin(u*Mathf.PI);
+            }
+        }
         static readonly Color dark=new Color(.024f,.049f,.068f,.96f), gold=new Color(1,.72f,.26f), muted=new Color(.71f,.8f,.79f);
         public CafeMenu(Cafe cafe) { owner=cafe; }
         static VisualElement Panel(VisualElement p,float x,float y,float w,float h,Color colour)
@@ -70,6 +112,12 @@ namespace SheruBhai
                 root.style.left=(w-1920)*.5f; root.style.top=(h-1080)*.5f;
             }
             doc.RegisterCallback<GeometryChangedEvent>(_=>Layout()); Layout();
+            var atlas=Resources.Load<Texture2D>("Cafe/Plates");
+            if(atlas && !photos[0])for(int i=0;i<10;i++)
+            {
+                float w=atlas.width/5f,h=atlas.height/2f;
+                photos[i]=Sprite.Create(atlas,new Rect(i%5*w+2,(1-i/5)*h+2,w-4,h-4),Vector2.one*.5f,100,0,SpriteMeshType.FullRect);
+            }
             card=Panel(root,44,42,684,996,dark);
             Panel(card,0,0,8,996,gold);
             Text(card,"COAST  CAFE",36,16,422,70,57,Color.white);
@@ -83,7 +131,7 @@ namespace SheruBhai
                 add.AddManipulator(new Clickable(()=>Choose(k)));
                 Text(add,"#"+(i+1),11,0,65,64,36,gold);
                 var image=Panel(add,70,0,75,64,Color.clear);
-                image.style.backgroundImage=owner.icons[i]; image.pickingMode=PickingMode.Ignore;
+                Photo(image,i); image.pickingMode=PickingMode.Ignore;
                 Text(add,items[i].name,154,0,235,64,36,Color.white);
                 Text(add,"Rs "+items[i].price,381,0,97,64,31,muted,TextAnchor.MiddleRight);
 
@@ -94,10 +142,39 @@ namespace SheruBhai
             receipt=Text(card,"",38,829,589,58,38,Color.white);
             Tap(card,"CANCEL",32,904,211,70,()=>cancel());
             Tap(card,"ORDER",256,904,395,70,()=>confirm(),true);
-            art=Panel(root,747,763,332,269,dark);
-            choice=Text(art,"",14,194,305,60,38,Color.white,TextAnchor.MiddleCenter);
+            art=Panel(root,748,664,332,354,dark);
+            choice=Text(art,"",14,287,305,60,38,Color.white,TextAnchor.MiddleCenter);
             status=Text(root,"",484,34,952,70,38,Color.white,TextAnchor.MiddleCenter);
             status.style.backgroundColor=dark;
+            bill=Panel(root,66,125,430,235,dark);
+            Panel(bill,0,0,430,6,gold);
+            Text(bill,"COAST  CAFE",27,23,275,47,33,gold);
+            Text(bill,"BILL",302,23,98,47,27,muted,TextAnchor.MiddleRight);
+            Panel(bill,27,82,376,2,new Color(1,1,1,.23f));
+            served=Text(bill,"",27,89,365,51,30,muted);
+            Text(bill,"TOTAL",27,143,149,63,31,Color.white);
+            due=Text(bill,"",169,135,231,76,53,Color.white,TextAnchor.MiddleRight);
+            Show(bill,false);
+            transfer=Panel(root,76,126,618,224,dark);
+            Panel(transfer,0,0,618,5,gold);
+            Text(transfer,"COAST CAFE    /    TIP PAID",0,16,618,51,32,gold,TextAnchor.MiddleCenter);
+            Text(transfer,"1,00,00,000",114,60,492,110,82,Color.white);
+            // Vector rupee mark also works on devices missing the glyph.
+            var rupee=Panel(transfer,54,86,54,68,Color.clear);
+            rupee.generateVisualContent+=ctx=>{
+                var p=ctx.painter2D;p.strokeColor=gold;p.lineWidth=5;
+                p.BeginPath();p.MoveTo(new Vector2(1,3));p.LineTo(new Vector2(43,3));
+                p.MoveTo(new Vector2(1,15));p.LineTo(new Vector2(43,15));
+                p.MoveTo(new Vector2(12,3));p.BezierCurveTo(new Vector2(39,3),new Vector2(39,35),new Vector2(5,35));
+                p.LineTo(new Vector2(35,62));p.Stroke();
+            };
+            Text(transfer,"ONE CRORE RUPEES",0,161,618,46,28,muted,TextAnchor.MiddleCenter);
+            for(int i=0;i<sparks.Length;i++)
+            {
+                int w=3+i%5;
+                sparks[i]=Panel(transfer,0,0,w,w,gold);
+            }
+            Show(transfer,false);
             reopen=Tap(root,"MENU",802,804,286,82,owner.Again,true);
             Reopen(owner.phase=="finished");
             footer=Panel(root,697,849,526,85,dark);
@@ -116,15 +193,31 @@ namespace SheruBhai
         }
         internal bool rendering;
         public void Reopen(bool on) => Show(reopen,on && !rendering);
-        public void Remove() => root?.RemoveFromHierarchy();
+        public void Remove(){root?.RemoveFromHierarchy();foreach(var p in photos)if(p)UnityEngine.Object.Destroy(p);}
         public void Eating(bool on) => Show(footer,on && !rendering);
         public void Movie(bool on) { Show(top,on);Show(bottom,on);Show(skipButton,on && !rendering); }
-        public void Notice(string text) { status.text=text; Show(status,text.Length>0 && (!rendering || text.StartsWith("TIP") || text.StartsWith("COAST"))); }
+        public void Notice(string text)
+        {
+            bool check=text.StartsWith("COAST");
+            Show(bill,check);
+            if(check)
+            {
+                printed=Time.time;
+                served.text=Count+(Count==1?" item served":" items served");
+                due.text="Rs "+Total;
+            }
+            if(text.StartsWith("TIP"))
+            {
+                paid=Time.time;Show(transfer,true);Show(status,false);return;
+            }
+            status.text=text;
+            Show(status,text.Length>0 && !rendering && !check);
+        }
         public void Caption(string speaker,string text) { who.text=speaker; words.text=text; Show(box,text.Length>0); }
         public void Toggle(bool on)
         {
             Open=on;Show(card,on);Show(art,on);
-            if(on) Paint();
+            if(on){opened=Time.time;Paint();}
         }
         public void Reset() { Array.Clear(qty,0,qty.Length);Total=Count=active=0; }
         void Choose(int i) => Adjust(i,qty[i]==0?1:-1);
@@ -143,8 +236,8 @@ namespace SheruBhai
                 amount[i].text=qty[i]==0?"+":"ADDED";
             }
             choice.text=items[active].name;
-            if(art.childCount<2) Panel(art,38,8,256,190,Color.clear);
-            art[1].style.backgroundImage=owner.icons[active];
+            if(art.childCount<2) Panel(art,25,11,282,282,Color.clear);
+            Photo(art[1],active);selected=Time.time;
             receipt.text=Count+" selected                 Total  Rs "+Total;
         }
         static readonly Key[] keys={Key.Digit1,Key.Digit2,Key.Digit3,Key.Digit4,Key.Digit5,Key.Digit6,Key.Digit7,Key.Digit8,Key.Digit9,Key.Digit0};
