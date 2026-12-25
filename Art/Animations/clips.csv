@@ -84,7 +84,6 @@ block_hit,23,0.7667,no,0,,Tools/retarget_fight.py
 auction_sit,120,4.0,yes,0,,Art/Animations/auction/auction_clips.py
 auction_sit_boss,150,5.0,yes,0,,Art/Animations/auction/auction_clips.py
 auction_sit_calm,120,4.0,yes,0,,Art/Animations/auction/auction_clips.py
-auction_stand_up,84,2.8,no,0,button 54,Art/Animations/auction/auction_clips.py
 auction_flick,54,1.8,no,0,bid 21,Art/Animations/auction/auction_clips.py
 auction_one_finger,150,5.0,no,0,finger 92,Art/Animations/auction/auction_clips.py
 auction_bid,60,2.0,no,0,paddle 14,Art/Animations/auction/auction_clips.py
@@ -104,3 +103,4 @@ auction_host_hammer,66,2.2,no,0,hammer 31,Art/Animations/auction/auction_clips.p
 auction_host_shock,96,3.2,no,0,,Art/Animations/auction/auction_clips.py
 auction_shock,96,3.2,no,0,gasp 5,Art/Animations/auction/auction_clips.py
 auction_sit_down,96,3.2,no,0,seat 32 | cross 77,Art/Animations/auction/auction_clips.py
+auction_stand_up,84,2.8,no,0,,Art/Animations/auction/auction_clips.py
