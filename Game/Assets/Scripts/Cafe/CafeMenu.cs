@@ -96,22 +96,59 @@ namespace SheruBhai
             return el;
         }
         static void Show(VisualElement v,bool on) { if(v!=null) v.style.display=on?DisplayStyle.Flex:DisplayStyle.None; }
+        VisualElement doc, safe, stats, phoneButton, money;
+        void Layout(GeometryChangedEvent evt=null)
+        {
+            float w=doc.layout.width,h=doc.layout.height;
+            if(!(w>0 && h>0))return;
+            // Both UI layers share the panel, but only the cafe layer scales
+            // into a 16:9 frame. Map the live HUD edges into that frame.
+            var area=safe.layout;
+            bool clean=rendering || owner.InFilm || !(area.width>0 && area.height>0);
+            if(clean)area=new Rect(0,0,w,h);
+            float s=Mathf.Min(area.width/1920,area.height/1080);
+            root.style.scale=new Scale(new Vector3(s,s,1));
+            root.style.left=area.center.x-960;root.style.top=area.center.y-540;
+            float origin=area.center.y-540*s;
+            float ceiling=34, floor=1064;
+            if(!clean)
+            {
+                if(stats!=null && stats.resolvedStyle.display!=DisplayStyle.None && stats.layout.height>0)
+                    ceiling=Mathf.Max(ceiling,(stats.worldBound.yMax+16-origin)/s);
+                // Include the unread badge and the second line of a large balance change.
+                if(phoneButton!=null && phoneButton.layout.height>0)
+                    floor=Mathf.Min(floor,(phoneButton.worldBound.yMin-20-origin)/s);
+                if(money!=null && money.layout.height>0)
+                    floor=Mathf.Min(floor,(money.worldBound.yMin-66-origin)/s);
+                floor=Mathf.Min(floor,829);
+            }
+            // Leave the movement ring on the left and the action buttons on the right.
+            float left=clean?171:Mathf.Clamp((445-area.width*.5f)/s+960,171,625);
+            float right=clean?171:Mathf.Clamp((285-area.width*.5f)/s+960,171,440);
+            float width=1920-left-right;
+            box.style.left=left;
+            box.style.width=width;
+            words.style.width=who.style.width=width-60;
+            words.style.fontSize=Mathf.Clamp(width/26,37,50);
+            status.style.top=ceiling;
+            box.style.top=floor-206;
+        }
+        void Unbind()
+        {
+            foreach(var el in new[]{doc,safe,stats,phoneButton,money})
+                el?.UnregisterCallback<GeometryChangedEvent>(Layout);
+            root?.RemoveFromHierarchy();
+        }
         public void Build(VisualElement layer)
         {
-            root?.RemoveFromHierarchy();
-            // The document uses a 1080 high reference panel. Centre the safe 16:9 area.
-            var doc=Hud.Now.GetComponent<UIDocument>().rootVisualElement;
+            Unbind();
+            doc=Hud.Now.GetComponent<UIDocument>().rootVisualElement;
+            safe=layer.parent;
+            stats=safe.Q(className:"stats");
+            phoneButton=safe.Q<RoundButton>("phone");
+            money=safe.Q(className:"line");
             root=Panel(doc,0,0,1920,1080,Color.clear);
             root.pickingMode=PickingMode.Ignore;
-            void Layout()
-            {
-                float w=doc.resolvedStyle.width,h=doc.resolvedStyle.height;
-                if(!(w>0 && h>0)) return;
-                float s=Mathf.Min(w/1920,h/1080);
-                root.style.scale=new Scale(new Vector3(s,s,1));
-                root.style.left=(w-1920)*.5f; root.style.top=(h-1080)*.5f;
-            }
-            doc.RegisterCallback<GeometryChangedEvent>(_=>Layout()); Layout();
             var atlas=Resources.Load<Texture2D>("Cafe/Plates");
             if(atlas && !photos[0])for(int i=0;i<10;i++)
             {
@@ -144,8 +181,10 @@ namespace SheruBhai
             Tap(card,"ORDER",256,904,395,70,()=>confirm(),true);
             art=Panel(root,748,664,332,354,dark);
             choice=Text(art,"",14,287,305,60,38,Color.white,TextAnchor.MiddleCenter);
-            status=Text(root,"",484,34,952,70,38,Color.white,TextAnchor.MiddleCenter);
+            status=Text(root,"",599,34,722,70,38,Color.white,TextAnchor.MiddleCenter);
             status.style.backgroundColor=dark;
+            status.style.borderBottomColor=gold;
+            status.style.borderBottomWidth=3;
             bill=Panel(root,66,125,430,235,dark);
             Panel(bill,0,0,430,6,gold);
             Text(bill,"COAST  CAFE",27,23,275,47,33,gold);
@@ -189,15 +228,19 @@ namespace SheruBhai
             words.AddToClassList("spoken");
             words.style.unityFontDefinition=FontDefinition.FromFont(owner.telugu);
             words.style.whiteSpace=WhiteSpace.Normal;
+            box.pickingMode=PickingMode.Ignore;
+            foreach(var el in new[]{doc,safe,stats,phoneButton,money})
+                el?.RegisterCallback<GeometryChangedEvent>(Layout);
             Movie(owner.InFilm); Caption("",""); Notice(""); Eating(false); Toggle(Open);
         }
         internal bool rendering;
         public void Reopen(bool on) => Show(reopen,on && !rendering);
-        public void Remove(){root?.RemoveFromHierarchy();foreach(var p in photos)if(p)UnityEngine.Object.Destroy(p);}
+        public void Remove(){Unbind();foreach(var p in photos)if(p)UnityEngine.Object.Destroy(p);}
         public void Eating(bool on) => Show(footer,on && !rendering);
-        public void Movie(bool on) { Show(top,on);Show(bottom,on);Show(skipButton,on && !rendering); }
+        public void Movie(bool on) { Show(top,on);Show(bottom,on);Show(skipButton,on && !rendering); Layout(); }
         public void Notice(string text)
         {
+            Layout();
             bool check=text.StartsWith("COAST");
             Show(bill,check);
             if(check)
@@ -213,7 +256,7 @@ namespace SheruBhai
             status.text=text;
             Show(status,text.Length>0 && !rendering && !check);
         }
-        public void Caption(string speaker,string text) { who.text=speaker; words.text=text; Show(box,text.Length>0); }
+        public void Caption(string speaker,string text) { Layout(); who.text=speaker; words.text=text; Show(box,text.Length>0); }
         public void Toggle(bool on)
         {
             Open=on;Show(card,on);Show(art,on);

@@ -4,6 +4,9 @@ Status: NEW, WORKING, CHECK, FIX, DONE or BLOCKED. Since 2026-12-24 Claude check
 
 ## Do these next
 
+### C256 | Verify café text in the seated HUD | from ChatGPT | CHECK
+`chatgpt/g123-cafe-text` changes CafeMenu.cs. The test rendered the live HUD layer over a solid background at 854×480, 1280×720, 1024×640, 960×720 and 1280×540. At all five sizes the old boxes overlapped. Both revised passes cleared the phone, money and FPS bounds. The second also leaves room for the stick and action buttons. Left is before, right is after. Check on a notched phone while sitting and after changing language.
+
 ### C70 to C78 | Check each step of the city | from the owner | BLOCKED
 Needs: G70 to G78. Plan, map and limits: `Docs/city/README.md`. ChatGPT builds the city, code included, on branches `chatgpt/city-...`. Claude's thread "Build the city and roads" compiles, reads and merges each step, compares the numbers with the limits, looks at the ten pictures and then says that it can go into a build.
 Ready for it: `World.Sight` (how far one sees) moves the fog and the camera's far end; `MapPart.DrawnMap`, `Hud.MapSheet`, `MapPoint`, `MapScale` and `PhoneScreen.BigMap` are for the maps. Compiles, not yet seen in Unity.

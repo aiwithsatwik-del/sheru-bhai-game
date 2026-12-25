@@ -135,7 +135,7 @@ Looked at in build 10 (main b144473): Sheru's mouth is closed and Sherini stands
 You and Claude write the faults of new builds here, each with place, picture and what should be there. When the status is FIX, repair them before anything else, one push or branch for each, and delete the line when Claude has seen it repaired. Open now:
 Build 12 (2026-12-25, everything joined) is good: he stands upright, the cafe visit looks like Final.mp4, the auction film plays. Its faults:
 - **Rare start without buttons or menus:** about 1 of 40 starts, an error inside Unity while loading. Find it in the log and make the game recover.
-- **Cafe text:** the subtitle box covers the phone button and part of the money. The "Preparing" bar covers part of the FPS box. Every size of screen.
+- **Cafe text:** the subtitle box covers the phone button and part of the money. The "Preparing" bar covers part of the FPS box. Every size of screen. **CHECK** `chatgpt/g123-cafe-text`, C256. Five screen sizes passed in Play Mode. Comparisons in `Docs/Art/G123/Cafe`.
 - **Badshah spins in hard turns:** done by Claude in PR 59, only to be test driven. ChatGPT: skip it.
 - **Every new material made while the game runs** needs a real material with the same shader keywords in the project, or things are invisible in the finished game (see KeepPeopleVisible in CafePart.cs). Every new clip must also be in Game/Assets/Art/Animations: run `python Tools/to_unity.py clips` and commit it.
 - **G140**: part 1 is good in build 10. Left for you: point 4 of part 1, and part 2.
