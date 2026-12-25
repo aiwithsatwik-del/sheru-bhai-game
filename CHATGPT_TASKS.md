@@ -83,7 +83,6 @@ Whiskers were taken off the models, so paint only a few fine ones flat on the ch
 Done when the three sheets of a character are pushed with its five checking pictures, and it is set to CHECK. Claude then adds the mouth colours and puts them into the races and the auction (C240). If G28 or G29 name these three, this task replaces them there.
 
 ### G152 | The owner's seven new cars in the game, with very good doors | from the owner | NEW
-(Number G152, because G151 is the task for the owner's own animations.)
 The owner, 2026-12-24: "reptolize all these and tell chatgpt to add to the game", under 27,000 triangles, no engine, "make the car opening and closing animation very very good and improve it". Claude made the light models. Putting them into the game and the door animation are yours. Branch `chatgpt/seven-cars`.
 
 **Where the files are:** `Art/Private/<name>/` on the owner's PC, never in the repository. If a folder is missing, unpack `seven_cars_and_super_bike.zip`, which the owner has, into `Art/Private/`. If you do not have the zip either, set this task to BLOCKED and tell the owner in one line which file you need.
