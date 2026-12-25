@@ -19,6 +19,9 @@ namespace SheruBhai
         /// <summary>Silent for a while, for example in a film with its own music.</summary>
         public bool Hush { set => source.mute = value; }
 
+        /// <summary>The car radio plays instead. The song goes on without sound.</summary>
+        public bool Hushed { set => source.mute = value; }
+
         void Awake()
         {
             source = gameObject.AddComponent<AudioSource>();

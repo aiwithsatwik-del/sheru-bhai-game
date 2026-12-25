@@ -28,6 +28,7 @@ const icons = {
     <g mask="url(#h)"><circle cx="46" cy="50" r="42" stroke="none"/></g><path stroke-width="2" d="M95 30 L80 42 Q82 52 78 64 L71 82 Q90 68 93 50 Z"/>`),
   door: own(`${cut('d', '<path stroke-width="2" d="M24 45 L45 22 H78 V45 Z"/>' + limb('M64 58 H76', 5))}<path mask="url(#d)" stroke-width="5" d="M8 50 L40 14 H88 V86 H18 Q8 86 8 74 Z"/>`),
   app_dialer: ph('phone'), app_map: ph('map-trifold'), app_garage: ph('garage'), app_camera: ph('camera'), app_music: ph('music-notes'), app_messages: ph('chat-circle-dots'), app_settings: ph('gear-six'), app_quests: ph('trophy'),
+  radio: own(`${cut('r', '<circle cx="31" cy="64" r="14" stroke="none"/>' + limb('M54 56 H82', 6) + limb('M54 72 H82', 6))}${limb('M24 34 L74 10', 7)}<rect mask="url(#r)" x="6" y="36" width="88" height="54" rx="10" stroke="none"/>`),
   play: ph('play'), pause: ph('pause'),
   block: ph('shield'), talk: ph('chat-teardrop-dots'),
   close: own(limb('M24 24 L76 76', 11) + limb('M76 24 L24 76', 11)), home: ph('house'), delete: ph('backspace'),

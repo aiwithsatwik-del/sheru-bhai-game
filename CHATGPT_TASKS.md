@@ -2010,3 +2010,6 @@ The pictures are on the model. See Art/Models/sheru/sheru_preview.png.
 G23 first audit found no UV overlap but insufficient padding on all four models. Bike, car, fountain and palm need larger, continuous charts before painted texture approval. See G23 for continuing work. G21 started on the shared rig.
 
 G23 needs a layout that supports many separate mechanical parts. The official audit counts 1419, 815, 341 and 182 pieces on the bike, car, fountain and palm. UV0 has 0.0% measured overlap but fails the chart and margin rules. Paint is on hold to avoid bleeding. No existing geometry should be rebuilt for the new budgets. The four models now have two materials each.
+
+### G300 | The voice of the radio host | from the owner | NEW
+Needs: recordings kaaki_001 to kaaki_036 in Incoming/Voices. The owner makes them; the words are in Dialogue/Telugu/radio_lines.csv. Listen, then add "kaaki" to Audio/Settings/voices.json as for the other characters: a crow who hosts the car radio, scratchy, fast and funny, but every word clear over music. Suggest a small radio sound with "eq". Then `python3 Tools/voices.py kaaki` makes the files, and the radio finds them by name.

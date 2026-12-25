@@ -460,3 +460,6 @@ Branch `chatgpt/wheels`. [Play mode report, measurements and comparison pictures
 
 ### C253 | The owner's animations in the first version with them | from Claude | NEW
 Merged 2026-12-25 with pull request 46: jump, walk, phone, fighting, getting up. Checked in Blender and compiled against Unity 2021.3 only, never run in Unity 6.7. In the next build run "Sheru" 1 again, then go through the four points of G151 in CHATGPT_TASKS.md.
+
+### C300 | The car radio in Unity | from Claude's radio thread | NEW
+Compiled against the game's own Unity files and its order of events played through outside Unity. Not yet run in Unity. New files only: Scripts/Radio, Editor/Radio, Resources/Radio, hud_radio.png. Shared files: one line in MusicBox.cs (Hushed). Look at: get into each car, the radio starts and the name shows beside the round button under the map; N, the button or left and right on the controller change the station; three stations and off; the song on the phone goes silent and comes back outside; the caption of the host does not cover buttons; crash, rain and night make him talk; no hitch when a song begins. The songs in Resources/Radio must be imported as Streaming.

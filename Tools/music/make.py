@@ -293,18 +293,19 @@ def splashes():
     write("swim_stroke", (x * np.clip((.55 - t) * 12, 0, 1) / np.abs(x).max() * .7)[:, None])
 
 
-if "car_doors" in sys.argv:                              # only the car doors
-    car_doors()
-    sys.exit()
-if "splashes" in sys.argv:                               # only the water sounds
+if __name__ == "__main__":                               # radio.py uses the instruments above
+    if "car_doors" in sys.argv:                              # only the car doors
+        car_doors()
+        sys.exit()
+    if "splashes" in sys.argv:                               # only the water sounds
+        splashes()
+        sys.exit()
     splashes()
-    sys.exit()
-splashes()
-king()
-beach()
-laddu()
-ding()
-thump()
-crash()
-door()
-car_doors()
+    king()
+    beach()
+    laddu()
+    ding()
+    thump()
+    crash()
+    door()
+    car_doors()
