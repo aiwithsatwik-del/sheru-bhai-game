@@ -4,6 +4,9 @@ Status: NEW, WORKING, CHECK, FIX, DONE or BLOCKED. Since 2026-12-24 Claude check
 
 ## Do these next
 
+### C255 | Verify recovery of the HUD during loading | from ChatGPT | CHECK
+On `chatgpt/g123-startup`, Hud.cs watches the live UI document and retries incomplete builds with backoff. In isolated Unity Play Mode, delaying the document left no working controls before the fix. Afterward the initial screen, phone and 40 panel detach or clear cycles passed. The original build 12 log was unavailable. Retest cold starts in the next Windows build and keep the player log if one fails.
+
 ### C70 to C78 | Check each step of the city | from the owner | BLOCKED
 Needs: G70 to G78. Plan, map and limits: `Docs/city/README.md`. ChatGPT builds the city, code included, on branches `chatgpt/city-...`. Claude's thread "Build the city and roads" compiles, reads and merges each step, compares the numbers with the limits, looks at the ten pictures and then says that it can go into a build.
 Ready for it: `World.Sight` (how far one sees) moves the fog and the camera's far end; `MapPart.DrawnMap`, `Hud.MapSheet`, `MapPoint`, `MapScale` and `PhoneScreen.BigMap` are for the maps. Compiles, not yet seen in Unity.

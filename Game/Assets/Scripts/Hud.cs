@@ -72,8 +72,48 @@ namespace SheruBhai
             game.Quests.Finished += Reward;
             game.MoneyChanged += MoneyChanged;
             game.Quests.Said += Toast;
-            game.player.PhoneDropped += () => phone.Close();
-            Build();
+            game.player.PhoneDropped += () => phone?.Close();
+            document = GetComponent<UIDocument>();
+            EnsureScreen();
+        }
+
+        UIDocument document;
+        bool ready;
+        int attempts, retryFrame;
+
+        // UIDocument can lose its root while UI Toolkit attaches the panel.
+        // Check membership, not visibility (photo mode and films hide valid UI).
+        bool EnsureScreen()
+        {
+            if (ready && safe?.panel != null && safe.parent == document.rootVisualElement &&
+                Extra?.parent == safe && badge?.panel == safe.panel) return true;
+            if (Time.frameCount < retryFrame || !document.isActiveAndEnabled) return false;
+            if (ready)
+            {
+                Debug.LogWarning("HUD lost its UI document. Rebuilding controls.", this);
+                if (phone.IsOpen) phone.Close();
+                ready = false;
+            }
+            retryFrame = Time.frameCount + Mathf.Min(60, 1 << Mathf.Min(attempts++, 6));
+            try
+            {
+                if (document.rootVisualElement?.panel == null)
+                {
+                    if (attempts < 3) return false;
+                    document.enabled = false;
+                    document.enabled = true;
+                    if (document.rootVisualElement?.panel == null) return false;
+                }
+                Build();
+                return true;
+            }
+            catch (System.Exception error)
+            {
+                // Preserve the original stack and rate-limit repeated initialization failures.
+                if (attempts == 1 || attempts % 10 == 0) Debug.LogException(error, this);
+                Extra = null;
+                return false;
+            }
         }
 
         void OnDestroy()
@@ -95,7 +135,7 @@ namespace SheruBhai
             recentChange = now - lastChange <= 1 ? recentChange + change : change;
             fromBalance = shownBalance;
             countStart = lastChange = now;
-            DisplayChange();
+            if (ready) DisplayChange();
         }
 
         void DisplayChange()
@@ -135,8 +175,10 @@ namespace SheruBhai
         /// <summary>Makes every screen again.</summary>
         public void Build()
         {
+            ready = false;
             bool statsOn = stats?.Visible ?? PlayerPrefs.GetInt("stats", Debug.isDebugBuild ? 1 : 0) == 1;
             stats?.Dispose();
+            stats = null;
             var root = GetComponent<UIDocument>().rootVisualElement;
             root.Clear();
             root.AddToClassList("root");
@@ -145,6 +187,7 @@ namespace SheruBhai
             root.Add(new LookArea());
             safe = Box("safe", root);
             lastSafe = default;
+            shownHealth = shownFoeHealth = -1;
 
             stick = Box("layer", safe);
             stick.Add(new Joystick());
@@ -247,6 +290,8 @@ namespace SheruBhai
             first = true;
             lastSpeed = -1;
             Built?.Invoke(Extra);                       // last, because others also put things on the small map
+            ready = true;
+            attempts = retryFrame = 0;
         }
 
         /// <summary>A small coloured sign at the edge of the map.</summary>
@@ -381,6 +426,7 @@ namespace SheruBhai
 
         public void Toast(string words)
         {
+            if (toastText == null) return;
             toastText.text = words;
             toastUntil = Time.unscaledTime + 2.2f;
             toast.AddToClassList("show");
@@ -388,7 +434,7 @@ namespace SheruBhai
 
         void Update()
         {
-            if (safe == null) return;
+            if (!EnsureScreen()) return;
             FitSafeArea();
             stats.Update();
             ShowQuest();
