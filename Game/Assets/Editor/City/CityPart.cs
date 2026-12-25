@@ -203,12 +203,13 @@ namespace SheruBhai.EditorTools
                     indices[k]=k;
                 }
                 var mesh=new Mesh{name=$"district_{x}_{z}_{id}",vertices=pos,uv=uv,triangles=indices};
-                Surface(id>=6?c.near:c.ground,mesh,Mat(Materials[id]),id<=4);
+                Lay(c,mesh,id);
                 triangles+=n/3;
             }
             // Keep the two optional jumps outside the racing lanes, on the beach shoulder.
             var ramps=GameObject.Find("Ramps");
             if(ramps) ramps.transform.position=Vector3.forward*7.5f;
+            RefreshRing();
             DistantGround();
             Horizon();
             Furnish();
