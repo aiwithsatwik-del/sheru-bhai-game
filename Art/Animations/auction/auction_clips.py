@@ -80,12 +80,12 @@ CLIPS = {
         (67, 78, dict(ra=(.125, -.42, .70), rk=BOSS["rk"], rt=(4, 0, 1), la=BOSS["la"])),
         (78, 87, dict(ra=BOSS["ra"], rt=(0, 0, 1), hip=BOSS["hip"], hipr=BOSS["hipr"], sp=CALM["sp"], sl=0, sr=0)),
         (78, 95, dict(hd=CALM["hd"]))], "seat 32 | cross 77"),
-    # gets up without hurry and closes his jacket
+    # gets up without hurry and stands tall, chest out, his hands loose at his sides. His hands never meet: that looked like praying
     "stand_up": (CALM, 84, False, [
         (0, 14, dict(hd=(4, 0, 0))), (0, 8, dict(ra=(.05, -.5, .76), rk=(-.6, -.3, .9), rt=(4, 0, 1))), (8, 16, dict(ra=(-.14, -.45, .42), rk=(-.25, -.5, 1), rt=(6, 0, .8))), (16, 25, dict(ra=(-.17, -.40, .105), rk=(-.2, -1, .2), rt=(0, -9, 0))), (12, 24, dict(la=(.17, -.42, .105), sp=(28, 0, 0), hipr=(16, 0, 0))),
         (22, 44, dict(hip=(0, -.24, .975), hipr=(1, 0, 0), sp=(0, 0, 0), hd=(-3, 0, 0), la=(.17, -.17, .105), ra=(-.17, -.15, .105), lk=STAND["lk"], rk=STAND["rk"])),
-        (30, 48, dict(lw=(.13, -.6, 1.1), lf=(-.75, -.5, -.3), ln=(-.2, 1, -.1), lc=(46, 50, 56, 60, 30), le=(1, .5, -.4), rw=(-.13, -.6, 1.12), rf=(.75, -.5, -.3), rn=(.2, 1, -.1), rc=(46, 50, 56, 60, 30), re=(-1, .5, -.4), hd=(10, 0, 0))),
-        (50, 58, dict(lw=(.1, -.605, 1.1), rw=(-.1, -.605, 1.115))), (62, 82, dict(lw=(.34, -.33, .99), lf=STAND["lf"], ln=STAND["ln"], lc=SOFT, le=STAND["le"], rw=(-.34, -.33, .99), rf=STAND["rf"], rn=STAND["rn"], rc=SOFT, re=STAND["re"], hd=(-3, 0, 0)))], "button 54"),
+        (24, 46, dict(lw=(.4, -.26, .97), lf=STAND["lf"], ln=STAND["ln"], lc=SOFT, le=STAND["le"], rw=(-.4, -.26, .97), rf=STAND["rf"], rn=STAND["rn"], rc=SOFT, re=STAND["re"])),
+        (44, 62, dict(sp=(-4, 0, 0), sl=3, sr=3)), (46, 66, dict(lw=(.37, -.27, 1.0), rw=(-.37, -.27, 1.0))), (62, 82, dict(sp=(-1, 0, 0), sl=0, sr=0))], ""),
     # the lazy bid: he does not even look up from the phone
     "flick": (BOSS, 54, False, [(4, 16, dict(lw=(.46, -.36, 1.14), lf=(-.02, -.55, .84), ln=(-.25, -.8, -.5), lc=(16, 18, 60, 66, 34), le=(.9, .55, -.6))),
                                (17, 23, dict(lf=(-.05, -.97, .3), ln=(-.15, -.3, -.95), lc=(2, 3, 68, 74, 38))), (32, 50, {k: BOSS[k] for k in ("lw", "lf", "ln", "lc", "le")})], "bid 21"),
