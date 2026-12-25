@@ -11,3 +11,11 @@ The original surface kit uses generated aggregate, cracks, concrete, paving, ker
 ## Review still needed
 
 The deck follows the surveyed longitudinal grade. It does not have a physical 2 percent drainage crown throughout. Street props share cell distances, with fewer individual detail stages than the full art brief. Check sign readability, wet highlights and light pools on a phone. The street test precedes buildings and live traffic.
+
+## Integrated rerun
+
+A Windows build exposed a missing UV varying in a no-detail variant on both DirectX backends. The road now forwards UV0 independently of the normal map switch. The old asphalt and large wear textures have independent samplers so a stripped detail map cannot leave them unbound. The same shader supports illuminated bays and tower lights for G71.
+
+The road audit now follows the entry, circulation and exit of Lion Circle on each valid lane instead of omitting the central area. With G71 present, 284,824 samples including 10,184 turn samples gave zero faults. The 88-approach signal check also repeated with no failures.
+
+The 24 [paired views](compare) keep the buildings, road shape, kerbs, markings and time of day in place. Left uses the original road material and hides the new street furniture. Right restores the new materials and furniture. These are controlled substitutions in one scene, not archival screenshots. Each [timing](compare/fps.csv) covers 16 camera renders after warm-up in the Windows batch editor at 1600 × 720, without JPEG encoding. Median throughput was 120.06 frames/s with the original material and 131.96 with the new streets. Median visible city submeshes went from 119.5 to 124. Short samples with the original always first are sensitive to cache and scheduling effects. They cannot establish a speedup or phone FPS.

@@ -57,7 +57,8 @@ Shader "Sheru/CityRoad"
         TEXTURE2D(_SignalBank); SAMPLER(sampler_SignalBank);
         half _CityNight;
         float4 _StreetPools[12];
-        TEXTURE2D(_OldRoad); TEXTURE2D(_LargeRoad);
+        TEXTURE2D(_OldRoad); SAMPLER(sampler_OldRoad);
+        TEXTURE2D(_LargeRoad); SAMPLER(sampler_LargeRoad);
         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
         TEXTURE2D(_DetailMap); SAMPLER(sampler_DetailMap); TEXTURE2D(_BumpMap); SAMPLER(sampler_BumpMap); TEXTURE2D(_MaskMap);
         TEXTURE2D(_WearMap); SAMPLER(sampler_WearMap);
@@ -102,8 +103,9 @@ Shader "Sheru/CityRoad"
             #pragma multi_compile_fragment _ _REFLECTION_PROBE_BOX_PROJECTION
             #pragma multi_compile _ _ADDITIONAL_LIGHTS
             struct V { float4 p : SV_POSITION; float3 w : TEXCOORD0; half3 n : TEXCOORD1; float2 uv : TEXCOORD2; half4 fog : TEXCOORD3; half4 c : COLOR;
+                float2 uv0 : TEXCOORD4;
                 #if defined(_DETAIL)
-                float2 uv0 : TEXCOORD4; half4 t : TEXCOORD5;
+                half4 t : TEXCOORD5;
                 #endif
                 float3 o : TEXCOORD6; half3 on : TEXCOORD7;
                 UNITY_VERTEX_INPUT_INSTANCE_ID };
@@ -112,8 +114,9 @@ Shader "Sheru/CityRoad"
                 V o; UNITY_SETUP_INSTANCE_ID(v); UNITY_TRANSFER_INSTANCE_ID(v, o);
                 o.w = TransformObjectToWorld(v.p.xyz); o.p = TransformWorldToHClip(o.w); o.n = TransformObjectToWorldNormal(v.n);
                 o.uv = TRANSFORM_TEX(v.uv, _BaseMap); o.c = v.c; o.o = v.p.xyz; o.on = v.n;
+                o.uv0 = TRANSFORM_TEX(v.uv0, _DetailMap);
                 #if defined(_DETAIL)
-                o.uv0 = TRANSFORM_TEX(v.uv0, _DetailMap); o.t = half4(TransformObjectToWorldDir(v.t.xyz), v.t.w * GetOddNegativeScale());
+                o.t = half4(TransformObjectToWorldDir(v.t.xyz), v.t.w * GetOddNegativeScale());
                 #endif
                 o.fog = half4(ComputeFogFactor(o.p.z), VertexLighting(o.w, o.n));
                 return o;
@@ -151,7 +154,7 @@ Shader "Sheru/CityRoad"
                 smoothness = saturate((smoothness - _Middle) * _Contrast + _Goal);
                 #endif
                 // Five road samples even with coarse wear enabled on Low.
-                half clouds = SAMPLE_TEXTURE2D(_LargeRoad,sampler_DetailMap,i.w.xz/90).r-.5;
+                half clouds = SAMPLE_TEXTURE2D(_LargeRoad,sampler_LargeRoad,i.w.xz/90).r-.5;
                 if (_RoadMode > .5)
                 {
                     half age = saturate(i.c.r + clouds*.39);
@@ -160,7 +163,7 @@ Shader "Sheru/CityRoad"
                     track = max(track*.8,i.c.g);
                     n = normalize(n + half3(.012*sin(i.uv.x),0,.012*cos(i.uv.x)));
                     half dust = saturate(i.c.b);
-                    c.rgb = lerp(c.rgb,SAMPLE_TEXTURE2D(_OldRoad,sampler_DetailMap,i.uv0).rgb,age);
+                    c.rgb = lerp(c.rgb,SAMPLE_TEXTURE2D(_OldRoad,sampler_OldRoad,i.uv0).rgb,age);
                     c.rgb *= (1 + clouds*.47 - track*.16);
                     c.rgb = lerp(c.rgb,half3(.29,.19,.10),dust*.34);
                     smoothness = saturate(smoothness + track*.19 - dust*.13 + clouds*.24);
@@ -212,7 +215,22 @@ Shader "Sheru/CityRoad"
                 s.albedo = c.rgb * paint; s.metallic = metallic; s.smoothness = smoothness; s.occlusion = shadow; s.alpha = 1;
                 // Positive UV1.y values on fittings are one-based lens and lamp tags.
                 #if defined(_DETAIL)
-                if (_RoadMode < -.5 && i.uv.y > 6.5)
+                if (_RoadMode < -1.5)
+                {
+                    // Window bays have UV0 repeats per storey and a shared seed in UV1.
+                    float2 cell = floor(i.uv0) + floor(i.uv * .7);
+                    float3 bits = frac(cell.xyx * float3(.1031,.1030,.0973));
+                    bits += dot(bits,bits.yzx + 33.33);
+                    half room = frac((bits.x + bits.y) * bits.z);
+                    half2 pane = abs(frac(i.uv0) - half2(.5,.52));
+                    half fade = saturate(1.3 - length(i.w - _WorldSpaceCameraPos) / 700);
+                    half inside = (1 - smoothstep(.34,.40,pane.y)) * (1 - smoothstep(.38,.43,pane.x));
+                    half3 lamp = lerp(half3(.33,.55,.74),half3(1,.65,.31),step(.12,room));
+                    s.emission = lamp * _CityNight * inside * step(room,.35) * (.42 + .41 * fade);
+                    if (i.c.a < .05)
+                        s.emission = half3(3,.03,.01) * step(.54,sin(_Time.y * 3.4 + i.uv.x)) * _CityNight;
+                }
+                else if (_RoadMode < -.5 && i.uv.y > 6.5)
                 {
                     half3 signColour = SAMPLE_TEXTURE2D(_BaseMap,sampler_BaseMap,i.uv0).rgb;
                     s.albedo=signColour;
