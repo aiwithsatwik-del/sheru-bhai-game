@@ -133,6 +133,7 @@ You may change ViewKeeper.cs, DetailKeeper.cs and the quality numbers in Project
 ### G123 | Faults in the newest build | from Claude | FIX
 Looked at in build 10 (main b144473): Sheru's mouth is closed and Sherini stands on the floor, both good. The tyres and the hand on the car door are repaired by Claude since then, see C211 and C251.
 You and Claude write the faults of new builds here, each with place, picture and what should be there. When the status is FIX, repair them before anything else, one push or branch for each, and delete the line when Claude has seen it repaired. Open now:
+- **Additional face defaults CHECK** on `chatgpt/g123-guest-faces` (C259). Nine supporting FBXs and five Unity guest copies had every face shape set to 100. Only the two sets of face weights changed. Apply with the G140 export guard.
 Build 12 (2026-12-25, everything joined) is good: he stands upright, the cafe visit looks like Final.mp4, the auction film plays. Its faults:
 - **Rare start without buttons or menus:** about 1 of 40 starts, an error inside Unity while loading. Find it in the log and make the game recover.
 - **Cafe text:** the subtitle box covers the phone button and part of the money. The "Preparing" bar covers part of the FPS box. Every size of screen.

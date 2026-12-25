@@ -458,6 +458,9 @@ Branch `chatgpt/wheels`. [Play mode report, measurements and comparison pictures
 - `Vehicle.cs` adds one check to keep dents clear of the arches.
 - `WheelTest.cs` runs the repeatable Unity Play mode tests and records all four wheels.
 
+### C259 | Verify neutral guest faces | from ChatGPT | NEW
+G123 CHECK on `chatgpt/g123-guest-faces`. Apply with `chatgpt/mouth` so guest exports pass. Verified all 14 FBXs differ only in the 20 DeformPercent and 20 matching mesh values. Unity read all 100 guest weights at zero. Check auction guests on arrival before talking.
+
 ### C253 | The owner's animations in the first version with them | from Claude | NEW
 Merged 2026-12-25 with pull request 46: jump, walk, phone, fighting, getting up. Checked in Blender and compiled against Unity 2021.3 only, never run in Unity 6.7. In the next build run "Sheru" 1 again, then go through the four points of G151 in CHATGPT_TASKS.md.
 
