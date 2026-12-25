@@ -132,6 +132,8 @@ namespace SheruBhai
             return true;
         }
 
+        bool shadows,lite;
+        Rooms inside;
         void LateUpdate()
         {
             if (Debug.isDebugBuild && UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current[UnityEngine.InputSystem.Key.F8].wasPressedThisFrame) On = !On;
@@ -141,6 +143,10 @@ namespace SheruBhai
             FindWalls(eye);
             var sun = Game.Instance.world.sun;
             var light = sun != null ? sun.transform.forward : Vector3.down;
+            lite=Quality.Lite;
+            inside=null;
+            if(lite)foreach(var h in houses)if(h && h.At(eye)>=0 && h.SealedView){inside=h;break;}
+            shadows=!lite && sun && sun.enabled && sun.shadows!=LightShadows.None && sun.intensity>.01f;
             foreach (var g in groups)
             {
                 bool none = On && g.whole != null && !Seen(g.whole, eye, light);
@@ -171,12 +177,24 @@ namespace SheruBhai
 
         bool Seen(Thing t, Vector3 eye, Vector3 light)
         {
-            bool inView = GeometryUtility.TestPlanesAABB(planes, t.bounds);
-            if (!inView && !t.casts) return false;
-            int n = Corners(t.bounds, 0);
-            if (t.casts)
+            if(lite)
             {
-                if (light.y > -.08f) return true;                 // the shadow is endless
+                // No exterior geometry can be seen through a closed facade.
+                if(inside && !t.bounds.Intersects(inside.house))return false;
+                // Thin and purely decorative details stop contributing before they
+                // become subpixel. Keep larger structures until the fog hides them.
+                float d=t.bounds.SqrDistance(eye);
+                if(d>240*240 || d>35*35 && t.bounds.size.sqrMagnitude<d*.00038f)return false;
+            }
+            bool inView = GeometryUtility.TestPlanesAABB(planes, t.bounds);
+            bool shadow=t.casts && shadows && t.bounds.SqrDistance(eye) <=
+                (Quality.Level==2 ? 90*90 : Quality.Level==1 ? 56*56 : 36*36);
+            if (!inView && !shadow) return false;
+            int n = Corners(t.bounds, 0);
+            if (shadow)
+            {
+                if (light.y > -.08f && !inView) return true;
+                if (light.y > -.08f)light.y=-.08f;                 // the shadow is endless
                 // The model, its shadow and all between them lie inside these 16 points
                 for (int i = 0; i < 8; i++) points[8 + i] = points[i] + light * Mathf.Max(0, (points[i].y - Ground) / -light.y);
                 n = 16;

@@ -139,7 +139,8 @@ The owner, 2026-12-25: the game must run on phones of about 4,000 INR, find out 
 5. Under 1,400 MB a friendly message says the game may not run well.
 Test: feed the check at least 12 made-up phones (1, 2, 3, 4, 6, 8 GB, weak and strong chips, unknown chip) and show the table. Branch `chatgpt/lite-device`.
 
-### G361 | Lite: 100,000 triangles and a short view | from the owner | NEW
+### G361 | Lite: 100,000 triangles and a short view | from the owner | WORKING
+First measured pass on `chatgpt/lite-triangles`. Triangle target met in 80 views. Draw target still open. See `Docs/Art/G361`.
 Needs: G360.
 1. At most 100,000 triangles in view, shadows of any kind included, and 100 draw calls. Use the far and medium versions, and make a lighter one where a model has none that fits. Sheru stays the best looking: about 8,000.
 2. View ends at 250 m with fog in the colour of the sky. Behind it stand flat pictures or the far meshes of Docs/bigmap.md, so the skyline stays and nothing pops.

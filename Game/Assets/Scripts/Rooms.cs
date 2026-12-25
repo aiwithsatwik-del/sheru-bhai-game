@@ -63,6 +63,7 @@ namespace SheruBhai
 
         /// <summary>From outside nobody can look into the house now: the windows are mirrors and the doors to the garden are shut.</summary>
         public bool Closed { get; private set; }
+        public bool SealedView { get; private set; }
         public Renderer[] shades = new Renderer[0];          // town buildings: dark glass behind the windows while nobody looks in
 
         // From how far the windows are see-through: Low, Medium, High
@@ -106,9 +107,10 @@ namespace SheruBhai
             // 3 m of slack, so it does not flicker at the border. In a town building he can always look out.
             SetClear(limit > 0 && away < limit + (clear ? 3 : 0) || shades.Length > 0 && At(eye) >= 0);
 
-            Closed = !clear && At(eye) < 0;
-            for (int i = 0; Closed && i < doorways.Length; i++)
-                if ((doorways[i].a < 0 || doorways[i].b < 0) && Open(doorways[i])) Closed = false;
+            SealedView=!clear && At(eye)>=0;
+            Closed = !clear && !SealedView;
+            for (int i = 0; (Closed || SealedView) && i < doorways.Length; i++)
+                if ((doorways[i].a < 0 || doorways[i].b < 0) && Open(doorways[i])) Closed = SealedView = false;
 
             foreach (var r in rooms) r.seen = r.near = false;
             if (away < DoorsFrom) Look(At(eye), new Rect(0, 0, 1, 1), 0, true);
@@ -117,7 +119,7 @@ namespace SheruBhai
             {
                 // 2 m of slack here too. The first frame sets everything, because all renderers start switched on.
                 float far = LightFrom[quality] - (r.light ? 2 : 0);
-                bool light = r.distant.Length > 0 && r.bounds.SqrDistance(eye) > far * far;
+                bool light = r.distant.Length > 0 && (Quality.Lite || r.bounds.SqrDistance(eye) > far * far);
                 if (r.seen != r.shown || r.seen && light != r.light || !started)
                 {
                     r.shown = r.seen;

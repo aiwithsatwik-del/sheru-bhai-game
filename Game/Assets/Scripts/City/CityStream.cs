@@ -45,8 +45,8 @@ namespace SheruBhai
         void LateUpdate()
         {
             int level=Quality.Level;
-            World.Sight=level>=2 ? 2.9f : level==1 ? 2 : 1.45f;
-            float near=level>=2?140:level==1?100:70;
+            World.Sight=Quality.Lite?250f/450:level>=2 ? 2.9f : level==1 ? 2 : 1.45f;
+            float near=Quality.Lite?40:level>=2?140:level==1?100:70;
             Vector3 p=eye.position;
             Cell best=null;
             float priority=float.NegativeInfinity;
