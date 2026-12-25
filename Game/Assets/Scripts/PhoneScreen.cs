@@ -223,8 +223,14 @@ namespace SheruBhai
             }
             var choices = new List<(string, string, System.Action)> { (Texts.Get("bike"), "bike_sport", game.BringBike), (game.carName, game.carPicture, game.BringCar) };
             if (game.superBikePrefab != null) choices.Insert(1, (Texts.Get("superbike"), "bike_super", game.BringSuperBike));
+            for (int i = 0; i < game.moreBikes.Length; i++)
+            {
+                var b = game.moreBikes[i];
+                choices.Insert(game.superBikePrefab != null ? 2 + i : 1 + i, (b.name, b.picture, () => game.BringBike(b)));
+            }
             if (game.whiteCarPrefab != game.carPrefab) choices.Add((Texts.Get("whitecar"), "car_white_gold", game.BringWhiteCar));
             if (game.blueCarPrefab != null) choices.Add((Texts.Get("bluecar"), "car_black_blue", game.BringBlueCar));
+            foreach (var car in game.moreCars) choices.Add((car.title, car.file, () => game.BringCar(car)));
             foreach (var (name, picture, bring) in choices)
             {
                 var card = Hud.Box("card", list).Wear(Skin.Tile);
@@ -413,6 +419,9 @@ namespace SheruBhai
                 credits.Insert(2, "Black and blue supercar\nThis work is based on \"w motors lykan hypersport neon edition\" by amogusstrikesback2, licensed under CC-BY-4.0.\nsketchfab.com/3d-models/w-motors-lykan-hypersport-neon-edition-e3d26574e95645f3b58d9fb3f6b3af24\ncreativecommons.org/licenses/by/4.0\nChanged: badges and hidden parts removed, simplified, steering wheel moved to the right, wheels and doors separated, inside rebuilt.");
             if (game.superBikePrefab != null)
                 credits.Insert(2, "Super bike (test version only)\n" + game.superBikeCredit);
+            foreach (var b in game.moreBikes) credits.Insert(2, b.name + "\n" + b.credit);
+            for (int i = 0; i < game.moreCars.Length; i++)
+                credits.Insert(2 + i, $"{game.moreCars[i].title} (test version only)\n{game.moreCars[i].credit}\nChanged: badges and hidden parts removed, simplified, steering wheel moved to the right, wheels and doors separated, new pictures.");
             foreach (var words in credits) Hud.Words(words, "credit", list).Wear(Skin.Tile);
         }
 

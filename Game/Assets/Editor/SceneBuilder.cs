@@ -13,7 +13,7 @@ namespace SheruBhai.EditorTools
     /// Builds the first map from the models: mansion, gate, walls, beach road and sea.
     /// Mansion front faces +Z. Gate at z = 60, road at z = 80, beach after z = 92. Run it again after new models arrive.
     /// </summary>
-    public static class SceneBuilder
+    public static partial class SceneBuilder
     {
         public const string ScenePath = "Assets/Scenes/Estate.unity";
         const string Made = "Assets/Settings/Generated/";
@@ -26,6 +26,7 @@ namespace SheruBhai.EditorTools
         {
             materials.Clear();
             Directory.CreateDirectory(Made);
+            Directory.CreateDirectory(CalledCars);
             Directory.CreateDirectory("Assets/Scenes");
             AssetDatabase.Refresh();
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -64,6 +65,8 @@ namespace SheruBhai.EditorTools
             var blueCar = Load("car_black_blue") != null ? CarPrefab("car_black_blue") : null;
             Place(bike, new Vector3(9, .02f, 22), 0);
             if (superBike != null) Place(superBike, new Vector3(-9, .02f, 22), 0);
+            var moreBikes = BringBikes();
+            for (int i = 0; i < moreBikes.Length; i++) Place(moreBikes[i].prefab, new Vector3(-10.5f - 1.5f * i, .02f, 22), 0);
             Place(car, new Vector3(13, .02f, 16.5f), 60);       // the two car places in mansion.json
             Place(special ? whiteCar : car, new Vector3(-13, .02f, 16.5f), -60);
             if (blueCar != null || special) Place(blueCar != null ? blueCar : car, new Vector3(21, .02f, 21), 60);
@@ -81,7 +84,9 @@ namespace SheruBhai.EditorTools
             game.crowd = crowd.Where(c => c != null).ToArray();
             game.bikePrefab = bike;
             game.superBikePrefab = superBike;
-            if (superBike != null && File.Exists(SuperBike + "license.txt")) game.superBikeCredit = File.ReadAllText(SuperBike + "license.txt").Trim();
+            if (superBike != null) game.superBikeCredit = Credit("bike_super");
+            game.moreBikes = moreBikes;
+            game.moreCars = BringCars();
             game.carPrefab = car;
             game.carName = special ? MainCarName : "Vajra";
             game.carPicture = special ? MainCar : "car_white_gold";
@@ -790,7 +795,7 @@ namespace SheruBhai.EditorTools
             var levels = new List<Renderer>[3];
             foreach (var r in o.GetComponentsInChildren<Renderer>(true))
             {
-                int i = r.name.IndexOf("_LOD", System.StringComparison.OrdinalIgnoreCase);
+                int i = r.name.LastIndexOf("_LOD", System.StringComparison.OrdinalIgnoreCase);     // some parts are named Wheel_rear_LOD0_LOD1
                 int level = i >= 0 && i + 4 < r.name.Length ? r.name[i + 4] - '0' : -1;
                 if (level < 0 || level > 2) level = r.name.EndsWith(".001") ? 1 : r.name.EndsWith(".002") ? 2 : 0;
                 (levels[level] ??= new List<Renderer>()).Add(r);
@@ -924,6 +929,7 @@ namespace SheruBhai.EditorTools
         {
             if (name == "water") return Mat("pool");                    // "water" is the sea
             if (name == "car inside") return CarInside(model);
+            if (CarPictures(model, name) is Material pictures) return pictures;
             var bake = AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Art/{model}/{model}_bake.png");
             Texture2D Get(string kind) => AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Art/Textures/tex_{(name == "black" ? "black_metal" : name)}_{kind}.png");
             if (bake == null || name == "glass" || name == "light" || name == "leaf" || Get("basecolor") == null || Get("normal") == null || Get("mask") == null) return Mat(name, model);
@@ -944,15 +950,19 @@ namespace SheruBhai.EditorTools
             m.SetColor("_BaseColor", Color.white);
             m.SetFloat("_Smoothness", .4f);
             Pictures(m, start);
-            var glow = AssetDatabase.LoadAssetAtPath<Texture2D>(start + "emission.png");
-            if (glow != null)
-            {
-                m.EnableKeyword("_EMISSION");
-                m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
-                m.SetTexture("_EmissionMap", glow);
-                m.SetColor("_EmissionColor", Color.white * 1.6f);
-            }
+            Glow(m, start);
             return materials[own] = m;
+        }
+
+        /// <summary>Lamps and screens shine, when the pictures say where.</summary>
+        static void Glow(Material m, string start)
+        {
+            var glow = AssetDatabase.LoadAssetAtPath<Texture2D>(start + "emission.png");
+            if (glow == null) return;
+            m.EnableKeyword("_EMISSION");
+            m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            m.SetTexture("_EmissionMap", glow);
+            m.SetColor("_EmissionColor", Color.white * 1.6f);
         }
 
         static string Clean(string name)
@@ -1469,13 +1479,37 @@ namespace SheruBhai.EditorTools
         // ---------------------------------------------------------------- vehicles
 
         /// <summary>
-        /// The owner's super bike, made light by ChatGPT (G51). TEST VERSION ONLY: its parts seem to come from another game, so its
-        /// files are never in the repository. Without this folder the game has one bike, as before.
+        /// The bikes the owner brought, made light with Tools/light_bikes. The files of all but bike_zx10r are only on the owner's PC,
+        /// for test versions. A bike without its folder in Assets/Art is left out.
         /// </summary>
-        const string SuperBike = "Assets/Art/bike_super/";
+        static readonly (string name, string title, string cheat, float top, float power)[] MoreBikes =
+        {
+            ("bike_zx10r", "Panna", "041", 60, 16),
+            ("bike_h2", "Raftaar", "042", 68, 18),
+            ("bike_cbr", "Kaajal", "043", 54, 14.5f)
+        };
+
+        internal static IEnumerable<string> OwnersBikes => MoreBikes.Select(b => b.name).Prepend("bike_super");
+
+        static Game.ExtraBike[] BringBikes()
+        {
+            var ready = MoreBikes.Where(b => Load(b.name) != null).ToArray();
+            for (int i = 0; i < ready.Length; i++) Debug.Log("SHERU: the bike " + ready[i].title + " is there");
+            return ready.Select(b => new Game.ExtraBike { prefab = BikePrefab(b.name), name = b.title, picture = b.name, cheat = b.cheat, credit = Credit(b.name) }).ToArray();
+        }
+
+        /// <summary>The line the licence asks for, or all of its text if it has no such line.</summary>
+        static string Credit(string name)
+        {
+            string file = "Assets/Art/" + name + "/license.txt", mark = "Credit line for the Credits page:";
+            if (!File.Exists(file)) return "";
+            var text = File.ReadAllText(file);
+            int at = text.IndexOf(mark, System.StringComparison.Ordinal);
+            return (at < 0 ? text : text.Substring(at + mark.Length)).Trim();
+        }
 
 #pragma warning disable 0649
-        /// <summary>bike_super.json: metres from the middle of the bike on the ground, x right, y up, z forward.</summary>
+        /// <summary>bike_NAME.json: metres from the middle of the bike on the ground, x right, y up, z forward.</summary>
         [System.Serializable]
         class BikeData
         {
@@ -1483,13 +1517,13 @@ namespace SheruBhai.EditorTools
         }
 #pragma warning restore 0649
 
-        /// <summary>His places on a bike, from the points of the bike itself. The steps between them were measured on bike_sport.</summary>
+        /// <summary>His places on a bike, from the points of the bike itself. The same steps are in Tools/superbike_clips.py.</summary>
         static void Seating(Bike bike, string file)
         {
             var d = JsonUtility.FromJson<BikeData>(File.ReadAllText(file));
             Vector3 Point(float[] a) => new Vector3(Mathf.Abs(a[0]), a[1], a[2]);
             if (d.seat?.Length == 3) bike.rider.hips = new Vector3(0, d.seat[1], d.seat[2]);
-            if (d.grip?.Length == 3) bike.rider.wrist = Point(d.grip) + new Vector3(-.065f, .075f, -.075f);          // the palm lies on the grip
+            if (d.grip?.Length == 3) bike.rider.wrist = Point(d.grip) + new Vector3(.015f, .062f, -.062f);          // the palm lies on the grip
             if (d.peg?.Length == 3)
             {
                 bike.rider.ankle = Point(d.peg) + new Vector3(0, .1f, -.06f);                                       // the ball of the foot stands on it
@@ -1498,19 +1532,32 @@ namespace SheruBhai.EditorTools
             if (d.steer_low?.Length == 3 && d.steer_high?.Length == 3) bike.forkAxis = (V(d.steer_high) - V(d.steer_low)).normalized;
         }
 
-        static Material SuperBikeMaterial(string material)
+        /// <summary>The bike's own paint. The medium and far versions have their own small pictures, if they are there.</summary>
+        static Material BikeMaterial(string bike, string material)
         {
-            string own = "bike_super " + (material.ToLowerInvariant().Contains("glass") ? "glass" : "paint");
+            string low = material.ToLowerInvariant(), start = "Assets/Art/" + bike + "/" + bike + "_";
+            string far = low.EndsWith("_medium") ? "medium_" : low.EndsWith("_far") ? "far_" : "";
+            if (!File.Exists(start + far + "basecolor.png")) far = "";
+            string own = bike + " " + (low.Contains("glass") ? "glass" : far + "paint");
             if (materials.TryGetValue(own, out var found)) return found;
             if (own.EndsWith("glass")) return materials[own] = SeeThrough(own, new Color(.55f, .66f, .74f, .35f), .95f);
             var made = New(own, "Universal Render Pipeline/Lit");
-            made.SetColor("_BaseColor", Pictures(made, SuperBike + "bike_super_") ? Color.white : new Color(.05f, .05f, .06f));
+            made.SetColor("_BaseColor", Pictures(made, start + far) ? Color.white : new Color(.05f, .05f, .06f));
+            var glow = AssetDatabase.LoadAssetAtPath<Texture2D>(start + far + "emission.png");
+            if (glow != null)
+            {
+                made.SetTexture("_EmissionMap", glow);
+                made.SetColor("_EmissionColor", Color.white * 1.6f);
+                made.EnableKeyword("_EMISSION");
+                made.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            }
             return materials[own] = made;
         }
 
         static GameObject BikePrefab(string name)
         {
-            bool strong = name == "bike_super";
+            var more = MoreBikes.FirstOrDefault(b => b.name == name);
+            bool owners = name != "bike_sport";
             var o = new GameObject(name) { layer = 2 };
             var bike = o.AddComponent<Bike>();
             bike.ground = ~(1 << 2);
@@ -1519,13 +1566,14 @@ namespace SheruBhai.EditorTools
             bike.visible = visible;
             bike.wheelRadius = .32f;
             bike.cameraDistance = 4.6f;
-            bike.topSpeed = strong ? 64 : 50;
-            bike.power = strong ? 17 : 13;
-            if (strong && File.Exists(SuperBike + "bike_super.json")) Seating(bike, SuperBike + "bike_super.json");
+            bike.topSpeed = more.top > 0 ? more.top : owners ? 64 : 50;
+            bike.power = more.top > 0 ? more.power : owners ? 17 : 13;
+            string places = "Assets/Art/" + name + "/" + name + ".json";
+            if (owners && File.Exists(places)) Seating(bike, places);
             bike.rideClips = new[] { "bike_ride" };
-            if (strong) bike.riding = "superbike";                    // clips made for it (G51b), once they are there
+            if (HasClip("superbike_ride")) bike.riding = "superbike";       // made by Tools/superbike_clips.py
             var asset = Load(name);
-            if (asset != null) Fit((GameObject)PrefabUtility.InstantiatePrefab(asset, visible), name, bike, strong ? SuperBikeMaterial : null);
+            if (asset != null) Fit((GameObject)PrefabUtility.InstantiatePrefab(asset, visible), name, bike, owners ? m => BikeMaterial(name, m) : null);
             else
             {
                 Part(visible, "body", new Shapes().Box(new Vector3(0, .62f, .1f), new Vector3(.3f, .4f, 1.05f)).Box(new Vector3(0, .86f, -.45f), new Vector3(.24f, .1f, .7f))
@@ -1544,7 +1592,7 @@ namespace SheruBhai.EditorTools
             return Prefab(o);
         }
 
-        static GameObject CarPrefab(string name)
+        internal static GameObject CarPrefab(string name)
         {
             var o = new GameObject(name) { layer = 2 };
             var car = o.AddComponent<Car>();
@@ -1557,6 +1605,8 @@ namespace SheruBhai.EditorTools
             car.topSpeed = 58;
             car.power = 14;
             car.rideClips = new[] { "car_drive" };
+            var extra = Extras.FirstOrDefault(e => e.name == name);
+            if (extra != null) Setup(car, extra);
             var asset = Load(name);
             if (asset != null) Fit((GameObject)PrefabUtility.InstantiatePrefab(asset, o.transform), name, car);
             else
@@ -1567,7 +1617,8 @@ namespace SheruBhai.EditorTools
                 car.rearWheels = new[] { Wheel(o.transform, new Vector3(-.82f, .35f, -1.35f), .35f, .27f), Wheel(o.transform, new Vector3(.82f, .35f, -1.35f), .35f, .27f) };
             }
             car.seat = Seat(o.transform, HasClip("car_drive") ? new Vector3(.41f, 0, -.06f) : new Vector3(.36f, -.25f, -.1f));    // right side, as in India
-            if (name == "car_roadster")
+            if (extra != null) Furnish(o, car, extra);
+            else if (name == "car_roadster")
             {
                 // See-through windows and a low roof, so he is smaller here. Tools/driver_fit.py shows these numbers in a picture.
                 car.hidesDriver = false;
@@ -1611,12 +1662,13 @@ namespace SheruBhai.EditorTools
             return Prefab(o);
         }
 
-        /// <summary>The driver's door swings up and outwards around its front end. The handle is counted from the hinge.</summary>
-        static void CarDoor(Car car, Vector3 axis, Vector3 handle)
+        /// <summary>The driver's door swings around its front end, outwards or also up. The handle is counted from the hinge.</summary>
+        static void CarDoor(Car car, Vector3 axis, Vector3 handle, float angle = 0)
         {
             if (car.door == null) return;
             car.doorAxis = axis.normalized;
-            car.doorAngle = 58;
+            car.doorRises = Mathf.Abs(car.doorAxis.y) < .7f;
+            car.doorAngle = angle > 0 ? angle : car.doorRises ? 70 : 60;       // one that goes up needs more, or he hits it with his head
             car.doorHandle = handle;
         }
 
@@ -1666,9 +1718,296 @@ namespace SheruBhai.EditorTools
                 car.door = Pivot(model, door, door.transform.position, home);
                 var size = door.GetComponent<Renderer>().bounds;
                 car.doorHandle = car.door.InverseTransformPoint(new Vector3(size.max.x, Mathf.Lerp(size.min.y, size.max.y, .55f), size.min.z + .16f));
+                DoorWay(car);
             }
             if (car.frontWheels.Length == 2 && car.rearWheels.Length == 2)
-                car.wheelCorner = new Vector3(Mathf.Abs(car.frontWheels[0].localPosition.x), car.wheelRadius + .12f, (car.frontWheels[0].localPosition.z - car.rearWheels[0].localPosition.z) / 2);
+            {
+                float frontRadius = car.frontWheels.Max(w => WheelRadius(w));
+                float rearRadius = car.rearWheels.Max(w => WheelRadius(w));
+                car.frontRadius = frontRadius;
+                car.rearRadius = rearRadius;
+                car.wheelRadius = Mathf.Min(frontRadius, rearRadius);
+                if (name == "car_white_gold") car.steeringLimit = 24;
+                // The front wheels are seen to turn only this far, so a narrow arch keeps its shape.
+                float shown = Mathf.Min(car.steeringShown, car.steeringLimit);
+                // Most kits have closed liners, so the arches are opened where they are too tight.
+                if (WheelRoom(car, car.frontWheels, frontRadius, shown) < .01f)
+                    OpenArches(car, name, car.frontWheels, frontRadius, shown);
+                if (WheelRoom(car, car.rearWheels, rearRadius, 0f) < .01f)
+                    OpenArches(car, name, car.rearWheels, rearRadius, 0f);
+                car.roomFront = WheelRoom(car, car.frontWheels, frontRadius, shown);
+                car.roomRear = WheelRoom(car, car.rearWheels, rearRadius, 0f);
+                Debug.Log($"G141 {name} radii {frontRadius:F3}/{rearRadius:F3}, room {car.roomFront:F3}/{car.roomRear:F3}");
+                if (car.roomFront < .01f || car.roomRear < .01f)
+                    throw new System.InvalidOperationException($"{name}: insufficient measured tyre clearance (front {car.roomFront:F3}m, rear {car.roomRear:F3}m)");
+            }
+        }
+
+        static float WheelRadius(Transform pivot)
+        {
+            var renderer = pivot.GetComponentInChildren<Renderer>();
+            if (renderer == null) throw new System.InvalidOperationException($"Wheel {pivot.name} has no renderer");
+            return Mathf.Max(renderer.bounds.extents.x, renderer.bounds.extents.y, renderer.bounds.extents.z);
+        }
+
+        // Clip in steered wheel space. The two side planes restrict the test
+        // to the tread width. Only the part above the axle limits compression.
+        internal static int Clip(Vector3[] input, int count, Vector3[] output, int axis, float sign, float limit)
+        {
+            int n = 0;
+            for (int k = 0; k < count; k++)
+            {
+                Vector3 a = input[(k + count - 1) % count], b = input[k];
+                float da = sign * a[axis] - limit, db = sign * b[axis] - limit;
+                if ((da <= 0) != (db <= 0)) output[n++] = Vector3.Lerp(a, b, da / (da - db));
+                if (db <= 0) output[n++] = b;
+            }
+            return n;
+        }
+
+        // The raised disc sweeps a vertical capsule. Clip each triangle to
+        // the tyre slab first, then test projected edges against its top arc.
+        internal static float Distance(Vector3[] poly, int n, float rise, out Vector3 closest)
+        {
+            float best = float.PositiveInfinity;
+            closest = default;
+            bool positive = false, negative = false;
+            for (int k = 0; k < n; k++)
+            {
+                var a = poly[k];
+                var b = poly[(k + 1) % n];
+                a.y -= rise;
+                b.y -= rise;
+                float cross = a.y*b.z - a.z*b.y;
+                positive |= cross > 0;
+                negative |= cross < 0;
+                var d = b - a;
+                float t = Mathf.Clamp01(-(a.y*d.y + a.z*d.z) / Mathf.Max(1e-12f, d.y*d.y + d.z*d.z));
+                var p = a + d*t;
+                float sq = p.y*p.y + p.z*p.z;
+                if (sq < best) { best = sq; closest = p; }
+            }
+            if (n >= 3 && positive != negative) return 0; // centre inside the projected polygon
+            return Mathf.Sqrt(best);
+        }
+
+        // Cut only the intersecting portion of the lining from generated
+        // meshes. Long triangles in the distant LODs can bridge the arch even
+        // when every corner is outside it. Preserve positions and interpolate
+        // attributes at the new cut edges instead of pulling entire panels.
+        static void OpenArches(Car car, string name, Transform[] wheels, float radius, float steer)
+        {
+            foreach (var wheel in wheels)
+            {
+                var centre = wheel.localPosition;
+                float width = wheel.GetComponentsInChildren<Renderer>(true).Max(r => r.bounds.extents.x);
+                var planes = new List<Plane>();
+                // Leave the bottom of the well open for spring droop. Allow
+                // 22 mm for compression and 15 mm around the tyre for air,
+                // 1-degree steering samples and the 5 mm measurement grid.
+                // Outer tangent planes of the swept upright cylinder. Use
+                // support in the plane normal for every permitted yaw.
+                void Tangent(Vector3 n)
+                {
+                    float limit = 0;
+                    for (float yaw = -steer; yaw <= steer; yaw++)
+                    {
+                        float x = Mathf.Abs(Vector3.Dot(n, Quaternion.Euler(0, yaw, 0)*Vector3.right));
+                        limit = Mathf.Max(limit, (width+.015f)*x + (radius+.015f)*Mathf.Sqrt(Mathf.Max(0, 1-x*x)));
+                    }
+                    planes.Add(new Plane(n, -limit - .022f*n.y));
+                }
+                for (int i = 0; i <= 18; i++)
+                {
+                    float angle = i * Mathf.PI / 18;
+                    Tangent(new Vector3(0, Mathf.Sin(angle), Mathf.Cos(angle)));
+                    if (i % 2 == 0)
+                    {
+                        Tangent(new Vector3(Mathf.Cos(angle), Mathf.Sin(angle), 0));
+                        if (i != 0 && i != 18)
+                            foreach (int side in new[] { -1, 1 })
+                                Tangent(new Vector3(Mathf.Cos(angle), 0, side*Mathf.Sin(angle)));
+                    }
+                }
+                foreach (var filter in Panels(car))
+                {
+                    var mesh = filter.sharedMesh;
+                    var matrix = car.transform.worldToLocalMatrix * filter.transform.localToWorldMatrix;
+                    var vertices = mesh.vertices.ToList();
+                    var offsets = vertices.Select(v => matrix.MultiplyPoint3x4(v) - centre).ToList();
+                    var colours = mesh.colors.ToList();
+                    var normals = mesh.normals.ToList();
+                    var uv = mesh.uv.ToList();
+                    var tangents = mesh.tangents.ToList();
+                    var indices = new List<int>[mesh.subMeshCount];
+                    bool changed = false;
+                    int Split(int i, int j, float t)
+                    {
+                        int id = vertices.Count;
+                        vertices.Add(Vector3.Lerp(vertices[i], vertices[j], t));
+                        offsets.Add(Vector3.Lerp(offsets[i], offsets[j], t));
+                        if (normals.Count > 0) normals.Add(Vector3.Lerp(normals[i], normals[j], t).normalized);
+                        if (colours.Count > 0) colours.Add(Color.Lerp(colours[i], colours[j], t));
+                        if (uv.Count > 0) uv.Add(Vector2.Lerp(uv[i], uv[j], t));
+                        if (tangents.Count > 0) tangents.Add(Vector4.Lerp(tangents[i], tangents[j], t));
+                        return id;
+                    }
+                    var inside = new List<int>();
+                    var keep = new List<int>();
+                    var next = new List<int>();
+                    var left = new List<Plane>();
+                    for (int sub = 0; sub < indices.Length; sub++)
+                    {
+                        var src = mesh.GetTriangles(sub);
+                        var dst = indices[sub] = new List<int>();
+                        for (int j = 0; j < src.Length; j += 3)
+                        {
+                            int u = src[j], v = src[j+1], w = src[j+2];
+                            bool outside = false;
+                            foreach (var plane in planes)
+                                if (plane.GetSide(offsets[u]) && plane.GetSide(offsets[v]) && plane.GetSide(offsets[w]))
+                                { outside = true; break; }
+                            if (outside) { dst.Add(u); dst.Add(v); dst.Add(w); continue; }
+                            inside.Clear();
+                            inside.Add(u); inside.Add(v); inside.Add(w);
+                            changed = true;
+                            left.Clear();
+                            left.AddRange(planes);
+                            while (inside.Count >= 3)
+                            {
+                                // The cut that keeps the largest piece comes first. That leaves far fewer small triangles.
+                                int best = -1;
+                                float most = 0;
+                                for (int k = 0; k < left.Count; k++)
+                                {
+                                    float kept = Outside(inside, offsets, left[k]);
+                                    if (kept > most) (best, most) = (k, kept);
+                                }
+                                if (best < 0) break;
+                                var plane = left[best];
+                                left.RemoveAt(best);
+                                next.Clear();
+                                keep.Clear();
+                                int prev = inside[inside.Count-1];
+                                float a = plane.GetDistanceToPoint(offsets[prev]);
+                                foreach (int k in inside)
+                                {
+                                    float b = plane.GetDistanceToPoint(offsets[k]);
+                                    if ((a > 0) != (b > 0))
+                                    {
+                                        int edge = Split(prev, k, a/(a-b));
+                                        next.Add(edge);
+                                        keep.Add(edge);
+                                    }
+                                    (b > 0 ? keep : next).Add(k);
+                                    prev = k;
+                                    a = b;
+                                }
+                                for (int k = 2; most > 1e-5f && k < keep.Count; k++)          // crumbs under 3 x 3 mm are dropped
+                                {
+                                    dst.Add(keep[0]); dst.Add(keep[k-1]); dst.Add(keep[k]);
+                                }
+                                (inside, next) = (next, inside);
+                            }
+                        }
+                    }
+                    if (!changed) continue;
+                    var adjusted = new Mesh { name = name + "_arch_" + filter.name };
+                    if (vertices.Count > 65535) adjusted.indexFormat = IndexFormat.UInt32;
+                    adjusted.SetVertices(vertices);
+                    if (normals.Count > 0) adjusted.SetNormals(normals);
+                    if (colours.Count > 0) adjusted.SetColors(colours);
+                    if (uv.Count > 0) adjusted.SetUVs(0, uv);
+                    if (tangents.Count > 0) adjusted.SetTangents(tangents);
+                    adjusted.subMeshCount = indices.Length;
+                    for (int j = 0; j < indices.Length; j++) adjusted.SetTriangles(indices[j], j);
+                    filter.sharedMesh = Save(adjusted);
+                }
+            }
+        }
+
+        /// <summary>How much of a flat polygon lies outside a plane, in square metres.</summary>
+        static float Outside(List<int> polygon, List<Vector3> points, Plane plane)
+        {
+            Vector3 sum = default, first = default, last = default;
+            int n = 0;
+            void Add(Vector3 p)
+            {
+                if (n == 0) first = p;
+                else if (n > 1) sum += Vector3.Cross(last - first, p - first);
+                last = p;
+                n++;
+            }
+            var from = points[polygon[polygon.Count - 1]];
+            float a = plane.GetDistanceToPoint(from);
+            foreach (int k in polygon)
+            {
+                var to = points[k];
+                float b = plane.GetDistanceToPoint(to);
+                if ((a > 0) != (b > 0)) Add(Vector3.Lerp(from, to, a / (a - b)));
+                if (b > 0) Add(to);
+                from = to;
+                a = b;
+            }
+            return sum.magnitude * .5f;
+        }
+
+        internal static IEnumerable<MeshFilter> Panels(Car car) =>
+            car.GetComponentsInChildren<MeshFilter>(true).Where(f => f.sharedMesh != null &&
+                !f.name.ToLowerInvariant().Contains("wheel") && !f.name.ToLowerInvariant().Contains("steer"));
+
+        static float WheelRoom(Car car, Transform[] wheels, float radius, float steerDegrees)
+        {
+            // Work in car metres even when the FBX has a rotated or scaled root.
+            var a = new Vector3[8];
+            var b = new Vector3[8];
+            int clearSteps = 70;
+            bool found = false;
+            foreach (var wheel in wheels)
+            {
+                var centre = wheel.localPosition;
+                // 10 mm air plus 4 mm between sampled steering angles.
+                float half = wheel.GetComponentsInChildren<Renderer>(true).Max(r => r.bounds.extents.x);
+                foreach (var filter in Panels(car))
+                {
+                    var mesh = filter.sharedMesh;
+                    var matrix = car.transform.worldToLocalMatrix * filter.transform.localToWorldMatrix;
+                    var points = mesh.vertices.Select(v => matrix.MultiplyPoint3x4(v) - centre).ToArray();
+                    var indices = mesh.triangles;
+                    float span = radius + half + .03f;
+                    for (int j = 0; j < indices.Length; j += 3)
+                    {
+                        var p = points[indices[j]];
+                        var q = points[indices[j+1]];
+                        var r = points[indices[j+2]];
+                        var lo = Vector3.Min(p, Vector3.Min(q, r));
+                        var hi = Vector3.Max(p, Vector3.Max(q, r));
+                        if (hi.y < 0 || lo.y > radius + .36f || lo.x > span || hi.x < -span ||
+                            lo.z > span || hi.z < -span) continue;
+                        for (float angle = -steerDegrees; angle <= steerDegrees; angle += 1)
+                        {
+                            var turn = Quaternion.Euler(0, -angle, 0);
+                            a[0] = turn*p; a[1] = turn*q; a[2] = turn*r;
+                            int n = Clip(a, 3, b, 0, 1, half + .014f);
+                            n = Clip(b, n, a, 0, -1, half + .014f);
+                            n = Clip(a, n, b, 1, -1, 0);
+                            if (n == 0) continue;
+                            found = true;
+                            // Check every 5 mm up to the first hit, including
+                            // contacts in the interior of long triangle edges.
+                            for (int step = 0; step <= clearSteps; step++)
+                            {
+                                if (Distance(b, n, step*.005f, out _) > radius + .014f) continue;
+                                if (step == 0) return 0;
+                                clearSteps = step-1;
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+            if (!found) throw new System.InvalidOperationException("No body mesh found above tyre");
+            return clearSteps * .005f;
         }
 
         /// <summary>Gives a moving part one turning point that also carries its medium and far versions.</summary>
@@ -1710,7 +2049,7 @@ namespace SheruBhai.EditorTools
 
         static GameObject Prefab(GameObject o)
         {
-            var prefab = PrefabUtility.SaveAsPrefabAsset(o, Made + o.name + ".prefab");
+            var prefab = PrefabUtility.SaveAsPrefabAsset(o, PrefabPath(o.name));
             Object.DestroyImmediate(o);
             return prefab;
         }

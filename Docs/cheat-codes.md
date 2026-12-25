@@ -1,6 +1,6 @@
 # Cheat numbers
 
-203 cheats. The player opens the Dialer app on Sheru's phone, types the number and presses call.
+214 cheats. The player opens the Dialer app on Sheru's phone, types the number and presses call.
 
 - Every number starts with 74378, which spells SHERU on a phone keypad. The last three digits choose the cheat.
 - Numbers have eight digits, so they can't be mistaken for a ten-digit Indian mobile number. The dialer is only part of the game and never makes a real call.
@@ -36,6 +36,17 @@
 | 74378021 | White and gold supercar | first |
 | 74378022 | Super bike | later |
 | 74378023 | Black and blue supercar | first |
+| 74378024 | Bijli, the sharp white supercar (test version) | first |
+| 74378025 | Samrat, the fastest car (test version) | first |
+| 74378026 | Cheetah, the car with the most grip (test version) | first |
+| 74378027 | Angaar, the light and quick car (test version) | first |
+| 74378028 | Badshah, the car that slides (test version) | first |
+| 74378029 | Nawab, the long quiet car (test version) | first |
+| 74378030 | Pahadi, the car for hills (test version) | first |
+| 74378031 | Pavan, the green supercar (test version) | first |
+| 74378041 | Panna, the green sports bike | first |
+| 74378042 | Raftaar, the black super bike (test version) | first |
+| 74378043 | Kaajal, the black sports bike (test version) | first |
 
 ## Vehicle powers
 

@@ -25,6 +25,15 @@ Art/Private/
 Game/Assets/Art/bike_super/
 Game/Assets/Art/bike_super.meta
 Game/Assets/Resources/Garage/bike_super.png*
+Game/Assets/Art/bike_h2/
+Game/Assets/Art/bike_h2.meta
+Game/Assets/Resources/Garage/bike_h2.png*
+Game/Assets/Art/bike_cbr/
+Game/Assets/Art/bike_cbr.meta
+Game/Assets/Resources/Garage/bike_cbr.png*
+Game/Assets/Art/car_p1/
+Game/Assets/Art/car_p1.meta
+Game/Assets/Resources/Garage/car_p1.png*
 
 # Made again by Tools/paint_kit.py
 Art/Kits/*/texels.npz
@@ -51,3 +60,9 @@ Game/Assets/Resources/Garage/car_nawab.png*
 Game/Assets/Art/car_pahadi/
 Game/Assets/Art/car_pahadi.meta
 Game/Assets/Resources/Garage/car_pahadi.png*
+
+# Made by the game's scene builder. The cars in it come from the private models
+Game/Assets/Settings/Generated/
+Game/Assets/Settings/Generated.meta
+Game/Assets/Resources/Cars/
+Game/Assets/Resources/Cars.meta

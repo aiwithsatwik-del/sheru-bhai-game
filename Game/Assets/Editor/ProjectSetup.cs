@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using UnityEditor;
 using UnityEditor.Build;
@@ -70,8 +71,11 @@ namespace SheruBhai.EditorTools
                 var picture = Path.GetFullPath("../Art/Concepts/final_" + name + ".png");
                 if (File.Exists(picture)) File.Copy(picture, "Assets/Resources/Garage/" + name + ".png", true);
             }
-            const string superBike = "Assets/Art/bike_super/preview.png";
-            if (File.Exists(superBike)) File.Copy(superBike, "Assets/Resources/Garage/bike_super.png", true);
+            foreach (var name in SceneBuilder.OwnersBikes.Concat(SceneBuilder.OwnersCars))
+            {
+                var picture = "Assets/Art/" + name + "/preview.png";
+                if (File.Exists(picture)) File.Copy(picture, "Assets/Resources/Garage/" + name + ".png", true);
+            }
             foreach (var name in new[] { "car_white_gold", "car_roadster", "car_black_blue" })
             {
                 var picture = Path.GetFullPath("../Art/Kits/" + name + "/preview.png");

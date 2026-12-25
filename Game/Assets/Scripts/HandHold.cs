@@ -102,7 +102,7 @@ namespace SheruBhai
 
         // Reaching for a door: 0 is the left hand, 1 the right one
         readonly Vector3[] reachAt = new Vector3[2], reachWay = new Vector3[2];
-        readonly bool[] reachGrip = new bool[2], reachAsked = new bool[2];
+        readonly bool[] reachGrip = new bool[2], reachAsked = new bool[2], wantsReach = new bool[2];
         readonly float[] reach = new float[2];
 
         /// <summary>
@@ -118,11 +118,76 @@ namespace SheruBhai
             reachAsked[h] = true;
         }
 
-        /// <summary>His arms are a little short for a handle, so his back leans in with them.</summary>
-        void LeanIn()
+        // The handle of a low car is far below his hands, so he bends his knees and his back until he gets there
+        const float Knees = .42f, Back = 60, Straight = .94f;
+        float bow;
+        Vector3 leftShift, rightShift;
+        bool shifted;
+
+        /// <summary>Moves his feet away from where the clip has them, for a small step to the side or back. Call it in every Update.</summary>
+        public void Step(Vector3 left, Vector3 right)
         {
-            float w = Mathf.SmoothStep(0, 1, Mathf.Max(reach[0], reach[1]));
-            bones[Spine].rotation = Quaternion.AngleAxis(12 * w, transform.right) * bones[Spine].rotation;
+            leftShift = left;
+            rightShift = right;
+            shifted = true;
+        }
+
+        Vector3 Wrist(int h) => reachAt[h] - reachWay[h] * (reachGrip[h] ? .1f : .05f) - (reachGrip[h] ? Vector3.zero : Vector3.up * .08f);
+
+        /// <summary>How deep he has to bend down, from 0 to 1, before a hand gets to its place with a bent arm.</summary>
+        float Depth()
+        {
+            float deep = 0, waist = transform.position.y + .98f * transform.lossyScale.y;       // only for low places, not for the doors of a house
+            for (int i = 0; i < 10; i++)
+            {
+                bool far = false;
+                for (int h = 0; h < 2; h++) far |= reach[h] > 0 && wantsReach[h] && Wrist(h).y < waist && Reach(h == 0 ? Left : Right, Wrist(h)) > Straight;
+                if (!far) break;
+                BendDown(.1f);
+                deep += .1f;
+            }
+            return deep;
+        }
+
+        void BendDown(float part)
+        {
+            float size = transform.lossyScale.y;
+            bones[Hips].position -= (Vector3.up * Knees + transform.forward * .12f) * (part * size);
+            var side = transform.right;
+            bones[Spine].rotation = Quaternion.AngleAxis(Back * .45f * part, side) * bones[Spine].rotation;
+            bones[Chest].rotation = Quaternion.AngleAxis(Back * .35f * part, side) * bones[Chest].rotation;
+            bones[UpperChest].rotation = Quaternion.AngleAxis(Back * .2f * part, side) * bones[UpperChest].rotation;
+            bones[Head].rotation = Quaternion.AngleAxis(-Back * .45f * part, side) * bones[Head].rotation;      // his eyes stay up
+        }
+
+        /// <summary>Bends him down to his hands' places. His feet stay on the ground where they were.</summary>
+        void Bow(float dt)
+        {
+            if (bones[Chest] == null) return;
+            float need = Depth();
+            if (need > 0)
+            {
+                PutBack();
+                Remember();
+            }
+            bow = Mathf.Lerp(bow, need, 1 - Mathf.Exp(-14 * dt));
+            if (bow < .01f && !shifted)
+            {
+                bones[Spine].rotation = Quaternion.AngleAxis(12 * Mathf.SmoothStep(0, 1, Mathf.Max(reach[0], reach[1])), transform.right) * bones[Spine].rotation;
+                return;
+            }
+            Vector3 left = bones[Left + Foot].position, right = bones[Right + Foot].position;
+            Quaternion leftTurn = bones[Left + Foot].rotation, rightTurn = bones[Right + Foot].rotation;
+            BendDown(bow);
+            if (shifted)
+            {
+                left += leftShift;
+                right += rightShift;
+            }
+            Bend(Left + UpperLeg, Left + LowerLeg, Left + Foot, left, transform.forward);
+            Bend(Right + UpperLeg, Right + LowerLeg, Right + Foot, right, transform.forward);
+            bones[Left + Foot].rotation = leftTurn;
+            bones[Right + Foot].rotation = rightTurn;
         }
 
         void ReachOut(int h)
@@ -133,8 +198,7 @@ namespace SheruBhai
             var way = reachWay[h];
             var inward = Vector3.Cross(way, Vector3.up) * x;
             // The wrist stays behind the palm when he grips, and below it when he pushes
-            var wrist = reachAt[h] - way * (reachGrip[h] ? .1f : .05f) - (reachGrip[h] ? Vector3.zero : Vector3.up * .08f);
-            Bend(s + UpperArm, s + LowerArm, s + Hand, wrist, transform.rotation * new Vector3(x * .5f, -.8f, -.3f));
+            Bend(s + UpperArm, s + LowerArm, s + Hand, Wrist(h), transform.rotation * new Vector3(x * .5f, -.8f, -.3f));
             if (reachGrip[h]) TurnHand(s, way * .85f + inward * .4f, Vector3.up);
             else TurnHand(s, Vector3.up * .95f + way * .3f, inward);
             float w = Mathf.SmoothStep(0, 1, reach[h]);
@@ -149,7 +213,8 @@ namespace SheruBhai
         {
             PutBack();
             wanted = Item.None;
-            reach[0] = reach[1] = 0;
+            reach[0] = reach[1] = bow = 0;
+            shifted = false;
             reachAsked[0] = reachAsked[1] = false;
             Swap();
         }
@@ -195,20 +260,23 @@ namespace SheruBhai
             for (int h = 0; h < 2; h++)
             {
                 // A place he cannot get to with a straight arm is let go
-                bool can = reachAsked[h] && Reach(h == 0 ? Left : Right, reachAt[h]) < (reachGrip[h] ? 1.65f : 1.35f);
+                bool can = reachAsked[h] && Reach(h == 0 ? Left : Right, reachAt[h]) < (reachGrip[h] ? 2 : 1.7f);
                 reach[h] = Mathf.MoveTowards(reach[h], can ? 1 : 0, dt / .2f);
+                wantsReach[h] = can;
                 reachAsked[h] = false;
             }
             bool holds = item != Item.None && amount > 0;
-            if (!holds && reach[0] <= 0 && reach[1] <= 0) return;
+            if (!holds && reach[0] <= 0 && reach[1] <= 0 && bow < .01f && !shifted) return;
 
             Remember();
             if (!holds)
             {
-                LeanIn();
+                Bow(dt);
+                shifted = false;
                 for (int h = 0; h < 2; h++) if (reach[h] > 0) ReachOut(h);
                 return;
             }
+            shifted = false;
             var g = grips[item];
             for (int i = 0; i < fingers.Length; i++) fingerBefore[i] = fingers[i].localRotation;
             fingersChanged = true;

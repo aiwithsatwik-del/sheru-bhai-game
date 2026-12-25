@@ -37,9 +37,13 @@ namespace SheruBhai
         Car boarding, closing;                          // the car he walks to, and the one whose door he is shutting from outside
         Bike climbing;                                  // the bike he walks to
         readonly System.Collections.Generic.List<Vector3> path = new System.Collections.Generic.List<Vector3>();
-        float boardClock, leaveClock = -1;
+        float boardClock, leaveClock = -1, gripClock;
+        bool throughDoor, steppingOut;                  // he climbs in or out through the open door
+        Vector3 climbFrom;                              // where he stood, in the car's own metres
 
         public Vehicle Vehicle => vehicle;
+        /// <summary>He is getting into a car or out of it through its door.</summary>
+        public bool Climbing => throughDoor || leaveClock >= 0;
         /// <summary>True while his phone is open. The game goes on, so he can walk and drive with it.</summary>
         public bool PhoneOut { get; set; }
         /// <summary>He needs his hands, so the phone has to go away.</summary>
@@ -171,7 +175,7 @@ namespace SheruBhai
             NearDoor = Nearby == null && Fight.Target == null && !Fight.Dizzy ? SwingDoor.Closest(transform.position, 1.25f * Mathf.Max(1, Size)) : null;
             if (GameInput.TakeUse())
             {
-                if (Nearby is Car c && c.door != null && !c.hidesDriver && Size < 1.25f && body.isGrounded)
+                if (Nearby is Car c && c.door != null && !c.hidesDriver && FitsDoor && body.isGrounded)
                 {
                     StartBoarding(c);
                     return;
@@ -404,8 +408,14 @@ namespace SheruBhai
             {
                 // Outside a car he pushes the door shut behind him
                 closing.MoveDoor(0);
-                if (!closing.DoorMoving || Vector3.Distance(transform.position, closing.DoorStep) > 1.3f) closing = null;
-                else if (hands != null) hands.Reach(true, closing.Handle(false), -closing.transform.right, false);
+                if (!closing.DoorMoving || Vector3.Distance(transform.position, closing.DoorBack) > 1.3f) closing = null;
+                else
+                {
+                    if (hands != null) hands.Reach(true, closing.Handle, closing.IntoDoor, false);
+                    // His whole body follows the door, not only his arm
+                    var way = Vector3.ProjectOnPlane(closing.Handle - transform.position, Vector3.up);
+                    if (pace < .3f && way.sqrMagnitude > .01f) transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(way), 200 * Time.deltaTime);
+                }
             }
             if (hands == null) return;
             if (Time.time < doorUntil && usedDoor != null)
@@ -426,12 +436,15 @@ namespace SheruBhai
             hands.Reach(right ?? IsRight(at), at, d.Into(transform.position), grip);
         }
 
+        /// <summary>A giant or a tiny Sheru cannot use the handle.</summary>
+        bool FitsDoor => Size > .8f && Size < 1.25f;
+
         /// <summary>He walks around the car to the driver's door on the right. Moving the stick calls it off.</summary>
         void StartBoarding(Car c)
         {
             boarding = c;
             closing = null;
-            boardClock = 0;
+            boardClock = gripClock = 0;
             path.Clear();
             var here = c.transform.InverseTransformPoint(transform.position);
             if (here.x < 1)
@@ -556,13 +569,52 @@ namespace SheruBhai
             var face = Quaternion.LookRotation(Vector3.ProjectOnPlane(c.transform.forward - c.transform.right * .9f, Vector3.up));
             transform.rotation = Quaternion.Slerp(transform.rotation, face, 1 - Mathf.Exp(-14 * dt));
             if (!c.DoorMoving && c.DoorOpen <= 0) boardClock = 0;
-            if (!clips.Play(.15f, "car_door_open")) clips.Play(.2f, "idle", "breathing");
-            c.MoveDoor(Quaternion.Angle(transform.rotation, face) < 25 ? 1 : c.DoorOpen);
-            if (hands != null) hands.Reach(true, c.Handle(false), -c.transform.right, true);
-            if (c.DoorOpen < .92f) return;
+            clips.Play(.2f, "idle", "breathing");
+            if (c.DoorOpen <= 0 && !c.DoorMoving && !c.DoorHasRoom(this))
+            {
+                boarding = null;                        // the door cannot open here, so he hops in as on a bike
+                GetOn(c);
+                return;
+            }
+            // First his hand closes around the handle, then the door comes
+            if (Quaternion.Angle(transform.rotation, face) < 25) gripClock += dt;
+            if (gripClock > .3f) c.MoveDoor(1);
+            if (hands != null && c.DoorOpen < c.DoorHeld) hands.Reach(true, c.Handle, c.IntoDoor, true);
+            StepBack(c);
+            if (!c.DoorReady) return;
             boarding = null;
-            GetOn(c);
+            GetOn(c, false, true);
         }
+
+        /// <summary>Two short steps, left and then right, away from the door that swings open.</summary>
+        void StepBack(Car c)
+        {
+            float t = c.SteppedBack;
+            Vector3 from = c.DoorStep, whole = c.DoorBack - from;
+            var way = from + whole * t - transform.position;
+            way.y = 0;
+            body.Move(way + Vector3.down * (2 * Time.deltaTime));
+            if (hands == null || t <= 0 || t >= 1) return;
+            float left = Mathf.Clamp01(t / .55f), right = Mathf.Clamp01((t - .45f) / .55f);
+            Vector3 Foot(float own) => whole * (Mathf.SmoothStep(0, 1, own) - t) + Vector3.up * (.07f * Mathf.Sin(own * Mathf.PI));
+            hands.Step(Foot(left), Foot(right));
+        }
+
+        const float ClimbIn = 1.15f, ClimbOut = 1.05f;
+
+        /// <summary>Between standing beside the open door (0) and sitting (1). DriverFit moves his body, this moves the place he belongs to.</summary>
+        void PlaceInCar(Car c, float u)
+        {
+            float Part(float a, float b) => Mathf.SmoothStep(0, 1, Mathf.InverseLerp(a, b, u));
+            driver.Seated = u;
+            float whole = c.seat.lossyScale.x;
+            transform.position = c.transform.TransformPoint(Vector3.Lerp(climbFrom, c.transform.InverseTransformPoint(c.seat.position), Part(.25f, .95f)));
+            transform.rotation = c.transform.rotation * Quaternion.Euler(0, DriverFit.StandTurn * (1 - Part(0, .3f)), 0);
+            transform.localScale = Vector3.one * (Mathf.Lerp(Size, whole, Part(.15f, .85f)) / whole);
+            clips.Play(.25f, u > .4f ? c.rideClips : Standing);
+        }
+
+        static readonly string[] Standing = { "idle", "breathing" };
 
         /// <summary>While he sits: he pulls the door shut after getting in, and pushes it open before getting out.</summary>
         void CarDoor()
@@ -571,14 +623,26 @@ namespace SheruBhai
             if (leaveClock >= 0)
             {
                 leaveClock += Time.deltaTime;
-                c.MoveDoor(1);
-                if (driver != null) driver.HoldDoor(c.Handle(true));
-                if (c.DoorOpen >= .92f || leaveClock > 1.2f) StepOut();
+                if (!steppingOut)
+                {
+                    if (c.DoorOpen < .45f) driver.HoldDoor(c.InnerHandle);
+                    if (leaveClock > .2f) c.MoveDoor(1);
+                    bool stands = Mathf.Abs(c.Speed) < .6f;
+                    if (!(c.DoorReady && stands) && leaveClock < 4) return;
+                    steppingOut = true;
+                    climbFrom = c.BackPlace;
+                    seated = 1;
+                }
+                seated = Mathf.Max(0, seated - Time.deltaTime / ClimbOut);
+                PlaceInCar(c, seated);
+                if (seated <= 0) StepOut();
                 return;
             }
             if (seated < 1 || c.DoorOpen <= 0) return;
-            c.MoveDoor(0);
-            if (driver != null) driver.HoldDoor(c.Handle(true));
+            // He leans out with his arm stretched, and the door is on its way when his hand gets it
+            gripClock += Time.deltaTime;
+            if (gripClock > .22f) c.MoveDoor(0);
+            if (driver != null) driver.HoldDoor(c.InnerHandle);
         }
 
         /// <summary>His body tips into a turn, forward when he sets off and back when he stops.</summary>
@@ -657,11 +721,24 @@ namespace SheruBhai
         /// <summary>A short hop from where he stood to the seat.</summary>
         void SitDown()
         {
+            if (throughDoor && vehicle is Car car)
+            {
+                seated = Mathf.Min(1, seated + Time.deltaTime / ClimbIn);
+                PlaceInCar(car, seated);
+                if (seated < 1) return;
+                throughDoor = false;
+                gripClock = 0;
+                transform.localPosition = Vector3.zero;
+                transform.localRotation = Quaternion.identity;
+                transform.localScale = Vector3.one;
+                return;
+            }
+            if (leaveClock >= 0) return;                                            // CarDoor moves him
             bool own = rider != null && rider.OwnClips;                             // then the clip knows his place on the bike
             if (seated >= 1 && !own) return;
             seated = Mathf.Min(1, seated + Time.deltaTime / .35f);
             float t = Mathf.SmoothStep(0, 1, seated);
-            float hop = own && rider.GettingOn ? 0 : vehicle is Car c && c.DoorOpen > 0 ? .04f : .3f;             // through an open door he slides in
+            float hop = own && rider.GettingOn ? 0 : .3f;
             var place = Vector3.zero;
             var turned = Quaternion.identity;
             if (own)
@@ -673,8 +750,11 @@ namespace SheruBhai
             transform.localRotation = Quaternion.Slerp(turnedFrom, turned, t);
         }
 
-        void GetOn(Vehicle v, bool climb = false)
+        void GetOn(Vehicle v, bool climb = false, bool byDoor = false)
         {
+            byDoor &= driver != null && !v.hidesDriver;
+            throughDoor = byDoor;
+            steppingOut = false;
             vehicle = v;
             Nearby = null;
             NearDoor = null;
@@ -689,9 +769,11 @@ namespace SheruBhai
             seatedFrom = transform.localPosition;
             turnedFrom = transform.localRotation;
             seated = 0;
-            transform.localScale = Vector3.one;
+            if (byDoor) climbFrom = v.transform.InverseTransformPoint(transform.position);
+            else transform.localScale = Vector3.one;
             model.gameObject.SetActive(!v.hidesDriver);
-            if (!clips.Play(.25f, v.rideClips))
+            if (byDoor) clips.Play(.2f, Standing);
+            else if (!clips.Play(.25f, v.rideClips))
             {
                 Debug.LogWarning($"SHERU: the clip {v.rideClips[0]} is missing, so he stands on the {v.name}. Run menu Sheru > 1 again.");
                 clips.Play(.1f, "idle");
@@ -700,6 +782,7 @@ namespace SheruBhai
             if (hands != null) hands.Drop();
             if (rider != null && v is Bike bike) rider.Mount(bike, climb);
             if (driver != null && v is Car car && !v.hidesDriver) driver.Mount(car);
+            if (byDoor) PlaceInCar((Car)v, 0);
             v.StartDriving(this);
             follow.Follow(v.transform, this);
             GameInput.Clear();
@@ -708,9 +791,11 @@ namespace SheruBhai
         public void GetOff()
         {
             var v = vehicle;
-            if (v == null || Mathf.Abs(v.Speed) > 6 || leaveClock >= 0) return;
-            if (v is Car c && c.door != null && !v.hidesDriver && Size < 1.25f && !Physics.CheckSphere(c.DoorStep + Vector3.up, .4f, ~0, QueryTriggerInteraction.Ignore))
+            if (v == null || Mathf.Abs(v.Speed) > 6 || Climbing) return;
+            if (v is Car open && open.DoorOpen > 0) return;                  // he is just shutting it
+            if (v is Car c && c.door != null && driver != null && !v.hidesDriver && FitsDoor && c.DoorHasRoom(this))
             {
+                steppingOut = false;
                 leaveClock = 0;                             // first the door, see CarDoor
                 v.StopDriving();                            // the car brakes by itself
                 return;
@@ -725,6 +810,7 @@ namespace SheruBhai
             var v = vehicle;
             bool byDoor = leaveClock >= 0, byClip = rider != null && rider.IsOff;
             leaveClock = -1;
+            steppingOut = throughDoor = false;
             vehicle = null;
             if (rider != null) rider.Dismount();
             if (driver != null) driver.Dismount();
@@ -736,8 +822,8 @@ namespace SheruBhai
             var side = -v.transform.right * v.exitDistance;
             if (Physics.CheckSphere(v.transform.position + side + Vector3.up, .4f, ~0, QueryTriggerInteraction.Ignore)) side = -side;
             var place = v.transform.position + side + Vector3.up * .3f;
-            if (byDoor) place = new Vector3(((Car)v).DoorStep.x, place.y, ((Car)v).DoorStep.z);
-            Teleport(place, Quaternion.Euler(0, v.transform.eulerAngles.y - (byDoor ? 40 : 0), 0));
+            if (byDoor) place = ((Car)v).DoorBack + Vector3.up * .02f;               // he already stands there
+            Teleport(place, Quaternion.Euler(0, v.transform.eulerAngles.y + (byDoor ? DriverFit.StandTurn : 0), 0));
             if (byClip)
             {
                 // He already stands there, so nothing may move now

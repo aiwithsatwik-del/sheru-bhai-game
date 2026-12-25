@@ -116,7 +116,7 @@ namespace SheruBhai
             boost = Mathf.Clamp01(boost + (Boosting && !EndlessBoost ? -.28f : .07f) * Time.deltaTime);
             if (EndlessBoost) boost = 1;
             spin += Speed / Mathf.Max(.1f, wheelRadius) * Mathf.Rad2Deg * Time.deltaTime;
-            TurnWheels(frontWheels, frontRest, steer * SteerAngle);
+            TurnWheels(frontWheels, frontRest, steer * ShownAngle);
             TurnWheels(rearWheels, rearRest, 0);
             if (Condition < .45f && Time.time > nextSteam && driver != null)
             {
@@ -177,6 +177,7 @@ namespace SheruBhai
                     var from = v[i] - at;
                     float d = from.magnitude / r;
                     if (d >= 1) continue;
+                    if (this is Car car && car.ProtectArch(part.transform.TransformPoint(shape[i]))) continue;
                     float fall = (1 - d * d) * (1 - d * d), crease = .75f + .5f * Mathf.PerlinNoise(v[i].x * scale * 9 + 5, v[i].z * scale * 9 + v[i].y * scale * 7);
                     v[i] = shape[i] + Vector3.ClampMagnitude(v[i] + push * deep * fall * crease - shape[i], most);
                     if (n.Length == v.Length) n[i] = (n[i] - from.normalized * d * (1 - d) * 1.6f * Mathf.Clamp01(deep * scale * 6)).normalized;
@@ -208,6 +209,8 @@ namespace SheruBhai
         }
 
         protected virtual float SteerAngle => 28;
+        /// <summary>How far the front wheels are seen to turn at full steering.</summary>
+        protected virtual float ShownAngle => SteerAngle;
 
         /// <summary>Soft at first and then firm, and it straightens faster than it turns. That makes buttons feel like a wheel.</summary>
         protected static float SteerTo(float now, float want, float speed, float dt)
