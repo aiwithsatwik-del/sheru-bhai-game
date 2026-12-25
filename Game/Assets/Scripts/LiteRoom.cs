@@ -14,12 +14,14 @@ namespace SheruBhai
             Refresh();
         }
         void Update(){if(cheap!=Quality.Lite)Refresh();}
-        void Refresh()
+        public bool keepHall;
+        public void Refresh()
         {
+            if(!filter)filter=GetComponent<MeshFilter>();
             cheap=Quality.Lite;
             // The carpet sits directly on the stair treads. A collapsed riser
             // exposes the backing through it even when the outline looks fine.
-            filter.sharedMesh=cheap && !full.name.StartsWith("room_hall_")?light:full;
+            filter.sharedMesh=cheap && !keepHall && (!full||!full.name.StartsWith("room_hall_"))?light:full;
         }
     }
 }

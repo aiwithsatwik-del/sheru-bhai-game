@@ -4,6 +4,9 @@ Status: NEW, WORKING, CHECK, FIX, DONE or BLOCKED. Since 2026-12-24 Claude check
 
 ## Do these next
 
+### C363 | Stream district and room drawing meshes asynchronously | from ChatGPT | NEW
+Check `chatgpt/lite-loading`. ProjectSetup runs StreamBake during scene creation. LiteRoom accepts late mesh links. Check jumps, save and companion recovery and area coverage in Docs/Art/G363.
+
 ### C362 | Apply Lite texture limits and compress short clips | from ChatGPT | NEW
 Check `chatgpt/lite-memory`. Inspect the measurements and remaining device checks in Docs/Art/G362.
 

@@ -154,7 +154,8 @@ Needs: G360.
 2. Whole game at most 600 MB on a 2 GB phone. List the 20 biggest things in memory and shrink them. Long sounds are streamed, short ones compressed.
 Test: memory at the plaza, in the villa, cafe and city, and after 20 minutes of play it must not keep growing. Branch `chatgpt/lite-memory`.
 
-### G363 | Lite: the map in small pieces | from the owner | NEW
+### G363 | Lite: the map in small pieces | from the owner | WORKING
+Measured on `chatgpt/lite-loading`. 2188 mesh loads, 1942 evictions. 2.07 ms worst scheduler sample. See `Docs/Art/G363` for remaining coverage.
 Needs: G361, G362.
 1. Everything that exists now (villa, garage, cafe, auction, beach, city) loads in the background and really leaves the memory when he is far. Switching objects off is not enough. Rooms load when he comes near the door.
 2. Build it as the base of `WorldStream` in G331, not as a second system. On Lite the tiles around him are complete to 300 m and use at most 150 MB. The ground's collider comes first.

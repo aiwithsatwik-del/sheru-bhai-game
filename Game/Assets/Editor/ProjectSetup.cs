@@ -37,6 +37,8 @@ namespace SheruBhai.EditorTools
             Player();
             SceneBuilder.Build();
             LiteAssets.Prepare();
+            StreamBake.Prepare();
+            UnityEditor.SceneManagement.EditorSceneManager.SaveScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene(),SceneBuilder.ScenePath);
             AssetDatabase.SaveAssets();
             Debug.Log("SHERU: project is ready");
         }
