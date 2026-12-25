@@ -61,7 +61,8 @@ namespace SheruBhai
         System.Func<bool> otherRest;
         GameObject car;                              // the one on the table
         bool bid, pass, aura, skip, parked, told;
-        float lineUntil, hugeUntil;
+        float lineUntil, hugeUntil, voiceUntil;
+        Face speaking;
 
         void Start()
         {
@@ -165,6 +166,9 @@ namespace SheruBhai
             screen.Refresh();
         }
 
+        /// <summary>A recorded voice is speaking, so the music steps back.</summary>
+        public bool Voice => Clock < voiceUntil;
+
         /// <summary>Seconds of the show. It goes on in slow motion, and stops while the phone is open.</summary>
         public float Clock { get; private set; }
         public static float Step => Time.timeScale <= 0 ? 0 : Time.captureFramerate > 0 ? 1f / Time.captureFramerate : Mathf.Min(Time.unscaledDeltaTime, .1f);
@@ -178,6 +182,7 @@ namespace SheruBhai
         {
             InScene = true;
             skip = false;
+            screen.Refresh();                                                // now, or the walking buttons are there for one more picture
             yield return film.Play(name);
             Call = "";
             Huge = false;
@@ -204,7 +209,12 @@ namespace SheruBhai
 
         public void ShowSold() => Call = "SOLD TO " + (Leads ? "SHERU BHAI" : Leader.ToUpperInvariant());
 
-        public void Hush() => Speaker = Line = "";
+        public void Hush()
+        {
+            Speaker = Line = "";
+            voiceUntil = 0;
+            if (speaking != null) speaking.Quiet();
+        }
 
         void Say(Person p, AuctionBook.Said said) => Say(p.title, p.face, said);
         void SheruSays(AuctionBook.Said said) => Say("Sheru Bhai", sheru, said);
@@ -214,7 +224,13 @@ namespace SheruBhai
             if (said == null) return;
             Speaker = who;
             Line = said.text;
-            lineUntil = Clock + .3f + Mathf.Max(face.Say(said.text, Resources.Load<AudioClip>("Voices/" + said.id)), 1 + said.text.Length * .045f);
+            var voice = Resources.Load<AudioClip>("Voices/" + said.id);
+            if (voice != null) AuctionFilm.Heard?.Invoke(said.id, 1, 0);
+            if (speaking != null && speaking != face) speaking.Quiet();
+            speaking = face;
+            float seconds = face.Say(said.text, voice, 16);
+            voiceUntil = voice != null ? Clock + seconds : 0;
+            lineUntil = Clock + .3f + Mathf.Max(seconds, 1 + said.text.Length * .045f);
         }
 
         // ------------------------------------------------------------ the show
@@ -246,6 +262,7 @@ namespace SheruBhai
         internal IEnumerator Demo()
         {
             Running = true;
+            CanJoin = false;
             Count = 2;
             film.Open();
             yield return Film("arrive");

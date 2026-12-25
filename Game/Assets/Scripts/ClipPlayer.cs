@@ -241,9 +241,18 @@ namespace SheruBhai
             if (current != null && !moving) current.playable.SetSpeed(speed);
         }
 
+        bool byHand;
+
         void Update()
         {
             if (current == null) return;
+            // A recording takes longer than the film. Clips go by real time, so there they have to be moved by hand.
+            if (!byHand && Time.captureFramerate > 0)
+            {
+                if (name.Contains("sheru")) Debug.Log("SHERU: clips are recorded by hand and not by " + graph.GetTimeUpdateMode());
+                graph.SetTimeUpdateMode(DirectorUpdateMode.Manual);
+                byHand = true;
+            }
             if (!moving && LoopFrom.TryGetValue(Playing, out float from) && current.playable.GetTime() >= current.clip.length)
                 current.playable.SetTime(from + (current.playable.GetTime() - current.clip.length));
             float sum = 0;
@@ -259,6 +268,7 @@ namespace SheruBhai
                 if (withPhone.Contains(t)) phone += t.weight;
             }
             PhoneWeight = phone / Mathf.Max(sum, .0001f);
+            if (byHand) graph.Evaluate(Time.deltaTime);
         }
     }
 

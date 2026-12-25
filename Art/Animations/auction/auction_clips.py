@@ -68,17 +68,22 @@ CLIPS = {
                                   (40, 70, dict(rt=(9, 0, 1), hd=(17, 2, -6))), (90, 132, dict(rt=(0, 0, 1), hd=BOSS["hd"])), (84, 96, dict(lc=(8, 30, 38, 42, 16))), (100, 108, dict(lc=BOSS["lc"]))], ""),
     "sit_calm": (CALM, 120, True, [(40, 66, dict(rt=(7, 0, 1), hd=(-2, 0, 2))), (80, 112, dict(rt=(0, 0, 1), hd=CALM["hd"]))], ""),
     # walks up, turns outside of this clip, then sits down like a king: hand on the arm, slowly back, and the leg goes over
-    "sit_down": (STAND, 78, False, [
+    # and he leans away from the leg that he lifts: knee up first, then the foot goes over, and only then everything rests
+    "sit_down": (STAND, 96, False, [
         (0, 14, dict(lw=(.36, .05, .93), rw=(-.36, .05, .93), hd=(8, 0, 6), sp=(8, 0, 0), hipr=(8, 0, 0))),
-        (6, 34, dict(hip=(0, .05, .615), hipr=(12, 0, 0), sp=(16, 0, 0), la=(.18, -.36, .105), ra=(-.18, -.36, .105), lk=(.2, -1, .2), rk=(-.2, -1, .2))),
-        (14, 32, dict(lw=(.475, -.2, .915), lf=(-.06, -.93, -.36), ln=(0, .3, -.95), lc=BOSS["lc"], le=BOSS["le"], rw=(-.475, -.2, .915), rf=CALM["rf"], rn=CALM["rn"], re=CALM["re"], rc=CALM["rc"])),
-        (30, 52, dict(hip=BOSS["hip"], hipr=BOSS["hipr"], sp=(9, 0, 0), hd=(-3, 0, 0), lw=BOSS["lw"], rw=CALM["rw"])),
-        (44, 54, dict(ra=(-.16, -.50, .62), rk=(-.5, -1, .5), rt=(-10, 0, .5))), (54, 66, dict(ra=BOSS["ra"], rk=BOSS["rk"], rt=(0, 0, 1), la=BOSS["la"])),
-        (62, 78, dict(hd=CALM["hd"], sp=CALM["sp"]))], "seat 34 | cross 64"),
+        (6, 32, dict(hip=(0, .03, .592), hipr=(13, 0, 0), sp=(17, 0, 0), la=(.18, -.37, .105), ra=(-.18, -.37, .105), lk=(.2, -1, .2), rk=(-.2, -1, .2))),
+        (14, 31, dict(lw=(.475, -.2, .915), lf=(-.06, -.93, -.36), ln=(0, .3, -.95), lc=BOSS["lc"], le=BOSS["le"], rw=(-.475, -.2, .915), rf=CALM["rf"], rn=CALM["rn"], re=CALM["re"], rc=CALM["rc"])),
+        (32, 38, dict(hip=(0, .03, .615))),                # the velvet gives a little and lifts him again
+        (34, 54, dict(hip=(.012, .03, .61), hipr=(-15, 0, 4), sp=(7, 0, -3), hd=(-1, 0, 2), sl=2, sr=4, lw=BOSS["lw"], rw=CALM["rw"])),
+        (46, 57, dict(ra=(-.14, -.45, .42), rk=(-.25, -.5, 1), rt=(6, 0, .8))),       # the foot hangs under the knee, or it twists at the ankle
+        (57, 67, dict(ra=(.05, -.5, .76), rk=(-.6, -.3, .9), rt=(4, 0, 1), hipr=(-18, 0, 5))),
+        (67, 78, dict(ra=(.125, -.42, .70), rk=BOSS["rk"], rt=(4, 0, 1), la=BOSS["la"])),
+        (78, 87, dict(ra=BOSS["ra"], rt=(0, 0, 1), hip=BOSS["hip"], hipr=BOSS["hipr"], sp=CALM["sp"], sl=0, sr=0)),
+        (78, 95, dict(hd=CALM["hd"]))], "seat 32 | cross 77"),
     # gets up without hurry and closes his jacket
     "stand_up": (CALM, 84, False, [
-        (0, 14, dict(ra=(-.16, -.50, .55), rk=(-.4, -1, .4), rt=(-8, 0, .5), hd=(4, 0, 0))), (12, 24, dict(ra=(-.17, -.32, .105), rk=(-.2, -1, .2), rt=(0, -9, 0), la=(.17, -.3, .105), sp=(18, 0, 0), hipr=(10, 0, 0))),
-        (22, 44, dict(hip=(0, -.3, .975), hipr=(1, 0, 0), sp=(0, 0, 0), hd=(-3, 0, 0), la=(.17, -.225, .105), ra=(-.17, -.225, .105), lk=STAND["lk"], rk=STAND["rk"])),
+        (0, 14, dict(hd=(4, 0, 0))), (0, 8, dict(ra=(.05, -.5, .76), rk=(-.6, -.3, .9), rt=(4, 0, 1))), (8, 16, dict(ra=(-.14, -.45, .42), rk=(-.25, -.5, 1), rt=(6, 0, .8))), (16, 25, dict(ra=(-.17, -.40, .105), rk=(-.2, -1, .2), rt=(0, -9, 0))), (12, 24, dict(la=(.17, -.42, .105), sp=(28, 0, 0), hipr=(16, 0, 0))),
+        (22, 44, dict(hip=(0, -.24, .975), hipr=(1, 0, 0), sp=(0, 0, 0), hd=(-3, 0, 0), la=(.17, -.17, .105), ra=(-.17, -.15, .105), lk=STAND["lk"], rk=STAND["rk"])),
         (30, 48, dict(lw=(.13, -.6, 1.1), lf=(-.75, -.5, -.3), ln=(-.2, 1, -.1), lc=(46, 50, 56, 60, 30), le=(1, .5, -.4), rw=(-.13, -.6, 1.12), rf=(.75, -.5, -.3), rn=(.2, 1, -.1), rc=(46, 50, 56, 60, 30), re=(-1, .5, -.4), hd=(10, 0, 0))),
         (50, 58, dict(lw=(.1, -.605, 1.1), rw=(-.1, -.605, 1.115))), (62, 82, dict(lw=(.34, -.33, .99), lf=STAND["lf"], ln=STAND["ln"], lc=SOFT, le=STAND["le"], rw=(-.34, -.33, .99), rf=STAND["rf"], rn=STAND["rn"], rc=SOFT, re=STAND["re"], hd=(-3, 0, 0)))], "button 54"),
     # the lazy bid: he does not even look up from the phone
@@ -90,8 +95,9 @@ CLIPS = {
         (56, 84, dict(rw=(-.33, -.40, 1.24), rf=(.06, -.22, 1), rn=(.1, -1, -.2), rc=(60, 72, 76, 80, 40), re=(-.9, .45, -.7))), (80, 92, dict(rc=POINT)),
         (118, 142, dict(rw=CALM["rw"], rf=CALM["rf"], rn=CALM["rn"], rc=CALM["rc"], re=CALM["re"], hd=CALM["hd"], sp=CALM["sp"]))], "finger 92"),
     # what everybody else does: loud and quick
-    "bid": (SIT, 60, False, [(0, 6, dict(rw=(-.27, -.3, .78), rc=FIST, sp=(9, 0, 0))), (5, 15, dict(rw=(-.3, -.27, 1.52), rf=(.05, -.2, 1), rn=(.2, -1, -.2), rc=FIST, re=(-.9, -.2, -.5), sp=(-2, -5, 6), hd=(-6, 0, 4), sr=14, hip=(0, .0, .6), hipr=(2, 0, 3))),
-                         (15, 20, dict(rw=(-.3, -.29, 1.46))), (20, 25, dict(rw=(-.3, -.27, 1.51))), (38, 54, {k: SIT[k] for k in ("rw", "rf", "rn", "rc", "re", "sp", "hd", "sr", "hip", "hipr")})], "paddle 14"),
+    # the fist holds the paddle like a torch, thumb up, so its number looks to the stage
+    "bid": (SIT, 60, False, [(0, 6, dict(rw=(-.27, -.34, .8), rf=(0, -.98, .15), rn=(1, .05, 0), rc=FIST, sp=(9, 0, 0))), (5, 15, dict(rw=(-.45, -.3, 1.46), rf=(.04, -.92, .4), rn=(1, .05, 0), rc=FIST, re=(-1, 0, -.4), sp=(-2, -5, 6), hd=(-6, 0, 4), sr=14, hip=(0, .0, .6), hipr=(2, 0, 3))),
+                         (15, 20, dict(rw=(-.45, -.32, 1.41))), (20, 25, dict(rw=(-.45, -.3, 1.45))), (48, 59, {k: SIT[k] for k in ("rw", "rf", "rn", "rc", "re", "sp", "hd", "sr", "hip", "hipr")})], "paddle 14"),
     "angry": (SIT, 66, False, [(0, 10, dict(rw=(-.36, -.3, 1.1), rf=(.1, -.6, .8), rn=(.8, -.2, -.5), rc=FIST, sp=(-3, -3, 3), hd=(-5, 0, 0), sr=10)), (10, 15, dict(rw=(-.4, -.32, .8), rf=(.1, -.95, -.2), rn=(.9, .1, -.4), sp=(22, 3, -4), hd=(8, 0, 0), sr=0, hipr=(4, 0, 0))),
                            (15, 19, dict(rw=(-.4, -.32, .84), sp=(19, 2, -3))), (18, 26, dict(hd=(3, 0, -9))), (26, 33, dict(hd=(3, 0, 9))), (33, 40, dict(hd=(3, 0, -4))),
                            (42, 64, {k: SIT[k] for k in ("rw", "rf", "rn", "rc", "sp", "hd", "sr", "hipr")})], "slam 14"),
@@ -104,7 +110,7 @@ CLIPS = {
     "clap_sit": (SIT, 64, True, None, "clap"),
     # slow claps of somebody who knows when she is beaten
     "clap_slow": (SIT, 80, True, None, "clap"),
-    "whisper": (SIT, 108, True, [(0, 20, dict(hip=(.03, .03, .59), hipr=(0, -5, 0), sp=(12, -13, 14), hd=(6, -10, 38), rw=(-.03, -.36, 1.17), rf=(.45, .0, .89), rn=(-.85, .1, .45), rc=OPEN, re=(-.7, -.3, -.8))), (30, 42, dict(hd=(11, -10, 40))), (44, 54, dict(hd=(5, -9, 37))), (58, 68, dict(hd=(10, -11, 40))),
+    "whisper": (SIT, 108, True, [(0, 20, dict(hip=(.03, .03, .59), hipr=(0, -5, 0), sp=(12, -13, 14), hd=(6, -10, 38), rw=(-.1, -.4, 1.085), rf=(.3, -.1, .95), rn=(-.85, .2, .35), rc=OPEN, re=(-.8, 0, -.8))), (30, 42, dict(hd=(11, -10, 40))), (44, 54, dict(hd=(5, -9, 37))), (58, 68, dict(hd=(10, -11, 40))),
                                  (80, 106, {k: SIT[k] for k in ("hip", "hipr", "sp", "hd", "rw", "rf", "rn", "rc", "re")})], ""),
     "gasp": (SIT, 72, False, [(0, 5, dict(hd=(-7, 0, 0), sp=(-7, 0, 0), sl=9, sr=9)), (4, 15, dict(rw=(-.12, -.33, 1.2), rf=(.5, -.05, .87), rn=(.1, 1, -.2), rc=(14, 16, 20, 24, 10), re=(-.85, -.3, -.6), lw=(.27, -.3, .8), lf=(-.1, -.8, .5), ln=(.0, -.5, -.85), lc=OPEN)), (18, 34, dict(sp=(3, 0, 0), hd=(1, 3, 6))), (36, 48, dict(hd=(0, -3, -6))), (52, 71, {k: SIT[k] for k in ("rw", "rf", "rn", "rc", "re", "lw", "lf", "ln", "lc", "hd", "sp", "sl", "sr")})], ""),
     "photo": (SIT, 90, True, [(0, 16, dict(lw=(.12, -.42, 1.24), lf=(-.35, -.2, .9), ln=(-.55, .8, .2), lc=(30, 34, 40, 46, 20), le=(.9, -.1, -.8), rw=(-.12, -.42, 1.24), rf=(.35, -.2, .9), rn=(.55, .8, .2), rc=(30, 34, 40, 46, 20), re=(-.9, -.1, -.8), hd=(2, 3, 0), sp=(4, 0, 0))), (30, 48, dict(sp=(5, -2, 6), hd=(2, 1, 5))), (54, 66, dict(sp=(4, 1, -4), hd=(2, 3, -4))),
@@ -117,8 +123,8 @@ CLIPS = {
     "host_present": (HOST, 90, False, [(0, 10, dict(lw=(.2, -.36, 1.24), lf=(-.4, -.7, .5), ln=(-.6, .4, .6), lc=SOFT, sp=(6, 2, -10), hd=(4, 0, 0), hip=(-.04, 0, .955))), (10, 26, dict(lw=(.66, -.2, 1.42), lf=(.86, -.35, .3), ln=(.1, -.45, .88), lc=OPEN, le=(.4, .8, -.8), sp=(-4, 5, 22), hd=(-5, 4, 30), hip=(.03, 0, .97), hipr=(1, -2, 8))), (30, 60, dict(lw=(.67, -.22, 1.45), hd=(-4, 3, 12))), (68, 88, {k: HOST[k] for k in ("lw", "lf", "ln", "lc", "le", "sp", "hd", "hip", "hipr")})], ""),
     "host_point": (HOST, 60, False, [(0, 7, dict(rw=(-.27, -.2, 1.35), rf=(.1, -.6, .8), rn=(.8, -.2, .1), rc=FIST, sp=(-3, -3, 10), hd=(-4, 0, 2))), (7, 14, dict(rw=(-.23, -.6, 1.42), rf=(.02, -1, .03), rn=(.4, 0, -.9), rc=POINT, re=(-.8, .3, -.7), sp=(9, 2, -10), hd=(1, 0, 0), hip=(-.01, -.04, .955))), (14, 19, dict(rw=(-.23, -.57, 1.41))), (38, 58, {k: HOST[k] for k in ("rw", "rf", "rn", "rc", "re", "sp", "hd", "hip")})], ""),
     # the hammer: up, a held breath, and down on the desk
-    "host_hammer": (HOST, 66, False, [(0, 9, dict(rw=(-.3, -.32, 1.24), rc=FIST, rf=(.15, -.9, .3), rn=(.95, 0, -.1))), (8, 22, dict(rw=(-.33, -.18, 1.66), rf=(.05, .15, 1), rn=(.95, -.1, 0), re=(-.9, -.1, -.4), sp=(-8, -4, 5), hd=(-7, 0, 0), sr=16, hip=(0, .02, .975))), (26, 31, dict(rw=(-.27, -.47, 1.16), rf=(.1, -.98, -.05), rn=(.95, .1, 0), re=(-.8, .5, -.7), sp=(17, 3, -4), hd=(8, 0, 0), sr=0, hip=(0, -.03, .945))),
-                                      (31, 35, dict(rw=(-.27, -.46, 1.2), sp=(14, 2, -3))), (35, 38, dict(rw=(-.27, -.47, 1.16))), (42, 64, {k: HOST[k] for k in ("rw", "rf", "rn", "rc", "re", "sp", "hd", "hip", "sr")})], "hammer 31"),
+    "host_hammer": (HOST, 66, False, [(0, 9, dict(rw=(-.3, -.32, 1.24), rc=FIST, rf=(.15, -.9, .3), rn=(.95, 0, -.1))), (8, 22, dict(rw=(-.44, -.24, 1.5), rf=(-.05, -.75, .66), rn=(1, .05, 0), re=(-1, 0, -.4), sp=(-8, -4, 5), hd=(-7, 0, 0), sr=16, hip=(0, .02, .975))), (26, 31, dict(rw=(-.55, -.34, 1.12), rf=(.05, -.32, -.95), rn=(1, .05, 0), re=(-.8, .5, -.7), sp=(17, 3, -4), hd=(8, 0, 0), sr=0, hip=(0, -.03, .945))),
+                                      (31, 35, dict(rw=(-.55, -.33, 1.15), sp=(14, 2, -3))), (35, 38, dict(rw=(-.55, -.34, 1.12))), (42, 64, {k: HOST[k] for k in ("rw", "rf", "rn", "rc", "re", "sp", "hd", "hip", "sr")})], "hammer 31"),
     # steps back, hands up, then has to hold on to his desk
     "host_shock": (HOST, 96, False, [(0, 6, dict(hd=(-12, 0, 0), sp=(-12, 0, 0), sl=14, sr=14, hip=(0, .06, .95), lw=(.4, -.36, 1.45), lf=(.2, -.3, .95), ln=(-.1, -1, .1), lc=OPEN, rw=(-.4, -.36, 1.45), rf=(-.2, -.3, .95), rn=(.1, -1, .1), rc=OPEN)), (18, 34, dict(rw=(-.16, -.14, 1.56), rf=(.45, .1, .88), rn=(.7, .6, .1), re=(-1, -.1, -.1), sp=(-4, -4, 0), hd=(2, -8, 0))), (36, 52, dict(lw=(.4, -.34, 1.13), lf=HOST["lf"], ln=HOST["ln"], lc=OPEN, sp=(14, 6, 0), hd=(6, 4, 0), hip=(.05, 0, .93), sl=0, sr=0)),
                                      (52, 74, dict(rw=(-.12, -.27, 1.36), rf=(.6, -.2, .75), rn=(.3, 1, 0), sp=(10, 4, 0), hd=(1, 0, 0))), (78, 95, {k: HOST[k] for k in ("lw", "lf", "ln", "lc", "rw", "rf", "rn", "rc", "re", "sp", "hd", "hip")})], ""),

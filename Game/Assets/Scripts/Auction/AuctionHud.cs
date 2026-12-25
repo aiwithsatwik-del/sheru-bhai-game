@@ -40,7 +40,7 @@ namespace SheruBhai
             leader = Hud.Words("", "lot-leader", card);
 
             call = Hud.Words("", "call", layer);
-            var purse = Hud.Box("purse", layer);
+            var purse = Hud.Box("purse", layer).Wear(Skin.Panel);
             bank = Hud.Words("", "purse-bank spoken", purse);
             next = Hud.Words("", "purse-next spoken", purse);
             auraWords = Hud.Words("", "purse-aura", purse);

@@ -39,6 +39,7 @@ namespace SheruBhai
         static readonly float[] samples = new float[256];
 
         AudioSource voice;
+        AudioClip said;
         Transform head, neck, lookAt;
         Quaternion headBase, headMade, neckBase, neckMade;
         Mood mood;
@@ -79,8 +80,8 @@ namespace SheruBhai
         /// <summary>Turns the head to somebody. Null looks straight ahead again.</summary>
         public void LookAt(Transform who) => lookAt = who;
 
-        /// <summary>Says a line and returns how many seconds it takes. The sound may be missing.</summary>
-        public float Say(string line, AudioClip clip = null)
+        /// <summary>Says a line and returns how many seconds it takes. The sound may be missing. Up to "near" metres away it is at full loudness.</summary>
+        public float Say(string line, AudioClip clip = null, float near = 4)
         {
             length = Spell(line, sounds);
             clock = 0;
@@ -88,15 +89,16 @@ namespace SheruBhai
             loud = 1;
             talking = sounds.Count > 0;
             if (voice != null) voice.Stop();
+            said = clip;
             if (clip == null) return length;
             if (voice == null)
             {
                 voice = gameObject.AddComponent<AudioSource>();
                 voice.playOnAwake = false;
                 voice.spatialBlend = .8f;
-                voice.minDistance = 4;
-                voice.maxDistance = 30;
             }
+            voice.minDistance = near;
+            voice.maxDistance = near * 7.5f;
             // The letters are stretched over the recording, and the loudness does the exact timing
             float stretch = clip.length / Mathf.Max(length, .01f);
             for (int i = 0; i < sounds.Count; i++)
@@ -174,10 +176,15 @@ namespace SheruBhai
 
         void Speak()
         {
-            if (voice != null && voice.isPlaying)
+            bool filmed = Time.captureFramerate > 0 && said != null && clock < said.length;      // a recording is slower than the sound, so it reads the file
+            if (filmed || voice != null && voice.isPlaying)
             {
-                clock = voice.time;
-                voice.GetOutputData(samples, 0);
+                if (filmed) said.GetData(samples, Mathf.Min((int)(clock * said.frequency), Mathf.Max(0, said.samples - samples.Length)));
+                else
+                {
+                    clock = voice.time;
+                    voice.GetOutputData(samples, 0);
+                }
                 float sum = 0;
                 foreach (var s in samples) sum += s * s;
                 loud = Mathf.Lerp(loud, Mathf.Clamp(Mathf.Sqrt(sum / samples.Length) * 9, 0, 1.35f), .5f);

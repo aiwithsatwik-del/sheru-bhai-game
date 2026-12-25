@@ -28,7 +28,8 @@ The auction house stands between the villa and the café, with its front door to
 | `Tools/auction_people.py` | Evening clothes for the auctioneer and nine guest looks, on copies in `Art/Kits` |
 | `Art/Animations/auction/auction_clips.py` | The 23 body clips |
 | `Tools/auction_preview.py` | Shows a film as a rough video without Unity: `python Tools/auction_preview.py aura out.mp4` |
-| `Dialogue/Telugu/auction_lines.csv` | 26 lines for the voices. A sound goes in `Resources/Voices/ID` |
+| `Dialogue/Telugu/auction_lines.csv` | The 26 lines. Their sounds are in `Resources/Voices/ID.ogg` |
+| `Dialogue/Telugu/voices_cast.csv`, `Tools/auction_voices.py` | Which ElevenLabs voice each character has, and the script that cuts the takes into lines |
 
 It needs the bank (branch `chatgpt/money`) and the workshop's `CustomLook` (branch `claude/project-thread-67fnmt`).
 
@@ -47,3 +48,7 @@ It needs the bank (branch `chatgpt/money`) and the workshop's `CustomLook` (bran
 4. After the end he walks, the buttons are back, a won car can be driven away, and all of it is still his after a restart.
 5. Triangles and FPS in the hall: twenty characters and a car are close together.
 6. A native speaker reads the lines.
+
+Seen in Unity 6.7 in a test copy (2026-12-25): the whole demo film with 15 of the voices, no errors in the log, 115 to 304 FPS on the owner's PC at 1280x720, at most about 1.2 million triangles, which is **over the limit of 600,000**. Points 1 (from outside), 2 (played by hand), 3, 4 and 6 are still open.
+
+Small faults left: thin red edges on the auctioneer's sleeves, grey glass on the desk, blotchy lions on the curtain, an angular tyre in the close-up, a thin line of daylight between the shut front doors.

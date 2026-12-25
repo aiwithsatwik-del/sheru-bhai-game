@@ -18,9 +18,9 @@
   "films": [
     {"name": "arrive",
       "shots": [
-        {"name": "doors", "seconds": 4.2, "on": "hall", "eye": [0.35, 0.62, -8.2, 0.1, 0.85, -6.6], "look": [0, 1.55, 0, 0, 1.5, 0], "lens": [40, 32], "ease": "in"},
+        {"name": "doors", "seconds": 4.2, "on": "hall", "eye": [0.35, 0.62, -7.6, 0.25, 0.95, -8.7], "lookOn": "sheru", "look": [0, 1.25, 0, 0, 1.4, 0], "lens": [38, 34], "ease": "both"},
         {"name": "shoes", "seconds": 1.7, "on": "sheru", "eye": [-1.15, 0.28, 1.5, -1.0, 0.4, 1.7], "look": [0, 0.35, 0.1, 0, 0.6, 0.1], "lens": [38], "shake": 1.5},
-        {"name": "crane", "seconds": 4.6, "on": "hall", "eye": [5.2, 5.9, -5.7, 1.6, 3.1, -13.2], "lookOn": "sheru", "look": [0, 1.2, 0, 0, 1.5, 0], "lens": [48, 36], "ease": "both"},
+        {"name": "crane", "seconds": 4.6, "on": "hall", "eye": [5.2, 5.9, -5.7, 1.35, 1.75, -15.6], "lookOn": "sheru", "look": [0, 1.2, 0, 0, 1.5, 0], "lens": [48, 36], "ease": "both"},
         {"name": "whispers", "seconds": 1.9, "on": "hall", "eye": [4.7, 1.5, -10.3, 4.3, 1.5, -10.5], "look": [2.3, 1.38, -8.4, 2.2, 1.4, -8.3], "lens": [30]},
         {"name": "tiger", "seconds": 1.7, "on": "tiger_bhai", "eye": [0.75, 1.42, 1.75, 0.6, 1.42, 1.55], "look": [0, 1.42, 0], "lens": [32]},
         {"name": "kaal", "seconds": 1.5, "on": "kaal_bhai", "eye": [-0.7, 1.3, 1.7, -0.6, 1.32, 1.45], "look": [0, 1.42, 0], "lens": [32]},
@@ -68,8 +68,8 @@
     {"name": "present_car",
       "shots": [
         {"name": "back", "seconds": 4.0, "on": "seat", "eye": [1.7, 1.95, -2.7, 1.35, 1.75, -1.9], "lookOn": "table", "look": [0, 1.3, 0, 0, 0.9, 0], "lens": [44, 38], "ease": "both"},
-        {"name": "skim", "seconds": 2.8, "on": "table", "orbit": [58, -8], "radius": [3.1, 3.4], "height": [0.62, 0.42], "look": [0.6, 0.62, 0.8, -0.3, 0.55, 0.5], "lens": [34], "ease": "both"},
-        {"name": "wheel", "seconds": 2.0, "on": "table", "orbit": [-70, -48], "radius": [3.3, 3.0], "height": [0.45, 0.8], "look": [0, 0.5, 0.4], "lens": [26, 30]},
+        {"name": "skim", "seconds": 2.8, "on": "table", "orbit": [62, 4], "radius": [4.3, 4.9], "height": [0.8, 0.62], "look": [0.35, 0.62, 0.7, 0, 0.6, 0.6], "lens": [36, 38], "ease": "both"},
+        {"name": "wheel", "seconds": 2.0, "on": "table", "orbit": [82, 66], "radius": [3.7, 3.5], "height": [0.42, 0.62], "look": [1.2, 0.42, 0.9, 1.2, 0.48, 0.9], "lens": [32, 35]},
         {"name": "admire", "seconds": 1.5, "on": "$lover", "eye": [0.7, 1.35, 1.7, 0.5, 1.38, 1.5], "look": [0, 1.4, 0], "lens": [32]},
         {"name": "phone", "seconds": 2.0, "on": "seat", "eye": [-1.25, 1.3, 1.35, -1.0, 1.32, 1.3], "look": [0, 1.3, 0.1], "lens": [34]},
         {"name": "wide", "seconds": 2.6, "on": "hall", "eye": [-4.6, 3.2, -12.6, -1.2, 2.5, -12.2], "lookOn": "table", "look": [0, 1.0, 0, 0, 0.7, 0], "lens": [48, 42], "ease": "both"}
@@ -101,7 +101,7 @@
     {"name": "present_thing",
       "shots": [
         {"name": "back", "seconds": 3.6, "on": "seat", "eye": [-1.7, 1.95, -2.7, -1.35, 1.75, -1.9], "lookOn": "table", "look": [0, 1.4, 0, 0, 1.1, 0], "lens": [42, 32], "ease": "both"},
-        {"name": "macro", "seconds": 3.2, "on": "table", "orbit": [35, -20], "radius": [2.7, 2.3], "height": [1.9, 1.5], "look": [0, 1.5, 0, 0, 1.42, 0], "lens": [40, 36], "ease": "both"},
+        {"name": "macro", "seconds": 3.2, "on": "table", "orbit": [35, -20], "radius": [3.1, 2.8], "height": [1.9, 1.55], "look": [0, 1.6, 0, 0, 1.55, 0], "lens": [40, 36], "ease": "both"},
         {"name": "admire", "seconds": 1.5, "on": "$lover", "eye": [0.7, 1.35, 1.7, 0.5, 1.38, 1.5], "look": [0, 1.4, 0], "lens": [32]},
         {"name": "phone", "seconds": 1.9, "on": "seat", "eye": [1.25, 1.3, 1.35, 1.0, 1.32, 1.3], "look": [0, 1.3, 0.1], "lens": [34]},
         {"name": "low", "seconds": 2.6, "on": "table", "orbit": [-48, -14], "radius": [3.5, 3.1], "height": [0.55, 0.9], "look": [0, 1.35, 0], "lens": [44, 40], "ease": "both"}
@@ -138,7 +138,7 @@
       ]},
     {"name": "rival_bid",
       "shots": [
-        {"name": "paddle", "seconds": 1.9, "on": "$bidder", "eye": [0.95, 1.3, 2.0, 0.75, 1.35, 1.75], "look": [-0.05, 1.45, 0], "lens": [38, 34], "ease": "out", "shake": 1.4}
+        {"name": "paddle", "seconds": 1.9, "on": "$bidder", "eye": [0.95, 1.3, 2.1, 0.75, 1.35, 1.9], "look": [0.16, 1.53, 0], "lens": [41, 38], "ease": "out", "shake": 1.4}
       ],
       "acts": [
         {"at": 0, "what": "clip", "who": "$bidder", "a": "bid"},
@@ -211,7 +211,7 @@
     {"name": "win",
       "shots": [
         {"name": "hammer", "seconds": 2.3, "on": "host", "eye": [-1.0, 1.3, 2.3, -0.75, 1.35, 1.95], "look": [-0.05, 1.45, 0], "lens": [40, 36]},
-        {"name": "crowd", "seconds": 3.4, "on": "hall", "eye": [-3.6, 2.3, -22.6, -1.6, 2.6, -21.8], "look": [0.6, 1.3, -11.5, 0.2, 1.3, -11.0], "lens": [40, 36], "ease": "both"},
+        {"name": "crowd", "seconds": 3.4, "on": "hall", "eye": [-3.6, 2.3, -22.6, -2.9, 2.7, -22.0], "look": [0.6, 1.3, -11.5, 0.2, 1.4, -11.2], "lens": [40, 33], "ease": "both"},
         {"name": "nod", "seconds": 3.0, "on": "seat", "eye": [-0.55, 1.2, 2.0, -0.35, 1.28, 1.65], "look": [0, 1.32, 0], "lens": [34, 31], "ease": "out"}
       ],
       "acts": [
@@ -259,7 +259,7 @@
     {"name": "leave",
       "shots": [
         {"name": "end", "seconds": 2.6, "on": "host", "eye": [-1.3, 1.35, 2.6, -1.0, 1.42, 2.3], "look": [0, 1.48, 0], "lens": [36]},
-        {"name": "rise", "seconds": 3.6, "on": "hall", "eye": [-0.85, 0.7, -14.6, -0.5, 1.15, -15.1], "look": [0, 1.25, -11.9, 0, 1.75, -12.0], "lens": [40, 36], "ease": "both"},
+        {"name": "rise", "seconds": 3.6, "on": "hall", "eye": [-0.85, 0.7, -14.6, -0.5, 1.15, -15.1], "look": [0, 1.25, -11.9, 0, 1.75, -12.0], "lens": [44, 38], "ease": "out"},
         {"name": "tiger", "seconds": 2.6, "on": "tiger_bhai", "eye": [0.7, 1.35, 1.8, 0.55, 1.38, 1.6], "look": [0, 1.38, 0], "lens": [32]},
         {"name": "aisle", "seconds": 4.6, "on": "sheru", "eye": [0.3, 0.9, 3.4, -0.3, 1.25, 2.6], "look": [0, 1.35, 0, 0, 1.5, 0], "lens": [40, 34], "ease": "both"},
         {"name": "gone", "seconds": 4.2, "on": "hall", "eye": [0.15, 1.0, -9.6, 0, 2.5, -10.3], "look": [0, 1.45, 0, 0, 1.7, 0], "lens": [32, 42], "ease": "both"}
@@ -275,9 +275,9 @@
         {"at": 3.3, "what": "clip", "who": "guests", "a": "ovation", "over": 1.3},
         {"at": 4.4, "what": "flash"},
         {"at": 6.2, "what": "say", "who": "tiger_bhai", "a": "AskPrice"},
-        {"at": 6.2, "what": "clip", "who": "tiger_bhai", "a": "whisper"},
+        {"at": 6.2, "what": "clip", "who": "tiger_bhai", "a": "scoff"},
         {"at": 6.2, "what": "feel", "who": "tiger_bhai", "a": "Sad"},
-        {"at": 6.25, "what": "walk", "who": "0,-12.05; -0.95,-12.45; -0.95,-10.7; 0,-9.3; 0,2.6", "to": 1.62},
+        {"at": 6.25, "what": "walk", "who": "0,-12.3; -0.95,-12.6; -0.95,-10.7; 0,-9.3; 0,4.0", "to": 1.62},
         {"at": 9.6, "what": "say", "who": "sheru", "a": "LastWord"},
         {"at": 10.2, "what": "flash"},
         {"at": 11.4, "what": "flash"},

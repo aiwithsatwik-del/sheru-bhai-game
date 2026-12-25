@@ -36,6 +36,40 @@ namespace SheruBhai.EditorTools
             return false;
         }
 
+        /// <summary>
+        /// Unity guesses which bone is which, and leaves out fingers of some characters, whose hands then never close. All of them
+        /// are on the shared skeleton with Unity's own names, so the missing fingers can be named here. True if one was missing.
+        /// </summary>
+        public static bool Fingers(string character)
+        {
+            string path = $"{Art}{character}/{character}.fbx";
+            var body = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (body == null || !(AssetImporter.GetAtPath(path) is ModelImporter m) || m.animationType != ModelImporterAnimationType.Human) return false;
+            var bones = new System.Collections.Generic.HashSet<string>();
+            foreach (var t in body.GetComponentsInChildren<Transform>(true)) bones.Add(t.name);
+            var about = m.humanDescription;
+            if (about.human == null || about.human.Length == 0) return false;
+            var known = new System.Collections.Generic.List<HumanBone>(about.human);
+            foreach (var name in HumanTrait.BoneName)
+            {
+                string bone = name.Replace(" ", "");
+                bool finger = bone.EndsWith("Proximal") || bone.EndsWith("Intermediate") || bone.EndsWith("Distal");
+                if (!finger || !bones.Contains(bone) || known.Exists(k => k.humanName == name)) continue;
+                known.Add(new HumanBone { boneName = bone, humanName = name, limit = new HumanLimit { useDefaultValues = true } });
+            }
+            if (known.Count == about.human.Length) return false;
+            Debug.Log($"SHERU: {character} gets {known.Count - about.human.Length} finger bones that Unity left out");
+            about.human = known.ToArray();
+            m.humanDescription = about;
+            m.SaveAndReimport();
+            return true;
+        }
+
+        public static void AllFingers()
+        {
+            for (int i = 0; i < Characters.GetLength(0); i++) Fingers(Characters[i, 0]);
+        }
+
         /// <summary>Whose folder a clip is in: "sherini" for Animations/sherini/sherini_walk.fbx, and "sheru" for the top folder.</summary>
         static string OwnerOf(string clipPath)
         {
