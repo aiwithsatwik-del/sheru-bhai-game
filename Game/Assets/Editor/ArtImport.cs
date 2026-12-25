@@ -187,7 +187,7 @@ namespace SheruBhai.EditorTools
             if (normal) t.textureType = TextureImporterType.NormalMap;
             t.sRGBTexture = !normal && !data;
             t.mipmapEnabled = true;
-            t.streamingMipmaps = true;
+            t.streamingMipmaps = !LiteAssets.FixedChain(assetPath);
             // The road lies right in front of the camera, and the whole city shares one facade picture
             bool road = assetPath.Contains("/tex_asphalt") || assetPath.Contains("/tex_concrete") || assetPath.Contains("/tex_lane_paving") || assetPath.Contains("/city_street");
             bool facade = assetPath.Contains("/city_facade");
