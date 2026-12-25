@@ -142,7 +142,7 @@ namespace SheruBhai
                     break;
                 case State.Down:
                     if (Time.time < downAt + 4.8f || !clips.Play(.15f, "get_up")) Fx.Dizzy(transform.position + Vector3.up * (clips.Has("dizzy_sit") ? 1.15f : .5f));
-                    if (Time.time > downAt + 6) Destroy(gameObject);
+                    if (Time.time > downAt + 7) Destroy(gameObject);
                     break;
             }
             pressure = Mathf.Max(0, pressure - dt * .5f);
@@ -187,6 +187,8 @@ namespace SheruBhai
             if (blocked)
             {
                 jolt += new Vector2(4, 0);
+                if (clips.Has("block_hit")) clips.Restart(.05f, "block_hit");
+                until = Mathf.Max(until, Time.time + .6f);
                 nextAttack = Mathf.Min(nextAttack, Time.time + .5f);          // he answers after a block
                 return false;
             }
