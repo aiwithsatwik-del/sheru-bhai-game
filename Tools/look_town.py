@@ -80,6 +80,18 @@ VIEWS = {  # camera, looks at, lens, shutters open, night
         "kids": ((2.1, .6, 5.4), (5., 7., 4.5), 17, True, False),
         "kids2": ((6.4, 7.3, 5.4), (2.4, 3.4, 4.5), 17, True, False),
     },
+    "auction": {
+        "front": ((-8, -17, 2.2), (.3, 0, 4.2), 24, True, False),
+        "dusk": ((9, -16, 2.), (-.5, 0, 4.2), 24, True, True),
+        "corner": ((21, -15, 7), (3, 6, 3.4), 26, True, False),
+        "hall": ((-1.9, 1.6, 2.1), (.6, 18, 3.1), 17, True, False),
+        "stage": ((-3.4, 8.2, 2.3), (.8, 18, 3.), 22, True, False),
+        "back": ((-3, 17.4, 2.7), (2., 4, 2.4), 17, True, False),
+        "chair": ((-1.9, 14.3, 1.5), (.1, 11.8, 1.1), 32, True, False),
+        "rivals": ((5.2, 15.2, 1.9), (3.9, 11.9, .9), 26, True, False),
+        "wall": ((2, 10.4, 2.2), (-10.8, 9.6, 3.2), 22, True, False),
+        "above": ((8.4, 3, 7.2), (-1, 14, 1.2), 18, True, False),
+    },
 }
 bpy.ops.wm.open_mainfile(filepath=os.path.join(DIR, NAME + ".blend"))
 sc = bpy.context.scene

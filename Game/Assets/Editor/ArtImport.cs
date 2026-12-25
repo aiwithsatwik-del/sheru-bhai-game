@@ -14,7 +14,8 @@ namespace SheruBhai.EditorTools
         {
             { "sheru", "" }, { "gorilla_bodyguard", "gorilla" }, { "sherini", "sherini" }, { "chhota_sheru", "chhota" },
             { "tiger_bhai", "tiger" }, { "kaal_bhai", "kaal" }, { "black_panther", "panther" },
-            { "cafe_host", "cafe" }, { "cafe_chef", "chef" }, { "town_uncle", "people" }, { "town_girl", "town_girl" }
+            { "cafe_host", "cafe" }, { "cafe_chef", "chef" }, { "town_uncle", "people" }, { "town_girl", "town_girl" },
+            { "auctioneer", "" }, { "guest_jackal", "" }, { "guest_bear", "" }, { "guest_tigress", "" }, { "guest_hornbill", "" }, { "guest_uncle", "" }
         };
 
         public static string ClipsOf(string character)
@@ -45,7 +46,7 @@ namespace SheruBhai.EditorTools
         }
 
         /// <summary>Add one when a rule here changes, or files that are already imported keep the old settings.</summary>
-        public override uint GetVersion() => 3;
+        public override uint GetVersion() => 4;
 
         void OnPreprocessModel()
         {
@@ -107,6 +108,11 @@ namespace SheruBhai.EditorTools
         static bool Loops(string clip)
         {
             if (clip.EndsWith("_idle")) return true;
+            if (clip.Contains("_auction_"))
+            {
+                foreach (var word in new[] { "_sit", "_calm", "_boss", "_slow", "_whisper", "_photo", "_ovation", "_talk" }) if (clip.EndsWith(word)) return true;
+                return false;
+            }
             foreach (var word in new[] { "_start", "_stop", "_to_", "jump_air", "jump_land", "turn_", "roar", "punch", "kick", "get_", "door_", "case_", "keys_", "phone_take", "phone_put", "wave", "look_around", "dizzy", "hit_", "block_hit", "finisher", "box_", "kb_", "hero_", "lion_", "stagger", "fall_back", "throw", "dodge", "swim_dive", "swim_up", "splash_in", "climb_out", "shake_dry", "sit_down", "seat_turn", "lie_down", "wake_up", "wash_", "brush_teeth_end", "towel_dry" })
                 if (clip.Contains(word)) return false;
             return true;
@@ -159,7 +165,7 @@ namespace SheruBhai.EditorTools
             {
                 name = "Android",
                 overridden = true,
-                maxTextureSize = facade ? 4096 : road || assetPath.Contains("/sheru/") || assetPath.EndsWith("_bake.png") || assetPath.EndsWith("/light_hall.png") || assetPath.EndsWith("/light_workshop.png") || assetPath.EndsWith("/light_tearoom.png") || assetPath.Contains("/town_pictures") ? 2048 : 1024,
+                maxTextureSize = facade ? 4096 : road || assetPath.Contains("/sheru/") || assetPath.EndsWith("_bake.png") || assetPath.EndsWith("/light_hall.png") || assetPath.EndsWith("/light_workshop.png") || assetPath.EndsWith("/light_tearoom.png") || assetPath.EndsWith("/light_auctionhall.png") || assetPath.Contains("/town_pictures") ? 2048 : 1024,
                 format = normal ? TextureImporterFormat.ASTC_5x5 : TextureImporterFormat.ASTC_6x6
             });
         }

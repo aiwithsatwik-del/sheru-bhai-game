@@ -591,6 +591,7 @@ namespace SheruBhai.EditorTools
             ("garage", new Vector3(100, 0, 66), 0, Rect.MinMaxRect(87, 50, 114, 79)),
             ("cafe", new Vector3(-120, 0, 66), 0, Rect.MinMaxRect(-142, 46, -98, 79)),
             ("house", new Vector3(-235, 0, -20), -90, Rect.MinMaxRect(-243, -31, -222, -9)),
+            ("auction", new Vector3(-76, 0, 70), 0, Rect.MinMaxRect(-93, 40, -59, 78)),
         };
 
         internal static bool Taken(float x, float z, float gap = 0) => Town.Select(t => t.land).Concat(flat).Any(r => x > r.xMin - gap && x < r.xMax + gap && z > r.yMin - gap && z < r.yMax + gap);
@@ -791,7 +792,7 @@ namespace SheruBhai.EditorTools
         static void Dress(GameObject o, string name, System.Func<string, Material> own = null)
         {
             foreach (var r in o.GetComponentsInChildren<Renderer>(true))
-                r.sharedMaterials = r.sharedMaterials.Select(m => own != null ? own(m == null ? "m0" : Clean(m.name)) : ArtImport.IsCharacterName(name) ? Skin(name) : name.EndsWith("_inside") || name == "mansion_wing" || Town.Any(t => t.name == name) ? Indoors(m == null ? "plaster" : Clean(m.name)) : Building(name, m == null ? "stone" : Clean(m.name))).ToArray();
+                r.sharedMaterials = r.sharedMaterials.Select(m => own != null ? own(m == null ? "m0" : Clean(m.name)) : ArtImport.IsCharacterName(name) ? Skin(name) : name.EndsWith("_inside") || name == "mansion_wing" || name == "auction_props" || Town.Any(t => t.name == name) ? Indoors(m == null ? "plaster" : Clean(m.name)) : Building(name, m == null ? "stone" : Clean(m.name))).ToArray();
             var levels = new List<Renderer>[3];
             foreach (var r in o.GetComponentsInChildren<Renderer>(true))
             {

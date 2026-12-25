@@ -183,7 +183,6 @@ namespace SheruBhai
             drive.Add(new RoundButton("door", Texts.Get("leave"), Leave).At(-160, 348, 110).Key("F"));
 
             Extra = Box("layer", safe);
-            Built?.Invoke(Extra);
 
             var phoneButton = new RoundButton("phone", "PHONE", OpenPhone).At(565, 963, 132).Key("TAB");
             badge = Words("", "badge badge-big", phoneButton);
@@ -247,6 +246,7 @@ namespace SheruBhai
             foreach (var e in safe.Children()) if (!(e is RoundButton)) e.pickingMode = PickingMode.Ignore;
             first = true;
             lastSpeed = -1;
+            Built?.Invoke(Extra);                       // last, because others also put things on the small map
         }
 
         /// <summary>A small coloured sign at the edge of the map.</summary>
