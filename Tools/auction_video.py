@@ -22,7 +22,7 @@ def add(file, at, loud, start=0., seconds=None, loop=False):
         return
     i = len(names) + 1
     inputs.extend((["-stream_loop", "-1"] if loop else []) + ["-ss", str(start)] + (["-t", str(seconds)] if seconds else []) + ["-i", str(file)])
-    fade = f",afade=t=out:st={max(0, seconds - .4)}:d=.4" if seconds else ""
+    fade = f",afade=t=out:st={max(0, seconds - .4)}:d=0.4" if seconds else ""
     parts.append(f"[{i}:a]aresample=44100,aformat=channel_layouts=stereo,volume={loud}{fade},adelay={int(at * 1000)}:all=1[a{i}]")
     names.append(f"[a{i}]")
 
@@ -33,8 +33,8 @@ for n, (at, name, loud, start) in enumerate(music):
     add(SOUNDS / f"{name}.ogg", at, .45, start, stop - at, True)
 for at, name, loud, _ in rows:
     if not name.startswith("music_"):
-        add(SOUNDS / f"{name}.ogg", at, loud)
-graph = ";".join(parts) + f";{''.join(names)}amix=inputs={len(names)}:normalize=0,alimiter=limit=.95[a]"
+        add(SOUNDS / f"{name}.ogg" if (SOUNDS / f"{name}.ogg").exists() else SOUNDS.parent / f"Music/{name}.ogg", at, loud)
+graph = ";".join(parts) + f";{''.join(names)}amix=inputs={len(names)}:normalize=0,alimiter=limit=0.95[a]"
 subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-framerate", "30", "-i", str(folder / "%05d.jpg"), *inputs, "-filter_complex", graph, "-map", "0:v", "-map", "[a]",
                 "-t", str(end), "-c:v", "libx264", "-crf", "21", "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", out], check=True)
 print(out, round(end, 1), "seconds")

@@ -47,7 +47,7 @@ namespace SheruBhai
         public Transform phone, hammerInHand, hammerOnDesk;
         public Transform[] boards;                                           // one for each rival
         public Transform[] pendulums;
-        public Light spot, rim, stage, stageBack, doorway, portrait, flash;
+        public Light spot, rim, stage, stageBack, doorway, portrait, flash, fillLeft, fillRight;
         public Volume lens;
 
         // Who "$bidder" and "$lover" in the films are now
@@ -133,7 +133,7 @@ namespace SheruBhai
             foreach (var p in owner.Everybody) Rest(p, later += .77f);
         }
 
-        IEnumerable<Light> Lights => new[] { spot, rim, stage, stageBack, doorway, portrait, flash };
+        IEnumerable<Light> Lights => new[] { spot, rim, stage, stageBack, doorway, portrait, flash, fillLeft, fillRight };
 
         /// <summary>His resting loop. Everybody begins it somewhere else, so they do not breathe together.</summary>
         void Rest(Auction.Person p, float from)
@@ -675,8 +675,8 @@ namespace SheruBhai
         /// <summary>The house lights go down like in a theatre. World sets these colours anew in each frame, so nothing has to be put back.</summary>
         void Lit()
         {
-            Shader.SetGlobalColor("_RoomLamp", RoomLamp * Mathf.Lerp(.05f, 1, house.now));
-            float air = Mathf.Lerp(.16f, .75f, house.now);
+            Shader.SetGlobalColor("_RoomLamp", RoomLamp * Mathf.Lerp(.08f, 1, house.now));
+            float air = Mathf.Lerp(.42f, .95f, house.now);
             RenderSettings.ambientSkyColor *= air;
             RenderSettings.ambientEquatorColor *= air;
             RenderSettings.ambientGroundColor *= air;
@@ -686,6 +686,8 @@ namespace SheruBhai
             stage.intensity = 46 * stageLight.now;
             stageBack.intensity = 24 * stageLight.now;
             doorway.intensity = 60 * doorLight.now;
+            // The guests are never black, also in the dark: a little light comes back from the stage
+            fillLeft.intensity = fillRight.intensity = 7 + 9 * house.now;
         }
 
         /// <summary>
@@ -774,8 +776,11 @@ namespace SheruBhai
             bool close = cam.fieldOfView < 41 && s.on != "hall";
             lens.weight = focus != null && focus.active && close ? 1 : 0;
             if (lens.weight <= 0) return;
-            focus.focusDistance.Override(Mathf.Max(.5f, Vector3.Distance(eye, look) - .12f));
-            focus.focalLength.Override(Mathf.Lerp(95, 60, Mathf.InverseLerp(28, 41, cam.fieldOfView)));
+            // On the eyes. They are in front of the head bone, and a big lion's head is deep.
+            var head = s.on == "table" ? look : s.on == "seat" || s.on == "sheru" ? sheru.Head.position : (Who(s.on).FirstOrDefault() ?? auction.host).face.Head.position;
+            float away = Vector3.Dot(head - eye, cam.transform.forward) - (s.on == "table" ? 0 : .13f);
+            focus.focusDistance.Override(Mathf.Max(.5f, away));
+            focus.focalLength.Override(s.on == "table" ? 38 : 26 * Mathf.Sqrt(Mathf.Max(1, away) * 2.2f));
         }
     }
 }

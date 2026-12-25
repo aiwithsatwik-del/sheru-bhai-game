@@ -261,6 +261,8 @@ namespace SheruBhai.EditorTools
             f.stageBack = Lamp("Light behind the stage", V(-4.2f, 6.6f, -22.6f), V(0, 1.6f, -19.4f), 66, cool, 11);
             f.doorway = Lamp("Light from the door", V(0, 3.4f, 2.6f), V(0, 1, -5.5f), 64, new Color(1, .84f, .6f), 15);
             f.portrait = Lamp("Portrait light", V(0, 3, -9), V(0, 1.3f, -11), 58, warm, 6);
+            f.fillLeft = Lamp("Soft light on the guests, left", V(5.2f, 4.6f, -13.6f), V(4, 1, -8), 96, warm, 14);
+            f.fillRight = Lamp("Soft light on the guests, right", V(-5.2f, 4.6f, -13.6f), V(-4, 1, -8), 96, warm, 14);
             f.flash = Lamp("Camera flash", V(0, 1.5f, -8), Vector3.zero, 0, cool, 8);
 
             AssetDatabase.DeleteAsset(LensPath);
