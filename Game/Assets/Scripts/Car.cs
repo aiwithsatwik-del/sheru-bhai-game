@@ -17,26 +17,77 @@ namespace SheruBhai
         public Transform door;
         public Vector3 doorAxis = Vector3.up, doorHandle;               // the handle is counted from the hinge, with the door shut
         public float doorAngle = -62;
+        public bool doorRises;                                          // it goes up instead of only outwards
+        public float doorWeight = 1;                                    // a heavy one is slower and sounds deeper
+        /// <summary>How far the front wheels are seen to turn. In a narrow arch that is less than the car really steers.</summary>
+        public float steeringShown = 28;
+        protected override float ShownAngle => Mathf.Min(steeringShown, steeringLimit);
 
-        Quaternion doorRest;
-        float doorOpen, doorGoal;
-        public bool DoorMoving => !Mathf.Approximately(doorOpen, doorGoal);
-        public float DoorOpen => doorOpen;
-        /// <summary>1 opens it and 0 closes it. It takes a little less than half a second.</summary>
-        public void MoveDoor(float to) => doorGoal = to;
-        /// <summary>Outside is the handle, inside the part he pulls it shut with.</summary>
-        public Vector3 Handle(bool inside) => door.TransformPoint(doorHandle + new Vector3(inside ? -.09f : 0, inside ? .02f : 0, inside ? .25f : 0));
-        /// <summary>Where he stands to open it.</summary>
-        public Vector3 DoorStep => transform.TransformPoint(Vector3.Scale(door.localPosition + doorHandle, new Vector3(1, 0, 1)) + new Vector3(.5f, 0, -.22f));
+        CarDoor swing;
+        Vector3 doorHome;
+        public bool DoorMoving => swing != null && swing.Moving;
+        public float DoorOpen => swing != null ? swing.Open : 0;
+        /// <summary>Open far enough to climb in or out, while it still settles.</summary>
+        public bool DoorReady => swing != null && swing.Goal > .5f && swing.Open > .93f;
+        /// <summary>1 opens it and 0 closes it. See CarDoor for how it moves.</summary>
+        public void MoveDoor(float to) => swing?.Move(to);
+        /// <summary>His hand is on the handle until the door is this far open. Then it comes too close to him.</summary>
+        public float DoorHeld => doorRises ? .34f : .24f;
+
+        /// <summary>The handle outside.</summary>
+        public Vector3 Handle => door.TransformPoint(doorHandle);
+        /// <summary>From him into the door, at a right angle to it.</summary>
+        public Vector3 IntoDoor => transform.rotation * (swing.Turned(swing.Open) * Vector3.left);
+        /// <summary>Where he pulls it from inside: on the inner side, a little in front of his shoulder.</summary>
+        public Vector3 InnerHandle
+        {
+            get
+            {
+                float part = Mathf.Clamp((doorHome.z - cabin.hips.z - .2f) / Mathf.Max(.1f, -doorHandle.z), .35f, 1);
+                return door.TransformPoint(doorHandle * part + new Vector3(-.12f, 0, 0));
+            }
+        }
+
+        // Where he stands, in the car's own metres on the ground: at the handle, and out of the way of the open door
+        Vector3 StepPlace => new Vector3(doorHome.x + doorHandle.x + .42f, 0, doorHome.z + doorHandle.z - (doorRises ? .24f : .36f));
+        public Vector3 BackPlace => StepPlace + (doorRises ? new Vector3(.06f, 0, -.08f) : new Vector3(.17f, 0, -.27f));
+        public Vector3 DoorStep => transform.TransformPoint(StepPlace);
+        public Vector3 DoorBack => transform.TransformPoint(BackPlace);
+        /// <summary>From 0 to 1, how far he has stepped back from the handle.</summary>
+        public float SteppedBack => doorRises ? Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.02f, .35f, DoorOpen)) : Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.12f, .5f, DoorOpen));
+
+        static readonly Collider[] near = new Collider[8];
+
+        /// <summary>False when a wall, a palm or another car stands in the way of the door or of him.</summary>
+        public bool DoorHasRoom(Player him)
+        {
+            if (swing == null) return false;
+            for (int i = 1; i <= 4; i++)
+            {
+                var edge = door.parent.TransformPoint(doorHome + swing.Turned(i / 4f) * doorHandle);
+                if (Taken(edge, .1f, him)) return false;
+            }
+            return !Taken(DoorBack + transform.up, .28f, him);
+        }
+
+        bool Taken(Vector3 at, float radius, Player him)
+        {
+            int n = Physics.OverlapSphereNonAlloc(at, radius, near, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++)
+                if (!near[i].transform.IsChildOf(transform) && (him == null || !near[i].transform.IsChildOf(him.transform))) return true;
+            return false;
+        }
+
+        /// <summary>The body shakes a little when the door falls shut.</summary>
+        public void DoorSlammed() => rb.AddRelativeTorque(Vector3.forward * (.1f / Mathf.Max(.5f, doorWeight)), ForceMode.VelocityChange);
+
+        /// <summary>He does not set off before he sits and the door is shut.</summary>
+        protected override bool Waiting => driver != null && (driver.Climbing || DoorOpen > .02f);
 
         protected override void Update()
         {
             base.Update();
-            if (door == null || !DoorMoving) return;
-            if (doorOpen <= 0) Game.Instance.Door(.35f);
-            doorOpen = Mathf.MoveTowards(doorOpen, doorGoal, Time.deltaTime / .42f);
-            door.localRotation = Quaternion.AngleAxis(doorAngle * Mathf.SmoothStep(0, 1, doorOpen), doorAxis) * doorRest;
-            if (doorOpen <= 0) Game.Instance.Door(.8f);
+            swing?.Tick(Time.deltaTime);
         }
 
         readonly RaycastHit[] hits = new RaycastHit[4];
@@ -47,7 +98,11 @@ namespace SheruBhai
         protected override void Awake()
         {
             base.Awake();
-            if (door != null) doorRest = door.localRotation;
+            if (door != null)
+            {
+                swing = new CarDoor(this, door);
+                doorHome = door.localPosition;
+            }
             // Swept collision avoids speculative contacts with low kerbs
             // outside the chassis, especially at the speed cheat's top speed.
             rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
@@ -72,7 +127,7 @@ namespace SheruBhai
             float limit = Mathf.Lerp(1, .26f, Mathf.InverseLerp(4, 38, Mathf.Abs(Speed)));
             steer = SteerTo(steer, SteerInput * limit, 2.8f, dt);
 
-            SeatWheels();
+            SeatWheels(true);
             int touching = 0;
             for (int i = 0; i < 4; i++)
             {
@@ -125,7 +180,7 @@ namespace SheruBhai
 
         // Resolve overtravel along the four parallel spring axes. Only cancel
         // velocity into the stop. A positional error must never become a kick.
-        void SeatWheels()
+        void SeatWheels(bool mayPush)
         {
             Vector3 up = transform.up;
             float correction = 0;
@@ -141,7 +196,7 @@ namespace SheruBhai
                 heights[i] = rise;
                 correction = Mathf.Max(correction, rise - Room(i));
             }
-            if (correction > 0)
+            if (correction > 0 && mayPush)
             {
                 // Rigidbody.position alone leaves the visible transform at
                 // the old height until the following physics step.
@@ -158,8 +213,9 @@ namespace SheruBhai
             }
         }
 
-        // Refresh after the physics step, including landings and sharp kerbs.
-        void LateUpdate() => SeatWheels();
+        // Between two physics steps only the wheels are placed. Moving the car here would jerk it forward at high speed,
+        // because what is seen lies a little behind the real place.
+        void LateUpdate() => SeatWheels(false);
 
         internal bool ProtectArch(Vector3 worldPoint)
         {

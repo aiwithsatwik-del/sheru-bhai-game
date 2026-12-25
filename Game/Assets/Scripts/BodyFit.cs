@@ -70,6 +70,9 @@ namespace SheruBhai
         /// <summary>From here on the pose blends in.</summary>
         protected void Begin() => weight = 0;
 
+        /// <summary>The pose is there in full, because something else already mixed it in.</summary>
+        protected void SkipEasing() => weight = 1;
+
         /// <summary>Call before the first bone is moved.</summary>
         protected void Remember()
         {

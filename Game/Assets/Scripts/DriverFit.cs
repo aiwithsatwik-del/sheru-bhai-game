@@ -15,6 +15,7 @@ namespace SheruBhai
         public Vector3 wheelAxis = new Vector3(0, .251f, -.968f);       // from the steering wheel towards his chest
         public float wheelRadius = .156f;
         public float recline = 13;
+        public float sill = .2f, sillSide = .92f, roof = 1.12f;         // the door's opening: how high its sill is, how far out, and its upper edge
     }
 
     /// <summary>
@@ -23,7 +24,7 @@ namespace SheruBhai
     /// The clip still moves his fingers. Every car has its own Cabin with the places for his hips, feet and hands.
     /// </summary>
     [DefaultExecutionOrder(-50)]
-    public class DriverFit : BodyFit
+    public partial class DriverFit : BodyFit
     {
         static readonly Vector3 PhonePlace = new Vector3(-.27f, .09f, -.1f);        // his left wrist, from the middle of the steering wheel
         const float MostTurn = 60;          // his hands stay on the wheel, so it cannot go round
@@ -57,6 +58,7 @@ namespace SheruBhai
             var hold = GetComponent<HandHold>();
             phone = hold != null ? hold.PhoneThing : null;
             lastSpeed = car.Speed;
+            Seated = 1;
             Begin();
         }
 
@@ -111,6 +113,14 @@ namespace SheruBhai
                 rim.rotation = turned * rim.rotation;
             }
             Remember();
+            if (Seated < 1)
+            {
+                Climb(car.transform);
+                SkipEasing();
+                text = 0;
+                if (phone != null) phone.gameObject.SetActive(false);
+                return;
+            }
             Pose(car.transform, axis, turned);
             EaseIn(dt);
             ShowPhone();
@@ -147,6 +157,7 @@ namespace SheruBhai
             Turn(Neck, space, back * .2f + 4, turn * 6, side * .6f);
             Turn(Head, space, 6 + brake * 3 + 17 * reads, turn * 16 - 24 * reads, side * .1f);
 
+            if (doorPull > 0) LeanOut(space, back);
             var centre = c.TransformPoint(cabin.wheel);
             var right = c.right;
             var up = Vector3.ProjectOnPlane(c.up, axis).normalized;
@@ -154,7 +165,8 @@ namespace SheruBhai
             for (int s = Left; s <= Right; s += Right - Left)
             {
                 float x = s == Left ? -1 : 1;
-                for (int i = Shoulder; i <= Hand; i++) Turn(s + i, space, back * .5f, turn * 5, side);
+                if (s == Left || doorPull <= 0)
+                    for (int i = Shoulder; i <= Hand; i++) Turn(s + i, space, back * .5f, turn * 5, side);
                 var outward = turned * (right * (x * Cos) + up * Sin);
                 var along = turned * (up * Cos - right * (x * Sin));
                 var grip = centre + outward * (cabin.wheelRadius + .03f) + axis * .035f - along * .03f;

@@ -36,7 +36,7 @@ namespace SheruBhai
         float headSize = 1, slow = 1;
         bool paused, everyoneDances;
         float danceUntil, momentUntil, moment = 1;
-        AudioClip ding, thump, crash, door;
+        AudioClip ding, thump, crash, door, doorHandle, doorStop, doorShut, doorHeavy, doorTin;
 
         void Awake()
         {
@@ -67,6 +67,11 @@ namespace SheruBhai
             thump = Resources.Load<AudioClip>("Music/thump");
             crash = Resources.Load<AudioClip>("Music/crash");
             door = Resources.Load<AudioClip>("Music/door");
+            doorHandle = Resources.Load<AudioClip>("Music/car_door_handle");
+            doorStop = Resources.Load<AudioClip>("Music/car_door_stop");
+            doorShut = Resources.Load<AudioClip>("Music/car_door_shut");
+            doorHeavy = Resources.Load<AudioClip>("Music/car_door_heavy");
+            doorTin = Resources.Load<AudioClip>("Music/car_door_tin");
         }
 
         /// <summary>First choice of graphics from the phone's memory. The player can change it in Settings.</summary>
@@ -110,6 +115,11 @@ namespace SheruBhai
         public void Thump(float loud) => Sound(thump, loud);
         public void Door(float loud) => Sound(door, loud);
         public void Crash(float loud) => Sound(crash, loud);
+
+        // The three sounds of a car door. A heavy door sounds softer, a light one like tin.
+        public void DoorHandle() => Sound(doorHandle, .5f);
+        public void DoorStop() => Sound(doorStop, .4f);
+        public void DoorShut(float weight) => Sound(weight > 1.2f ? doorHeavy : weight < .9f ? doorTin : doorShut, .85f);
 
         void Sound(AudioClip clip, float loud)
         {

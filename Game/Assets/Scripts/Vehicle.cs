@@ -116,7 +116,7 @@ namespace SheruBhai
             boost = Mathf.Clamp01(boost + (Boosting && !EndlessBoost ? -.28f : .07f) * Time.deltaTime);
             if (EndlessBoost) boost = 1;
             spin += Speed / Mathf.Max(.1f, wheelRadius) * Mathf.Rad2Deg * Time.deltaTime;
-            TurnWheels(frontWheels, frontRest, steer * SteerAngle);
+            TurnWheels(frontWheels, frontRest, steer * ShownAngle);
             TurnWheels(rearWheels, rearRest, 0);
             if (Condition < .45f && Time.time > nextSteam && driver != null)
             {
@@ -209,6 +209,8 @@ namespace SheruBhai
         }
 
         protected virtual float SteerAngle => 28;
+        /// <summary>How far the front wheels are seen to turn at full steering.</summary>
+        protected virtual float ShownAngle => SteerAngle;
 
         /// <summary>Soft at first and then firm, and it straightens faster than it turns. That makes buttons feel like a wheel.</summary>
         protected static float SteerTo(float now, float want, float speed, float dt)
