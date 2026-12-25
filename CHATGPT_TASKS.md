@@ -27,60 +27,8 @@ What to look at in the first version with them (C253):
 3. **Phone:** out and away while he stands, walks, runs and jumps. It lies in the lower right corner with no button under it, and the game goes on. W, A, S, D and Space never press its buttons. While he drives, the left hand holds it. The menu button still stops the game.
 4. **Fight:** C five times gives right, left, right, left hook, right elbow, slowly and quickly. Hold block while he is hit. Get knocked down and get up. Beat a weak opponent with the finisher.
 
-### G150 | Paint Tiger Bhai, Kaal Bhai and Black Panther on their UV sheets | from the owner | FIX
-**Changed on 2026-12-24, 19:40 UTC. The owner does not want pictures of the characters from the front, side and back.** Stop making those. Paint the texture itself, on the UV sheet, one named part at a time. The UVs are new too: a few large parts, like a sewing pattern, that a person can read. Pull main first, because older copies of the models no longer fit.
-What you already have is not wasted: your finished `face.png` and `front.png` of Tiger Bhai are the **colour reference**. Match their orange, stripes, eyes, velvet and shirt.
-
-Kits: `Art/Kits/tiger_bhai`, `kaal_bhai`, `black_panther`. Branch: `chatgpt/rivals-paint`. Tiger Bhai first, push, then Kaal Bhai, then Black Panther. Do not change the models or their UVs, because Claude is making the skeletons and faces on them.
-
-**The guides, all 2048 x 2048 on the same UV sheet**
-| File | What it shows |
-|---|---|
-| `NAME_uv_labels.png` | Every part with its name, in its material colour |
-| `NAME_uv_edges.png` | Edge map: seams, folds, pockets, buttons, eyes, mouth and carved stripes as dark lines |
-| `NAME_uv_relief.png` | The same shapes in grey, like a plaster model laid flat |
-| `NAME_basecolor_starter.png` | Flat real colours. Your starting sheet |
-| `NAME_normal.png`, `NAME_ao.png` | Baked from the heavy model |
-
-**How to make the colour sheet**, for each part:
-1. `python Tools/uv_crop.py list tiger_bhai` shows the parts. Start with `face`, then `head back`, jacket or coat, sleeves, legs, hands, tail, shoes, and the linings last.
-2. `python Tools/uv_crop.py cut tiger_bhai "face" WORK/face` makes `starter.png`, `relief.png`, `edges.png` and `mask.png` of only this part, 1536 px square.
-3. Give `relief.png` and `edges.png` to your image generation together with the colour reference: "Paint this flat texture part. Keep every line, the outline and the size exactly where they are. Flat colour texture for a game, even light, no shadows, no shine, plain white outside the outline, no red line." It looks like a face or a jacket pulled flat. That is right. Do not turn it back into a normal picture.
-4. `python Tools/uv_crop.py paste tiger_bhai "face" PAINTED.png Art/Textures/tiger_bhai/tiger_bhai_basecolor.png` lays it on the sheet and touches no other part. It prints how well the outline fits: both numbers must be under 3%. Lay the picture over `edges.png` too: eyes, mouth, buttons and pockets within 6 px. If not, generate it again.
-5. Look at it on the model after every few parts: `python Tools/paint_kit.py tiger_bhai --check Art/Textures/tiger_bhai/tiger_bhai_basecolor.png Docs/Art/G150/tiger_bhai`. These five pictures are only for checking.
-6. Repair the seams on the sheet: where two parts meet (jacket front and back, sleeves, legs, cheeks and back of the head, tail) colour, weave and stripes must go on. Small bits of a wrong colour in the labels at the rim of a part are rough borders: the name of the part and the shape in the edge map win. Use plain matching cloth for the linings. Leave the pink "keep empty" square alone.
-
-**Then the other two sheets**, in the same folder: `NAME_orm.png` (red is `NAME_ao.png`, green is roughness, blue is metal, different for each material and with fine variation, see G50) and `NAME_normal.png` (the kit's picture plus fine weave, leather grain and fur). All 2048 x 2048.
-
-| Tiger Bhai | Colour in the labels | Paint |
-|---|---|---|
-| Fur, tail, hands | #C8A060, #40B060, #30D0D0 | Bright orange with black stripes that follow the carved ones, white muzzle, cheeks, chin, throat and above the eyes. Rings on the tail with a black tip. Dark claws |
-| Eyes, nose | in the fur, #FF6000 | Warm amber eyes with round black pupils, a small light spot and black rims. Pink-brown nose, dark lip line, whisker dots |
-| Blazer | #E05050 | Emerald green velvet, with slightly darker satin lapels and dark buttons |
-| Shirt | #E8E8FF | White cotton, small white buttons. The throat above the collar is white fur |
-| Trousers, shoes | #4060E0, #804020 | Cream wool with a crease. Brown leather with darker soles and laces |
-
-| Kaal Bhai | Colour in the labels | Paint |
-|---|---|---|
-| Mane, tip of the tail | #404040 | Black with dark brown roots and **one red streak** in the big lock above his right eye. Black beard |
-| Face, hands, tail | #C8A060, #30D0D0, #40B060 | Dark brown fur, a little lighter round the muzzle. Black claws |
-| Eyes, nose | in the face, #FF6000 | His eyes are nearly closed in the model: paint a narrow amber eye with a black rim into each slit, looking straight ahead. Black nose |
-| Coat | #E05050 | Dark red wool. The raised pattern on the edges, cuffs and hem is black embroidery. Bronze buttons |
-| Chest | #E8E8FF | A tight black shirt with a fine rib, up to the neck. No bare skin |
-| Chain | #FFD000 | Heavy aged bronze, metal 1 |
-| Trousers, boots | #4060E0, #804020 | Black cloth. Black leather with bronze buckles and dark rubber soles |
-
-| Black Panther | Colour in the labels | Paint |
-|---|---|---|
-| Fur, tail, forearms and hands | #C8A060, #40B060, #30D0D0 | Smooth dark navy fur, nearly black, with faint darker spots and a slightly lighter muzzle and inner ears. Dark claws |
-| Eyes, nose | in the fur, #FF6000 | Bright green eyes with round black pupils, a small light spot and black rims. Black nose |
-| Jacket | #E05050 | Plain teal leather riding jacket, with grey panels on the shoulders and sides along the stitched lines, grey collar lining and a steel zip |
-| Trousers | #4060E0 | Grey riding cloth, darker grey patches inside the knees |
-| Boots | #804020 | Short black leather boots with dark rubber soles |
-
-She wears no mask, no suit with a necklace and no symbol: nothing that recalls a known film hero.
-Whiskers were taken off the models, so paint only a few fine ones flat on the cheek, or none. No writing, brands or logos.
-Done when the three sheets of a character are pushed with its five checking pictures, and it is set to CHECK. Claude then adds the mouth colours and puts them into the races and the auction (C240). If G28 or G29 name these three, this task replaces them there.
+### G150 | Paint Tiger Bhai, Kaal Bhai and Black Panther | from the owner | DONE
+Done on 2026-12-25: the owner painted all three sheets, and Claude has put them on the models. **Do not paint these characters again** and do not change `Art/Textures/tiger_bhai`, `kaal_bhai` or `black_panther`. The next character uses the same way of working: a kit from `Tools/paint_kit.py`, one whole colour sheet painted on `NAME_uv_labels.png` and `NAME_uv_edges.png`, then `Tools/fit_sheet.py`.
 
 ### G152 | The owner's seven new cars in the game, with very good doors | from the owner | NEW
 (Number G152, because G151 is the task for the owner's own animations.)
@@ -128,7 +76,7 @@ Done when: all seven are in the garage, start, drive and stop without faults, th
 The owner, 2026-12-24, wants you to build the new features yourself, game code included. Since 05:52 UTC on 2026-12-24 Claude builds nothing new at all: Claude checks, merges and makes the builds, and everything else is yours. This list replaces every older order. A step whose task is not written yet, or is BLOCKED, is skipped until it is there.
 **Who does what (owner, 2026-12-24, 11:50 UTC): you make every edit, Claude makes the versions.** Push finished work on its branch and set the task to CHECK. Claude checks, merges and builds when the owner asks for a new version.
 
-**First of all, before every step below: G150**, painting Tiger Bhai, Kaal Bhai and Black Panther. **Then G141, G152, G51b and G56**: tyres, the owner's seven new cars with very good doors, and riding the super bike. Claude has made all eight models.
+G150 is done, the owner painted it. **First of all, before every step below: G141, G152, G51b and G56**: tyres, the owner's seven new cars with very good doors, and riding the super bike. Claude has made all eight models.
 In front of every other step: **G123** when it says FIX, because these are faults in the game the owner plays now. Open now, in this order: **G141** tyres through the car body (G140 part 1, the open mouth, is merged), the two small ones (Sherini in the floor, hand on the car door), then G140 part 2.
 0. G62 the Coast Cafe and G54 the estate wall are DONE and in the game. Next is **G57** steps 1 and 2: how Sheru stands and walks, relaxed and nonchalant. The owner sees it all the time and is still unhappy with it. Then **G130**: rupees and Sheru's bank account, which later tasks use. Then **G142**: test the whole game once. **G47** voices come in between as soon as there are files in Incoming/Voices, but nothing waits for them.
 1. The rest of **G57**, steps 3 to 6. Then **G51b** the riding clips for the owner's super bike (Claude makes the bike itself, G51) and **G56** trying them in the game, which the owner asked for again. Then life in the cafe: **G95 to G99** sitting down and lying down on every chair, sofa and bed, with the cafe and the search for missing seats from **G109**, and **G131 to G134, G136, G135** receptionist, chef, quick service for Sheru and the news van cutscene. Then **G90** surfaces, pictures and rugs, which make every building look less plain.
