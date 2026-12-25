@@ -285,6 +285,15 @@ for s, name in ((-1, "curtain_left"), (1, "curtain_right")):       # its outer e
     n = len(p.f)
     for x in range(3):
         emblem(r_at(p, front(0, -.21)), .8, a + (b - a) * (x + .5) / 3, 0, 2.4, .012)
+p = thing("pedestal")                                      # what a small thing stands on. Its top is at .92
+turned(p, f, [(0, 0), (.4, 0), (.4, .05), (.37, .07), (.33, .1)], "marble", sides=32)
+turned(p, f, [(.335, .1), (.35, .115), (.335, .13), (.3, .135)], "gold", sides=32)
+turned(p, f, [(.275, .135), (.262, .2), (.255, .45), (.262, .72), (.275, .78)], "black", sides=32)
+for i in range(12):
+    a = tau * i / 12
+    pipe(p, f, [(.268 * math.cos(a), .268 * math.sin(a), .15), (.257 * math.cos(a), .257 * math.sin(a), .45), (.268 * math.cos(a), .268 * math.sin(a), .77)], .011, sides=5, caps=False)
+turned(p, f, [(.3, .775), (.335, .79), (.35, .805), (.335, .82)], "gold", sides=32)
+turned(p, f, [(.33, .82), (.38, .85), (.395, .87), (.395, .905), (.385, .92), (0, .92)], "marble", sides=32)
 p = thing("board")                                         # the number a guest holds up. The hand is at 0,0,0
 turned(p, f, [(0, -.06), (.012, -.055), (.011, .12), (0, .12)], "wood", sides=8)
 for s, d in ((1, -.008), (-1, .008)):

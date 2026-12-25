@@ -230,6 +230,9 @@ def pose(rig, c, frame, end, loop):
         q[side + "Foot"] = q[side + "Toes"] = flat.slerp(hang, min(max(float(tilt[2]), 0), 1))
     q["ManeBack1"] = q["ManeBack2"] = q["Head"]
     q["Pendant"] = q["UpperChest"]
+    for x in b:                                            # tails, ears and coats of other people go with what they hang on
+        if x.use_deform and x.name not in q:
+            q[x.name] = q[x.parent.name]
     set_rotations(rig, {x.name: q[x.name] for x in b if x.use_deform})
     rig.pose.bones["Hips"].location = b["Hips"].matrix_local.inverted() @ centre
 
