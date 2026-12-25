@@ -49,7 +49,7 @@ namespace SheruBhai
             if(changed) { status.SetPixels32(colours);status.Apply(false,false); }
             if(Time.time<next)return;
             next=Time.time+.18f;
-            int count=Game.Instance.world.CurrentMood==World.Mood.Night?Mathf.Clamp(QualitySettings.GetQualityLevel()*2,0,4):0;
+            int count=Game.Instance.world.CurrentMood==World.Mood.Night?Mathf.Clamp(Quality.Level*2,0,4):0;
             Shader.SetGlobalFloat("_CityNight",Game.Instance.world.CurrentMood==World.Mood.Night?1:0);
             int glows=Game.Instance.world.CurrentMood==World.Mood.Night?12:0;
             for(int k=0;k<12;k++){ distances[k]=3600;pools[k]=Vector4.zero; }

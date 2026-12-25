@@ -13,16 +13,16 @@ namespace SheruBhai
 
         /// <summary>Triangle limits for low, medium and high graphics.</summary>
         public static readonly int[] Limits = { 300000, 450000, 600000 };
-        public static int Limit => Limits[Mathf.Clamp(QualitySettings.GetQualityLevel(), 0, 2)];
+        public static int Limit => Quality.Lite ? 100000 : Limits[Quality.Level];
 
         float normal, share = 1, time;
         int frames, level = -1, slow, fast;
 
         void Update()
         {
-            if (level != QualitySettings.GetQualityLevel())
+            if (level != Quality.Index)
             {
-                level = QualitySettings.GetQualityLevel();
+                level = Quality.Index;
                 normal = QualitySettings.lodBias;
                 share = 1;
                 time = frames = slow = fast = 0;

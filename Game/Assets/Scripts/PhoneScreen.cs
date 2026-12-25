@@ -577,15 +577,12 @@ namespace SheruBhai
         {
             Page("settings");
             options = List();
-            string[] levels = { "low", "medium", "high" };
-            int now = Mathf.Clamp(QualitySettings.GetQualityLevel(), 0, 2);
-            Option("quality", Texts.Get(levels[now]), () =>
+            Option("quality", DeviceCheck.Choice, () =>
             {
-                int next = (now + 1) % Mathf.Min(3, QualitySettings.names.Length);
-                QualitySettings.SetQualityLevel(next, true);
-                PlayerPrefs.SetInt("quality", next);
+                DeviceCheck.Cycle();
                 Settings();
             });
+            Option("Test again", "5 s", () => DeviceCheck.Again(Settings));
             string[] speeds = { "slow", "normal", "fast" };
             int look = GameInput.LookSpeed < .8f ? 0 : GameInput.LookSpeed > 1.2f ? 2 : 1;
             Option("lookspeed", Texts.Get(speeds[look]), () =>

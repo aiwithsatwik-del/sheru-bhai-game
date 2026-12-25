@@ -101,7 +101,7 @@ namespace SheruBhai
         {
             var eye = cam.transform.position;
             float away = Mathf.Sqrt(house.SqrDistance(eye));
-            int quality = Mathf.Clamp(QualitySettings.GetQualityLevel(), 0, 2);
+            int quality = Mathf.Clamp(Quality.Level, 0, 2);
             float limit = ClearFrom[quality];
             // 3 m of slack, so it does not flicker at the border. In a town building he can always look out.
             SetClear(limit > 0 && away < limit + (clear ? 3 : 0) || shades.Length > 0 && At(eye) >= 0);
@@ -171,7 +171,7 @@ namespace SheruBhai
                 var r = rooms[w.room];
                 r.view = r.view.width <= 0 ? part : Rect.MinMaxRect(Mathf.Min(r.view.xMin, part.xMin), Mathf.Min(r.view.yMin, part.yMin), Mathf.Max(r.view.xMax, part.xMax), Mathf.Max(r.view.yMax, part.yMax));
             }
-            int deep = QualitySettings.GetQualityLevel() >= 2 ? Deepest : Deepest + 1;
+            int deep = Quality.Level >= 2 ? Deepest : Deepest + 1;
             for (int i = 0; i < rooms.Length; i++) if (rooms[i].view.width > 0) Look(i, rooms[i].view, deep, false);
         }
 

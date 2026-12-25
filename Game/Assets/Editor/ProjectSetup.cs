@@ -19,7 +19,7 @@ namespace SheruBhai.EditorTools
     {
         public const string AppId = "com.sherubhai.game";
         const string Folder = "Assets/Settings/";
-        static readonly string[] Names = { "Low", "Medium", "High" };
+        static readonly string[] Names = { "Low", "Medium", "High", "Lite" };
 
         [MenuItem("Sheru/1  Set up project and build the map", priority = 1)]
         public static void All()
@@ -84,21 +84,23 @@ namespace SheruBhai.EditorTools
             }
         }
 
-        static void Graphics()
+        public static void Graphics()
         {
-            var pipelines = new RenderPipelineAsset[3];
-            for (int i = 0; i < 3; i++)
+            var pipelines = new RenderPipelineAsset[Names.Length];
+            for (int index = 0; index < Names.Length; index++)
             {
-                var path = Folder + "URP_" + Names[i] + ".asset";
+                bool lite = index == 3;
+                int i = lite ? 0 : index;
+                var path = Folder + "URP_" + Names[index] + ".asset";
                 var asset = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(path);
                 if (asset == null)
                 {
                     var renderer = ScriptableObject.CreateInstance<UniversalRendererData>();
-                    AssetDatabase.CreateAsset(renderer, Folder + "Renderer_" + Names[i] + ".asset");
+                    AssetDatabase.CreateAsset(renderer, Folder + "Renderer_" + Names[index] + ".asset");
                     asset = UniversalRenderPipelineAsset.Create(renderer);
                     AssetDatabase.CreateAsset(asset, path);
                 }
-                Picture.Renderer(AssetDatabase.LoadAssetAtPath<UniversalRendererData>(Folder + "Renderer_" + Names[i] + ".asset"), i);
+                Picture.Renderer(AssetDatabase.LoadAssetAtPath<UniversalRendererData>(Folder + "Renderer_" + Names[index] + ".asset"), i);
                 var s = new SerializedObject(asset);
                 Set(s, "m_SupportsHDR", i > 0);
                 Set(s, "m_MSAA", i == 0 ? 1 : i == 1 ? 2 : 4);
@@ -106,40 +108,43 @@ namespace SheruBhai.EditorTools
                 Set(s, "m_RequireDepthTexture", false);
                 Set(s, "m_RequireOpaqueTexture", false);
                 Set(s, "m_MainLightShadowmapResolution", i == 0 ? 1024 : 2048);
-                Set(s, "m_ShadowDistance", i == 0 ? 28f : i == 1 ? 48f : 80f);
+                Set(s, "m_ShadowDistance", lite ? 0f : i == 0 ? 28f : i == 1 ? 48f : 80f);
                 Set(s, "m_ShadowCascadeCount", i == 0 ? 1 : 2);
                 Set(s, "m_SoftShadowsSupported", i > 0);
                 Set(s, "m_ShadowDepthBias", i == 0 ? .3f : .2f);         // small, so a shadow starts right at his shoes
                 Set(s, "m_ShadowNormalBias", i == 0 ? .2f : .1f);
                 Set(s, "m_Cascade2Split", .12f);                        // the sharp part is the 8 metres around him
-                Set(s, "m_AdditionalLightsRenderingMode", 1);              // per pixel
+                Set(s, "m_AdditionalLightsRenderingMode", lite ? 0 : 1);              // per pixel
                 Set(s, "m_AdditionalLightsPerObjectLimit", i == 0 ? 1 : 2);
                 Set(s, "m_AdditionalLightShadowsSupported", false);
+                Set(s, "m_MainLightShadowsSupported", !lite);
                 Set(s, "m_UseSRPBatcher", true);
                 Set(s, "m_ReflectionProbeBoxProjection", i > 0);
                 Set(s, "m_ReflectionProbeBlending", false);
                 s.ApplyModifiedPropertiesWithoutUndo();
                 EditorUtility.SetDirty(asset);
-                pipelines[i] = asset;
+                pipelines[index] = asset;
             }
             GraphicsSettings.defaultRenderPipeline = pipelines[1];
 
             var quality = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/QualitySettings.asset")[0]);
             var levels = quality.FindProperty("m_QualitySettings");
-            levels.arraySize = 3;
-            for (int i = 0; i < 3; i++)
+            levels.arraySize = Names.Length;
+            for (int index = 0; index < Names.Length; index++)
             {
-                var q = levels.GetArrayElementAtIndex(i);
-                Put(q, "name", p => p.stringValue = Names[i]);
-                Put(q, "customRenderPipeline", p => p.objectReferenceValue = pipelines[i]);
-                Put(q, "lodBias", p => p.floatValue = i == 0 ? .7f : i == 1 ? 1f : 1.5f);
-                Put(q, "maximumLODLevel", p => p.intValue = i == 0 ? 1 : 0);        // budget phones never load the closest versions
-                Put(q, "globalTextureMipmapLimit", p => p.intValue = i == 0 ? 1 : 0);
+                bool lite = index == 3;
+                int i = lite ? 0 : index;
+                var q = levels.GetArrayElementAtIndex(index);
+                Put(q, "name", p => p.stringValue = Names[index]);
+                Put(q, "customRenderPipeline", p => p.objectReferenceValue = pipelines[index]);
+                Put(q, "lodBias", p => p.floatValue = lite ? .32f : i == 0 ? .7f : i == 1 ? 1f : 1.5f);
+                Put(q, "maximumLODLevel", p => p.intValue = lite ? 2 : i == 0 ? 1 : 0);        // budget phones never load the closest versions
+                Put(q, "globalTextureMipmapLimit", p => p.intValue = lite ? 2 : i == 0 ? 1 : 0);
                 Put(q, "anisotropicTextures", p => p.intValue = i == 0 ? 0 : 1);
                 Put(q, "vSyncCount", p => p.intValue = 0);
                 Put(q, "skinWeights", p => p.intValue = i == 0 ? 2 : 4);
                 Put(q, "streamingMipmapsActive", p => p.boolValue = true);
-                Put(q, "streamingMipmapsMemoryBudget", p => p.floatValue = i == 0 ? 160 : i == 1 ? 256 : 400);
+                Put(q, "streamingMipmapsMemoryBudget", p => p.floatValue = lite ? 72 : i == 0 ? 160 : i == 1 ? 256 : 400);
             }
             var defaults = quality.FindProperty("m_PerPlatformDefaultQuality");
             for (int i = 0; defaults != null && i < defaults.arraySize; i++)

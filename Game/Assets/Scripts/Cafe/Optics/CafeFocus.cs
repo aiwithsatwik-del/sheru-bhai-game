@@ -22,7 +22,7 @@ namespace SheruBhai
         void LateUpdate()
         {
             var cafe=Cafe.Now;
-            bool high=cafe && cafe.Directed && QualitySettings.GetQualityLevel()>=2;
+            bool high=cafe && cafe.Directed && Quality.Level>=2;
             if(!high){if(layer)layer.enabled=false;return;}
             if(!layer)
             {

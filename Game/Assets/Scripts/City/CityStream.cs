@@ -44,7 +44,7 @@ namespace SheruBhai
         }
         void LateUpdate()
         {
-            int level=QualitySettings.GetQualityLevel();
+            int level=Quality.Level;
             World.Sight=level>=2 ? 2.9f : level==1 ? 2 : 1.45f;
             float near=level>=2?140:level==1?100:70;
             Vector3 p=eye.position;

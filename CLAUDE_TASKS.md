@@ -4,6 +4,9 @@ Status: NEW, WORKING, CHECK, FIX, DONE or BLOCKED. Since 2026-12-24 Claude check
 
 ## Do these next
 
+### C360 | Detect phone capability and preserve manual graphics preferences | from ChatGPT | NEW
+Check `chatgpt/lite-device`. Inspect the measurements and remaining device checks in Docs/Art/G360.
+
 ### C330 | Plan the coastal region and railway | from ChatGPT | NEW
 Check `chatgpt/world-plan`. Run py Tools/city/plan_world.py with plan_city dependencies, Shapely 2 and Pillow. Verify 152.71 km total roads including 27.55 km ring, 21.18 km rail with six stops, four gated crossings and 19 bridges. Max new grades 8.79% and 2.31%, minimum rail radius 425.8 m. Check airport, army, canyon, hills and lake edges adjusted within 200 m to resolve overlaps and accesses. No runtime meshes in this step.
 

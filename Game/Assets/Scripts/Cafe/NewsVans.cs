@@ -74,7 +74,7 @@ namespace SheruBhai
         readonly Material haze;
         void RearAxle(int van,int side,Transform parent)
         {
-            int quality=QualitySettings.GetQualityLevel();
+            int quality=Quality.Level;
             if(quality<1)return;
             var point=CafeCast.Node("Tyre contact",parent);
             var trail=tread[van,side]=point.gameObject.AddComponent<TrailRenderer>();
@@ -87,7 +87,7 @@ namespace SheruBhai
         public NewsVans(CafeCast cast,Transform group,NewsScene.Plan plan)
         {
             haze=new Material(Resources.Load<Shader>("Cafe/Soft"));
-            if(QualitySettings.GetQualityLevel()>1)CloudMesh(group);
+            if(Quality.Level>1)CloudMesh(group);
             trim=new VanTrim(Shader.Find("Universal Render Pipeline/Lit"));
             targets=plan.vans;angles=plan.yaws;stop=plan.stop;
             var paint=Resources.Load<Texture2D>("Cafe/news_van_basecolor");
@@ -95,7 +95,7 @@ namespace SheruBhai
             var cols=new[]{new Color32(238,88,29,255),new Color32(14,119,161,255),new Color32(181,36,70,255)};
             for(int i=0;i<Count;i++)
             {
-                Transform v=vans[i]=cast.Prop(i==0 || QualitySettings.GetQualityLevel()>0?"van0":"van1",group);
+                Transform v=vans[i]=cast.Prop(i==0 || Quality.Level>0?"van0":"van1",group);
                 v.name="Coast News "+(i+1);
                 var pixels=paint.GetPixels32();
                 for(int j=0;j<pixels.Length;j++)

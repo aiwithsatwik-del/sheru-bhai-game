@@ -1,0 +1,22 @@
+MB,cores,MHz,graphics,graphicsMB,API,expected,selected,at25fps
+950,8,2800,Adreno 740,3072,Vulkan,Lite,Lite,Lite
+1950,8,2800,Adreno 740,3072,Vulkan,Lite,Lite,Lite
+2840,8,2800,Adreno 740,3072,Vulkan,Lite,Lite,Lite
+3000,8,2800,Adreno 740,3072,Vulkan,Low,Low,Lite
+3599,8,2800,Adreno 740,3072,Vulkan,Low,Low,Lite
+3600,8,2800,Adreno 740,3072,Vulkan,Medium,Medium,Low
+3900,8,2800,Adreno 740,3072,Vulkan,Medium,Medium,Low
+5920,8,2800,Adreno 740,3072,Vulkan,Medium,Medium,Low
+6499,8,2800,Adreno 740,3072,Vulkan,Medium,Medium,Low
+6500,8,2800,Adreno 740,3072,Vulkan,High,High,Medium
+7820,8,2800,Adreno 740,3072,Vulkan,High,High,Medium
+7720,8,2800,PowerVR GE8320,3072,Vulkan,Lite,Lite,Lite
+6100,8,2800,unknown,3072,Vulkan,Lite,Lite,Lite
+7800,4,2800,Adreno 740,3072,Vulkan,Low,Low,Lite
+7800,8,1700,Adreno 740,3072,Vulkan,Low,Low,Lite
+7600,8,2800,Adreno 740,512,Vulkan,Low,Low,Lite
+7700,8,2800,Adreno 740,3072,OpenGLES3,Low,Low,Lite
+7600,8,2800,Adreno 740,3072,Unknown,Lite,Lite,Lite
+7800,8,2800,Mali-G76,3072,Vulkan,Medium,Medium,Low
+7330,8,0,Adreno 740,3072,Vulkan,Lite,Lite,Lite
+0,8,2800,Adreno 740,3072,Vulkan,Lite,Lite,Lite
