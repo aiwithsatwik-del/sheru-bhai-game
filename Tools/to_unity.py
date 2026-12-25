@@ -29,6 +29,9 @@ STATIC = {  # name: folder, and parts that must stay separate because they move
     "cafe_inside": ("Art/Kits/cafe", ("room_",)),
     "house": ("Art/Kits/house", ("door_", "shade_")),
     "house_inside": ("Art/Kits/house", ("room_",)),
+    "auction": ("Art/Kits/auction", ("door_", "shade_")),
+    "auction_inside": ("Art/Kits/auction", ("room_",)),
+    "auction_props": ("Art/Kits/auction_props", ("prop_",)),        # antiques, desk, hammer, turning table, curtains and bidding boards
     "mansion_wing": ("Art/Kits/mansion_wing", ("room_",)),
     "gate_lion": ("Art/Kits/gate_lion", ("gate_leaf",)),
     "wall_post": ("Art/Kits/wall_piece", ()),
@@ -56,6 +59,10 @@ CHARACTERS = {
                            "orm": "gorilla_bodyguard_orm.png"}),
     **{n: (f"Art/Rig/{n}_rigged.fbx", f"Art/Kits/{n}/game",               # pictures collected by Tools/face/maps.py
            {k: f"{n}_{k}.png" for k in ("basecolor", "normal", "orm")}) for n in ("tiger_bhai", "kaal_bhai", "black_panther")},
+    # the people of the auction house, dressed by Tools/auction_people.py
+    "auctioneer": ("Art/Rig/auctioneer_rigged.fbx", "Art/Kits/auctioneer/game", {k: f"auctioneer_{k}.png" for k in ("basecolor", "normal", "orm")}),
+    **{n: (f"Art/Rig/{like}_rigged.fbx", f"Art/Kits/{n}/game", {k: f"{n}_{k}.png" for k in ("basecolor", "second", "normal", "orm") if n != "guest_uncle" or k != "second"})
+       for n, like in (("guest_jackal", "news_jackal"), ("guest_bear", "news_bear"), ("guest_tigress", "news_tigress"), ("guest_hornbill", "news_reporter"), ("guest_uncle", "town_uncle"))},
     "sherini": ("Art/Rig/sherini_rigged.fbx", "Art/Kits/sherini",       # Astra's pictures plus the mouth colours, made by Tools/face/face.py
                 {"basecolor": "sherini_basecolor.png", "normal": "sherini_normal.png", "orm": "sherini_orm.png"}),
 }
@@ -108,7 +115,7 @@ def join(objects, name):
     return o
 
 
-ONE_VERSION = {"mansion_inside", "mansion_wing", "garage_inside", "cafe_inside", "house_inside"}       # the game switches whole rooms off instead
+ONE_VERSION = {"mansion_inside", "mansion_wing", "garage_inside", "cafe_inside", "house_inside", "auction_inside"}       # the game switches whole rooms off instead
 FAR_SHARE = {"room_tearoom": .52}        # its chairs and lamps are thin bars, which go missing with less
 SHARES = {"palm": (.55, .28)}      # leaves with holes in them break if they lose too many triangles
 

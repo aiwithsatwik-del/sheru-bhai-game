@@ -1,0 +1,227 @@
+{
+ "name": "auctioneer",
+ "rigged": "Art/Rig/auctioneer_rigged",
+ "bodies": [
+  "auctioneer",
+  "auctioneer.001"
+ ],
+ "whole": [
+  [
+   "auctioneer"
+  ],
+  [
+   "auctioneer.001"
+  ]
+ ],
+ "axis": [
+  0,
+  -0.085
+ ],
+ "mouth": [
+  [
+   -84,
+   1.506
+  ],
+  [
+   -70,
+   1.501
+  ],
+  [
+   -56,
+   1.4945
+  ],
+  [
+   -42,
+   1.4905
+  ],
+  [
+   -28,
+   1.4885
+  ],
+  [
+   -14,
+   1.489
+  ],
+  [
+   -6,
+   1.4915
+  ],
+  [
+   2,
+   1.4935
+  ],
+  [
+   10,
+   1.49
+  ],
+  [
+   20,
+   1.4885
+  ],
+  [
+   34,
+   1.4885
+  ],
+  [
+   48,
+   1.4905
+  ],
+  [
+   62,
+   1.495
+  ],
+  [
+   76,
+   1.5005
+  ],
+  [
+   88,
+   1.506
+  ]
+ ],
+ "chin": 1.471,
+ "hinge": [
+  -0.035,
+  1.515
+ ],
+ "jaw_degrees": 13,
+ "jaw_back": 105,
+ "throat": 0.02,
+ "size": 0.8,
+ "lip_edge": 0.007,
+ "lip_edge_medium": 0.012,
+ "lid_edge": 0.007,
+ "brow_from": 0.004,
+ "cheek": 100,
+ "face_front_of": -0.05,
+ "eyes": {
+  "right": {
+   "deep": 0.016,
+   "above": 0.012,
+   "upper": [
+    [
+     -0.056,
+     1.5765
+    ],
+    [
+     -0.05,
+     1.5815
+    ],
+    [
+     -0.041,
+     1.5832
+    ],
+    [
+     -0.0315,
+     1.5795
+    ],
+    [
+     -0.0262,
+     1.5735
+    ]
+   ],
+   "lower": [
+    [
+     -0.056,
+     1.5765
+    ],
+    [
+     -0.049,
+     1.5695
+    ],
+    [
+     -0.041,
+     1.5668
+    ],
+    [
+     -0.033,
+     1.5688
+    ],
+    [
+     -0.0262,
+     1.5735
+    ]
+   ]
+  },
+  "left": {
+   "deep": 0.016,
+   "above": 0.012,
+   "upper": [
+    [
+     0.0262,
+     1.5735
+    ],
+    [
+     0.0315,
+     1.5795
+    ],
+    [
+     0.041,
+     1.5832
+    ],
+    [
+     0.05,
+     1.5815
+    ],
+    [
+     0.056,
+     1.5765
+    ]
+   ],
+   "lower": [
+    [
+     0.0262,
+     1.5735
+    ],
+    [
+     0.033,
+     1.5688
+    ],
+    [
+     0.041,
+     1.5668
+    ],
+    [
+     0.049,
+     1.5695
+    ],
+    [
+     0.056,
+     1.5765
+    ]
+   ]
+  }
+ },
+ "teeth": {
+  "fang": 0.007,
+  "small": 0.003
+ },
+ "patch": [
+  207,
+  552,
+  44
+ ],
+ "patch_margin": 4,
+ "colours": {
+  "lip": [
+   58,
+   36,
+   30
+  ],
+  "mouth": [
+   122,
+   48,
+   50
+  ]
+ },
+ "maps": {
+  "basecolor": "Art/Kits/auctioneer/game/auctioneer_basecolor.png",
+  "normal": "Art/Kits/auctioneer/game/auctioneer_normal.png",
+  "orm": "Art/Kits/auctioneer/game/auctioneer_orm.png"
+ },
+ "image_names": {
+  "basecolor": "auctioneer_basecolor",
+  "normal": "auctioneer_normal",
+  "orm": "auctioneer_orm"
+ }
+}
