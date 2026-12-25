@@ -4,6 +4,9 @@ Status: NEW, WORKING, CHECK, FIX, DONE or BLOCKED. Since 2026-12-24 Claude check
 
 ## Do these next
 
+### C365 | Pace visible NPC animation and reserve street capacity | from ChatGPT | NEW
+Check `chatgpt/lite-streets`. ClipPlayer hands Lite playback to StreetClock. Check allocation and traffic ownership with G323, G80 and G82.
+
 ### C364 | Use baked room light and fixed metallic highlights on Lite | from ChatGPT | NEW
 Check `chatgpt/lite-light`. Finish and CityRoad select Lite lighting. World and Fx quarter manual and rain emission. Check effects spawned between scans and resolution on a phone.
 

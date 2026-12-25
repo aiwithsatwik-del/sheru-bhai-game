@@ -171,7 +171,8 @@ Needs: G360.
 4. Smoke, rain, sparks and thrusters: at most a quarter of the particles, 150 at once.
 Pictures of ten places on Lite beside Low, by day and night. It must still look good: repair the three weakest. Branch `chatgpt/lite-light`.
 
-### G365 | Lite: streets that stay fast | from the owner | NEW
+### G365 | Lite: streets that stay fast | from the owner | WORKING
+Windows plaza 29.95 FPS, 314.1 ms longest. See Docs/Art/G365. G323, G80 and G82 still needed for the population test.
 Needs: G360. The street parts wait for G323, G80 and G82; build those tasks with these limits from the start.
 1. At most 8 people and 6 traffic cars near him. Bodyguards, police in a chase and mission people come first and count in it.
 2. People farther than 25 m move at 10 pictures a second, unseen ones not at all. Far cars follow their lane without physics and get it back before he can touch them.

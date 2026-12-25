@@ -52,8 +52,10 @@ namespace SheruBhai
         public bool Has(string clip) => tracks.ContainsKey(clip);
         public bool Finished => current == null || !current.clip.isLooping && current.playable.GetTime() >= current.clip.length - .05f;
 
+        StreetClock street;
         void Awake()
         {
+            street.Prepare(this);
             var animator = GetComponent<Animator>();
             animator.applyRootMotion = false;
             animator.cullingMode = AnimatorCullingMode.CullCompletely;
@@ -247,6 +249,7 @@ namespace SheruBhai
         void Update()
         {
             if (current == null) return;
+            if (!street.Step(this,graph,out float delta)) return;
             // A recording takes longer than the film. Clips go by real time, so there they have to be moved by hand.
             if (!byHand && Time.captureFramerate > 0)
             {
@@ -259,7 +262,7 @@ namespace SheruBhai
             float sum = 0;
             foreach (var t in tracks.Values)
             {
-                t.weight = Mathf.MoveTowards(t.weight, t.goal, Time.deltaTime / fade);
+                t.weight = Mathf.MoveTowards(t.weight, t.goal, delta / fade);
                 sum += t.weight;
             }
             float phone = 0;
@@ -270,6 +273,7 @@ namespace SheruBhai
             }
             PhoneWeight = phone / Mathf.Max(sum, .0001f);
             if (byHand) graph.Evaluate(Time.deltaTime);
+            else street.Evaluate(graph,delta);
         }
     }
 
