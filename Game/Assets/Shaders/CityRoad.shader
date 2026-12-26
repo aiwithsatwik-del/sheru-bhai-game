@@ -55,6 +55,7 @@ Shader "Sheru/CityRoad"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         #include "../Resources/City/LiteLighting.hlsl"
+        #include "../Resources/City/Rail/Office.hlsl"
         TEXTURE2D(_SignalBank); SAMPLER(sampler_SignalBank);
         half _CityNight;
         float4 _StreetPools[12];
@@ -234,6 +235,7 @@ Shader "Sheru/CityRoad"
                 #if defined(_DETAIL)
                 if (_RoadMode < -1.5)
                 {
+                    if (_OfficeReady>.5 && i.uv.x>1.5) return OfficeGlass(i.uv0*.25,i.w,normalize(i.n),i.fog.x,i.uv.y);
                     // Window bays have UV0 repeats per storey and a shared seed in UV1.
                     float2 cell = floor(i.uv0) + float2(i.uv.y, i.uv.y*.35);
                     float3 bits = frac(cell.xyx * float3(.1031,.1030,.0973));
