@@ -325,7 +325,7 @@ Needs: G331.
 3. After a quest he gets a pass: the obstacle course on time, and a drive in a tank on the training ground over old cars. Its gun does not fire.
 Branch `chatgpt/army-base`.
 
-### G336 | Trains | from the owner | NEW
+### G336 | Trains | from the owner | WORKING
 Needs: G332.
 1. Rails with sleepers, stones, signals, overhead wires, bridges, a tunnel, six stations with platforms, benches, clock and a tea stall. Four level crossings with bells, lights and barriers: traffic and people stop.
 2. A passenger train (engine and five coaches with seats inside) and a goods train. They keep a timetable, brake, stop for 25 seconds, open doors, and people get in and out. Far away a train is only a number on its line.
