@@ -1,0 +1,233 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Collections;
+using UnityEngine;
+using Unity.Profiling;
+using UnityEngine.Profiling;
+using UnityEngine.Rendering;
+namespace SheruBhai
+{
+ [DefaultExecutionOrder(130)]
+ public class LiteProbe:MonoBehaviour
+ {
+    string folder;
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Boot(){
+        var a=Environment.GetCommandLineArgs();
+        int n=Array.IndexOf(a,"-liteprobe");
+        if(n>=0 && Application.productName=="Sheru G123 QA")new GameObject("Light meter").AddComponent<LiteProbe>().folder=a[n+1];
+    }
+    Camera cam;
+    Vector3 pos;
+    float yaw;
+    void LateUpdate(){
+        if(cam){
+            cam.transform.position=pos;
+            cam.transform.eulerAngles=new Vector3(2,yaw,0);
+            cam.farClipPlane=450*World.Sight;
+        }
+    }
+    void Capture(string name){
+        var old=RenderTexture.active;
+        RenderTexture.active=cam.targetTexture;
+        var t=new Texture2D(960,540,TextureFormat.RGB24,false);
+        t.ReadPixels(new Rect(0,0,960,540),0,0);t.Apply();
+        File.WriteAllBytes(Path.Combine(folder,name+".jpg"),t.EncodeToJPG(89));
+        RenderTexture.active=old;Destroy(t);
+    }
+    IEnumerator Start(){
+        Directory.CreateDirectory(folder);
+        yield return null;
+        var game=Game.Instance;
+        game.follow.enabled=false;
+        Application.targetFrameRate=-1;
+        cam=Camera.main;cam.enabled=false;cam.targetTexture=new RenderTexture(960,540,24);
+        var points=new (string,Vector3,int)[]{
+            ("plaza",new(6,2,39),4),("gate",new(-2,2,79),4),("road",new(-54,2,82),2),
+            ("balcony",new(0,9,-40),4),("garage",new(98,2,66),4),("cafe",new(-120,2,63),4),
+            ("villa",new(0,2,-8),4),("beach",new(32,2,107),4),("city",new(6,2,-464),4),("bazaar",new(-518,2,-198),4)};
+        var csv=Path.Combine(folder,"views.csv");
+        File.WriteAllText(csv,"mode,place,heading,keeper,fps,worstMs,triangles,draws,allocatedMiB,reservedMiB,systemMiB,hidden,meshTriangles,submeshes\n");
+        using var tris=ProfilerRecorder.StartNew(ProfilerCategory.Render,"Triangles Count");
+        using var draws=ProfilerRecorder.StartNew(ProfilerCategory.Render,"Draw Calls Count");
+        using var memory=ProfilerRecorder.StartNew(ProfilerCategory.Memory,"System Used Memory");
+        var handles=new System.Collections.Generic.List<Unity.Profiling.LowLevel.Unsafe.ProfilerRecorderHandle>();
+        Unity.Profiling.LowLevel.Unsafe.ProfilerRecorderHandle.GetAvailable(handles);
+        foreach(var h in handles){
+            var desc=Unity.Profiling.LowLevel.Unsafe.ProfilerRecorderHandle.GetDescription(h);
+            if(desc.Name.Contains("Triangles")||desc.Name.Contains("Draw Calls"))Debug.Log("METRIC "+desc.Name+" "+desc.Category);
+        }
+        Debug.Log($"RECORDER valid {tris.Valid} {draws.Valid}");
+        var all=FindObjectsByType<Renderer>(FindObjectsInactive.Include);
+        var flags=Environment.GetCommandLineArgs();
+        var trend=new HeatTrend();
+        var cases=new System.Collections.Generic.List<string>();
+        void Test(string name,bool check) {
+            cases.Add(name+","+(check?"pass":"fail"));
+            if(!check)throw new Exception(name);
+        }
+        for(int i=0;i<22;i++)trend.Observe(33.35f,-1);
+        Test("30 fps capped",!trend.Hot);
+        for(int i=0;i<7;i++)trend.Observe(42,-1);
+        Test("short hitch",!trend.Hot);
+        trend.Observe(43,-1);Test("8 seconds slower",trend.Hot);
+        for(int i=0;i<44;i++)trend.Observe(33,0);
+        Test("44s cool held",trend.Hot);
+        trend.Observe(33,0);Test("45s cool restored",!trend.Hot);
+        trend.Observe(33,3);Test("Android severe",trend.Hot);
+        for(int i=0;i<60;i++)trend.Observe(33,2);
+        Test("moderate held",trend.Hot);
+        Test("wifi policy",AreaDelivery.Allowed(true,NetworkReachability.ReachableViaLocalAreaNetwork));
+        Test("metered blocked",!AreaDelivery.Allowed(true,NetworkReachability.ReachableViaCarrierDataNetwork));
+        Test("metered allowed",AreaDelivery.Allowed(false,NetworkReachability.ReachableViaCarrierDataNetwork));
+        Test("offline",!AreaDelivery.Allowed(false,NetworkReachability.NotReachable));
+        File.WriteAllLines(Path.Combine(folder,"governor.csv"),cases);
+        bool busy=flags.Contains("-busy");bool soak=flags.Contains("-soak") || busy;
+        if(soak)
+        {
+            Quality.Apply(3);Application.targetFrameRate=30;
+            var path=Path.Combine(folder,"minutes.csv");
+            File.WriteAllText(path,"minute,frames,fps,slowestMs,systemMiB,allocatedMiB,triangles,draws\n");
+            if(busy){
+                var stock=new AudioSource[10];
+                for(int i=0;i<10;i++)stock[i]=new GameObject("Stock").AddComponent<AudioSource>();
+                var pool=new StreetPool<AudioSource>(stock);
+                var guard=StreetBudget.FreePeople(2,1,1);
+                var cars=StreetBudget.FreeCars(2,1);
+                if(guard!=4||cars!=3)throw new Exception("reservations");
+                for(int i=0;i<guard;i++)if(!pool.Take(guard,pos,Quaternion.identity))throw new Exception("vacant slot");
+                if(pool.Take(guard,pos,Quaternion.identity))throw new Exception("overflow");
+                for(int i=0;i<guard;i++)pool.GiveBack(stock[i]);
+                long before=GC.GetAllocatedBytesForCurrentThread();
+                for(int i=0;i<10000;i++){
+                    var item=pool.Take(4,pos,Quaternion.identity);
+                    pool.GiveBack(item);
+                }
+                long bytes=GC.GetAllocatedBytesForCurrentThread()-before;
+                var body=new GameObject("Traffic QA").AddComponent<Rigidbody>();
+                StreetBudget.MoveTraffic(body,CityMap.Now,0,true,0,20,11,120,30);
+                if(!body.isKinematic || body.detectCollisions)throw new Exception("lane mode");
+                StreetBudget.MoveTraffic(body,CityMap.Now,0,true,0,21,11,70,30);
+                if(body.isKinematic || !body.detectCollisions || Mathf.Abs(body.linearVelocity.magnitude-11)>.05f)throw new Exception("dynamic");
+                body.gameObject.SetActive(false);
+                var report=$"reservations people {guard} cars {cars}; 10000 cycles used {pool.Used} bytes {bytes}; lane to physics OK; actors {FindObjectsByType<ClipPlayer>().Length}";
+                File.WriteAllText(Path.Combine(folder,"pool.txt"),report);
+                Debug.Log("BUDGET "+report);
+                pos=points[0].Item2;yaw=180;for(int i=0;i<180;i++){cam.Render();yield return null;}}
+            for(int minute=1;minute<=(busy?10:20);minute++)
+            {
+                double start=Time.realtimeSinceStartupAsDouble,last=start,slow=0;
+                int frames=0;long faces=0,submits=0;
+                while(last-start<60){
+                    float t=(float)(last-start);
+                    var (label,pt,heading)=points[busy?0:Math.Min(9,(int)(t/6))];
+                    pos=pt+Vector3.right*Mathf.Sin(t)*.8f;
+                    yaw=heading*45+t*60;
+                    cam.Render();yield return null;
+                    double now=Time.realtimeSinceStartupAsDouble;slow=Math.Max(slow,now-last);last=now;
+                    faces+=tris.LastValue;submits+=draws.LastValue;frames++;
+                }
+                File.AppendAllText(path,FormattableString.Invariant($"{minute},{frames},{frames/(last-start):F1},{slow*1000:F1},{memory.LastValue/1048576f:F1},{Profiler.GetTotalAllocatedMemoryLong()/1048576f:F1},{faces/frames},{submits/frames}\n"));
+            }
+            File.WriteAllText(Path.Combine(folder,"result.txt"),"PASS");Application.Quit();yield break;
+        }
+        bool baseline=Environment.GetCommandLineArgs().Contains("-baseline");
+        bool pictures=Environment.GetCommandLineArgs().Contains("-lightshots");
+        if(!flags.Contains("-route"))foreach(int level in baseline?new[]{0}:pictures?new[]{0,3}:new[]{3}){
+            Quality.Apply(level);Application.targetFrameRate=-1;
+            var meter=game.GetComponent<DetailKeeper>();meter.enabled=false;
+            foreach(bool night in pictures?new[]{false,true}:new[]{false}){
+            game.world.SetMood(night?World.Mood.Night:World.Mood.Day);
+            Time.timeScale=3;yield return new WaitForSeconds(4);Time.timeScale=1;
+            foreach(var (label,p,dir) in points){
+                pos=p;yaw=dir*45;
+                for(int i=0;i<55;i++)yield return null;
+                var tileStream=FindAnyObjectByType<WorldStream>();
+                for(int i=0;i<240 && tileStream && tileStream.Pending>0;i++)yield return null;
+                if(!pictures && (label=="plaza"||label=="city"||label=="cafe"||label=="villa")){
+                    var texList=Resources.FindObjectsOfTypeAll<Texture2D>().Where(t=>t.width>512 || t.height>512)
+                        .Select(t=>$"{t.name.Replace(',','_')},{t.width},{t.height},{t.mipmapCount},{t.ignoreMipmapLimit},{t.activeMipmapLimit},{t.loadedMipmapLevel},{Profiler.GetRuntimeMemorySizeLong(t)}");
+                    File.WriteAllLines(Path.Combine(folder,level+label+"_texture.csv"),new[]{"name,width,height,mipCount,ignore,limit,loaded,bytes"}.Concat(texList));
+                    var items=Resources.FindObjectsOfTypeAll<UnityEngine.Object>().Where(o=>o is Texture || o is Mesh || o is AudioClip)
+                        .Select(o=>(o.name,o.GetType().Name,size:Profiler.GetRuntimeMemorySizeLong(o),width:o is Texture tex?tex.width:0,mip:o is Texture2D t?t.activeMipmapLimit:0))
+                        .OrderByDescending(k=>k.size).Take(40);
+                    File.WriteAllLines(Path.Combine(folder,level+label+".csv"),new[]{"asset,type,bytes,width,mip"}.Concat(items.Select(k=>$"{k.name.Replace(',','_')},{k.Name},{k.size},{k.width},{k.mip}")));
+                }
+                for(int n=0;n<(pictures?1:8);n++){
+                    yaw=((dir+n)%8)*45;
+                    foreach(bool on in pictures?new[]{true}:new[]{false,true}){
+                        ViewKeeper.On=on;
+                        for(int i=0;i<6;i++){cam.Render();yield return null;}
+                        double start=Time.realtimeSinceStartupAsDouble,last=start,worst=0;
+                        long triangles=0,batches=0;
+                        const int count=14;
+                        for(int i=0;i<count;i++){
+                            cam.Render();
+                            yield return null;
+                            double now=Time.realtimeSinceStartupAsDouble;
+                            worst=Math.Max(worst,now-last);last=now;
+                            triangles+=tris.Valid?Math.Max(tris.CurrentValue,tris.LastValue):0;
+                            batches+=draws.Valid?Math.Max(draws.CurrentValue,draws.LastValue):0;
+                        }
+                        const float mb=1024*1024;
+                        long meshFaces=0;
+                        int parts=0;
+                        var planes=GeometryUtility.CalculateFrustumPlanes(cam);
+                        foreach(var r in all){
+                            if(!r || !r.isVisible || !r.enabled || r.forceRenderingOff || !r.gameObject.activeInHierarchy || !GeometryUtility.TestPlanesAABB(planes,r.bounds))continue;
+                            var m=r is SkinnedMeshRenderer skin?skin.sharedMesh:r.TryGetComponent<MeshFilter>(out var f)?f.sharedMesh:null;
+                            if(!m)continue;
+                            for(int k=0;k<m.subMeshCount;k++){
+                                meshFaces+=m.GetIndexCount(k)/3;
+                                parts++;
+                            }
+                        }
+                        string row=FormattableString.Invariant($"{Quality.Name(level)},{label},{yaw},{on},{count/(last-start):F1},{worst*1000:F2},{triangles/count},{batches/count},{Profiler.GetTotalAllocatedMemoryLong()/mb:F1},{Profiler.GetTotalReservedMemoryLong()/mb:F1},{(memory.Valid?memory.LastValue:0)/mb:F1},{ViewKeeper.Hidden},{meshFaces},{parts}");
+                        File.AppendAllText(csv,row+"\n");
+                        if(n==0 && on){
+                            Capture((night?"night":"day")+level+"_"+label);
+                            Debug.Log("BENCH "+row);
+                        }
+                    }
+                }
+            }
+            }
+        }
+        if(flags.Contains("-route")){Quality.Apply(3);Application.targetFrameRate=-1;}
+        var stream=FindAnyObjectByType<WorldStream>();
+        if(stream && !pictures && !flags.Contains("-fastviews")){
+            var path=Path.Combine(folder,"stream.csv");
+            File.WriteAllText(path,"x,z,fps,frameMs,loadWorstMs,pending,loaded,removed,residentMiB,systemMiB,holes\n");
+            var map=CityMap.Now;
+            int holes=0;
+            foreach(string name in new[]{"Palace Avenue","Skyline Flyover","Coast Highway","Lighthouse Bridge","Ring Road"}){
+                var list=map.roads.Take(map.cityRoads).Where(r=>r.name==name).OrderByDescending(r=>r.Size).Take(3);
+                foreach(var r in list){
+                    double start=Time.realtimeSinceStartupAsDouble,last=start;
+                    int frame=0;
+                    float worst=0;
+                    for(float d=0;d<r.Size;){
+                        Vector3 pt=map.Lane(r.id,true,0,d,out var way);
+                        pos=pt+Vector3.up*2;
+                        yaw=Quaternion.LookRotation(way).eulerAngles.y;
+                        if(!Physics.Raycast(pt+Vector3.up,Vector3.down,2,~0,QueryTriggerInteraction.Ignore))holes++;
+                        cam.Render();
+                        yield return null;
+                        double now=Time.realtimeSinceStartupAsDouble;
+                        float dt=(float)(now-last);
+                        worst=Mathf.Max(worst,dt*1000);
+                        last=now;
+                        frame++;
+                        d+=Mathf.Clamp(dt,.004f,.05f)*65;
+                    }
+                    File.AppendAllText(path,FormattableString.Invariant($"{pos.x:F1},{pos.z:F1},{frame/(last-start):F1},{worst:F2},{stream.WorstMs:F2},{stream.Pending},{stream.Loaded},{stream.Evicted},{stream.ResidentBytes/1048576f:F2},{memory.LastValue/1048576f:F1},{holes}\n"));
+                }
+            }
+            Debug.Log($"WORLDRUN {stream.Loaded} {stream.Evicted} {stream.WorstMs} holes {holes}");
+        }
+        File.WriteAllText(Path.Combine(folder,"result.txt"),"PASS");
+        if(!Application.isEditor)Application.Quit();
+    }
+ }
+}

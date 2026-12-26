@@ -52,7 +52,7 @@ namespace SheruBhai
             if (Time.unscaledTime < next || !Visible) return;
             next = Time.unscaledTime + .5f;
             text.Clear();
-            text.Append("FPS ").Append(Mathf.RoundToInt(frames / Mathf.Max(time, .001f)));
+            text.Append(Quality.Name(Quality.Index)).Append("   FPS ").Append(Mathf.RoundToInt(frames / Mathf.Max(time, .001f)));
             text.Append("   slowest ").Append(Mathf.RoundToInt(slowest * 1000)).Append(" ms\n");
             if (count > 0) text.Append("Triangles ").Append(count.ToString("N0")).Append("   most ").Append(mostTriangles.ToString("N0"));
             else text.Append("Triangles: use a development build");

@@ -31,7 +31,7 @@ namespace SheruBhai
             var args=Environment.GetCommandLineArgs();
             int q=Array.IndexOf(args,"-cafeQuality");
             if(q>=0 && q+1<args.Length) QualitySettings.SetQualityLevel(int.Parse(args[q+1]),true);
-            Debug.Log("CAFE3 test start "+QualitySettings.names[QualitySettings.GetQualityLevel()]);
+            Debug.Log("CAFE3 test start "+QualitySettings.names[Quality.Index]);
             for(int i=0;i<600 && (!Cafe.Now||Cafe.Now.menu==null);i++) yield return null;
             var c=Cafe.Now;
             if(!c||c.menu==null){Fail("startup");yield break;}

@@ -49,7 +49,7 @@ namespace SheruBhai
         }
         void DressRoom()
         {
-            quality=QualitySettings.GetQualityLevel();
+            quality=Quality.Level;
             brass=Finish(new Color(.98f,.67f,.27f),.61f,.68f);
             onyx=Finish(new Color(.02f,.027f,.03f),.16f,.61f);
             glass=Finish(new Color(.03f,.54f,.48f),.08f,.44f);

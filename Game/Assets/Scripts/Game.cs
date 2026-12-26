@@ -55,7 +55,7 @@ namespace SheruBhai
         {
             Instance = this;
             Application.targetFrameRate = Application.isMobilePlatform ? 30 : 60;
-            QualitySettings.SetQualityLevel(PlayerPrefs.GetInt("quality", GoodQuality()), true);
+            gameObject.AddComponent<DeviceCheck>();
             QualitySettings.vSyncCount = 0;
             gameObject.AddComponent<DetailKeeper>();
             gameObject.AddComponent<ViewKeeper>();
@@ -86,9 +86,6 @@ namespace SheruBhai
             doorHeavy = Resources.Load<AudioClip>("Music/car_door_heavy");
             doorTin = Resources.Load<AudioClip>("Music/car_door_tin");
         }
-
-        /// <summary>First choice of graphics from the phone's memory. The player can change it in Settings.</summary>
-        static int GoodQuality() => SystemInfo.systemMemorySize < 3600 ? 0 : SystemInfo.systemMemorySize < 6500 ? 1 : 2;
 
         void Start()
         {

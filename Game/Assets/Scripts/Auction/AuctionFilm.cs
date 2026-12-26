@@ -203,14 +203,14 @@ namespace SheruBhai
                 paper = Particles("Confetti", 420, .16f, .1f);
             }
             // The rooms of the game have one or two lights for each thing. A film needs more, and nothing else is drawn meanwhile.
-            if (QualitySettings.GetQualityLevel() > 0 && GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset look)
+            if (Quality.Level > 0 && GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset look)
             {
                 lightsPerThing = look.maxAdditionalLightsCount;
                 look.maxAdditionalLightsCount = 6;
                 shadowsFrom = look.shadowDistance;                           // finer shadows for close pictures; the hall is not bigger
                 look.shadowDistance = Mathf.Min(shadowsFrom, 20);
             }
-            if (lens.profile.TryGet(out focus)) focus.active = QualitySettings.GetQualityLevel() >= 2;
+            if (lens.profile.TryGet(out focus)) focus.active = Quality.Level >= 2;
         }
 
         AudioSource Speaker(string title, bool loop)

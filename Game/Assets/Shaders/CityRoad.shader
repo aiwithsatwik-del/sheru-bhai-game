@@ -54,6 +54,7 @@ Shader "Sheru/CityRoad"
         HLSLINCLUDE
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+        #include "../Resources/City/LiteLighting.hlsl"
         TEXTURE2D(_SignalBank); SAMPLER(sampler_SignalBank);
         half _CityNight;
         float4 _StreetPools[12];
@@ -141,6 +142,22 @@ Shader "Sheru/CityRoad"
                 c = half4(_Tint.rgb, 1);
                 paint = lerp(1, paint, _MeshPaint);
                 #endif
+                UNITY_BRANCH if (_LiteWorld > .5 && _RoadMode >= 0)
+                {
+                    #if defined(_DETAIL)
+                    c.rgb *= SAMPLE_TEXTURE2D(_DetailMap, sampler_DetailMap, i.uv0).rgb;
+                    #endif
+                    #if defined(_BUILDING)
+                    c.rgb *= lerp(.54,1,bake.r);
+                    #endif
+                    n *= IS_FRONT_VFACE(side, 1, -1);
+                    half3 ambient = SampleSH(n);
+                    #if defined(_ROOM)
+                    ambient = baked.r * _RoomDay.rgb + baked.g * _RoomLamp.rgb;
+                    #endif
+                    return LiteSurface(c.rgb * paint,n,GetWorldSpaceNormalizeViewDir(i.w),
+                        ambient,metallic,_Coat,0,i.fog.x);
+                }
                 #if defined(_DETAIL)
                 c.rgb *= SAMPLE_TEXTURE2D(_DetailMap, sampler_DetailMap, i.uv0).rgb;
                 half4 mask = SAMPLE_TEXTURE2D(_MaskMap, sampler_DetailMap, i.uv0);
@@ -275,6 +292,7 @@ Shader "Sheru/CityRoad"
                     s.albedo *= .06;
                 }
                 #endif
+                UNITY_BRANCH if (_LiteWorld > .5) return LiteSurface(s.albedo,n,d.viewDirectionWS,d.bakedGI,metallic,_Coat,s.emission,i.fog.x);
                 half4 lit = UniversalFragmentPBR(d, s);
                 half edge = 1 - saturate(dot(n, d.viewDirectionWS));
                 lit.rgb += s.albedo * d.bakedGI * (_Fuzz * edge * edge * edge * 2.5 * shadow);

@@ -26,7 +26,7 @@ namespace SheruBhai
             bool rain = world != null && world.Raining;
             wet = Mathf.MoveTowards(wet, rain ? 1 : 0, Time.deltaTime / (rain ? 6 : 40));
             Shader.SetGlobalFloat(Rain, wet);
-            Shader.SetGlobalFloat(Plain, QualitySettings.GetQualityLevel() == 0 ? 1 : 0);
+            Shader.SetGlobalFloat(Plain, Quality.Level == 0 ? 1 : 0);
         }
     }
 }

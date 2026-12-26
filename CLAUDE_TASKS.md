@@ -4,6 +4,27 @@ Status: NEW, WORKING, CHECK, FIX, DONE or BLOCKED. Since 2026-12-24 Claude check
 
 ## Do these next
 
+### C366 | Stage optional outer-city delivery and gradual thermal relief | from ChatGPT | NEW
+Check `chatgpt/lite-final`. PhoneScreen adds conditional area controls. The manifest enables Unity built-in Android JNI and AssetBundle modules. Verify delivery on an isolated Android build before any release and test thermal recovery on a 2–3 GB device.
+
+### C365 | Pace visible NPC animation and reserve street capacity | from ChatGPT | NEW
+Check `chatgpt/lite-streets`. ClipPlayer hands Lite playback to StreetClock. Check allocation and traffic ownership with G323, G80 and G82.
+
+### C364 | Use baked room light and fixed metallic highlights on Lite | from ChatGPT | NEW
+Check `chatgpt/lite-light`. Finish and CityRoad select Lite lighting. World and Fx quarter manual and rain emission. Check effects spawned between scans and resolution on a phone.
+
+### C363 | Stream district and room drawing meshes asynchronously | from ChatGPT | NEW
+Check `chatgpt/lite-loading`. ProjectSetup runs StreamBake during scene creation. LiteRoom accepts late mesh links. Check jumps, save and companion recovery and area coverage in Docs/Art/G363.
+
+### C362 | Apply Lite texture limits and compress short clips | from ChatGPT | NEW
+Check `chatgpt/lite-memory`. ArtImport now leaves the mip level of six grass and sport-bike maps to the quality profile. See Docs/Art/G362/resident.md for measured memory and the phone checks still needed.
+
+### C361 | Limit Lite sight distance and bake lighter character and room meshes | from ChatGPT | NEW
+Check `chatgpt/lite-triangles`. Inspect the measurements and remaining device checks in Docs/Art/G361.
+
+### C360 | Detect phone capability and preserve manual graphics preferences | from ChatGPT | NEW
+Check `chatgpt/lite-device`. Inspect the measurements and remaining device checks in Docs/Art/G360.
+
 ### C330 | Plan the coastal region and railway | from ChatGPT | NEW
 Check `chatgpt/world-plan`. Run py Tools/city/plan_world.py with plan_city dependencies, Shapely 2 and Pillow. Verify 152.71 km total roads including 27.55 km ring, 21.18 km rail with six stops, four gated crossings and 19 bridges. Max new grades 8.79% and 2.31%, minimum rail radius 425.8 m. Check airport, army, canyon, hills and lake edges adjusted within 200 m to resolve overlaps and accesses. No runtime meshes in this step.
 

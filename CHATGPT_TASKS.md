@@ -130,7 +130,8 @@ Then go on with step 0 of G36. Push each task alone on its own branch, set it to
 The owner, 2026-12-25: the game must run on phones of about 4,000 INR, find out by itself what each device can do, and set the graphics. Goal: 30 FPS with 2 to 3 GB of memory. 1 GB phones are not supported. The numbers are starting targets, not measurements: measure, and write down what really holds.
 **Order: G360 to G363 come before G331 (terrain) and before G323 (people).** If you are on G330, G70, G72, G71 or G78 now, finish those first; the city must then get its Lite version in G361 to G363. G364 to G366 follow directly after. "Rules for game code" count, and for these tasks you may also change the shared files named in them. Low, Medium and High keep their look.
 
-### G360 | The game checks the phone and sets its graphics | from the owner | NEW
+### G360 | The game checks the phone and sets its graphics | from the owner | CHECK
+`chatgpt/lite-device` adds Lite at index 3. See `Docs/Art/G360` for the 21 simulated profiles, timing and manual override check.
 1. **New level Lite.** Add it in `ProjectSetup.Graphics` as number 3, behind High, so saved choices 0 to 2 stay right. Make one helper, `Scripts/Quality.cs`: `Level` (0 Low, 1 Medium, 2 High; Lite counts as 0) and `Lite`. Replace every direct `QualitySettings.GetQualityLevel()` in the game code: Rooms, Surfaces, DetailKeeper, PhoneScreen, StatsPanel, NewsVans, CafeStage, CafeFocus, AuctionFilm. Otherwise number 3 is read as High. DetailKeeper gets the Lite limit.
 2. **First start:** `Scripts/DeviceCheck.cs` replaces `Game.GoodQuality`. It reads memory, processor cores and speed, graphics chip, graphics memory and graphics API. The weakest part decides. Phones report less memory than the box says, so start with: under 3,000 MB Lite, under 3,600 Low, under 6,500 Medium, else High. Unknown values never crash and never choose higher.
 3. **Speed test:** then a hidden test of about 5 seconds behind the loading picture, on a fixed scene, after shaders are warm. Under 27 FPS: one level down. It may go one level up only with clear room and enough memory. Judge by frame time, because the phone stops at 30 FPS.
@@ -138,27 +139,31 @@ The owner, 2026-12-25: the game must run on phones of about 4,000 INR, find out 
 5. Under 1,400 MB a friendly message says the game may not run well.
 Test: feed the check at least 12 made-up phones (1, 2, 3, 4, 6, 8 GB, weak and strong chips, unknown chip) and show the table. Branch `chatgpt/lite-device`.
 
-### G361 | Lite: 100,000 triangles and a short view | from the owner | NEW
+### G361 | Lite: 100,000 triangles and a short view | from the owner | WORKING
+First measured pass on `chatgpt/lite-triangles`. Triangle target met in 80 views. Draw target still open. See `Docs/Art/G361`.
 Needs: G360.
 1. At most 100,000 triangles in view, shadows of any kind included, and 100 draw calls. Use the far and medium versions, and make a lighter one where a model has none that fits. Sheru stays the best looking: about 8,000.
 2. View ends at 250 m with fog in the colour of the sky. Behind it stand flat pictures or the far meshes of Docs/bigmap.md, so the skyline stays and nothing pops.
 3. ViewKeeper must really save here: solve point 5 of G121 first.
 Test: the places and 8 directions of G121, table before and after. Branch `chatgpt/lite-triangles`.
 
-### G362 | Lite: small textures and little memory | from the owner | NEW
+### G362 | Lite: small textures and little memory | from the owner | WORKING
+Measured pass on `chatgpt/lite-memory`. See `Docs/Art/G362`. 600 MB goal needs further checks.
 Needs: G360.
 1. At most 512 for everything, 1024 for Sheru and the road, all ASTC. Check what the mipmap limit of Lite really loads. Buttons, icons and text stay sharp.
 2. Whole game at most 600 MB on a 2 GB phone. List the 20 biggest things in memory and shrink them. Long sounds are streamed, short ones compressed.
 Test: memory at the plaza, in the villa, cafe and city, and after 20 minutes of play it must not keep growing. Branch `chatgpt/lite-memory`.
 
-### G363 | Lite: the map in small pieces | from the owner | NEW
+### G363 | Lite: the map in small pieces | from the owner | WORKING
+Measured on `chatgpt/lite-loading`. 2188 mesh loads, 1942 evictions. 2.07 ms worst scheduler sample. See `Docs/Art/G363` for remaining coverage.
 Needs: G361, G362.
 1. Everything that exists now (villa, garage, cafe, auction, beach, city) loads in the background and really leaves the memory when he is far. Switching objects off is not enough. Rooms load when he comes near the door.
 2. Build it as the base of `WorldStream` in G331, not as a second system. On Lite the tiles around him are complete to 300 m and use at most 150 MB. The ground's collider comes first.
 3. At most 4 ms of loading work in a frame. Saved games, quests, teleport and bodyguards still work with places that are not loaded.
 Test: drive through everything at top speed: holes, longest frame, highest memory. Branch `chatgpt/lite-loading`.
 
-### G364 | Lite: simple light and effects | from the owner | NEW
+### G364 | Lite: simple light and effects | from the owner | WORKING
+Captured 40 day/night comparisons and revised the three washed-out interiors on `chatgpt/lite-light`. See Docs/Art/G364.
 Needs: G360.
 1. Draw the 3D picture at 540 lines (render scale from the real screen height, never above 1). Buttons and text stay at full sharpness.
 2. No live shadows: a soft dark spot under people, animals, cars and bikes. No extra live lamps: light baked into buildings, lamp glow as a flat picture.
@@ -166,14 +171,16 @@ Needs: G360.
 4. Smoke, rain, sparks and thrusters: at most a quarter of the particles, 150 at once.
 Pictures of ten places on Lite beside Low, by day and night. It must still look good: repair the three weakest. Branch `chatgpt/lite-light`.
 
-### G365 | Lite: streets that stay fast | from the owner | NEW
+### G365 | Lite: streets that stay fast | from the owner | WORKING
+Windows plaza 29.95 FPS, 314.1 ms longest. See Docs/Art/G365. G323, G80 and G82 still needed for the population test.
 Needs: G360. The street parts wait for G323, G80 and G82; build those tasks with these limits from the start.
 1. At most 8 people and 6 traffic cars near him. Bodyguards, police in a chase and mission people come first and count in it.
 2. People farther than 25 m move at 10 pictures a second, unseen ones not at all. Far cars follow their lane without physics and get it back before he can touch them.
 3. People, cars, smoke and sounds are taken from a ready stock and used again. No `Instantiate` or `Destroy` while playing, and no memory litter in each frame.
 Test: 10 minutes in the busiest place, no frame over 66 ms. Branch `chatgpt/lite-streets`.
 
-### G366 | Small download, cool phone and the final test | from the owner | NEW
+### G366 | Small download, cool phone and the final test | from the owner | WORKING
+11 simulated checks passed. Windows 148.29 to 159.14 FPS. See Docs/Art/G366. Not tested on a real phone. Play download and Android size unverified.
 Needs: G361 to G365.
 1. First download about 200 MB, other areas later, with size, progress, pause and "Wi-Fi only". Prepare it for Google Play's asset delivery; the test app for the owner stays one complete file. No paid server and nothing published without the owner's yes.
 2. **Heat:** when Android reports a hot phone, or frames get slower and slower during play, step down gently: 480 lines, fewer people, shorter view. Step back slowly when it is cool, without jumping to and fro. The player's chosen level in Settings stays.
