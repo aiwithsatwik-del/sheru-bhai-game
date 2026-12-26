@@ -1,20 +1,22 @@
-# Coastal Link development build
+# Sheru City rail loop
 
-G336 is in progress. The first city has a separate office material dependency in chatgpt/office-glass. Leave the player's main checkout and save alone when testing.
+The owner changed G336 to a background train around Sheru City. One existing WAP-4 pulls five blue coaches. There are no station stops, sales counters, fares, player controls or ticket prompts in this build. The earlier booking prototype is preserved separately. Sheru’s private modern train is pending the owner’s assets. See [the art list](private_train.md).
 
-## Ride check
+## Track and motion
 
-Approach Sheru City at (315, 9, -1200). The access ramp is on the platform side, 12 m along the platform from the ticket counter. Use F or tap the booking button at the counter. Choose one of the five onward stops, coach C1 to C5 and one of ten window seats. The counter displays the route fare and checks the rupee balance before a single debit. The trip is for the current session. There is no ticket persistence after quitting.
+The 6,020.8 m circuit runs at 23 m/s. A lap takes 261.77 seconds of game time. Four quarter circles of radius 250 m connect the four straight sections. Each vehicle samples its front and rear bogie positions separately. The leading car starts near the seafront and proceeds west. The elevated line passes over the two Lighthouse Bridge approaches. The poles and piers skip the road footprint at the crossing.
 
-Wait for the next service or advance to its stop. Walk to the indicated coach. Board when the train is stationary and the door is open. The camera follows the window seat. Let the train run or skip the ride. On arrival Sheru returns to the platform. The counter and tea kiosk have temporary geometry. The timetable accelerates and brakes at 1.1 m/s², cruises at up to 32 m/s and stops for 25 seconds. The opposing freight service runs continuously.
+Run `py Tools/city/test_rail_circuit.py` to check the route against city.json and the 1,000 building lots. Minimum conservative building margin is 30.36 m to track centre, road-edge margin away from Lighthouse Bridge is 6.86 m and deck clearance there is 9.07 m.
 
-The PC clock test ran the C# CoastalService class with equivalent scalar math and the route distances from world.json. All 30 directed journeys and six door cycles passed. One lap took 986.52 s, checked at 59,192 sample points. Peak measured acceleration was 1.104 m/s² including floating-point error. Run `py Tools/city/test_coastal_service.py "<Unity Editor>/Data/DotNetSdk"`.
+## PC check
 
-C# compilation of both assemblies passed. Unity batch mode exited with code 198 before import due to an unavailable Editor license. In-game ticket clicks, wallet, seat and camera, bridge clearance, collision, reflections, visual quality and phone performance still require playtesting. Long-distance terrain and roads depend on G331/G332. NPC boarding, working crossings, signals, a tunnel, impact response, free movement through coaches, roof access and the driving quest are still open. The automatic ride currently snaps between the platform and seat.
+The isolated Unity development player rendered the [bridge](coast.jpg), [curve](curve.jpg) and [train](express.jpg). It ran the new C# assembly and loaded the compact mesh files directly using a QA loader and the existing city shader. The Editor returned code 198 before importing the scene. A fresh Unity build, the final RailExterior material and phone performance still require verification.
 
-## Private art pipeline
+The player crossed the loop seam under accelerated game time with no change in the wallet. A 12,000-position check measured at most 0.25 mm of error over a half-metre advance and 10.12 cm maximum displacement between nominal coupling points in the bends. The adjacent coach connectors overlap to cover most of this movement. Distant scenery outside the current city still depends on regional terrain.
 
-The source files stay outside Git. The optional local pack overlays Game/Assets/Resources/City/Rail. Without the pack the public checkout uses procedural running gear and a small tea kiosk. Offices already tagged in the city use the glass shader independently of the pack. The bridge, station office group, cover, locomotive and wagons use the supplied meshes locally. The village and full street, signal, skyline and railway prop collections are prepared for placement separately. Do not place an entire prop catalogue as one object.
+## Asset pipeline
+
+The original downloads remain private. The optimized assets approved by the owner are on the office and train branches. The separately licensed Kirana shop is excluded from the public files. Only the engine is used on the moving train. The other packs are ready for separate placement, not as whole prop catalogues.
 
 Use a clean QA/railwork scratch folder. Set CITY_SOURCES to a directory containing the ten filenames in Tools/city/rail/ingest.py, with a copy of the FBX named cover.fbx. With Python 3.13, usd-core, ufbx, numpy, scipy, moderngl, Pillow, fast-simplification, shapely and mapbox-earcut, run the scripts from the repository root in this order.
 
@@ -41,6 +43,6 @@ The OBJ groups lacked complete material files. Projected office UVs, shared gene
 
 The standalone 1280 × 720 Intel UHD test submits all ten sets with the same unlit shader, one indexed draw and one clear per asset. Median times across 20 passes after four warmups varied between runs. Source took 8.64–11.41 ms and near took 1.96–4.48 ms. The benchmark's position, colour and 32-bit index buffers fell from 65.94 to 4.78 MiB. These numbers exclude loading, textures, the rest of the scene, CPU gameplay and Unity. They are not a device FPS or game memory measurement. All 36 packed mesh buffers passed length, finite coordinate and index checks.
 
-## Attribution for local art
+## Attribution
 
 [Footbridge](https://sketchfab.com/3d-models/footbridge-c522e5e8badd475f9820d27f06d6153b) by finaltouch_1a, [Slum Area Village Lowpoly](https://sketchfab.com/3d-models/slum-area-village-lowpoly-b6877a2e54b844c5b96bc5eab80f2512) by 00amza and [WAP-4](https://sketchfab.com/3d-models/wap-4-indian-electric-engine-locomotive-ed30919c961142c1a77c931dc13ad5bd) by Prabhu Ram are credited under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The stairs and bridge structure were rebuilt, the village was reduced and atlased, and the train mesh and texture were repacked for the game. Retain credit with copies. The Kirana shop by nayan pachori is separately licensed under the Sketchfab Standard terms. Keep its source and game-ready standalone assets private.

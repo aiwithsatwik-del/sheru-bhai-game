@@ -62,101 +62,80 @@ namespace SheruBhai
             }
             return b;
         }
-        public static RailBatch Passenger(bool details)
+        public static RailBatch Express(bool near)
         {
             var b=new RailBatch();
-            b.Box(0,1,0,3.08f,.22f,18.4f,0x222832);
-            b.Box(0,4.04f,0,3.23f,.24f,18.45f,0x99a7b0);
-            b.Box(0,3.66f,0,3.13f,.54f,18.4f,0x183655);
+            b.Box(0,1.92f,0,3.07f,2.06f,18.38f,0x123665);
+            b.Box(0,3.13f,0,3.09f,1.33f,18.42f,0x4d88b2);
+            b.Box(0,3.83f,0,3.22f,.19f,18.54f,0x8397a3);
+            b.Box(0,3.97f,0,2.63f,.16f,18.43f,0xb7c7ce);
+            b.Box(0,1.92f,0,3.15f,.085f,18.46f,0xf6b443);
+            b.Box(0,.87f,0,2.77f,.23f,18.66f,0x17232b);
+            b.Box(0,2.27f,0,1.2f,2.25f,19.27f,0x1b2027);
             for(int side=-1;side<=1;side+=2)
             {
-                b.Box(0,2.5f,9.15f*side,3.1f,2.8f,.095f,0x254d75);
-                b.Box(0,.63f,6.5f*side,2.66f,.78f,3.04f,0x16191e);
-                b.Box(side*1.54f,1.65f,.68f,.13f,1.12f,16.93f,0x18467a);
-                b.Box(side*1.544f,2.14f,.68f,.15f,.13f,16.93f,0xf0c35b);
-                b.Box(side*1.54f,2.21f,-8.97f,.14f,2.25f,.42f,0x20466d);
-                b.Box(side*1.55f,3.33f,.67f,.16f,.16f,16.9f,0x234975);
-                if(side>0)b.Box(1.54f,2.22f,-8.3f,.14f,2.26f,1.13f,0x254d75);
-                for(int j=0;j<=10;j++)
+                b.Box(0,.51f,6.45f*side,2.42f,.78f,3.34f,0x121923);
+                b.Box(side*1.55f,2.91f,0,.035f,1.03f,14.9f,0x0b202d);
+                for(int j=0;j<10;j++)
                 {
-                    float z=-7.66f+j*1.66f;
-                    b.Box(side*1.56f,2.83f,z,.13f,1.24f,.34f,0x193956);
-                    if(!details || j==10)continue;
-                    b.Box(side*.98f,1.52f,z+.79f,.88f,.18f,1.01f,0x2c4660);
-                    b.Box(side*.98f,1.96f,z+.31f,.88f,1,.14f,0x275469);
-                    b.Box(side*.98f,2.33f,z+.38f,.57f,.26f,.12f,0xe3e2cc);
+                    float z=(j-4.5f)*1.49f;
+                    b.Box(side*1.585f,2.91f,z,.04f,.83f,1.27f,j%4==1?0x53687eU:0x1b3549U,j%4==1);
+                    if(!near)continue;
+                    b.Box(side*1.608f,3.24f,z,.025f,.10f,1.23f,0x73929e);
+                    b.Box(side*1.61f,2.91f,z,.022f,.8f,.046f,0x101c2c);
+                    b.Box(side*1.56f,1.64f,z,.035f,.32f,.028f,0x224c76);
+                }
+                if(!near)continue;
+                b.Box(side*.8f,.61f,0,1.04f,.65f,6.3f,0x283138);
+                b.Box(side*1.57f,3.6f,0,.061f,.072f,18.38f,0xdce3df);
+                b.Box(side*1.55f,1.12f,0,.09f,.055f,18.43f,0x4381ae);
+                for(int end=-1;end<=1;end+=2)
+                {
+                    float z=end*8.17f;
+                    b.Box(side*1.56f,2.27f,z,.07f,2.61f,1.24f,0x0a253d);
+                    b.Box(side*1.61f,2.28f,z,.05f,2.49f,1.12f,0x25658f);
+                    b.Box(side*1.65f,2.94f,z,.04f,.74f,.7f,0x112635);
+                    b.Box(side*1.65f,2.13f,z+.48f,.041f,.45f,.044f,0xe8ae48);
+                    for(int k=0;k<3;k++)b.Box(side*1.53f,.97f-.22f*k,z,.27f,.06f,1.06f,0x50565a);
+                    b.Box(side*1.25f,.58f,end*6.45f,.24f,.36f,2.97f,0x384451);
+                    for(int axle=-1;axle<=1;axle++)
+                        b.Box(side*1.4f,.49f,end*6.45f+axle*.99f,.09f,.32f,.34f,0x63707a);
                 }
             }
+            if(near)for(int k=-2;k<=2;k++)b.Box(0,4.1f,k*3.4f,1.22f,.14f,1.28f,0x83919b);
             return b;
         }
-        public static RailBatch Freight(uint color)
+        public static RailBatch Track(bool close)
         {
             var b=new RailBatch();
-            b.Box(0,2.56f,0,2.5f,2.41f,17.55f,color);
+            b.Box(0,-.52f,0,4.52f,.54f,11.15f,0x91897c);
+            b.Box(0,-1.1f,0,3.11f,.68f,11.13f,0x756e65);
             for(int side=-1;side<=1;side+=2)
             {
-                for(int j=-14;j<=14;j++)b.Box(side*1.26f,2.56f,j*.59f,.065f,2.24f,.073f,color);
-                b.Box(0,3.74f,side*8.78f,2.54f,.13f,.13f,0x333e41);
+                b.Box(side*.838f,-.052f,0,.108f,.15f,11.14f,0x7e7871);
+                b.Box(side*2.23f,-.22f,0,.17f,.62f,11.15f,0xc7bda6);
+                b.Box(side*2.33f,-.49f,0,.055f,.145f,11.13f,0x166179);
             }
+            if(close)for(int j=-7;j<=7;j++)b.Box(0,-.195f,j*11f/15,2.75f,.129f,.24f,0x67605b);
+            b.Box(0,5.53f,0,.039f,.049f,11.1f,0x212326);
             return b;
         }
-        public static RailBatch Track(bool near)
+        public static RailBatch Pier()
         {
             var b=new RailBatch();
-            b.Box(2.6f,-.45f,0,9.8f,.53f,25.25f,0x66605a);
-            for(int j=0;j<2;j++)
+            b.Box(0,-12,0,1.66f,21.4f,1.56f,0x9a9285);
+            b.Box(0,-1.69f,0,3.49f,.66f,1.85f,0x938778);
+            b.Box(0,-2.16f,0,2.5f,.37f,1.69f,0x857d73);
+            b.Box(0,-16.87f,0,2.16f,1.8f,2.12f,0x756c5d);
+            for(int side=-1;side<=1;side+=2)
             {
-                float x=5.2f*j;
-                for(int side=-1;side<=1;side+=2)
-                    b.Box(x+side*.838f,-.06f,0,.115f,.16f,25.18f,0xa2998e);
-                if(near)for(int n=0;n<32;n++)b.Box(x,-.173f,(n-15.5f)*.78125f,2.76f,.115f,.24f,0x8a8279);
-                b.Box(x,5.45f,0,.036f,.036f,25.24f,0x292826);
-                b.Box(x,6.17f,0,.052f,.055f,25.24f,0x443d38);
+                b.Box(side*.84f,-8.7f,0,.03f,13.4f,.64f,0x6f736d);
+                b.Box(side*.85f,-3.15f,0,.03f,1.42f,.69f,0xd59c36);
+                b.Box(side*1.38f,-1.89f,0,.14f,.23f,1.94f,0x4a4c48);
             }
-            b.Box(8.7f,3.06f,0,.21f,7.56f,.23f,0x59636b);
-            b.Box(4.05f,6.61f,0,9.6f,.2f,.15f,0x6a7170);
-            b.Box(2.6f,-6.68f,0,2.55f,12,2.32f,0x807768);
-            return b;
-        }
-        public static RailBatch Tea()
-        {
-            var b=new RailBatch();
-            b.Box(0,.55f,0,4.4f,1.1f,2.3f,0x285d50);
-            b.Box(0,1.13f,0,4.5f,.08f,2.4f,0xb88958);
-            b.Box(0,1.96f,-1.08f,4.4f,1.71f,.1f,0xf6dfae);
-            for(int i=-1;i<=1;i+=2)b.Box(i*2.12f,2,1,.1f,1.8f,.1f,0x2b322e);
-            for(int i=-6;i<=6;i++)b.Box(i*.36f,2.83f,.2f,.36f,.13f,2.8f,i%2==0?0xea662eU:0xfed792U);
-            for(int i=0;i<6;i++)b.Box(i*.2f,1.26f,.89f,.14f,.18f,.14f,0xf9f4e5);
-            b.Box(-1.2f,1.46f,0,.46f,.56f,.46f,0xa7a6a1);
-            b.Box(-1.2f,1.76f,0,.49f,.05f,.49f,0x444341);
-            return b;
-        }
-        public static RailBatch Platform()
-        {
-            var b=new RailBatch();
-            b.Box(12,.41f,0,9.4f,1.4f,136,0xaaa498);
-            b.Box(7.56f,1.123f,0,.35f,.026f,136,0xffc736);
-            for(int j=-3;j<=3;j++)b.Box(12,-5.53f,j*16,3.52f,10.02f,3.58f,0x898071);
-            b.Box(-6.45f,.41f,0,9.1f,1.4f,136,0xaaa498);
-            b.Box(-6.45f,-.44f,0,8.52f,.32f,136,0x58524a);
-            b.Box(-2.12f,1.123f,0,.35f,.026f,136,0xffc736);
-            b.Box(-6.4f,5.61f,0,8.8f,.16f,55,0x1a537a);
-            for(int i=-3;i<=3;i++)
-            {
-                b.Box(-8.4f,3.32f,i*8,.21f,4.51f,.2f,0x1a4059);
-                b.Box(-6.4f,5.33f,i*8,8.7f,.21f,.18f,0x162f42);
-                b.Box(-5.7f,5.18f,i*8,2.32f,.04f,.15f,0xffe2af,true);
-                b.Box(-6.35f,-5.53f,i*16,3.52f,10.02f,3.58f,0x898071);
-                if(i==0)continue;
-                b.Box(-7.5f,1.63f,i*8,.61f,.16f,3.5f,0xa05931);
-                b.Box(-7.82f,2.01f,i*8,.13f,.68f,3.48f,0xb97039);
-                for(int sign=-1;sign<=1;sign+=2)b.Box(-7.5f,1.37f,i*8+sign,.36f,.51f,.2f,0x192832);
-            }
-            b.Box(-9,1.69f,0,2.8f,1.16f,4.1f,0xcb6338);
-            b.Box(-9,2.16f,0,3.04f,.17f,4.36f,0xf4cf9d);
-            b.Box(-9,3.89f,0,3,.52f,4.28f,0x143b4d);
-            b.Box(-10.36f,2.86f,0,.13f,1.9f,4.09f,0x385868);
-            for(int sign=-1;sign<=1;sign+=2)b.Box(-7.66f,3,sign*1.94f,.13f,1.76f,.13f,0x193342);
+            b.Box(2.37f,2.55f,0,.15f,7.38f,.17f,0x484e4d);
+            b.Box(.86f,6.18f,0,3.23f,.107f,.134f,0x4e5656);
+            b.Box(0,5.85f,0,.06f,.72f,.08f,0x37484f);
             return b;
         }
     }
