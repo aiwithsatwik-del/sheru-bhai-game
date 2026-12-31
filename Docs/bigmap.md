@@ -2,33 +2,53 @@
 
 The owner, 2026-12-25: a map "at the size of GTA 5", with police station, military base, airport, houses, skyscrapers without insides, a train line, planes, and a very large and really good new terrain. ChatGPT builds it all (G330 to G338 in `CHATGPT_TASKS.md`). Our own land in the style of Andhra Pradesh: never copy the roads, places or names of another game.
 
-## Size and places
+## Since 2026-12-31: the island
 
-The world is **9 x 9 km = 81 km²**, about the size usually given for GTA 5. Unity metres: x -4500 to 4500, z -8000 to 1000, z towards the sea. The city of `Docs/city/README.md` stays exactly where it is and is the first piece. Everything else grows around it. The rectangles are a start: G330 may move an edge up to 300 m, but no two places may overlap.
+The owner wants a very big island with a natural coast (picture: `Docs/island_map.jpg`), and asked Claude to build its base. This replaces the 9 x 9 km square. The game reads three files, all made by Python. **Never edit them by hand, change the programs:**
 
-| Place | x | z | What is there |
-|---|---|---|---|
-| Sheru City | -960 to 960 | -1210 to 450 | The present plan, G70 to G78. Estate, garage, café, first towers |
-| Crown City | -1300 to 1300 | -3700 to -1700 | The big capital: 250 skyscrapers without insides, 60 to 320 m, main station, stadium, police headquarters |
-| Palm Suburbs | -3400 to -1400 | -3300 to -900 | 700 houses with gardens and walls, a school, shops, parks, the gym |
-| Fishing Coast | -4300 to -1300 | -700 to 300 | Beach, huts, boats, lighthouse, coconut groves |
-| Sheru Airport | 1700 to 4300 | -1500 to -500 | Runway 1,800 m, taxiway, terminal, tower, hangars |
-| Port and factories | 1500 to 3300 | -2700 to -1700 | Containers, cranes, power station, goods trains |
-| Rice Country | -4300 to -1500 | -5200 to -3400 | Paddy fields, canals, five villages, windmills |
-| Lion Lake | -1200 to 1000 | -5400 to -4000 | Lake, dam one can drive over, island, campsite |
-| Red Canyon | 1200 to 4300 | -5800 to -3000 | Red rock, desert road, arches, jumps, a small town |
-| Army base | 2600 to 4100 | -7400 to -6100 | Fence, gate, hangars, short runway, training ground |
-| Eastern Hills | -4500 to 2400 | -8000 to -5600 | Forest mountains up to 450 m, hairpins, waterfall, temple on the top |
+`python Tools/island/plan_island.py`, then `export_island.py` (one run takes under a minute), then `draw_island.py` for the map picture. After a change of roads near the city gates also `python Tools/city/bake_city.py`.
 
-Between them is countryside: never more than 40 seconds of fast driving without something worth looking at. Police stations: headquarters in Crown City, and one each in the suburbs, port, canyon town and villages, besides those of the first city.
+- World: x -7000 to 7000, z -12000 to 5000, 14 x 17 km, 127 km² of land. Heights and ground kinds every 8 m in `Resources/City/island.bytes`.
+- The first city stays where it is (x -960 to 960, z -1208 to 448) and keeps its own meshes. Four gates: junctions 7, 5, 6 and 25.
+- `world.json`: 332 km of roads, 687 junctions, 24 districts, a police station in each town, lakes, the runway, and `sites`: flat places beside the roads for the 36 finished and 100 new buildings (name, x, y, z, turn, wide, deep; the front looks to +z at turn 0). A new building gets a line in `Tools/island/buildings.json`, then run the programs.
+- `island_lots.bytes`: 15,700 plain houses, shops, towers and huts, made as light shapes while the player travels (`Scripts/City/Island/IslandTown*.cs`).
+- Code: `Scripts/City/Island`. Land, roads, sea, towns and plants are made around the player in the background, nothing of it stands in the scene. `IslandData.Height(x, z)` gives the ground, `SceneBuilder.Height` only counts in the first city.
+- Test: `SheruBhai.exe -islandtest FOLDER` saves pictures and `report.txt`.
+
+| Place | middle x, z | What is there |
+|---|---|---|
+| Crown City | 480, -3000 | The capital: towers, offices, flats, stadium, station |
+| Palm Suburbs | -2550, -1500 | Houses with gardens |
+| Mango Colony | -4150, -1900 | Flats, homes, shops, hospital, college |
+| Fishing Coast | -3600, 900 | Huts, boats, fish market |
+| Port District | 3350, -1750 | Warehouses, crane, power station |
+| Paddy Village | -3600, -3900 |  |
+| Canal Village | -2750, -5150 |  |
+| Windmill Village | -4250, -5400 |  |
+| Lake Town | 250, -6800 |  |
+| Canyon Town | 3650, -4550 |  |
+| Army Base | 3150, -7050 | Barracks, command, radar |
+| South Haven | -950, -9450 |  |
+| Marina Island | 6380, 510 | Rich towers on a long sand island |
+| Moonlight Island | 5000, -10450 | Island town at the end of the causeways |
+| Hill Station | -1250, -8000 | Small town high in the forest |
+| Airport Town | 2700, 1250 |  |
+| Sheru International Airport | 3750, 400 | 2 km runway, terminal, tower |
+| Red Canyon | 3300, -5000 | Red rock, mesas, desert roads |
+| Tiger Hills | -2600, -7500 | Mountains up to 470 m, hairpins, Mirror Lake |
+| Rice Fields | -3500, -4600 |  |
+| Lion Lake | -120, -5600 |  |
+| Cape Sheru | -4300, 2600 |  |
+| Parrot Keys | 2300, -10450 |  |
+| Coconut Beach | -2100, 500 |  |
 
 ## Roads and rails
 
-- About 150 km of road, the 30 km of the first city included: a 26 km highway ring, two highways across, country roads, dirt tracks, hill hairpins. Four roads join the first city's Coast Highway and avenues, at real junctions. Driving on the left.
-- One railway ring of about 22 km with six stations: Sheru City, Airport, Port, Crown City, Rice Country, Lion Lake. Slope at most 2.5 percent, curves at least 250 m radius. It crosses roads on bridges, apart from four level crossings with barriers.
-- `Tools/city/plan_world.py` writes `Game/Assets/Resources/City/world.json` in the same form as city.json, and `Docs/city/world_map.png`. Never edit the JSON by hand.
+Driving on the left. Highway 19 m, avenue 16, coast road 12, street 10, country and hill road 8, dirt track 6. Slope of at most about 10 percent. The island has no railway outside the first city yet.
 
 ## How it stays fast on a budget phone
+
+The limits below still count. Where a line names tiles of 500 m, scenes or z -8000, the island code (tiles of 256 m made at run time) replaces it.
 
 The whole view keeps its old limits: **600,000 triangles on High, 300,000 on Low**, shadows, people and cars included. A big map is only possible if almost all of it is not loaded.
 

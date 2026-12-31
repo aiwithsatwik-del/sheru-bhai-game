@@ -280,38 +280,32 @@ A building of its own beside the road, "Sher Gym", in the open and with a full i
 4. NPC 11 as trainer, five others who train, a boxing match with the trainer.
 Branch `chatgpt/gym`, art to main.
 
-### G330 | The big map: plan it as data | from the owner | CHECK
-`chatgpt/world-plan` · Tools/city/plan_world.py PASS. See Docs/city/world_map.png. Global IDs continue city.json at 108 and 185. Four gates 7, 6, 5 and 25. The first city stays fixed. Regional roads and rail follow the revised irregular island plan. Terrain shading and offshore islets are illustrative.
-Read `Docs/bigmap.md`: size, places, rails, limits. It counts for G330 to G338.
-1. `Tools/city/plan_world.py` writes `world.json` and `Docs/city/world_map.png`: roads, junctions, rails, stations, runways, police stations, outlines of places, free plots for landmarks and for the models of the owner. Same form as city.json, so `CityMap` reads both as one net.
-2. Four real connections from the first city, planned **before** G70 is built. G70 point 7 changes: no hills that close the edge where a road goes on.
-3. It must print PASS: no overlap, no dead ends except marked ones, two ways to every place, slope under 10 percent on roads and 2.5 on rails, no road through a runway.
-4. Show the owner the map picture and go on without waiting.
-Branch `chatgpt/world-plan`.
+### G330 | The big map: plan it as data | from the owner | DONE, replaced by the island
+The owner wants a big island like the picture `Docs/island_map.jpg`. Claude built its base on 2026-12-31: land, coast, roads, plain towns, sea, plants and maps. Read "Since 2026-12-31: the island" in `Docs/bigmap.md` before every task from G331 to G338. `Tools/city/plan_world.py` is no longer used: do not run it, it would overwrite the island's `world.json`.
 
-### G331 | Terrain and loading | from the owner | NEW
-Needs: G330 and G70. "Terrain" and "How it stays fast" in Docs/bigmap.md are the task.
-1. The height program, the tiles, the six surfaces, cliffs, water with shore and rivers, far meshes, day, night, rain and mist in the valleys.
-2. `Scripts/City/WorldStream.cs`: loads and unloads tiles in the background and works together with `CityStream`, `ViewKeeper` and `SceneBuilder`. A tile may cost at most 4 ms in one frame on Low.
-3. Teleport, bringing cars, cheats and saved games wait until the ground is there, with a short dark picture.
-4. The old 450 m far view and the fog grow to the new horizon. Hills stand blue in the distance.
-**Test:** a camera flies over the whole map at 80 m/s in lines 500 m apart, and a car drives straight across at 90 m/s. Written down: holes, late tiles, longest frame, highest memory. No holes, no frame over 50 ms on Low, memory inside the limits. Ten pictures of views that make one want to drive there.
-Branch `chatgpt/world-terrain`.
+### G331 | The island's land: make it beautiful | from the owner | NEW
+Needs: the island on main. The base stands in `Scripts/City/Island` and `Shaders/Island.shader`. Do not build a second loading system.
+1. Better ground: six surfaces with real detail near him, cliffs with their picture from the side, wet sand at the shore, soft change between kinds. Two pictures on Low, four on High.
+2. Sea and lakes: waves at the shore, foam, colour by depth. River and waterfall in Tiger Hills.
+3. Mist in valleys, blue hills in the distance, day, night and rain on all of it.
+4. Teleport, bringing cars, cheats and saved games wait until the ground is there, with a short dark picture.
+**Test:** `-islandtest`, then a flight over the whole island at 80 m/s and a car straight across at 90 m/s: holes, late tiles, longest frame, highest memory. No holes, no frame over 50 ms on Low.
+Branch `chatgpt/island-land`.
 
-### G332 | All roads of the big map | from the owner | NEW
-Needs: G331. The road builder, surfaces, markings, signs, lamps and traffic lights of G70 and G72 on `world.json`, plus dirt tracks, country roads with grass edges, tunnels, toll gate, petrol stations and rest places with food stalls. Traffic lights at every big junction, in step along avenues (G89). `-citytest` over all 150 km: the list of faults is empty. Traffic and people everywhere, by place: tractors in the fields, trucks at the port, few cars in the hills.
-Branch `chatgpt/world-roads`.
+### G332 | The island's roads: signs, lamps, lights, life | from the owner | NEW
+Needs: G331. The roads and markings are there (`IslandRoads.cs`, 332 km). Add at run time around him, never as objects in the scene: lamps, signs with the names from world.json, crash barriers at drops and on bridges, bridge pillars and railings where they are missing, traffic lights at junctions of kind "signal", crossings in the towns, petrol stations, rest places with food stalls, a toll gate. `walks` and `crossings` in world.json are still empty: let `Tools/island` write them for the towns, so people and traffic can use them. Tractors in the fields, trucks at the port, few cars in the hills.
+Branch `chatgpt/island-roads`.
 
 ### G333 | Crown City and the houses | from the owner | NEW
-Needs: G332, G71 and G73. **No insides.**
-1. 250 skyscrapers from a kit: 12 bases, 16 middles, 14 tops, six glass and stone looks, so no two in one picture are the same. Five landmarks by hand, one 320 m high with a gold crown. Windows light up at night, room behind the glass only as a picture. Close 6,000, medium 1,500, far 60 triangles.
-2. 700 houses from a kit: eight house shapes, walls, gates, water tanks, gardens, washing on roofs, parked scooters. Close 2,500, medium 700, far 40.
-3. Shops on the ground floors, parks, squares, metro signs, market, stadium, hospital, school, fire station, cinema, mall, and the police headquarters with a yard full of police cars and a front desk (only this one has a small inside: reception and two cells, where being caught ends).
-4. Roofs one can reach with the flying car, with something to find on some.
+Needs: G332. **No insides** in the plain houses. `IslandTownShapes.cs` makes 15,700 light houses in seven kinds: make them richer, not more.
+1. Towers: 12 bases, 16 middles, 14 tops, six glass and stone looks, light at night, a room behind the glass only as a picture. Close 6,000, medium 1,500, far 60 triangles.
+2. Homes: walls, gates, water tanks, gardens, washing on roofs. Close 2,500, medium 700, far 40.
+3. The middle of the blocks is empty: parks, courts, parking places, market squares.
+4. Where a caught Sheru ends: the desk in `crown_police_hq`.
 Branch `chatgpt/crown-city`.
 
 ### G334 | Airport and planes | from the owner | NEW
-Needs: G331.
+Needs: G331. Runway (x 3750, z 560, 2,000 x 66 m), concrete, terminal and tower have their places on the island already. The runway still needs its own dark surface.
 1. Terminal with a glass hall (walk through the hall, the rest closed), tower, four hangars, runway with markings and lights, taxiway, gates with bridges, buses, luggage carts, fuel truck, fence.
 2. Airliners land, roll, park, let people out and take off again, one every 3 minutes, on fixed paths with wheels, flaps, lights and sound. They are seen from the city in the sky.
 3. **Sheru flies himself:** a small propeller plane and his gold private jet. Easy flying in the spirit of G328: gas, up, down, turn, wheels in and out, stall only as a warning. Rings to fly through as a quest. A crash ends in a parachute, never in fire and death.
@@ -319,7 +313,7 @@ Needs: G331.
 Branch `chatgpt/airport`.
 
 ### G335 | The army base | from the owner | NEW
-Needs: G331.
+Needs: G331. Town "Army Base" on the island (x 3150, z -7050).
 1. Double fence, gate with barrier and guard house, watch towers with search lights, barracks, hangars, helipad, short runway, radar dish, obstacle course, parked trucks, tanks, a jet and a helicopter. Own invented army sign, no real army, flag or badge.
 2. A quiet place with rules: at the gate he is told to turn. Inside without permission is three stars at once and soldiers run after him. As with the police: nobody shoots, he is caught, scolded and put in front of the gate. Guards on patrol have a cone of sight, so sneaking in is a game.
 3. After a quest he gets a pass: the obstacle course on time, and a drive in a tank on the training ground over old cars. Its gun does not fire.
@@ -335,7 +329,7 @@ Needs: G332.
 Branch `chatgpt/trains`.
 
 ### G337 | Country, canyon, lake and hills | from the owner | NEW
-Needs: G332. Rice Country, Lion Lake, Red Canyon, Eastern Hills, Fishing Coast and the port, each with its own plants, stones, houses, light and sounds, and three landmarks that are seen from far away. Stunt ramps, viewpoints, camps, 100 crowns to find, birds, boats. Trees come from a few very good models with a flat picture far away. Walk and drive each region for 10 minutes and write down everything empty, repeated or floating, then repair it.
+Needs: G332. Rice Fields, Lion Lake, Red Canyon, Tiger Hills, Fishing Coast, Parrot Keys and the port, each with its own plants, stones, houses, light and sounds, and three landmarks that are seen from far away. Stunt ramps, viewpoints, camps, 100 crowns to find, birds, boats. Trees come from a few very good models with a flat picture far away. Walk and drive each region for 10 minutes and write down everything empty, repeated or floating, then repair it.
 Branch `chatgpt/world-country`.
 
 ### G338 | The big map: speed and last polish | from the owner | NEW
