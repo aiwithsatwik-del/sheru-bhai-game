@@ -65,6 +65,7 @@ namespace SheruBhai
         [Serializable] public class Block { public int id; public string district,kind; public float area; public float[] outline; }
         [Serializable] public class Station { public int id; public string district; public float[] at; public float turn; }
         [Serializable] public class Place { public string name; public float x,z,wide,deep; }
+        [Serializable] public class District { public string name; public float x,z; }
         [Serializable] public class Plan
         {
             public Junction[] junctions;
@@ -74,6 +75,7 @@ namespace SheruBhai
             public Block[] blocks;
             public Station[] stations;
             public Place[] places;
+            public District[] districts;
         }
 
         public readonly Junction[] junctions;
@@ -83,6 +85,7 @@ namespace SheruBhai
         public readonly Block[] blocks;
         public readonly Station[] stations;
         public readonly Place[] places;
+        public readonly District[] districts;
         public readonly int cityRoads,cityNodes;
         public static Vector3 Point(float[] p) => new Vector3(p[0],p[1],p[2]);
         static CityMap now;
@@ -112,6 +115,7 @@ namespace SheruBhai
             blocks=Join(c.blocks,w.blocks);
             stations=Join(c.stations,w.stations);
             places=Join(c.places,w.places);
+            districts=w.districts ?? new District[0];
             foreach(var j in junctions) j.links=new List<int>(4);
             foreach(var path in walks) path.Prepare(true);
             foreach(var r in roads)
@@ -136,6 +140,35 @@ namespace SheruBhai
             }
             foreach(var j in junctions) j.arms=j.links.Count;
         }
+
+        /// <summary>The roads with a part in this area, seen from above (x, z). A few just outside may be among them.</summary>
+        public void Near(Rect area,List<int> result)
+        {
+            result.Clear();
+            seen ??= new int[roads.Length];
+            search++;
+            int x0=Bin(area.xMin),x1=Bin(area.xMax),z0=Bin(area.yMin),z1=Bin(area.yMax);
+            void Take(List<Edge> list)
+            {
+                foreach(var e in list)
+                {
+                    if(seen[e.road]==search)continue;
+                    seen[e.road]=search;
+                    result.Add(e.road);
+                }
+            }
+            if((long)(x1-x0+1)*(z1-z0+1)>grid.Count)
+            {
+                foreach(var bin in grid)
+                    if(bin.Key.x>=x0 && bin.Key.x<=x1 && bin.Key.y>=z0 && bin.Key.y<=z1)Take(bin.Value);
+                return;
+            }
+            for(int x=x0;x<=x1;x++)
+            for(int z=z0;z<=z1;z++)
+                if(grid.TryGetValue(new Vector2Int(x,z),out var list))Take(list);
+        }
+        int[] seen;
+        int search;
 
         public float Length(int road) => roads[road].Size;
         public float WalkLength(int walk) => walks[walk].Size;
@@ -200,11 +233,13 @@ namespace SheruBhai
             var prev=new int[n];
             for(int i=0;i<n;i++) cost[i]=float.PositiveInfinity;
             cost[fromJunction]=0;
+            // A heap, because the island has thousands of junctions
+            var heap=new List<(float cost,int at)>{(0,fromJunction)};
             while(true)
             {
-                int u=-1;
-                for(int j=0;j<n;j++) if(!used[j] && (u<0 || cost[j]<cost[u])) u=j;
-                if(u<0 || float.IsInfinity(cost[u])) return result;
+                if(heap.Count==0) return result;
+                int u=Pop(heap);
+                if(used[u]) continue;
                 if(u==toJunction) break;
                 used[u]=true;
                 foreach(int id in junctions[u].links)
@@ -213,11 +248,37 @@ namespace SheruBhai
                     float next=cost[u]+r.Size*3.6f/r.speed;
                     if(next>=cost[v]) continue;
                     cost[v]=next; prev[v]=u;
+                    Push(heap,(next,v));
                 }
             }
             for(int i=toJunction;;i=prev[i]) {result.Add(i);if(i==fromJunction) break;}
             result.Reverse();
             return result;
+        }
+        static void Push(List<(float cost,int at)> heap,(float cost,int at) item)
+        {
+            heap.Add(item);
+            int i=heap.Count-1;
+            while(i>0 && heap[(i-1)/2].cost>item.cost) {heap[i]=heap[(i-1)/2];i=(i-1)/2;}
+            heap[i]=item;
+        }
+        static int Pop(List<(float cost,int at)> heap)
+        {
+            int best=heap[0].at,n=heap.Count-1;
+            var last=heap[n];
+            heap.RemoveAt(n);
+            if(n==0) return best;
+            int i=0;
+            while(true)
+            {
+                int k=i*2+1;
+                if(k>=n) break;
+                if(k+1<n && heap[k+1].cost<heap[k].cost) k++;
+                if(heap[k].cost>=last.cost) break;
+                heap[i]=heap[k];i=k;
+            }
+            heap[i]=last;
+            return best;
         }
         public float StopAt(int road,bool forward)
         {

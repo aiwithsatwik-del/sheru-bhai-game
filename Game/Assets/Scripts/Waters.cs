@@ -38,6 +38,21 @@ namespace SheruBhai
                 surface = b.max.y;
                 return true;
             }
+            if (IslandData.Ready && !IslandData.Hole(place.x, place.z))
+            {
+                float ground = IslandData.Height(place.x, place.z);
+                foreach (var l in IslandData.Lakes)
+                {
+                    if (Mathf.Abs(place.x - l.x) > l.wide / 2 + 8 || Mathf.Abs(place.z - l.z) > l.deep / 2 + 8) continue;
+                    if (ground >= l.level || place.y > l.level + 6) continue;
+                    surface = l.level;
+                    return true;
+                }
+                if (ground >= World.SeaLevel || place.y > World.SeaLevel + 6) return false;
+                surface = World.SeaLevel;
+                sea = true;
+                return true;
+            }
             if (place.z < SeaFrom || place.y > World.SeaLevel + 6) return false;
             surface = World.SeaLevel;
             sea = true;

@@ -468,7 +468,7 @@ namespace SheruBhai
         }
 
         /// <summary>A place to go. It shows as a gold mark on the small map until he gets there.</summary>
-        public void SetGoal(Vector3? place) => goal = place;
+        public void SetGoal(Vector3? place) => goal = place.HasValue && place.Value.y == 0 ? IslandWays.OnGround(place.Value) : place;
         public Vector3? Goal => goal;
         /// <summary>Where the gold mark on the map is: his own place first, then the quest's.</summary>
         public Vector3? Heading => goal ?? game.Quests.Target;
@@ -510,7 +510,7 @@ namespace SheruBhai
             }
             Put(north, here + Vector3.forward * 1000);
             Put(homePin, Vector3.zero);
-            Put(coastPin, new Vector3(0, 0, mapArea.yMax * .5f));
+            Put(coastPin, new Vector3(0, 0, Mathf.Min(mapArea.yMax * .5f, 310)));
             int bikes = 0, cars = 0;
             foreach (var v in Vehicle.All)
             {

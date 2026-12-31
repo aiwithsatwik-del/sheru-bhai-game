@@ -16,6 +16,7 @@ Shader "Sheru/Water"
         [Toggle] _Sea ("Sea: foam and growing depth", Float) = 0
         [Toggle] _Indoor ("Inside a house: room light", Float) = 0
         _ShoreZ ("Beach line", Float) = 104
+        _Dry ("No water here: from x, z to x, z", Vector) = (0,0,0,0)
     }
     SubShader
     {
@@ -34,6 +35,7 @@ Shader "Sheru/Water"
             CBUFFER_START(UnityPerMaterial)
             float4 _Deep, _Shallow;
             float _Clear, _FarFrom, _Ripple, _Size, _Bright, _Floor, _Sea, _Indoor, _ShoreZ;
+            float4 _Dry;
             CBUFFER_END
             float4 _WaterSky, _WaterSun, _WaterSunWay;       // set by World.cs
             float4 _RoomDay, _RoomLamp;
@@ -79,6 +81,7 @@ Shader "Sheru/Water"
             }
             half4 frag (V i, FRONT_FACE_TYPE side : FRONT_FACE_SEMANTIC) : SV_Target
             {
+                if (all(i.w.xz > _Dry.xy) && all(i.w.xz < _Dry.zw)) discard;       // the sea lies under the city too, but nobody may see it in a pool
                 float t = _Time.y;
                 float3 view = _WorldSpaceCameraPos - i.w; float far = length(view); view /= max(far, .001);
                 float3 sun = lerp(_WaterSun.rgb, 0, _Indoor);

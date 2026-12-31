@@ -192,6 +192,7 @@ namespace SheruBhai.EditorTools
             for(int i=0;i<count;i++)
             {
                 int x=stream.ReadInt32(),z=stream.ReadInt32(),id=stream.ReadInt32(),n=stream.ReadInt32();
+                if(id==5 && Island) { for(int k=0;k<n*3;k++)stream.ReadSingle(); continue; }   // the island has its own sea
                 var c=Cell(x,z);
                 var pos=new Vector3[n];
                 var uv=new Vector2[n];

@@ -7,6 +7,9 @@ namespace SheruBhai
     {
         Hud hud;
         Label street;
+        MapRoads roads;
+        Vector3 drawnAt;
+        const float Around=420;
         float next;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void StartMap()
@@ -30,6 +33,8 @@ namespace SheruBhai
                 style.color=Color.white;style.fontSize=20;style.unityFontStyleAndWeight=FontStyle.Bold;
                 style.unityTextAlign=TextAnchor.MiddleCenter;
                 hud.MapSheet.parent.parent.Add(street);
+                hud.MapSheet.Insert(0,roads=new MapRoads());
+                drawnAt=Vector3.up*1e6f;
             }
             var player=Game.Instance.player;
             var vehicle=player.Vehicle;
@@ -39,10 +44,17 @@ namespace SheruBhai
             next=Time.unscaledTime+.16f;
             var graph=CityMap.Now;
             var p=vehicle?vehicle.transform.position:player.transform.position;
-            if(graph.Nearest(p,out int road,out float s,out _) && road<graph.cityRoads &&
+            if(Mathf.Abs(p.x-drawnAt.x)>60 || Mathf.Abs(p.z-drawnAt.z)>60 || drawnAt.y>1e5f)
+            {
+                drawnAt=new Vector3(p.x,0,p.z);
+                var corner=hud.MapPoint(new Vector3(p.x-Around,0,p.z+Around));
+                roads.style.left=corner.x;roads.style.top=corner.y;
+                roads.Show(new Rect(p.x-Around,p.z-Around,Around*2,Around*2),hud.MapPoint(Vector3.right).x-hud.MapPoint(Vector3.zero).x);
+            }
+            if(graph.Nearest(p,out int road,out float s,out _) &&
                 Vector3.Distance(p,graph.roads[road].Sample(s,out _))<graph.roads[road].width*.5f+9)
                 street.text=graph.roads[road].name;
-            else street.text=Mathf.Abs(p.x)<62 && p.z<61 && p.z>-60?"Sheru's Estate":"Sheru City";
+            else street.text=IslandWays.Area(p);
         }
     }
 }

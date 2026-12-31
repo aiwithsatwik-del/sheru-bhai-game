@@ -1,0 +1,256 @@
+{
+ "places": [
+  {
+   "name": "mark_lion_statue",
+   "x": 0.0,
+   "z": -500.0,
+   "turn": 180.0,
+   "height": ""
+  },
+  {
+   "name": "airport_terminal",
+   "x": 3750.0,
+   "z": 180.0,
+   "turn": 180.0,
+   "height": "7.0"
+  },
+  {
+   "name": "mark_airport_tower",
+   "x": 3560.0,
+   "z": 172.0,
+   "turn": 180.0,
+   "height": "7.0"
+  },
+  {
+   "name": "airport_private_hangar",
+   "x": 4330.0,
+   "z": 175.0,
+   "turn": 0.0,
+   "height": "7.0"
+  },
+  {
+   "name": "mark_lighthouse",
+   "x": -4648.0,
+   "z": 3312.0,
+   "turn": 161.4,
+   "height": "1.42"
+  },
+  {
+   "name": "lake_dam_bay",
+   "x": 640.0,
+   "z": -5232.0,
+   "turn": 36.2,
+   "height": "18.3"
+  },
+  {
+   "name": "lake_island_lodge",
+   "x": -896.0,
+   "z": -5264.0,
+   "turn": 150.7,
+   "height": "18.5"
+  },
+  {
+   "name": "port_gantry",
+   "x": 4904.0,
+   "z": -1352.0,
+   "turn": 275.0,
+   "height": "1.13"
+  },
+  {
+   "name": "coast_boatyard",
+   "x": -1960.0,
+   "z": 904.0,
+   "turn": 253.9,
+   "height": "1.33"
+  },
+  {
+   "name": "sea_gate_market",
+   "x": 1304.0,
+   "z": 152.0,
+   "turn": 149.9,
+   "height": "1.65"
+  },
+  {
+   "name": "palm_beach_hotel",
+   "x": -1224.0,
+   "z": -16.0,
+   "turn": 350.5,
+   "height": "1.74"
+  },
+  {
+   "name": "mark_rock_arch",
+   "x": 3582.47,
+   "z": -4642.12,
+   "turn": 7.8,
+   "height": "86.02"
+  },
+  {
+   "name": "mark_gopuram",
+   "x": -2200.24,
+   "z": -6017.08,
+   "turn": 171.4,
+   "height": "48.13"
+  },
+  {
+   "name": "mark_radar",
+   "x": 2982.32,
+   "z": -7155.62,
+   "turn": 89.7,
+   "height": "12.29"
+  },
+  {
+   "name": "hills_falls_bridge",
+   "x": -1478.71,
+   "z": -7818.2,
+   "turn": 156.9,
+   "height": "123.57"
+  },
+  {
+   "name": "mark_crown_tower",
+   "x": 499.91,
+   "z": -2892.16,
+   "turn": 249.9,
+   "height": "15.21"
+  },
+  {
+   "name": "capital_stadium",
+   "x": 2425.92,
+   "z": -2676.22,
+   "turn": 170.1,
+   "height": "16.62"
+  },
+  {
+   "name": "crown_station",
+   "x": -693.91,
+   "z": -2573.12,
+   "turn": 82.2,
+   "height": "12.83"
+  },
+  {
+   "name": "crown_arcade",
+   "x": 1597.71,
+   "z": -3725.22,
+   "turn": 330.2,
+   "height": "24.09"
+  },
+  {
+   "name": "port_power",
+   "x": 3570.96,
+   "z": -1107.54,
+   "turn": 208.9,
+   "height": "15.2"
+  },
+  {
+   "name": "lake_camp",
+   "x": -1607.52,
+   "z": -6262.16,
+   "turn": 29.9,
+   "height": "60.4"
+  },
+  {
+   "name": "palm_school",
+   "x": -2654.94,
+   "z": -2067.35,
+   "turn": 7.8,
+   "height": "11.21"
+  },
+  {
+   "name": "crown_police_hq",
+   "x": 1298.86,
+   "z": -2611.87,
+   "turn": 353.2,
+   "height": "19.04"
+  },
+  {
+   "name": "base_rescue",
+   "x": 2881.02,
+   "z": -7106.81,
+   "turn": 352.1,
+   "height": "12.63"
+  },
+  {
+   "name": "canyon_inn",
+   "x": 4020.94,
+   "z": -4577.71,
+   "turn": 0.9,
+   "height": "86.99"
+  },
+  {
+   "name": "mango_wedding_hall",
+   "x": -4221.47,
+   "z": -1417.33,
+   "turn": 345.8,
+   "height": "13.42"
+  },
+  {
+   "name": "canyon_fuel",
+   "x": 3310.12,
+   "z": -4770.14,
+   "turn": 60.6,
+   "height": "91.33"
+  },
+  {
+   "name": "marina_cinema",
+   "x": 4863.4,
+   "z": -10480.75,
+   "turn": 172.9,
+   "height": "8.99"
+  },
+  {
+   "name": "rice_mill",
+   "x": -4107.89,
+   "z": -5479.27,
+   "turn": 0.7,
+   "height": "8.25"
+  },
+  {
+   "name": "palm_gym",
+   "x": -2099.38,
+   "z": -1764.45,
+   "turn": 14.9,
+   "height": "15.17"
+  },
+  {
+   "name": "hills_tea",
+   "x": -1217.34,
+   "z": -7766.52,
+   "turn": 171.7,
+   "height": "125.09"
+  },
+  {
+   "name": "bazaar_corner",
+   "x": 344.3,
+   "z": -1972.3,
+   "turn": 344.4,
+   "height": "14.76"
+  },
+  {
+   "name": "palm_family_home",
+   "x": -2023.63,
+   "z": -1621.7,
+   "turn": 15.6,
+   "height": "16.48"
+  },
+  {
+   "name": "rice_pump",
+   "x": -4203.73,
+   "z": -5229.38,
+   "turn": 14.6,
+   "height": "8.61"
+  },
+  {
+   "name": "rice_bus_stop",
+   "x": -3570.1,
+   "z": -4204.22,
+   "turn": 344.3,
+   "height": "22.16"
+  },
+  {
+   "name": "coast_tiffin",
+   "x": -3583.75,
+   "z": 1609.38,
+   "turn": 189.4,
+   "height": "17.04"
+  }
+ ]
+}

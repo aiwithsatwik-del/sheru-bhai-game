@@ -185,11 +185,15 @@ def roadbed():
     field=box(-960,-1210,960,92).difference(box(-268,-208,268,92)).difference(outside)
     for i in bridge:
         field=field.difference(strip(i,0,41,roads[i]['pavement'])).difference(strip(i,lines[i].length-41,lines[i].length,roads[i]['pavement']))
+    # The island's own roads leave through the four gates
+    world=json.loads((Path(OUT).parent/'world.json').read_text()) if (Path(OUT).parent/'world.json').exists() else {'roads':[]}
+    for r in world['roads']:
+        q=[(x,z) for x,z in zip(r['points'][::3],r['points'][2::3])]
+        if any(abs(x)<=960 and -1210<=z<=448 for x,z in q):
+            field=field.difference(LineString(q).buffer(r['width']/2+r['pavement']-.15,cap_style=2))
     def terrain(x,z):
         y=grade(x,z)
-        end=max(abs(x)-910,-z-1160,0)
-        gate=min(abs(z+520)+max(0,860-abs(x)),abs(x)+max(0,z+1120),abs(x-640)+max(0,z+1120))
-        return y+.1+min(1,max(0,(gate-28)/55))*end*.72
+        return y+.1                                     # the island goes on at the same height
     mesh(field,2,terrain)
     for a,b in [(-960,-380),(380,960)]:
         for z,w,h,k in [(92,94,-.06,-.06),(94,102,-.06,-.984),(102,116,-.984,-2.6),

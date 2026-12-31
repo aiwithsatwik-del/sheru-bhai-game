@@ -9,6 +9,7 @@ namespace SheruBhai
     {
         public VisualElement Sheet { get; private set; }
         VisualElement frame,area;
+        MapRoads roads;
         Label readout,scaleLabel;
         VisualElement legend,scaleBar;
         Rect bounds;
@@ -26,7 +27,7 @@ namespace SheruBhai
             public int filter;
             public float threshold;
             public string title;
-            public bool shown;
+            public bool shown,big;
             public Vector2 offset;
         }
         readonly List<Marker> markers=new List<Marker>();
@@ -35,6 +36,10 @@ namespace SheruBhai
         void OnDestroy(){Close();if(PhoneScreen.BigMap==Open)PhoneScreen.BigMap=null;}
         public Vector2 Point(Vector3 p)=>new Vector2((p.x-bounds.xMin)*Scale,(bounds.yMax-p.z)*Scale);
         float Scale=>baseScale*zoom;
+        // Pins and names come up at the same size of the streets, however big the world is. 1 is the whole first city.
+        float City=>zoom*2000/bounds.width;
+        const float Closest=200;                                 // metres from the upper to the lower edge
+        float MostZoom=>Mathf.Max(10,Mathf.Min(area.contentRect.width,area.contentRect.height)/Closest/baseScale);
         Vector2 Local(Vector3 p)=>pan+Point(p);
         Vector3 Here
         {
@@ -88,8 +93,9 @@ namespace SheruBhai
             var paper=Hud.Box("map",area);
             paper.style.backgroundImage=hud.mapPicture;
             Sheet=Hud.Box("layer",paper);
+            area.Add(roads=new MapRoads());
             var upper=Bar(frame,true);
-            var heading=Hud.Words("SHERU CITY","chart-label",upper);
+            var heading=Hud.Words(bounds.width>3000?"SHERU ISLAND":"SHERU CITY","chart-label",upper);
             heading.style.fontSize=28;heading.style.unityFontStyleAndWeight=FontStyle.Bold;
             heading.style.color=Amber;heading.style.flexGrow=1;
             Key("−",upper,()=>Zoom(.72f,area.contentRect.center));
@@ -128,7 +134,7 @@ namespace SheruBhai
         {
             if(frame==null)return;
             frame.RemoveFromHierarchy();
-            frame=Sheet=area=null;
+            frame=Sheet=area=roads=null;
             markers.Clear();target=null;a=b=-1;
             if(Game.Instance && Game.Instance.player)
             {
@@ -138,14 +144,14 @@ namespace SheruBhai
         }
         public void Center()
         {
-            zoom=Mathf.Max(zoom,3);
+            zoom=Mathf.Max(zoom,3*bounds.width/2000);
             pan=area.contentRect.center-Point(Here);
             Layout();
         }
         public void Zoom(float factor,Vector2 anchor)
         {
             float was=zoom;
-            zoom=Mathf.Clamp(zoom*factor,1,10);
+            zoom=Mathf.Clamp(zoom*factor,1,MostZoom);
             pan=anchor+(pan-anchor)*(zoom/was);
             Layout();
         }
@@ -194,11 +200,12 @@ namespace SheruBhai
             if(a==e.pointerId){a=b;first=second;}
             b=-1;
         }
+        readonly List<int> around=new List<int>();
         public void Pick(Vector2 p)
         {
             var rel=(p-pan)/Scale;
             if(rel.x<0||rel.y<0||rel.x>bounds.width||rel.y>bounds.height)return;
-            Vector3 goal=new Vector3(bounds.xMin+rel.x,0,bounds.yMax-rel.y);
+            Vector3 goal=IslandWays.OnGround(new Vector3(bounds.xMin+rel.x,0,bounds.yMax-rel.y));
             string name="Waypoint";
             float best=32*32;
             foreach(var pin in markers)
@@ -211,7 +218,8 @@ namespace SheruBhai
             {
                 // Taps on the bridge deck should route to the elevated road.
                 var graph=CityMap.Now;
-                for(int i=0;i<graph.cityRoads;i++)
+                graph.Near(new Rect(goal.x-40,goal.z-40,80,80),around);
+                foreach(int i in around)
                 {
                     var road=graph.roads[i];
                     if(!road.bridge && road.kind!="hill")continue;
@@ -252,7 +260,7 @@ namespace SheruBhai
             if(float.IsInfinity(best))return Vector3.Distance(start,goal);
             return best+Vector3.Distance(start,ra.Sample(x,out _))+Vector3.Distance(goal,rb.Sample(y,out _));
         }
-        Marker Mark(string name,Vector3 pos,int kind,string symbol,float threshold=1)
+        Marker Mark(string name,Vector3 pos,int kind,string symbol,float threshold=.8f,bool big=false)
         {
             var l=Hud.Words(symbol,"chart-label",area);
             bool icon=kind>=0 || symbol!=name;
@@ -262,7 +270,7 @@ namespace SheruBhai
             s.unityTextAlign=TextAnchor.MiddleCenter;
             s.color=icon?Ink:Color.white;
             if(!icon)s.backgroundColor=new Color(.035f,.08f,.12f,.68f);
-            s.fontSize=icon?28:threshold>2?22:26;s.unityFontStyleAndWeight=FontStyle.Bold;
+            s.fontSize=icon?28:big?26:22;s.unityFontStyleAndWeight=FontStyle.Bold;
             s.unityTextOutlineWidth=icon?0:3;s.unityTextOutlineColor=Ink;
             if(icon)
             {
@@ -283,7 +291,7 @@ namespace SheruBhai
                 }
                 s.backgroundColor=kind==1?new Color(.46f,.79f,1):kind==2?Color.white:kind==4?new Color(.62f,.88f,.71f):Amber;
             }
-            var pin=new Marker{title=name,position=pos,label=l,filter=kind,threshold=threshold};
+            var pin=new Marker{title=name,position=pos,label=l,filter=kind,threshold=threshold,big=big};
             markers.Add(pin);return pin;
         }
         void MapKey()
@@ -291,7 +299,7 @@ namespace SheruBhai
             legend=Hud.Box("chart-key",area);
             var s=legend.style;
             s.position=Position.Absolute;s.left=38;s.top=44;
-            var title=Hud.Words("CITY GUIDE","chart-label",legend);
+            var title=Hud.Words("MAP GUIDE","chart-label",legend);
             title.style.fontSize=22;title.style.color=Amber;
             title.style.unityFontStyleAndWeight=FontStyle.Bold;
             string[] names={"Highway","Local road","Water","Built-up area","Green space"};
@@ -331,33 +339,41 @@ namespace SheruBhai
                 int count=0;
                 foreach(var b in graph.blocks)if(b.district==block.district)
                     for(int i=0;i<b.outline.Length;i+=3){centre+=new Vector3(b.outline[i],0,b.outline[i+2]);count++;}
-                Mark(block.district,centre/count,-1,block.district);
+                Mark(block.district,centre/count,-1,block.district,.8f,true);
             }
             names.Clear();
-            for(int i=0;i<graph.cityRoads;i++)
-            {
-                var r=graph.roads[i];if(!names.Add(r.name))continue;
-                Mark(r.name,r.Sample(r.Size/2,out _),-1,r.name,r.lanes>1?2.5f:5);
-            }
-            Mark("Home",Vector3.zero,0,"H");
+            foreach(var d in graph.districts)
+                Mark(d.name,new Vector3(d.x,0,d.z),-1,d.name,0,true);
+            // One name for each road, in the middle of its longest piece
+            var longest=new Dictionary<string,CityMap.Road>();
+            foreach(var r in graph.roads)
+                if(!string.IsNullOrEmpty(r.name) && (!longest.TryGetValue(r.name,out var other) || r.Size>other.Size))longest[r.name]=r;
+            foreach(var r in longest.Values)
+                Mark(r.name,r.Sample(r.Size/2,out _),-1,r.name,r.kind=="highway" && r.id>=graph.cityRoads?.35f:r.lanes>1?2.5f:5);
+            Mark("Home",Vector3.zero,0,"H",0);
             Mark("Garage",new Vector3(100,0,68),0,"G");
             Mark("Coast Café",new Vector3(-120,0,63),0,"C");
             foreach(var s in graph.stations)if(bounds.Contains(new Vector2(s.at[0],s.at[2])))
                 Mark(s.district+" Police",CityMap.Point(s.at),1,"P",1.5f);
             foreach(var v in Vehicle.All)if(v && !v.locked && v.pilot==null)
                 Mark(v.name.Replace("(Clone)",""),v.transform.position,2,v is Bike?"B":"V",3);
-            if(Game.Instance.Quests.Target.HasValue)Mark("Quest",Game.Instance.Quests.Target.Value,3,"!");
+            if(Game.Instance.Quests.Target.HasValue)Mark("Quest",Game.Instance.Quests.Target.Value,3,"!",0);
             foreach(var p in graph.places)if(bounds.Contains(new Vector2(p.x,p.z)))
                 Mark(p.name,new Vector3(p.x,0,p.z),4,"+",1.7f);
-            Mark("Sheru",Here,-1,"S");
-            target=Mark("Goal",Hud.Now.Goal??Here,-2,"X");
+            // Many sites have the same kind of name, so each stands once
+            names.Clear();
+            foreach(var p in graph.places)names.Add(p.name);
+            foreach(var p in IslandData.Sites)if(names.Add(p.name))
+                Mark(p.name,new Vector3(p.x,p.y,p.z),4,"+",.6f);
+            Mark("Sheru",Here,-1,"S",0);
+            target=Mark("Goal",Hud.Now.Goal??Here,-2,"X",0);
             target.label.style.backgroundColor=new Color(1,.42f,.3f);
             markers.Sort((x,y)=>Priority(y).CompareTo(Priority(x)));
         }
         static int Priority(Marker pin)
         {
             if(pin.filter==-2)return 10;
-            if(pin.filter<0)return pin.title=="Sheru"?9:pin.threshold==1?2:1;
+            if(pin.filter<0)return pin.title=="Sheru"?9:pin.big?2:1;
             return pin.filter==3?8:7-pin.filter;
         }
         readonly List<Rect> reserved=new List<Rect>();
@@ -366,6 +382,7 @@ namespace SheruBhai
             for(int i=0;i<reserved.Count;i++)if(reserved[i].Overlaps(r))return false;
             return true;
         }
+        static readonly int[] Steps={5000,2000,1000,500,200,100,50,20};
         void Layout()
         {
             if(area==null)return;
@@ -373,30 +390,36 @@ namespace SheruBhai
             var pixels=bounds.size*Scale;
             for(int i=0;i<2;i++)pan[i]=pixels[i]<=size[i]?(size[i]-pixels[i])/2:Mathf.Clamp(pan[i],size[i]-pixels[i],0);
             legend.style.display=pan.x>=250?DisplayStyle.Flex:DisplayStyle.None;
-            int metres=Scale<.48f?500:Scale<1.1f?200:Scale<2.2f?100:50;
+            int metres=5000;
+            foreach(int step in Steps)if(step*Scale>=95)metres=step;
             scaleBar.style.width=metres*Scale;
-            scaleLabel.text=metres+" m";
+            scaleLabel.text=metres<1000?metres+" m":metres/1000+" km";
+            // Far out the picture is sharp enough. Closer, the roads are drawn over it.
+            bool sharp=Scale>.32f && size.x>0;
+            roads.style.display=sharp?DisplayStyle.Flex:DisplayStyle.None;
+            if(sharp)roads.Show(new Rect(bounds.xMin-pan.x/Scale,bounds.yMax-(size.y-pan.y)/Scale,size.x/Scale,size.y/Scale),Scale);
+
             var paper=Sheet.parent.style;
             paper.left=pan.x;paper.top=pan.y;paper.width=pixels.x;paper.height=pixels.y;
             reserved.Clear();
             foreach(var pin in markers)
             {
                 Vector2 p=Local(pin.position);
-                bool on=(pin.filter<0||visible[pin.filter]) && zoom>=pin.threshold &&
+                bool on=(pin.filter<0||visible[pin.filter]) && City>=pin.threshold && !(pin.big && pin.threshold==0 && City>3) &&
                     (pin!=target||Hud.Now.Goal.HasValue)&&p.x>=0&&p.x<size.x&&p.y>=0&&p.y<size.y;
                 var style=pin.label.style;
                 bool icon=pin.label.text!=pin.title;
                 pin.offset=Vector2.zero;
                 if(on)
                 {
-                    float w=icon?56:Mathf.Min(304,pin.title.Length*(pin.threshold==1?14:11)+16);
+                    float w=icon?56:Mathf.Min(304,pin.title.Length*(pin.big?14:11)+16);
                     float h=icon?56:40;
                     var r=new Rect(p.x-w/2,p.y-h/2,w,h);
                     if(!Free(r))
                     {
                         // Shift a district name off a nearby pin. Lower priority pins
                         // reappear at the next zoom or when their neighbour is hidden.
-                        if(!icon && pin.threshold==1)
+                        if(!icon && pin.big)
                         {
                             r.y+=44;
                             pin.offset.y=44;
@@ -409,8 +432,8 @@ namespace SheruBhai
                 if(pin.shown!=on)style.display=on?DisplayStyle.Flex:DisplayStyle.None;
                 pin.shown=on;
                 if(!on)continue;
-                if(!icon)style.width=Mathf.Min(304,pin.title.Length*(pin.threshold==1?14:11)+16);
-                style.left=p.x+pin.offset.x-(icon?27:Mathf.Min(304,pin.title.Length*(pin.threshold==1?14:11)+16)*.5f);style.top=p.y+pin.offset.y-(icon?27:19);
+                if(!icon)style.width=Mathf.Min(304,pin.title.Length*(pin.big?14:11)+16);
+                style.left=p.x+pin.offset.x-(icon?27:Mathf.Min(304,pin.title.Length*(pin.big?14:11)+16)*.5f);style.top=p.y+pin.offset.y-(icon?27:19);
             }
         }
     }

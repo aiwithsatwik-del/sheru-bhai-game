@@ -59,7 +59,7 @@ namespace SheruBhai
 
         void LateUpdate()
         {
-            cam.farClipPlane = 450 * World.Sight;
+            cam.farClipPlane = 450 * World.Sight * World.More;
             if (target == null) return;
             float dt = Time.unscaledDeltaTime;
             var look = GameInput.TakeLook();

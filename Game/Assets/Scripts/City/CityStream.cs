@@ -49,6 +49,7 @@ namespace SheruBhai
             World.Sight=(Quality.Lite?250f/450:level>=2 ? 2.9f : level==1 ? 2 : 1.45f)*Mathf.Lerp(1,.78f,PhoneHeat.Relief);
             float near=Quality.Lite?40:level>=2?140:level==1?100:70;
             Vector3 p=eye.position;
+            World.More=IslandWays.More(p);
             Cell best=null;
             float priority=float.NegativeInfinity;
             bool detail=false;

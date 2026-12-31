@@ -123,7 +123,7 @@ namespace SheruBhai
                 nextSteam = Time.time + Mathf.Lerp(.05f, .16f, Condition / .45f);
                 Fx.Steam(transform.position + transform.forward * (this is Car ? 1.5f : .3f) + transform.up * .85f, 1 - Condition);
             }
-            Rescue();
+            if (IslandLand.Solid(transform.position)) Rescue();          // far from Sheru there is no ground yet, and it stands still
         }
 
         /// <summary>How hard it hit decides the damage. Rolling over bumps and landing softly does nothing.</summary>
@@ -238,11 +238,19 @@ namespace SheruBhai
             bool stuck = !upright && rb.linearVelocity.sqrMagnitude < 1;
             if (!stuck) stuckSince = -1;
             else if (stuckSince < 0) stuckSince = Time.time;
-            if (p.y < World.SeaLevel - .6f || stuckSince > 0 && Time.time - stuckSince > 1.5f) PutAt(safePlace + Vector3.up * .5f, safeTurn);
+            if (IslandWays.Under(p, out float top))
+            {
+                PutAt(new Vector3(p.x, top + 1, p.z), Quaternion.Euler(0, transform.eulerAngles.y, 0));
+                return;
+            }
+            bool sunk = p.y < World.SeaLevel - .6f || IslandData.Ready && Waters.At(p, out float water, out _) && p.y < water - .8f;
+            if (sunk || stuckSince > 0 && Time.time - stuckSince > 1.5f) PutAt(safePlace + Vector3.up * .5f, safeTurn);
         }
 
         public void PutAt(Vector3 position, Quaternion turn)
         {
+            IslandLand.Need(position);
+            if (rb.isKinematic) rb.isKinematic = false;                 // IslandLand held it
             rb.linearVelocity = rb.angularVelocity = Vector3.zero;
             rb.position = position;
             rb.rotation = turn;

@@ -51,7 +51,12 @@ namespace SheruBhai
         /// <summary>How far one sees, as a part of the old small map: fog and camera follow it. The city sets it for each graphics level.</summary>
         public static float Sight = 1;
 
-        void OnDestroy() => Sight = 1;
+        /// <summary>In the open country of the island one sees farther. The city's own models keep to Sight, only fog and camera use this too.</summary>
+        public static float More = 1;
+        /// <summary>Only for pictures of the whole island from the air.</summary>
+        public static bool FogOff;
+
+        void OnDestroy() => Sight = More = 1;
 
         public bool Raining => rainGoal > 0;
 
@@ -111,8 +116,9 @@ namespace SheruBhai
             Shader.SetGlobalColor("_RoomLamp", new Color(1, .78f, .52f) * 1.1f);
             var fog = Color.Lerp(now.fog, new Color(.42f, .47f, .52f) * Mathf.Clamp01(now.power), rainAmount * .7f);
             RenderSettings.fogColor = fog;
-            RenderSettings.fogStartDistance = Mathf.Lerp(120, 40, rainAmount) * Mathf.Sqrt(Sight);
-            RenderSettings.fogEndDistance = Mathf.Lerp(430, 260, rainAmount) * Sight;
+            RenderSettings.fogStartDistance = Mathf.Lerp(120, 40, rainAmount) * Mathf.Sqrt(Sight * More);
+            RenderSettings.fogEndDistance = Mathf.Lerp(430, 260, rainAmount) * Sight * More;
+            if (FogOff) RenderSettings.fogStartDistance = (RenderSettings.fogEndDistance = 1e5f) - 1;
             if (UnderWater)
             {
                 var deep = new Color(.05f, .34f, .42f) * Mathf.Lerp(.25f, 1, Mathf.Clamp01(now.power));

@@ -105,14 +105,14 @@ namespace SheruBhai.EditorTools
             mf.sharedMesh=SceneBuilder.Save(surface);
         }
         const string Generated="Assets/Settings/Generated/";
-        static Texture2D Source(string file,bool linear)
+        internal static Texture2D Source(string file,bool linear)
         {
             var tex=new Texture2D(2,2,TextureFormat.RGBA32,true,linear);
             if(!tex.LoadImage(File.ReadAllBytes(Art("../Textures/city/"+file+".png")))) throw new InvalidDataException(file);
             tex.name=file;
             return tex;
         }
-        static Texture2D Packed(string name,Texture2D tex)
+        internal static Texture2D Packed(string name,Texture2D tex)
         {
             string path=Generated+"roads_"+name+".asset";
             tex.name=name;
@@ -145,7 +145,7 @@ namespace SheruBhai.EditorTools
         }
         readonly Dictionary<string,Material> paints=new Dictionary<string,Material>();
         Texture2D old,large;
-        Material FinishRoad(string name)
+        internal Material FinishRoad(string name)
         {
             if(paints.TryGetValue(name,out var m))return m;
             string path=Generated+name+"_street.mat";

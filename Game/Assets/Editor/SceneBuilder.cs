@@ -135,6 +135,8 @@ namespace SheruBhai.EditorTools
         static readonly List<Transform> moving = new List<Transform>();
         static MapPart[] parts = new MapPart[0];
         static Rect[] flat = new Rect[0];
+        /// <summary>The world is the big island (IslandPart), with its own land and sea around the city.</summary>
+        internal static bool Island => wider != null && wider.Value.width > 3000;
         static Rect? wider;                          // set when a part of the map makes the world bigger
 
         /// <summary>For things that move in the game. Everything else in the map is joined together and cannot move.</summary>
@@ -220,11 +222,18 @@ namespace SheruBhai.EditorTools
             }
             Solid("Ramps", ramps.Make("ramps"), "gold_paint");
 
+            if (!Island)                              // the island has its own sea
+            {
             var sea = Show("Sea", new Shapes().Grid(new Rect(-700, 94, 1400, 700), 14, 7, (x, z) => World.SeaLevel, 10).Make("sea"), "water");
             sea.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
+            }
 
             var edge = wider ?? Rect.MinMaxRect(-372, -322, 372, 130);
-            foreach (var (centre, size) in new[]
+            foreach (var (centre, size) in Island ? new[]
+            {
+                (new Vector3(edge.xMin, 200, edge.center.y), new Vector3(20, 800, edge.height)), (new Vector3(edge.xMax, 200, edge.center.y), new Vector3(20, 800, edge.height)),
+                (new Vector3(edge.center.x, 200, edge.yMin), new Vector3(edge.width, 800, 20)), (new Vector3(edge.center.x, 200, edge.yMax), new Vector3(edge.width, 800, 20))
+            } : new[]
             {
                 (new Vector3(edge.xMin, 30, (edge.yMin + 130) / 2), new Vector3(2, 90, 150 - edge.yMin)), (new Vector3(edge.xMax, 30, (edge.yMin + 130) / 2), new Vector3(2, 90, 150 - edge.yMin)),
                 (new Vector3(edge.center.x, 30, edge.yMin), new Vector3(edge.width + 16, 90, 2))

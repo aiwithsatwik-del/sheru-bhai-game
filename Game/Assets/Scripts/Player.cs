@@ -93,6 +93,7 @@ namespace SheruBhai
         {
             StopBoarding();
             Swim.Leave();
+            IslandLand.Need(position);
             body.enabled = false;
             transform.SetPositionAndRotation(position, rotation);
             body.enabled = vehicle == null;
@@ -844,6 +845,14 @@ namespace SheruBhai
         void StayInWorld()
         {
             if (body.isGrounded && transform.position.y > .02f && Time.frameCount % 30 == 0) safePlace = transform.position;
+            if (IslandData.Ready)
+            {
+                var p = transform.position;
+                if (IslandWays.Under(p, out float top)) Teleport(new Vector3(p.x, top + .5f, p.z), transform.rotation);
+                else if (p.y < -70) Teleport(safePlace + Vector3.up * .3f, transform.rotation);
+                else if (p.y < -20 && IslandData.Hole(p.x, p.z)) Teleport(safePlace + Vector3.up * .3f, transform.rotation);
+                return;
+            }
             if (!Swim.Ready && transform.position.y < World.SeaLevel - .9f || transform.position.y < -20) Teleport(safePlace + Vector3.up * .3f, transform.rotation);
         }
     }

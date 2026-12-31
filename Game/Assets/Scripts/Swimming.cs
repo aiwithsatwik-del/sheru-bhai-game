@@ -297,6 +297,12 @@ namespace SheruBhai
             var p = transform.position;
             float x = Mathf.InverseLerp(Waters.SeaSide - 15, Waters.SeaSide, Mathf.Abs(p.x)) * -Mathf.Sign(p.x);
             float z = -Mathf.InverseLerp(Waters.SeaEnd - 20, Waters.SeaEnd, p.z);
+            if (IslandData.Ready)
+            {
+                var all = IslandWays.World;                      // the sea goes all around the island
+                x = Mathf.InverseLerp(all.xMin + 60, all.xMin + 30, p.x) - Mathf.InverseLerp(all.xMax - 60, all.xMax - 30, p.x);
+                z = Mathf.InverseLerp(all.yMin + 60, all.yMin + 30, p.z) - Mathf.InverseLerp(all.yMax - 60, all.yMax - 30, p.z);
+            }
             return new Vector3(x, 0, z) * (Fast * 1.4f * Mathf.Max(1, player.runBoost) * Mathf.Sqrt(player.Size));
         }
 
