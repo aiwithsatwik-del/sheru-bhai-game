@@ -364,7 +364,7 @@ namespace SheruBhai
             for (int i = 0; i < Parts; i++) if (b.corners[i].Count > 0) m.SetTriangles(b.corners[i], n++, false);
             m.RecalculateBounds();
             t.look.sharedMaterials = Set(mask);
-            t.look.shadowCastingMode = b.lod == 0 && !Quality.Lite ? ShadowCastingMode.On : ShadowCastingMode.Off;
+            t.look.shadowCastingMode = ShadowCastingMode.Off;      // flat things: their shadow cost far more than it showed
             t.thing.SetActive(true);
             t.lod = b.lod;
         }

@@ -201,8 +201,8 @@ namespace SheruBhai
 
         Vector3 Eye => eye != null ? eye.transform.position : feet.Count > 0 ? feet[0] : Vector3.zero;
         float Far => options > 0 ? options : 450 * World.Sight * World.More + 200;
-        static float Fine => Quality.Lite ? 130 : Quality.Level == 0 ? 180 : Quality.Level == 1 ? 240 : 300;
-        static float Middle => Quality.Lite ? 300 : Quality.Level == 0 ? 420 : Quality.Level == 1 ? 560 : 700;
+        static float Fine => Quality.Lite ? 100 : Quality.Level == 0 ? 120 : Quality.Level == 1 ? 150 : 190;
+        static float Middle => Quality.Lite ? 280 : Quality.Level == 0 ? 380 : Quality.Level == 1 ? 470 : 580;
 
         static int Want(float d, int has)
         {

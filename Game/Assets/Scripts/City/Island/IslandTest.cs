@@ -107,6 +107,8 @@ namespace SheruBhai
         IEnumerator Start()
         {
             Directory.CreateDirectory(folder);
+            Application.runInBackground = true;                               // the test window is not in front
+            AudioListener.volume = 0;
             Application.logMessageReceived += Heard;
             yield return new WaitForSecondsRealtime(5);
             player = Game.Instance.player;

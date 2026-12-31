@@ -82,9 +82,9 @@ namespace SheruBhai
             foreach (var r in CityMap.Now.roads) Remember(r);
             bool lite = Quality.Lite;
             int level = lite ? 0 : Quality.Level;
-            treeRange = lite ? 260 : level >= 2 ? 800 : level == 1 ? 560 : 380;
-            nearTree = lite ? 0 : level >= 2 ? 34 : level == 1 ? 24 : 14;
-            midTree = lite ? 28 : level >= 2 ? 105 : level == 1 ? 72 : 46;
+            treeRange = lite ? 260 : level >= 2 ? 680 : level == 1 ? 500 : 360;
+            nearTree = lite ? 0 : level >= 2 ? 26 : level == 1 ? 19 : 12;
+            midTree = lite ? 28 : level >= 2 ? 78 : level == 1 ? 58 : 40;
             trees = New(64, 5.2f, treeRange, 11, false);
             if (!lite) grass = New(32, 1.7f, level >= 2 ? 50 : level == 1 ? 38 : 24, 77, true);
             for (int k = 0; k < Kinds; k++)

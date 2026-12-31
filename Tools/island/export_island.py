@@ -180,7 +180,7 @@ for t in TOWNS:
     if t['mix'][0] + t['mix'][5] > .5: suburb |= np.hypot((XX - t['x']) / t['rx'], (ZZ - t['z']) / t['rz']) < 1.5
 kind[(kind == 7) & suburb & (n > -.25)] = 0; kind[(kind == 7) & suburb] = 1
 kind[(coast > 0) & (coast < 46 + 14 * n) & (H < 4.5) & (slope < .5)] = 5
-for l in LAKES: kind[(lake_d < 14)] = 5
+kind[(lake_d < 14) & (slope < .5)] = 5
 kind[lake] = 8; kind[(XX > APRON[0]) & (XX < APRON[2]) & (ZZ > APRON[1]) & (ZZ < APRON[3]) & (D['road_edge'] > 0)] = 9
 kind[coast <= 0] = 8
 city = (np.abs(XX) <= 960) & (ZZ >= -1208) & (ZZ <= 448); kind[city] = 255

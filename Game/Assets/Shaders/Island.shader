@@ -65,6 +65,7 @@ Shader "Sheru/Island"
             {
                 half3 n = normalize(i.n);
                 half4 w = max(i.c, 0); w /= max(dot(w, 1), .001);
+                w = lerp(w, half4(0, 0, 1, 0), (1 - smoothstep(.6, .76, n.y)) * (1 - w.g * .6));     // steep ground is rock, only red cliffs keep some earth
                 float2 g = i.w.xz / _Metres.x;
                 half3 grass = SAMPLE_TEXTURE2D(_Grass, sampler_Grass, g).rgb;
                 if (_PlainSurfaces < .5)        // a second, much larger and turned layer hides the repeat
@@ -73,7 +74,8 @@ Shader "Sheru/Island"
                 half3 sand = SAMPLE_TEXTURE2D(_Sand, sampler_Grass, i.w.xz / _Metres.w).rgb;
                 // Cliffs get the picture from the side they face, so it is never stretched. The size of a pixel is worked out before the choice.
                 float3 at = i.w / _Metres.z, dx = ddx(at), dy = ddy(at);
-                half3 a = abs(n);
+                // The real side of the triangle: the soft normal of the grid is too flat at a cliff
+                half3 a = abs(normalize(cross(ddy(i.w), ddx(i.w)) + float3(0, 1e-5, 0)));
                 bool top = a.y > .72, side = a.x > a.z;
                 float2 uv = top ? at.xz : side ? at.zy : at.xy;
                 float2 ux = top ? dx.xz : side ? dx.zy : dx.xy, uy = top ? dy.xz : side ? dy.zy : dy.xy;

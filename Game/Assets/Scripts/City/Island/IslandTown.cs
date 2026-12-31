@@ -141,7 +141,7 @@ namespace SheruBhai
 
         void Look(Vector3 p)
         {
-            float near = Quality.Lite ? 45 : Quality.Level >= 2 ? 150 : Quality.Level == 1 ? 105 : 70, sight = 450 * World.Sight * World.More + 60, plain = Quality.Lite ? 300 : Quality.Level >= 2 ? 900 : Quality.Level == 1 ? 600 : 380;
+            float near = Quality.Lite ? 30 : Quality.Level >= 2 ? 75 : Quality.Level == 1 ? 58 : 42, sight = 450 * World.Sight * World.More + 60, plain = Quality.Lite ? 300 : Quality.Level >= 2 ? 650 : Quality.Level == 1 ? 480 : 340;
             bool settled = true;
             foreach (var t in towns)
             {
