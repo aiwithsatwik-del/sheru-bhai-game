@@ -80,7 +80,7 @@ namespace SheruBhai.EditorTools
         }
 
         /// <summary>Add one when a rule here changes, or files that are already imported keep the old settings.</summary>
-        public override uint GetVersion() => 4;
+        public override uint GetVersion() => 5;
 
         void OnPreprocessModel()
         {
@@ -90,6 +90,11 @@ namespace SheruBhai.EditorTools
             m.importBlendShapes = false;
             m.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription;
             m.meshCompression = ModelImporterMeshCompression.Low;
+            if (assetPath.StartsWith(Art + "places/"))
+            {
+                m.meshCompression = ModelImporterMeshCompression.Off;       // the tiles repeat often, and rounded UVs would shift them
+                m.importTangents = ModelImporterTangents.CalculateMikk;
+            }
             m.isReadable = assetPath.Contains("/car_") || assetPath.Contains("/bike_");         // crashes push their metal in
             bool clip = assetPath.StartsWith(Art + "Animations/");
             bool character = !clip && IsCharacter(assetPath);
@@ -176,6 +181,11 @@ namespace SheruBhai.EditorTools
                 return;
             }
             if (!assetPath.StartsWith(Art)) return;
+            if (assetPath.StartsWith(Art + "places/places_"))
+            {
+                Tiles(t);
+                return;
+            }
             bool normal = assetPath.EndsWith("_normal.png");
             bool data = assetPath.EndsWith("_mask.png") || assetPath.EndsWith("_orm.png") || assetPath.EndsWith("_bake.png");
             if (assetPath.Contains("/light_"))
@@ -200,6 +210,31 @@ namespace SheruBhai.EditorTools
                 name = "Android",
                 overridden = true,
                 maxTextureSize = facade ? 4096 : road || assetPath.Contains("/sheru/") || assetPath.EndsWith("_bake.png") || assetPath.EndsWith("/light_hall.png") || assetPath.EndsWith("/light_workshop.png") || assetPath.EndsWith("/light_tearoom.png") || assetPath.EndsWith("/light_auctionhall.png") || assetPath.Contains("/town_pictures") ? 2048 : 1024,
+                format = normal ? TextureImporterFormat.ASTC_5x5 : TextureImporterFormat.ASTC_6x6
+            });
+        }
+
+        /// <summary>The pictures all 36 places share: 16 x 9 tiles that become a stack, so that each tile can repeat by itself.</summary>
+        void Tiles(TextureImporter t)
+        {
+            bool normal = assetPath.EndsWith("_normal.png");
+            t.textureType = normal ? TextureImporterType.NormalMap : TextureImporterType.Default;
+            t.textureShape = TextureImporterShape.Texture2DArray;
+            var s = new TextureImporterSettings();
+            t.ReadTextureSettings(s);
+            s.flipbookColumns = 16;
+            s.flipbookRows = 9;
+            t.SetTextureSettings(s);
+            t.sRGBTexture = assetPath.EndsWith("_basecolor.png");
+            t.mipmapEnabled = true;
+            t.wrapMode = TextureWrapMode.Repeat;
+            t.anisoLevel = 4;
+            t.maxTextureSize = 8192;
+            t.SetPlatformTextureSettings(new TextureImporterPlatformSettings
+            {
+                name = "Android",
+                overridden = true,
+                maxTextureSize = 4096,                          // 256 for each tile, about 27 MB for all three
                 format = normal ? TextureImporterFormat.ASTC_5x5 : TextureImporterFormat.ASTC_6x6
             });
         }

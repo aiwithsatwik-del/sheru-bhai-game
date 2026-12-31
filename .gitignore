@@ -66,3 +66,8 @@ Game/Assets/Settings/Generated/
 Game/Assets/Settings/Generated.meta
 Game/Assets/Resources/Cars/
 Game/Assets/Resources/Cars.meta
+
+# The friend's buildings: not public. Docs/places.md says where they are
+Game/Assets/Art/places/*
+!Game/Assets/Art/places/places.json
+Game/Assets/Art/places.meta
