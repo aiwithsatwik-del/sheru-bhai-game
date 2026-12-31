@@ -40,7 +40,7 @@ def visible(P,glass,lo):
         s=rs.EmbreeScene();TriangleMesh(s,P[sel].astype('f4'));return s,np.where(sel)[0]
     S1,I1=scene(solid);S2,I2=scene(np.ones(len(P),bool))
     see=np.zeros(len(P),bool);sky=np.zeros(len(P));best=np.zeros(len(P))
-    cnt=np.clip((A*1.5).astype(int),3,40)
+    cnt=np.clip((A*3).astype(int),8,60)
     T=np.repeat(np.arange(len(P)),cnt);r=rng.random((len(T),2));f=r.sum(1)>1;r[f]=1-r[f]
     first=np.r_[0,np.cumsum(cnt)[:-1]];r[first]=1/3
     X=P[T,0]+(P[T,1]-P[T,0])*r[:,:1]+(P[T,2]-P[T,0])*r[:,1:]
@@ -59,6 +59,12 @@ def visible(P,glass,lo):
                     good=(K>.03) if side==1 else (E>.03)|(K>.5)
                     np.logical_or.at(see,t,good)
                 else: np.maximum.at(sky,t,E)
+    # what a camera sees from outside always stays, however small the part of it that shows
+    c=(P.reshape(-1,3).min(0)+P.reshape(-1,3).max(0))/2;R=np.linalg.norm(np.ptp(P.reshape(-1,3),axis=0))/2;q=np.linspace(-1,1,420)*R
+    for v in sphere(44):
+        if v[2]<-.1:continue
+        u=np.cross(v,[0,0,1.]);u/=np.linalg.norm(u);w=np.cross(u,v);x,y=np.meshgrid(q,q);o=(c+v*R*3+x[...,None]*u+y[...,None]*w).reshape(-1,3).astype('f4')
+        h=S1.run(o,np.broadcast_to(-v,o.shape).astype('f4').copy(),output=1)['primID'];see[I1[np.unique(h[h>=0])]]=True
     return see,sky,A,U
 def pull_apart(P,SL,U,A,free):
     """Two materials in exactly the same plane flicker. The smaller surface comes forward by 1 cm."""

@@ -18,8 +18,8 @@ for (const j of jobs) {
   { const t = []; for (let i = 0; i < idx.length; i += 3) if (idx[i] !== idx[i + 1] && idx[i] !== idx[i + 2] && idx[i + 1] !== idx[i + 2]) t.push(idx[i], idx[i + 1], idx[i + 2]); idx = new Uint32Array(t); }
   for (const L of j.levels) {
     const flags = ['ErrorAbsolute', ...(L.flags || [])], w = [L.nw, L.nw, L.nw, L.uw, L.uw, 100, L.lw || 0, L.lw || 0];
-    let [r, e] = S.simplifyWithAttributes(idx, P, 3, A, 8, w, null, 3 * Math.max(4, L.target), L.error, flags);
-    if (L.prune) r = S.simplifyPrune(r, P, 3, L.prune);
+    let [r, e] = !idx.length ? [idx, 0] : S.simplifyWithAttributes(idx, P, 3, A, 8, w, null, Math.min(idx.length, 3 * Math.max(4, L.target)), L.error, flags);
+    if (L.prune && r.length) r = S.simplifyPrune(r, P, 3, L.prune);
     const o = new Float32Array(r.length * F);
     let bad = 0;
     for (let t = 0; t < r.length; t += 3) {

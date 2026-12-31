@@ -10,14 +10,14 @@ sys.path.insert(0,'/tmp/w')
 from sides import mend
 fl_,do_=mend(P,np.isin(S,[SL['GlassClear']]));gn=np.cross(P[:,1]-P[:,0],P[:,2]-P[:,0]);gn/=np.maximum(np.linalg.norm(gn,axis=1,keepdims=True),1e-12)
 do_&=~((gn[:,2]>.9)&(P[...,2].max(1)<P[...,2].min()+.8)) # nobody sees the ground from below
-rev=lambda x,s:np.concatenate([np.where(s[:,None,None],x[:,::-1],x),x[do_][:,::-1]])
-bk=len(P);P=rev(P,fl_);P[bk:]-=gn[do_][:,None]*.006;N=rev(N,fl_);N[:len(fl_)][fl_]*=-1;N[len(fl_):]*=-1;UV=rev(UV,fl_);S,G,K=[np.concatenate([x,x[do_]]) for x in(S,G,K)]
+P[fl_]=P[fl_][:,::-1];N[fl_]=-N[fl_][:,::-1];UV[fl_]=UV[fl_][:,::-1];SOLID=n in('mark_rock_arch','mark_lion_statue');TWO=do_.astype('f4')*(not SOLID)
+
 gn=np.cross(P[:,1]-P[:,0],P[:,2]-P[:,0]);w_=np.einsum('ijk,ik->ij',N,gn)<0;N=np.where(w_[...,None],(gn/np.maximum(np.linalg.norm(gn,axis=1,keepdims=True),1e-12))[:,None],N)
 print('turned round',int(fl_.sum()),'given a back',int(do_.sum()))
 GLASS=[SL['GlassClear'],SL['Water']];LEAF=[SL[k] for k in('Leaf','BananaLeaf','Bougain','Marigold')]
 d=float(np.linalg.norm(np.ptp(P.reshape(-1,3),0)));e0=min(max(d*.00025,.012),.05)
 def soup(sel,name,uv2=None):
-    a=np.zeros((len(sel),3,11),'f4');a[...,:3]=P[sel];a[...,3:6]=N[sel];a[...,6:8]=UV[sel];a[...,8]=S[sel][:,None]
+    a=np.zeros((len(sel),3,11),'f4');a[...,:3]=P[sel];a[...,3:6]=N[sel];a[...,6:8]=UV[sel];a[...,8]=S[sel][:,None];a[...,9]=TWO[sel][:,None]
     f=f'soup/{n}_{name}.bin';a.tofile(f);return f
 def simplify(jobs):
     jf=f'soup/{n}_j.json';json.dump(jobs,open(jf,'w'));print(subprocess.run(['node','simp.mjs',jf],capture_output=True,text=True,check=True).stdout,end='')
@@ -46,22 +46,32 @@ if g.any():
 f=soup(shell,'shell');m1=int(np.clip(len(shell)*.18,250,3500));m2=int(np.clip(len(shell)*.035,80,600))
 sys.path.insert(0,'/tmp/w');from shells import Shells,pieces,choose,seen,curved
 FULL=rd(f).copy();sh=Shells(FULL);pc=pieces(FULL);big=curved(FULL,pc)
+def rock(m):
+    """Rock: one closed skin over everything, then fewer triangles. Its picture is baked anyway."""
+    v=FULL[...,:3].reshape(-1,3);me=bpy.data.meshes.new('r');me.from_pydata(v.tolist(),[],np.arange(len(v)).reshape(-1,3).tolist());o=bpy.data.objects.new('r',me);bpy.context.scene.collection.objects.link(o);bpy.context.view_layer.objects.active=o;o.select_set(True)
+    a_=o.modifiers.new('v','REMESH');a_.mode='VOXEL';a_.voxel_size=sh.d/170;bpy.ops.object.modifier_apply(modifier='v');c=len(o.data.polygons)*2;a_=o.modifiers.new('d','DECIMATE');a_.ratio=m/c;bpy.ops.object.modifier_apply(modifier='d')
+    o.data.shade_smooth();o.data.calc_loop_triangles();t=np.array([x.vertices[:] for x in o.data.loop_triangles]);p=np.array([x.co[:] for x in o.data.vertices]);N_=np.array([x.normal[:] for x in o.data.vertices]);A=np.zeros((len(t),3,11),'f4');A[...,:3]=p[t];A[...,3:6]=N_[t];A[...,8]=np.bincount(FULL[...,8].astype(int).ravel()).argmax()
+    print('rock',len(A),round(sh.score(A),3));return A
 def cut(i,m,err,tol):
+    if n=='mark_rock_arch' and i:return rock(m)
     """Round pieces get fewer sides, flat ones stay sharp, then the pieces that matter most fill the budget."""
-    fb,fs=f'soup/{n}_b{i}.bin',f'soup/{n}_f{i}.bin';FULL[big].tofile(fb);FULL[~big].tofile(fs);J=[];best=None
-    if big.any():J.append(dict(name=n+' round',**{'in':fb},levels=[dict(out=f'soup/{n}_b{i}_{q}.bin',error=err*q,target=30,prune=0,nw=.05*err*q,uw=0,flags=['Permissive']) for q in(.35,1,2.5)]))
+    fb,fs=f'soup/{n}_b{i}.bin',f'soup/{n}_f{i}.bin';Z_=FULL.copy();Z_[...,6:8]*=(i==0)
+    if n=='mark_rock_arch' and i: # one rock, so that its triangles can be joined freely
+        Z_[...,8]=np.bincount(Z_[...,8].astype(int).ravel()).argmax();v_=Z_[...,:3].reshape(-1,3);_,j_=np.unique(np.round(v_*500).astype(int),axis=0,return_inverse=True);j_=j_.ravel();g_=np.repeat(np.cross(Z_[:,1,:3]-Z_[:,0,:3],Z_[:,2,:3]-Z_[:,0,:3]),3,0);m_=np.zeros((j_.max()+1,3));np.add.at(m_,j_,g_);m_/=np.maximum(np.linalg.norm(m_,axis=1,keepdims=True),1e-9);Z_[...,3:6]=m_[j_].reshape(-1,3,3)
+    Z_[big].tofile(fb);Z_[~big].tofile(fs);J=[];best=None
+    if big.any():J.append(dict(name=n+' round',**{'in':fb},levels=[dict(out=f'soup/{n}_b{i}_{q}.bin',error=err*q,target=30,prune=0,nw=.05*err*q,uw=0,flags=['Permissive']) for q in(.35,1,2.5,6)]))
     if (~big).any():J.append(dict(name=n+' flat',**{'in':fs},levels=[dict(out=f'soup/{n}_f{i}_1.bin',error=err*.3,target=30,prune=0,nw=.05*err,uw=0,flags=[])]))
     simplify(J);flat=[rd(f'soup/{n}_f{i}_1.bin')] if (~big).any() else []
-    for q in (.35,1,2.5) if big.any() else (0,):
-        A=np.concatenate(flat+([rd(f'soup/{n}_b{i}_{q}.bin')] if q else []));A=A[seen(sh,A)] if i==2 else A;A=A[choose(sh,A,m,tol)];v=sh.score(A)
+    for q in (.35,1,2.5,6) if big.any() else (0,):
+        A=np.concatenate(flat+([rd(f'soup/{n}_b{i}_{q}.bin')] if q else []));A=A[seen(sh,A)] if i==2 and not SOLID else A;A=A[choose(sh,A,m,tol)];v=sh.score(A)-.03*max(0,len(A)/m-1.3)
         if best is None or v>best[0]+.004:best=(v,A,q)
     print('level',i,'of',m,len(best[1]),round(best[0],3),'round',best[2],flush=True);return best[1].copy()
-m1=int(np.clip(len(shell)*.3,4500,6000));m2=int(np.clip(len(shell)*.12,2000,3000))
+m1=int(np.clip(len(shell)*.3,4500,6000));m2=int(np.clip(len(shell)*.12,2000,5000 if n[:5]=='mark_' else 3000))
 
 if (K==0).any():
     keepF,keepb=FULL,big;FULL=rd(f'soup/{n}_out.bin').copy();sh0=sh;sh=Shells(FULL);pc=pieces(FULL);big=curved(FULL,pc)
     low['out']=cut(0,15000,min(d*.0006,.04),.05);FULL,big,sh=keepF,keepb,sh0
-e1=max(.06,d*.004);e2=max(.15,d*.012);L1=cut(1,m1,d*.003,e1*1.5);L2=cut(2,m2,d*.004,e2)
+e1=max(.06,d*.004);e2=max(.15,d*.012);L1=cut(1,m1,d*.003,e1*1.5);L2=L1.copy() if n in('marina_cinema','crown_station','base_rescue') else cut(2,m2,d*.004,e2)
 if os.environ.get('ONLY'):
     np.savez(f'look/{n}_dbg.npz',full=FULL,l1=L1,l2=L2)
     near=np.concatenate([low[k] for k in low if k!='in']);print('near score',len(near),round(sh.score(near,.002),3));sys.exit()
@@ -71,6 +81,9 @@ simplify([dict(name=n+' solid',**{'in':soup(ci,'c')},levels=[lev(f'soup/{n}_col.
 bpy.ops.wm.read_factory_settings(use_empty=True);sc=bpy.context.scene;sc.render.engine='CYCLES';sc.cycles.device='CPU';sc.render.threads_mode='FIXED';sc.render.threads=int(os.environ.get('TH','2'))
 sc.view_settings.view_transform='Standard'
 def obj(name,a,mats=None,origin=None,colour=True,smooth=True):
+    w=a[:,:,9].mean(1)>.5
+    if w.any(): # thin sheets get a back of their own, 6 mm behind the front
+        r=a[w][:,::-1].copy();m_=np.cross(r[:,1,:3]-r[:,0,:3],r[:,2,:3]-r[:,0,:3]);r[...,:3]+=(m_/np.maximum(np.linalg.norm(m_,axis=1,keepdims=True),1e-12))[:,None]*.006;r[...,3:6]*=-1;a=np.concatenate([a,r])
     a=a[np.linalg.norm(np.cross(a[:,1,:3]-a[:,0,:3],a[:,2,:3]-a[:,0,:3]),axis=1)>1e-9]
     v=a[...,:3].reshape(-1,3).astype('f8');key=np.round(v*2000).astype(np.int64);u,fi,inv=np.unique(key,axis=0,return_index=True,return_inverse=True);inv=inv.ravel();pt=v[fi]
     F=inv.reshape(-1,3);ok=(F[:,0]!=F[:,1])&(F[:,1]!=F[:,2])&(F[:,0]!=F[:,2]);a=a[ok];F=F[ok];_,k_=np.unique(np.sort(F,1),axis=0,return_index=True);k_.sort();a=a[k_];F=F[k_]
@@ -112,7 +125,7 @@ def himat(name):
     em=t.nodes.new('ShaderNodeEmission');se=t.nodes.new('ShaderNodeSeparateColor');co=t.nodes.new('ShaderNodeCombineColor');ao=t.nodes.new('ShaderNodeAmbientOcclusion');ao.samples=6;ao.inputs['Distance'].default_value=1.5
     t.links.new(im['m'].outputs[0],se.inputs[0]);t.links.new(ao.outputs['AO'],co.inputs[0]);t.links.new(se.outputs[1],co.inputs[1]);t.links.new(se.outputs[2],co.inputs[2]);t.links.new(co.outputs[0],em.inputs[0])
     return m,dict(n=b,c=ec,m=em,o=o)
-a=np.zeros((len(shell),3,11),'f4');a[...,:3]=P[shell];a[...,3:6]=N[shell];a[...,6:8]=UV[shell];s2=S[shell].copy();s2[s2==GLASS[0]]=SL['GlassMid'];a[...,8]=s2[:,None]
+a=np.zeros((len(shell),3,11),'f4');a[...,:3]=P[shell];a[...,3:6]=N[shell];a[...,6:8]=UV[shell];s2=S[shell].copy();s2[s2==GLASS[0]]=SL['GlassMid'];a[...,8]=s2[:,None];a[...,9]=TWO[shell][:,None]
 use=np.unique(s2);MM=[himat(NAME[i]) for i in use]
 H,sl=obj('high',a,[m for m,_ in MM],colour=False);H.data.polygons.foreach_set('material_index',np.searchsorted(use,sl))
 def target(m,size):
