@@ -180,6 +180,35 @@ Needs: G361 to G365.
 3. **Test on a real phone** with 2 or 3 GB when the owner has one: 20 minutes, with FPS, longest frame, memory and heat. Until then write clearly "not tested on a real phone"; a PC does not prove it.
 Branch `chatgpt/lite-final`.
 
+### The friend's 36 buildings | G380 to G384 | from the owner | READ FIRST
+On 2026-12-31 the owner's friend made 36 buildings, and Claude made them light, mended them and put them into the game (`Docs/places.md` explains everything). The owner gave you the rest: **what moves, and the rooms that are still empty.** Order: G381, G380, G382, G383, G384. They come after open lines in G123 and before the big map steps of G331 and later.
+Rules for all five: never paint new big pictures, use the 130 shared tiles in `Tools/places/mats.json`. Never upload the models or their pictures: the repository is public, they stay in `Game/Assets/Art/places` on the owner's PC. Code and data go to a branch as always. Keep the limits: near version with its inside under 25,000 triangles.
+
+### G381 | Doors, gates and shutters of the 36 buildings move | from the owner | NEW
+Hinged doors work already (`SwingDoor`, put on by `SceneBuilder.PlaceDoor`). You make the others. New file `Scripts/Places/SlideDoor.cs`: opens when Sheru, a person or a vehicle comes near, with an easy start and stop, a sound from `Game.Instance.Door`, and never shuts on somebody (look at `RollDoor.Blocked`). Put it on in `Editor/Places/Places.cs` where it says TODO(G381).
+1. Glass doors that slide apart in pairs (names end in _L and _R): `airport_terminal` A1 to A8 and B1 to B8. They have no collider yet, give them one.
+2. Big sliding doors, 5 to 8 m wide: `airport_private_hangar` and `base_rescue` Door_1 to Door_6 (they stack behind each other, 6 seconds), `coast_boatyard` Door_L, Door_R and `rice_mill` LoadDoor_1, LoadDoor_2.
+3. Rolling shutters: `port_power` RollDoor_1 to 3, `bazaar_corner` and `hills_tea` Shutter_1 to 3. Shops open at 8 and close at 22 by the time in `World`.
+4. Gates: `crown_police_hq` Gate slides 14 m for police cars, `palm_school` Gate_L and Gate_R and `palm_family_home` Gate swing by hand or for a car. Huge doors of `mark_gopuram` and `mango_wedding_hall` swing slowly, 5 seconds, both hands on them.
+**Test:** walk and drive through every opening of all 36 from both sides, 10 times. No door cuts through a wall, frame or person, none stays stuck. Pictures of each kind half open.
+
+### G380 | Finish the empty rooms | from the owner | NEW
+Empty now: all floors above the ground floor of `palm_beach_hotel`, `crown_police_hq` and `bazaar_corner`, the upper floor of `lake_island_lodge`, everything above the lobby of `mark_crown_tower`, and four side rooms of `marina_cinema`.
+1. `lake_island_lodge`, `bazaar_corner` and the cinema rooms: furnish them fully (lodge: three bedrooms and a gallery; bazaar: two homes and a tailor's shop; cinema: projector room, office, store, staff room).
+2. `palm_beach_hotel`: one finished corridor with six rooms on floor 1, and a suite on the top floor. `crown_police_hq`: offices, a meeting room and the chief's room on floor 1. `mark_crown_tower`: Sheru's office with the view on the top floor. A lift takes him there: dark for a second, then he is up. All other floors are locked with a real door and a sign, never an open empty hall.
+3. Each new room is one mesh called `Room_<name>` in a file `NAME_rooms.fbx` beside the building, uses the material `places` with the tile number in the red mesh colour, and is shown only while he is in the building.
+**Test:** walk through every room. Nothing floats or overlaps (`Tools/check_overlap.py`), he can walk around all furniture, and every chair and bed is in the list for G95 to G99.
+
+### G382 | Machines that move | from the owner | NEW
+`mark_radar` Dish turns once in 12 seconds. `crown_station` Clock_Hour and Clock_Minute show the time of the game. `mark_lighthouse` Lamp turns at night with a light beam. `port_gantry` Trolley runs along the beam and Spreader lifts a container on ropes, always the same loop of 90 seconds. `lake_dam_bay` Floodgate_1 and 2 open after rain, with water and spray. `rice_pump` Valve and CanalGate turn by hand and water flows. `coast_boatyard` Boat rolls to the water on its Cradle in a quest. `airport_terminal` Bridge_1 to 5 reach for a parked plane. Everything stands still when it is farther than 300 m or not in the picture.
+**Test:** each one for two minutes, a video of each, and the time it costs in one frame (all together under 0.3 ms on Low).
+
+### G383 | Signs with names | from the owner | NEW
+The signs of `coast_tiffin`, `hills_tea`, `canyon_fuel`, `canyon_inn`, `sea_gate_market` and `marina_cinema` are blank. Make one picture `places_signs` (1024, colour only) with invented names, in Telugu and English, and put flat letters 1 cm in front of each sign. No real brands. Readable from 30 m, still quiet from 5 m.
+
+### G384 | Test all 36 buildings in the game | from the owner | NEW
+Needs: G381. Menu "Sheru/Show the 36 places", then the same in the map. For each building: 8 pictures from outside, one from each room, one from 60 m, 200 m and 800 m. Look for: wrong or mixed up tiles, holes, black spots, flicker, pop when the version changes, invisible walls, places where he gets stuck. Write the triangles and draw calls. Faults in the shapes go back to Claude as lines in G123 with a picture, all other faults you mend.
+
 ### G320 | A damaged vehicle turns by itself when only W is pressed | from the owner | FIX
 **Cause, read in the code, not yet driven:** `Vehicle.cs`, `SteerInput` adds `pullSide * Mathf.Clamp01(.5f - Condition) * Mathf.Clamp01(Mathf.Abs(Speed) / 8)` to the player's steering. Under 50 percent condition it steers for him, up to half of full steering. It was made on purpose, and the owner does not want it.
 1. Take it out completely: `pullSide`, its line in `OnCollisionEnter`, and the term in `SteerInput`. Cars, bikes, police and computer drivers all use this line.

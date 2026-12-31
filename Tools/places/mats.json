@@ -1,0 +1,782 @@
+{
+"Asphalt": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 0
+},
+"BananaLeaf": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 1
+},
+"BlueCloth": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 2
+},
+"Bougain": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 3
+},
+"Brass": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 4
+},
+"Brick": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 5
+},
+"Canvas": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 6
+},
+"CarveCoral": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 7
+},
+"CarveCream": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 8
+},
+"CarveIvory": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 9
+},
+"CarveTurq": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 10
+},
+"CarvedDoor": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 11
+},
+"Champagne": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 12
+},
+"Concrete": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 13
+},
+"ConcreteDark": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 14
+},
+"ConcreteWhite": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 15
+},
+"Copper": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 16
+},
+"CorrBlue": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 17
+},
+"CorrGrey": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 18
+},
+"CorrOlive": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 19
+},
+"CorrRed": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 20
+},
+"CorrRust": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 21
+},
+"CorrTurq": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 22
+},
+"CreamCloth": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 23
+},
+"CreamConcrete": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 24
+},
+"CreamStone": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 25
+},
+"DamConcrete": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 26
+},
+"DampWood": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 27
+},
+"DarkSteel": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 28
+},
+"DarkStone": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 29
+},
+"DarkWood": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 30
+},
+"Epoxy": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 31
+},
+"Foundation": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 32
+},
+"Fruit": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 33
+},
+"FruitG": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 34
+},
+"GlassClear": {
+"alpha": 0.2800000011920929,
+"emis": false,
+"es": 1,
+"slice": 35
+},
+"GlassDark": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 36
+},
+"GlassMid": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 37
+},
+"GlassTeal": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 38
+},
+"Gold": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 39
+},
+"GoldCarve": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 40
+},
+"GoldCloth": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 41
+},
+"GoldFur": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 42
+},
+"Granite": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 43
+},
+"Grass": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 44
+},
+"GrassLight": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 45
+},
+"GreenCloth": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 46
+},
+"GreyWood": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 47
+},
+"Iron": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 48
+},
+"Ivory": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 49
+},
+"Jaali": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 50
+},
+"Jute": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 51
+},
+"Lamp": {
+"alpha": 1,
+"emis": true,
+"es": 3,
+"slice": 52
+},
+"LampRed": {
+"alpha": 1,
+"emis": true,
+"es": 4,
+"slice": 53
+},
+"LampWhite": {
+"alpha": 1,
+"emis": true,
+"es": 3,
+"slice": 54
+},
+"Leaf": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 55
+},
+"Leather": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 56
+},
+"Limestone": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 57
+},
+"MarbleBlack": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 58
+},
+"MarbleIvory": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 59
+},
+"Marigold": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 60
+},
+"Mirror": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 61
+},
+"MossStone": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 62
+},
+"OrangeRock": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 63
+},
+"PaintBlack": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 64
+},
+"PaintBlue": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 65
+},
+"PaintBurgundy": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 66
+},
+"PaintCream": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 67
+},
+"PaintDoorBlue": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 68
+},
+"PaintGreen": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 69
+},
+"PaintNavy": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 70
+},
+"PaintOlive": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 71
+},
+"PaintOrange": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 72
+},
+"PaintOrangeB": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 73
+},
+"PaintRed": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 74
+},
+"PaintSage": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 75
+},
+"PaintTeal": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 76
+},
+"PaintWhite": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 77
+},
+"PaintYellow": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 78
+},
+"PanelCharcoal": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 79
+},
+"PanelGreen": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 80
+},
+"PanelOlive": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 81
+},
+"PanelWhite": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 82
+},
+"Pave": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 83
+},
+"Pitch": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 84
+},
+"PlasterCoral": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 85
+},
+"PlasterCream": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 86
+},
+"PlasterGreen": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 87
+},
+"PlasterMint": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 88
+},
+"PlasterMustard": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 89
+},
+"PlasterNavy": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 90
+},
+"PlasterOchre": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 91
+},
+"PlasterPeach": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 92
+},
+"PlasterTerra": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 93
+},
+"PlasterTurq": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 94
+},
+"PlasterTurqLight": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 95
+},
+"PlasterWhite": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 96
+},
+"PlasterYellow": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 97
+},
+"PlasticBlack": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 98
+},
+"PlasticBlue": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 99
+},
+"PlasticGreen": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 100
+},
+"PlasticRed": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 101
+},
+"PlasticYellow": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 102
+},
+"Poster": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 103
+},
+"RedBand": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 104
+},
+"RedCloth": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 105
+},
+"RedRock": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 106
+},
+"RoofTile": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 107
+},
+"Rope": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 108
+},
+"Rubber": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 109
+},
+"RubberFloor": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 110
+},
+"Rug": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 111
+},
+"Rust": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 112
+},
+"Sandstone": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 113
+},
+"Screen": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 114
+},
+"Seats": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 115
+},
+"SeatsGold": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 116
+},
+"Shutter": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 117
+},
+"ShutterGreen": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 118
+},
+"ShutterGrey": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 119
+},
+"Steel": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 120
+},
+"Teak": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 121
+},
+"Terrazzo": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 122
+},
+"VentBlock": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 123
+},
+"VentWhite": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 124
+},
+"Water": {
+"alpha": 0.699999988079071,
+"emis": false,
+"es": 1,
+"slice": 125
+},
+"WetStone": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 126
+},
+"White": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 127
+},
+"WhiteBand": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 128
+},
+"WhiteTile": {
+"alpha": 1,
+"emis": false,
+"es": 1,
+"slice": 129
+}
+}
