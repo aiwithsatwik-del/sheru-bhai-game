@@ -74,6 +74,7 @@ namespace SheruBhai.EditorTools
             var city = new CityPart();                          // its road materials are used again, or made now
             var ground = Own("island_land", "Sheru/Island");
             ground.SetTexture("_Grass", Picture("tex_grass_basecolor"));
+            ground.SetTexture("_GrassNormal", Picture("tex_grass_normal"));
             ground.SetTexture("_Red", city.FinishRoad("tex_red_earth").GetTexture("_DetailMap"));
             ground.SetTexture("_Rock", Picture("tex_stone_basecolor"));
             ground.SetTexture("_Sand", Picture("tex_sand_basecolor"));

@@ -6,6 +6,7 @@ Shader "Sheru/Island"
     Properties
     {
         _Grass ("Grass, also dry, forest and paddy", 2D) = "white" {}
+        [Normal] _GrassNormal ("Close ground relief", 2D) = "bump" {}
         _Red ("Red earth, also paths", 2D) = "white" {}
         _Rock ("Rock", 2D) = "white" {}
         _Sand ("Sand, also town ground and concrete", 2D) = "white" {}
@@ -32,6 +33,7 @@ Shader "Sheru/Island"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         #include "../Resources/City/LiteLighting.hlsl"
         TEXTURE2D(_Grass); SAMPLER(sampler_Grass);
+        TEXTURE2D(_GrassNormal);
         TEXTURE2D(_Red); TEXTURE2D(_Rock); TEXTURE2D(_Sand);
         CBUFFER_START(UnityPerMaterial)
         float4 _Metres;
@@ -80,6 +82,19 @@ Shader "Sheru/Island"
                 float2 uv = top ? at.xz : side ? at.zy : at.xy;
                 float2 ux = top ? dx.xz : side ? dx.zy : dx.xy, uy = top ? dy.xz : side ? dy.zy : dy.xy;
                 half3 rock = SAMPLE_TEXTURE2D_GRAD(_Rock, sampler_Grass, uv, ux, uy).rgb;
+                // Keep the large colour patches at distance. At walking height use
+                // the full grass grain and its matching normal, projected onto XZ.
+                float3 toEye = _WorldSpaceCameraPos.xyz - i.w;
+                half closeGrass = (1 - smoothstep(16.0, 225.0, dot(toEye, toEye))) * w.r;
+                float2 detailUV = g * 2.35;
+                float2 gx = ddx(detailUV), gy = ddy(detailUV);
+                UNITY_BRANCH if (closeGrass > .001 && _LiteWorld < .5 && _PlainSurfaces < .5)
+                {
+                    half3 fine = SAMPLE_TEXTURE2D_GRAD(_Grass, sampler_Grass, detailUV, gx, gy).rgb;
+                    grass = lerp(grass, fine, .35h * closeGrass);
+                    half2 slope = UnpackNormal(SAMPLE_TEXTURE2D_GRAD(_GrassNormal, sampler_Grass, detailUV, gx, gy)).xy;
+                    n = normalize(n + half3(slope.x, 0, slope.y) * (.55h * closeGrass));
+                }
                 half3 c = grass * _GrassTint.rgb * w.r + red * _RedTint.rgb * w.g + rock * _RockTint.rgb * w.b + sand * _SandTint.rgb * w.a;
                 c = lerp(c, dot(c, half3(.3, .55, .15)).xxx, i.tint.a) * i.tint.rgb * 2;
 

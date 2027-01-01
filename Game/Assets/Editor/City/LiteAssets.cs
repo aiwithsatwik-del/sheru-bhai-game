@@ -11,6 +11,10 @@ namespace SheruBhai.EditorTools
         // after a mip request. Let the selected global mip limit own their chain.
         public static bool FixedChain(string path)=>
             path.StartsWith("Assets/Art/Textures/tex_grass_") ||
+            // Ground UVs are generated in the shader, so Unity cannot infer mip density
+            // from the mesh. Keep these shared colour chains subject to the quality cap.
+            path == "Assets/Art/Textures/tex_sand_basecolor.png" ||
+            path == "Assets/Art/Textures/tex_stone_basecolor.png" ||
             path.StartsWith("Assets/Art/bike_sport/bike_sport_");
 
         public static void Prepare()

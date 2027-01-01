@@ -37,6 +37,13 @@ namespace SheruBhai
         Camera cam;
         readonly StringBuilder report = new StringBuilder();
         int faults, errors;
+        long peak;
+        Vector3 peakAt;
+        Quaternion peakTurn;
+        long viewPeak;
+        string peakView;
+        string manifest;
+        static int Limit => Quality.Level == 0 ? 300000 : 600000;
 
         // Measured over a piece of time
         float worst, total;
@@ -50,7 +57,10 @@ namespace SheruBhai
             var words = System.Environment.GetCommandLineArgs();
             int i = System.Array.IndexOf(words, "-islandtest");
             if (i < 0) return;
-            new GameObject("Island test").AddComponent<IslandTest>().folder = i + 1 < words.Length ? words[i + 1] : Path.Combine(Application.persistentDataPath, "IslandTest");
+            var test = new GameObject("Island test").AddComponent<IslandTest>();
+            test.folder = i + 1 < words.Length ? words[i + 1] : Path.Combine(Application.persistentDataPath, "IslandTest");
+            int j = System.Array.IndexOf(words, "-islandplaces");
+            if (j >= 0) test.manifest = j + 1 < words.Length ? words[j + 1] : "";
         }
 
         void OnEnable()
@@ -98,6 +108,13 @@ namespace SheruBhai
             Say("FAULT " + words);
         }
 
+        // Capture both streaming and settled peaks. A minimized window can report zero for the entire run.
+        void CheckView(string view)
+        {
+            if (mostTriangles <= 0 || mostDraws <= 0) Fault(view + ": missing rendering counters");
+            if (mostTriangles > viewPeak) (viewPeak, peakView) = (mostTriangles, view);
+        }
+
         void Heard(string words, string trace, LogType kind)
         {
             if (kind != LogType.Exception && kind != LogType.Error || ++errors > 40) return;
@@ -121,10 +138,24 @@ namespace SheruBhai
             int n = 0;
             foreach (var p in places) yield return Look(n++, p.name, p.x, p.z, p.turn);
             yield return Drive();
+            yield return Costs();
             yield return FromAir();
             yield return Maps();
+            yield return Look(n++, "mirror_cliff", -3288, -7280, 0);
+            yield return Look(n++, "east_bank", -3120, -7152, 90);
+            yield return Look(n++, "grass", 985, -400, 90);
+            var follow = Game.Instance.follow;
+            follow.enabled = false;
+            var eye = player.transform.position + Vector3.up * 1.65f;
+            cam.transform.SetPositionAndRotation(eye + Vector3.right * .5f, Quaternion.Euler(54, 90, 0));
+            yield return new WaitForSecondsRealtime(1);
+            yield return Shot("ground_close");
+            follow.enabled = true;
+            if (manifest != null) yield return Buildings();
+            Say($"peak {viewPeak} triangles at {peakView}, limit {Limit}");
+            if (viewPeak > Limit) Fault("view exceeds triangle budget");
             Say($"{(faults == 0 && errors == 0 ? "PASS" : "FAIL")}: {faults} faults, {errors} errors");
-            Application.Quit();
+            Application.Quit(faults == 0 && errors == 0 ? 0 : 1);
         }
 
         /// <summary>Districts first, then sites, each as far as possible from those already in the list.</summary>
@@ -168,11 +199,13 @@ namespace SheruBhai
             Restart();
             yield return new WaitForSecondsRealtime(3);
             string coming = Measured();
+            CheckView(name + " loading");
             Restart();
             yield return new WaitForSecondsRealtime(1.5f);
             var p = player.transform.position;
             if (Mathf.Abs(p.x - x) + Mathf.Abs(p.z - z) > 6 || p.y < top - 3 && ground > World.SeaLevel) Fault($"{name}: he is at {p} and not at {x:0} {top:0.0} {z:0}");
             Say($"{number:00} {name} ({x:0}, {top:0.0}, {z:0}) {IslandWays.Area(p)}: {Measured()}; while it came in: {coming}");
+            CheckView(name);
             yield return Shot($"{number:00}_{name}");
         }
 
@@ -243,11 +276,12 @@ namespace SheruBhai
             player.Teleport(start + Vector3.up * .5f - turn * Vector3.right * 3, turn);
             yield return new WaitForSeconds(1);
             var pilot = new Vehicle.Pilot();
+            // Seat Sheru with the normal animation and streaming anchor. Only input comes from the pilot.
+            player.Drive(car);
+            car.StopDriving();
             car.pilot = pilot;
-            // The world follows Sheru, so he flies along over the car. The picture is taken from behind it.
             var follow = Game.Instance.follow;
             follow.enabled = false;
-            player.enabled = false;
             Say($"drives {way.Count * 8} m of highway from {start}");
             Restart();
             int at = 0, late = 0, fell = 0, steps = 0;
@@ -270,6 +304,7 @@ namespace SheruBhai
                 pilot.handbrake = false;
 
                 steps++;
+                if (triangles.Valid && triangles.LastValue > peak) (peak, peakAt, peakTurn) = (triangles.LastValue, cam.transform.position, cam.transform.rotation);
                 fastest = Mathf.Max(fastest, car.Speed);
                 gone += Vector3.Distance(p, last) < 30 ? Vector3.Distance(p, last) : 0;
                 last = p;
@@ -285,7 +320,6 @@ namespace SheruBhai
                     yield return Shot("drive_stuck");
                     break;
                 }
-                player.transform.position = p + Vector3.up * 2.2f - car.transform.forward * .5f;
                 cam.transform.position = Vector3.Lerp(cam.transform.position, p - car.transform.forward * 7.5f + Vector3.up * 2.6f, .3f);
                 cam.transform.LookAt(p + Vector3.up * 1.2f + car.transform.forward * 4);
                 if (!pictured && Time.time - began > 20)
@@ -299,10 +333,63 @@ namespace SheruBhai
             if (late > 0) Fault($"the road 120 m ahead was not solid in {late} of {steps} frames");
             if (fell > 0) Fault($"the car was under its road in {fell} frames");
             if (gone < 300) Fault("the car did not get far");
+            CheckView("drive at " + peakAt);
+            pilot.gas = pilot.steer = 0;
+            pilot.brake = 1;
+            pilot.handbrake = true;
+            float until = Time.realtimeSinceStartup + 12;
+            while (Mathf.Abs(car.Speed) > 1 && Time.realtimeSinceStartup < until) yield return null;
+            player.GetOff();
+            while (player.Vehicle != null && Time.realtimeSinceStartup < until) yield return null;
+            follow.enabled = true;
+            if (player.Vehicle != null)
+            {
+                Fault("driver could not leave test vehicle");
+                Application.Quit(1);
+                yield break;
+            }
             Destroy(car.gameObject);
-            player.enabled = follow.enabled = true;
             player.Teleport(way[at] + Vector3.up * .5f, Quaternion.identity);
             yield return null;
+        }
+
+        /// <summary>Stands where the drive had the most triangles and hides one part of the world after the other.</summary>
+        IEnumerator Costs()
+        {
+            if (peak == 0) yield break;
+            var follow = Game.Instance.follow;
+            follow.enabled = player.enabled = false;
+            player.transform.position = peakAt;
+            cam.transform.SetPositionAndRotation(peakAt, peakTurn);
+            yield return new WaitForSecondsRealtime(8);
+            Restart();
+            yield return new WaitForSecondsRealtime(1.5f);
+            Say($"most triangles of the drive at {peakAt}, {peak / 1000}k. Standing there: {Measured()}");
+            yield return Shot("drive_peak_static");
+            foreach (string name in new[] { "Island towns", "Island roads", "Island land", "Island sea", "Island nature" })
+            {
+                var thing = GameObject.Find(name);
+                if (thing == null) { Say($"  {name}: not found"); continue; }
+                var hidden = new List<Renderer>();
+                foreach (var r in thing.GetComponentsInChildren<Renderer>()) if (!r.forceRenderingOff) { r.forceRenderingOff = true; hidden.Add(r); }
+                var nature = thing.GetComponent<IslandNature>();
+                if (nature != null) nature.enabled = false;
+                yield return new WaitForSecondsRealtime(.5f);
+                Restart();
+                yield return new WaitForSecondsRealtime(1.5f);
+                Say($"  without {name}: {Measured()}");
+                foreach (var r in hidden) if (r != null) r.forceRenderingOff = false;
+                if (nature != null) nature.enabled = true;
+                yield return new WaitForSecondsRealtime(.5f);
+            }
+            var lights = new List<(Light light, LightShadows kind)>();
+            foreach (var l in FindObjectsByType<Light>()) { lights.Add((l, l.shadows)); l.shadows = LightShadows.None; }
+            yield return new WaitForSecondsRealtime(.5f);
+            Restart();
+            yield return new WaitForSecondsRealtime(1.5f);
+            Say($"  without shadows: {Measured()}");
+            foreach (var (light, kind) in lights) if (light != null) light.shadows = kind;
+            follow.enabled = player.enabled = true;
         }
 
         static float Flat(Vector3 v) => v.x * v.x + v.z * v.z;
@@ -319,13 +406,68 @@ namespace SheruBhai
                 cam.farClipPlane = Mathf.Max(cam.farClipPlane, a.y > 3000 ? 14000 : 0);
                 World.FogOff = a.y > 3000;
                 Restart();
-                yield return new WaitForSecondsRealtime(3);
+                yield return new WaitForSecondsRealtime(i == 0 ? 15 : 3);         // the city needs time to come in
                 Say($"air {i + 1} at {a.y:0} m: {Measured()}");
+                CheckView("air " + (i + 1));
                 yield return Shot("air_" + (i + 1));
             }
             World.FogOff = false;
             cam.farClipPlane = old;
             follow.enabled = true;
+        }
+
+        [System.Serializable] class Entry { public string name = ""; public float x = 0, z = 0, turn = 0; }
+        [System.Serializable] class Manifest { public Entry[] places = System.Array.Empty<Entry>(); }
+
+        // -islandplaces PATH reads the existing places.json outside the player. A planned site alone
+        // does not prove a building shipped. Check the actual scene objects and their materials.
+        IEnumerator Buildings()
+        {
+            if (!File.Exists(manifest)) { Fault("missing -islandplaces manifest"); yield break; }
+            var entries = JsonUtility.FromJson<Manifest>(File.ReadAllText(manifest)).places;
+            if (entries.Length != 36) Fault($"expected 36 places, found {entries.Length}");
+            var groups = FindObjectsByType<LODGroup>(FindObjectsInactive.Include);
+            var seen = new HashSet<string>();
+            var follow = Game.Instance.follow;
+            follow.enabled = player.enabled = false;
+            foreach (var e in entries)
+            {
+                if (!seen.Add(e.name)) { Fault("duplicate " + e.name); continue; }
+                var group = System.Array.Find(groups, g => g.name == e.name);
+                if (!group) { Fault(e.name + ": missing building"); continue; }
+                var t = group.transform;
+                var front = Quaternion.Euler(0, e.turn, 0) * Vector3.forward;
+                if (Flat(t.position - new Vector3(e.x, 0, e.z)) > .01f) Fault(e.name + ": wrong position");
+                var lods = group.GetLODs();
+                if (lods.Length != 3) Fault(e.name + ": missing LOD");
+                foreach (var lod in lods)
+                {
+                    if (lod.renderers.Length == 0) Fault(e.name + ": empty LOD");
+                    foreach (var r in lod.renderers)
+                    {
+                        if (!r) { Fault(e.name + ": missing renderer"); continue; }
+                        foreach (var m in r.sharedMaterials)
+                            if (!m || !m.shader || !m.shader.isSupported || m.shader.name == "Hidden/InternalErrorShader")
+                                Fault(e.name + ": broken material on " + r.name);
+                    }
+                }
+                var hinges = group.GetComponentsInChildren<HingeJoint>(true);
+                foreach (var h in hinges)
+                    if (!h.connectedBody && Vector3.Distance(h.transform.TransformPoint(h.anchor), h.connectedAnchor) > .05f)
+                        Fault(e.name + ": displaced hinge on " + h.name);
+                var center = t.TransformPoint(group.localReferencePoint);
+                var eye = center + front * Mathf.Max(9, group.size * 1.15f);
+                eye.y = Mathf.Max(Ground(eye.x, eye.z), t.position.y) + 1.7f;
+                player.transform.position = eye + front * 3;
+                cam.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(center - eye));
+                Restart();
+                yield return new WaitForSecondsRealtime(3);
+                if (!group.enabled || !group.gameObject.activeInHierarchy) Fault(e.name + ": inactive near front");
+                CheckView(e.name);
+                Say($"{e.name} at {t.position}, {hinges.Length} hinges: {Measured()}");
+                yield return Shot("place_" + e.name);
+            }
+            follow.enabled = player.enabled = true;
         }
 
         IEnumerator Maps()

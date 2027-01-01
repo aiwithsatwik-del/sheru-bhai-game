@@ -82,9 +82,9 @@ namespace SheruBhai
             foreach (var r in CityMap.Now.roads) Remember(r);
             bool lite = Quality.Lite;
             int level = lite ? 0 : Quality.Level;
-            treeRange = lite ? 260 : level >= 2 ? 680 : level == 1 ? 500 : 360;
+            treeRange = lite ? 260 : level >= 2 ? 580 : level == 1 ? 465 : 320;
             nearTree = lite ? 0 : level >= 2 ? 26 : level == 1 ? 19 : 12;
-            midTree = lite ? 28 : level >= 2 ? 78 : level == 1 ? 58 : 40;
+            midTree = lite ? 28 : level >= 2 ? 65 : level == 1 ? 52 : 36;
             trees = New(64, 5.2f, treeRange, 11, false);
             if (!lite) grass = New(32, 1.7f, level >= 2 ? 50 : level == 1 ? 38 : 24, 77, true);
             for (int k = 0; k < Kinds; k++)
@@ -100,7 +100,7 @@ namespace SheruBhai
                         {
                             layer = gameObject.layer,
                             receiveShadows = true,
-                            shadowCastingMode = l < 2 && k <= Rock && level > 0 && (l == 0 || level >= 2) ? ShadowCastingMode.On : ShadowCastingMode.Off
+                            shadowCastingMode = l == 0 && k <= Rock && level > 0 ? ShadowCastingMode.On : ShadowCastingMode.Off
                         }
                     };
                 }
@@ -367,11 +367,9 @@ namespace SheruBhai
             GeometryUtility.CalculateFrustumPlanes(eye, sides);
             foreach (var c in trees.live) Trees(c, p);
             if (grass != null) foreach (var c in grass.live) Grass(c, p);
-            var all = new Bounds(p, new Vector3(2, 2, 2) * (treeRange + 100));
             foreach (var g in groups)
             {
                 if (g == null || g.count == 0) continue;
-                g.how.worldBounds = all;
                 Send(g);
             }
             if (Time.unscaledTime < nextTrunks) return;
@@ -381,19 +379,32 @@ namespace SheruBhai
 
         static void Send(Batch g)
         {
+            // Union of the contributing cells, including room for wind. A camera-sized
+            // bound on every batch sent even nearby shrubs through distant shadow cascades.
+            var bounds = g.how.worldBounds;
+            bounds.Expand(6);
+            g.how.worldBounds = bounds;
             Graphics.RenderMeshInstanced(g.how, g.mesh, 0, g.all, g.count);
             g.count = 0;
         }
 
-        void Add(Batch g, Matrix4x4[] from, int at, int n, in Vector3 p)
+        static void Include(Batch g, in Bounds cell)
+        {
+            var bounds = g.how.worldBounds;
+            if (g.count == 0) bounds = cell;
+            else bounds.Encapsulate(cell);
+            g.how.worldBounds = bounds;
+        }
+
+        void Add(Batch g, Matrix4x4[] from, int at, int n, in Bounds cell)
         {
             while (n > 0)
             {
+                Include(g, cell);
                 int k = Mathf.Min(n, Group - g.count);
                 System.Array.Copy(from, at, g.all, g.count, k);
                 (at, n, g.count) = (at + k, n - k, g.count + k);
                 if (g.count < Group) return;
-                g.how.worldBounds = new Bounds(p, new Vector3(2, 2, 2) * (treeRange + 100));
                 Send(g);
             }
         }
@@ -423,14 +434,25 @@ namespace SheruBhai
                 float thin = Mathf.InverseLerp(range, range * .5f, away);
                 n = Mathf.CeilToInt(n * Mathf.Lerp(tree ? .3f : 0, 1, thin));
                 float near = tree ? nearTree : nearTree * .7f, mid = tree ? midTree : midTree * .6f;
-                if (away > mid) { Add(groups[k, 2], c.all, from, n, p); continue; }
+                if (away > mid) { Add(groups[k, 2], c.all, from, n, c.bounds); continue; }
+                // One intersecting 64 m cell used to submit every medium tree in it,
+                // even behind the camera. Keep close shadow casters outside the view.
+                int included = 0;
                 for (int i = from; i < from + n; i++)
                 {
                     float dx = c.all[i].m03 - p.x, dy = c.all[i].m13 - p.y, dz = c.all[i].m23 - p.z, d = dx * dx + dy * dy + dz * dz;
-                    var g = groups[k, d < near * near ? 0 : d < mid * mid ? 1 : 2];
+                    int lod = d < near * near ? 0 : d < mid * mid ? 1 : 2;
+                    if (lod != 0)
+                    {
+                        var center = new Vector3(c.all[i].m03, c.all[i].m13 + (tree ? 8 : 1), c.all[i].m23);
+                        var box = new Bounds(center, tree ? new Vector3(20, 24, 20) : new Vector3(10, 10, 10));
+                        if (!GeometryUtility.TestPlanesAABB(sides, box)) continue;
+                    }
+                    var g = groups[k, lod];
+                    if ((included & (1 << lod)) == 0 || g.count == 0) Include(g, c.bounds);
+                    included |= 1 << lod;
                     g.all[g.count++] = c.all[i];
                     if (g.count < Group) continue;
-                    g.how.worldBounds = new Bounds(p, new Vector3(2, 2, 2) * (treeRange + 100));
                     Send(g);
                 }
             }
@@ -444,7 +466,7 @@ namespace SheruBhai
             for (int k = Reeds; k <= Tuft; k++)
             {
                 int n = c.from[k + 1] - c.from[k];
-                if (n > 0) Add(groups[k, 0], c.all, c.from[k], Mathf.CeilToInt(n * Mathf.InverseLerp(range, range * .45f, away)), p);
+                if (n > 0) Add(groups[k, 0], c.all, c.from[k], Mathf.CeilToInt(n * Mathf.InverseLerp(range, range * .45f, away)), c.bounds);
             }
         }
 

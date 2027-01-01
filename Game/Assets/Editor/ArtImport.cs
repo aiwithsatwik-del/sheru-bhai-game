@@ -188,6 +188,8 @@ namespace SheruBhai.EditorTools
             }
             bool normal = assetPath.EndsWith("_normal.png");
             bool data = assetPath.EndsWith("_mask.png") || assetPath.EndsWith("_orm.png") || assetPath.EndsWith("_bake.png");
+            if (assetPath.StartsWith(Art + "places/") && assetPath.EndsWith("_bake.png"))
+                t.wrapMode = TextureWrapMode.Clamp; // UV2 is unique. Do not bleed dirt from the opposite edge.
             if (assetPath.Contains("/light_"))
             {
                 data = true;
@@ -225,6 +227,7 @@ namespace SheruBhai.EditorTools
             s.flipbookColumns = 16;
             s.flipbookRows = 9;
             t.SetTextureSettings(s);
+            t.npotScale = TextureImporterNPOTScale.None; // keep nine complete rows in the 8192 x 4608 source
             t.sRGBTexture = assetPath.EndsWith("_basecolor.png");
             t.mipmapEnabled = true;
             t.wrapMode = TextureWrapMode.Repeat;
@@ -237,6 +240,22 @@ namespace SheruBhai.EditorTools
                 maxTextureSize = 4096,                          // 256 for each tile, about 27 MB for all three
                 format = normal ? TextureImporterFormat.ASTC_5x5 : TextureImporterFormat.ASTC_6x6
             });
+        }
+
+        void OnPostprocessTexture2DArray(Texture2DArray tiles)
+        {
+            if (!assetPath.StartsWith(Art + "places/places_")) return;
+            if (tiles.depth != 16 * 9 || tiles.width != tiles.height)
+            {
+                Debug.LogError($"SHERU: {assetPath} must import as 144 square tiles, got {tiles.width}x{tiles.height}x{tiles.depth}.");
+                return;
+            }
+            if (assetPath != Art + "places/places_mask.png") return;
+            // Tools/places/ext.py fills green in fields 0..129 and leaves 130..143 empty.
+            // A bottom-first import exchanges field 2 with 130. Check before compression.
+            bool Filled(int slice) => tiles.GetPixels32(slice)[0].g != 0;
+            if (!Filled(2) || !Filled(129) || Filled(130))
+                Debug.LogError("SHERU: places mask fields are out of order or missing. Expect 130 tiles from top left, then 14 empty fields.");
         }
     }
 }

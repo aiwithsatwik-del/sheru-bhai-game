@@ -63,13 +63,23 @@ namespace SheruBhai
         static string Version=>Application.version+"-1";
         static bool Cached=>PlayerPrefs.GetString(Tested)==Version && PlayerPrefs.HasKey(Automatic);
         bool running;
+        bool islandBenchmark;
         void Awake()
         {
+            var args=Environment.GetCommandLineArgs();
+            if(Array.IndexOf(args,"-islandtest")>=0 &&
+               (Array.IndexOf(args,"-islandlow")>=0 || Array.IndexOf(args,"-islandhigh")>=0))
+            {
+                islandBenchmark=true;
+                Quality.Apply(Array.IndexOf(args,"-islandlow")>=0?0:2);
+                return;
+            }
             int guess=Cached?PlayerPrefs.GetInt(Automatic):Predict(Read());
             Quality.Apply(PlayerPrefs.GetInt(Manual,guess));
         }
         IEnumerator Start()
         {
+            if(islandBenchmark)yield break;
             yield return null;
             if(Auto && !Cached && !Application.isBatchMode)yield return Measure(null);
             if(SystemInfo.systemMemorySize>0 && SystemInfo.systemMemorySize<1400 && Hud.Now)

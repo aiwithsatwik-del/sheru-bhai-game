@@ -71,3 +71,17 @@ Game/Assets/Resources/Cars.meta
 Game/Assets/Art/places/*
 !Game/Assets/Art/places/places.json
 Game/Assets/Art/places.meta
+
+# Island handover: private building sources, imports and in-game captures
+/SheruHandover/
+/Game/Assets/Art/places100/
+/Game/Assets/Art/places100.meta
+/Game/Assets/Art/new_buildings/
+/Game/Assets/Art/new_buildings.meta
+/Game/Assets/Art/places36/
+/Game/Assets/Art/places36.meta
+/Game/Assets/Art/places_100/
+/Game/Assets/Art/places_100.meta
+/IslandReview/
+/Game/Assets/Made/
+/Game/Assets/Made.meta

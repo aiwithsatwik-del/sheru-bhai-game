@@ -493,7 +493,17 @@ namespace SheruBhai
                     int z = s == 0 ? 0 : s == 1 ? i : s == 2 ? side : side - i;
                     int top = b.number[z * (side + 1) + x];
                     var p = b.point[top];
-                    p.at.y -= drop;
+                    // Adjacent LODs can span four samples. A fixed 3 m skirt left
+                    // daylight through the cliffs when one side skipped a ridge.
+                    // Cover the lowest possible neighbour, including its coarse inset.
+                    int ix = b.x * Cells + x, iz = b.z * Cells + z;
+                    float bottom = p.at.y - drop;
+                    for (int offset = -4; offset <= 4; offset++)
+                    {
+                        float h = (s & 1) == 0 ? IslandData.At(ix + offset, iz) : IslandData.At(ix, iz + offset);
+                        bottom = Mathf.Min(bottom, h - 2.5f);
+                    }
+                    p.at.y = bottom;
                     b.low = Mathf.Min(b.low, p.at.y);
                     int foot = b.points++;
                     b.point[foot] = p;

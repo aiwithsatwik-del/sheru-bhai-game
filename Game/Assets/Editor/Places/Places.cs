@@ -79,6 +79,8 @@ namespace SheruBhai.EditorTools
             var o = (GameObject)PrefabUtility.InstantiatePrefab(asset, under);
             PrefabUtility.UnpackPrefabInstance(o, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
             o.name = name;
+            // Unconnected hinges pin to world positions. Build them at the final site, not at the map origin.
+            o.transform.SetPositionAndRotation(at, Quaternion.Euler(0, turn, 0) * asset.transform.rotation);
             var near = new List<Renderer>();
             Renderer medium = null, far = null;
             foreach (var r in o.GetComponentsInChildren<MeshRenderer>(true))
@@ -101,17 +103,26 @@ namespace SheruBhai.EditorTools
             foreach (var part in near.Where(r => r.name.StartsWith("part_")).ToArray())
             {
                 bool door = part.name.Contains("Door") || part.name.Contains("Exit") || part.name.Contains("Hall") || part.name.Contains("Wicket");
-                var arm = part.bounds.center - part.transform.position;
+                // Measure in the exported mesh axes. A handle on just one side can move the box
+                // centre by 3 cm and tilt the collider across the frame. Keep genuinely diagonal leaves.
+                var scale = part.transform.lossyScale;
+                var centre = Vector3.Scale(part.localBounds.center, scale);
+                if (Mathf.Abs(centre.x) < .04f) centre.x = 0;
+                if (Mathf.Abs(centre.z) < .04f) centre.z = 0;
+                var arm = part.transform.rotation * centre;
                 arm.y = 0;
-                // The origin of a hinged door lies at its edge. A sliding door has it in the middle
-                if (door && arm.magnitude > .25f && arm.magnitude < 1) PlaceDoor(part, arm);
+                // The mill's 2.52 m sliding panels have pivots 35 cm off centre, not on an edge.
+                var partSize = Vector3.Scale(part.localBounds.size, scale);
+                float span = Mathf.Max(Mathf.Abs(partSize.x), Mathf.Abs(partSize.z));
+                if (door && arm.magnitude > .25f && arm.magnitude < 1 && arm.magnitude >= span * .4f) PlaceDoor(part, arm);
                 // TODO(G381): sliding doors open when he comes near. Until then the small ones stop nobody, or he could not go in
-                else if (!door || Mathf.Max(part.bounds.size.x, part.bounds.size.z) > 2) part.gameObject.AddComponent<BoxCollider>();
+                else if (!door || span > 2) part.gameObject.AddComponent<BoxCollider>();
             }
             if (far != null) far.shadowCastingMode = ShadowCastingMode.Off;
 
             // The switches are set in metres, because a stadium and a tea shop fill the picture very differently
-            var group = o.AddComponent<LODGroup>();
+            // Unity can already have created this from the three _LOD suffixes on import.
+            var group = o.GetComponent<LODGroup>() ?? o.AddComponent<LODGroup>();
             var levels = new[] { near.ToArray(), new[] { medium }, new[] { far } };
             group.SetLODs(levels.Select((l, i) => new LOD(.9f - .3f * i, l.Where(r => r != null).ToArray())).ToArray());
             group.RecalculateBounds();
@@ -122,18 +133,17 @@ namespace SheruBhai.EditorTools
             var lods = group.GetLODs();
             (lods[0].screenRelativeTransitionHeight, lods[1].screenRelativeTransitionHeight, lods[2].screenRelativeTransitionHeight) = (a, b, c);
             group.SetLODs(lods);
-            o.transform.SetPositionAndRotation(at, Quaternion.Euler(0, turn, 0) * asset.transform.rotation);
             return o;
         }
 
         /// <summary>A real hinge, the same as on the doors of the villa: Sheru pushes it open or takes the handle.</summary>
         static void PlaceDoor(Renderer leaf, Vector3 arm)
         {
-            var b = leaf.bounds;                                // the building is not turned yet, so the height fits closely
+            var b = leaf.bounds;                                // yaw leaves the bottom and height unchanged
             float wide = arm.magnitude * 2;
             var o = new GameObject(leaf.name + " hinge");
-            o.transform.SetParent(leaf.transform.parent, false);
             o.transform.SetPositionAndRotation(new Vector3(leaf.transform.position.x, b.min.y, leaf.transform.position.z), Quaternion.Euler(0, Mathf.Atan2(-arm.z, arm.x) * Mathf.Rad2Deg, 0));
+            o.transform.SetParent(leaf.transform.parent, true); // collider dimensions are in world metres
             leaf.transform.SetParent(o.transform, true);
             var c = o.AddComponent<BoxCollider>();
             c.center = new Vector3(wide / 2, b.size.y / 2, 0);

@@ -2,6 +2,7 @@
 Run plan_island.py first. Sizes of the buildings: Tools/island/buildings.json (name: [wide, deep])."""
 import gzip, json, math, struct
 from pathlib import Path
+from fit_place_pads import fit_pads
 import numpy as np
 from scipy import ndimage as ndi
 from PIL import Image, ImageDraw
@@ -186,6 +187,8 @@ kind[coast <= 0] = 8
 city = (np.abs(XX) <= 960) & (ZZ >= -1208) & (ZZ <= 448); kind[city] = 255
 q = np.round((H + 64) / .02).clip(0, 65535).astype('u2'); delta = q.copy(); delta[:, 1:] = q[:, 1:] - q[:, :-1]
 raw = struct.pack('<3i3f', 0x314C5349, NX, NZ, X0, Z0, STEP) + (delta & 255).astype('u1').tobytes() + (delta >> 8).astype('u1').tobytes() + kind.tobytes()
+if (ROOT / 'Tools/island/first36.json').exists():
+    raw = fit_pads(raw, sites, S['roads'], H)
 (OUT / 'island.bytes').write_bytes(gzip.compress(raw, 9, mtime=0))
 np.savez_compressed('/tmp/work/island_final.npz', H=H, kind=kind, coast=coast)
 
