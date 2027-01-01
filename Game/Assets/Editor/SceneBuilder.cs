@@ -2081,7 +2081,15 @@ namespace SheruBhai.EditorTools
                 m = New(name, "Universal Render Pipeline/Lit");
                 Pictures(m, $"Assets/Art/{name}/{name}_");
             }
+            if (name == "sheru") SheruIvory(m);
             return materials[name] = m;
+        }
+
+        internal static void SheruIvory(Material m)
+        {
+            if (!m || !m.HasProperty("_Ivory")) return;
+            m.SetFloat("_Ivory", 1f);
+            m.SetFloat("_Fuzz", .22f);
         }
 
         /// <summary>

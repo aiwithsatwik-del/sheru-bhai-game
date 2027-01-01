@@ -97,8 +97,13 @@ namespace SheruBhai
                 float distance=p.reach>0?p.reach:range;
                 if(p.wanted)distance+=42;
                 p.distance2=p.bounds.SqrDistance(here);
-                p.wanted=(!p.outer || AreaDelivery.Ready) && !p.failed && !(lite && p.highOnly || !lite && p.lightOnly)
+                // Compact room furniture is also the through-glass LOD. Keep
+                // both meshes in the approach band so a loaded room never
+                // flashes empty while the other mesh is being streamed.
+                if (p.highOnly && p.room) distance = p.wanted ? 32 : 22;
+                p.wanted=(!p.outer || AreaDelivery.Ready) && !p.failed && !(lite && p.highOnly || !lite && p.lightOnly && !p.room)
                     && p.distance2<=distance*distance;
+                if (p.room && p.lightOnly) p.room.Distance(p.distance2);
                 if(p.wanted && !p.resident)waiting++;
             }
             Pending=waiting;

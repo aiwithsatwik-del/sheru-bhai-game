@@ -74,12 +74,13 @@ namespace SheruBhai
 
         Camera cam;
         bool[] used;
-        bool clear, started;
+        bool clear, started, panoramic;
 
         void Start()
         {
             cam = Game.Instance.follow.GetComponent<Camera>();
             used = new bool[doorways.Length];
+            panoramic = panes.Length > 0 && house.size.x > 45 && windows.Length > 0;
             foreach (var d in doorways) d.shut = Array.ConvertAll(d.doors ?? new Transform[0], t => t.localEulerAngles.y);
         }
 
@@ -104,6 +105,10 @@ namespace SheruBhai
             float away = Mathf.Sqrt(house.SqrDistance(eye));
             int quality = Mathf.Clamp(Quality.Level, 0, 2);
             float limit = ClearFrom[quality];
+            // Wide glass fronts can expose two floors of furniture at once.
+            // Use their reflective glass from the far side of the forecourt.
+            // Actual open doors still traverse their portals at normal range.
+            if (panoramic) limit = Mathf.Min(limit, quality == 2 ? 26 : 17);
             // 3 m of slack, so it does not flicker at the border. In a town building he can always look out.
             SetClear(limit > 0 && away < limit + (clear ? 3 : 0) || shades.Length > 0 && At(eye) >= 0);
 

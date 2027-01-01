@@ -148,7 +148,7 @@ namespace SheruBhai
             int x = Mathf.FloorToInt((at.x - IslandData.X0) / Metres), z = Mathf.FloorToInt((at.z - IslandData.Z0) / Metres);
             return x < 0 || z < 0 || x >= TilesX || z >= TilesZ ? -1 : z * TilesX + x;
         }
-        /// <summary>How fine a tile is shown: 0 is 8 m, 1 is 16 m, 2 is 32 m, -1 is not at all. A tile without land counts by its distance.</summary>
+        /// <summary>Grid spacing in metres: 8, 16, 32, 64 for levels 0..3, -1 if absent.</summary>
         public int Lod(int tile)
         {
             if (tiles[tile] != null) return tiles[tile].lod;
@@ -208,7 +208,10 @@ namespace SheruBhai
         {
             // It turns coarse a little later than it turned fine, so it does not flicker on the line
             if (d < Fine + (has == 0 ? 40 : 0)) return 0;
-            return d < Middle + (has == 1 || has == 0 ? 50 : 0) ? 1 : 2;
+            if (d < Middle + (has == 1 || has == 0 ? 50 : 0)) return 1;
+            // A 32 m grid at the horizon costs 192 triangles per tile including skirts.
+            // Four spans per side retain the skyline for 64 triangles.
+            return d < (Quality.Level == 0 ? 850 : 1500) + (has >= 0 && has < 3 ? 120 : 0) ? 2 : 3;
         }
 
         static float Away(Tile t, Vector3 from) => Away(t.x, t.z, from);
@@ -271,10 +274,12 @@ namespace SheruBhai
                 b.state = 0;
             }
 
+            Vector3 from = Eye;
+            float dropAt = Far + 120;
             for (int i = live.Count - 1; i >= 0; i--)
             {
                 var t = live[i];
-                float d = Away(t, Eye);
+                float d = Away(t, from);
                 t.wantSolid = Close(t.x, t.z, t.solid || t.bake != null ? 60 : 0);
                 if (t.bake != null)
                 {
@@ -292,7 +297,7 @@ namespace SheruBhai
                     t.shown.wall.enabled = false;
                     t.shown.wall.sharedMesh = null;
                 }
-                if (d > Far + 120 && !t.wantSolid && t.bake == null) Drop(t, i);
+                if (d > dropAt && !t.wantSolid && t.bake == null) Drop(t, i);
             }
 
             for (int i = 0; i < builds.Count; i++)
@@ -316,7 +321,9 @@ namespace SheruBhai
                 float d = Away(t, from);
                 bool solid = Close(t.x, t.z, 0);
                 if (d > far) continue;
-                int want = solid || t.wantSolid || t.solid ? 0 : Want(d, t.lod);
+                // Use distance above the highest ground as well as map distance for aerial views.
+                // Physics tiles under the player always keep their actual collision surface.
+                int want = solid || t.wantSolid || t.solid ? 0 : Want(Mathf.Max(d, from.y - 550), t.lod);
                 if (want == t.lod) continue;
                 // First the ground for feet and wheels, then holes in the picture, then finer or coarser
                 float score = solid ? d * .1f - 1000 : t.lod < 0 ? d : d + 400 + (want > t.lod ? 2000 : 0);
@@ -493,15 +500,16 @@ namespace SheruBhai
                     int z = s == 0 ? 0 : s == 1 ? i : s == 2 ? side : side - i;
                     int top = b.number[z * (side + 1) + x];
                     var p = b.point[top];
-                    // Adjacent LODs can span four samples. A fixed 3 m skirt left
+                    // Adjacent LODs can span eight samples. A fixed 3 m skirt left
                     // daylight through the cliffs when one side skipped a ridge.
                     // Cover the lowest possible neighbour, including its coarse inset.
                     int ix = b.x * Cells + x, iz = b.z * Cells + z;
                     float bottom = p.at.y - drop;
-                    for (int offset = -4; offset <= 4; offset++)
+                    int reach = step <= 2 ? 4 : 8;
+                    for (int offset = -reach; offset <= reach; offset++)
                     {
                         float h = (s & 1) == 0 ? IslandData.At(ix + offset, iz) : IslandData.At(ix, iz + offset);
-                        bottom = Mathf.Min(bottom, h - 2.5f);
+                        bottom = Mathf.Min(bottom, h - reach * .6f - .1f);
                     }
                     p.at.y = bottom;
                     b.low = Mathf.Min(b.low, p.at.y);

@@ -64,7 +64,9 @@ namespace SheruBhai
                 Shader.SetGlobalTexture("_OfficeProbe",front);
                 ready=true;Captures++;
             }
-            if(Quality.Level<1)
+            // Outside the office district the shader already has day/night
+            // panoramas. Avoid re-rendering the island into the office probe.
+            if(Quality.Level<1 || IslandWays.FromCity(eye.transform.position)>200 || eye.transform.position.y>220)
             {
                 Shader.SetGlobalFloat("_OfficeLive",0);
                 if(ticket<0 && probe && probe.enabled)
@@ -85,7 +87,7 @@ namespace SheruBhai
                 probe.timeSlicingMode=ReflectionProbeTimeSlicingMode.IndividualFaces;
                 probe.size=Vector3.one;
                 probe.nearClipPlane=3;
-                probe.farClipPlane=410;
+                probe.farClipPlane=165;
                 probe.renderDynamicObjects=false;
                 probe.hdr=false;
 

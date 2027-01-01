@@ -49,6 +49,12 @@ namespace SheruBhai
             World.Sight=(Quality.Lite?250f/450:level>=2 ? 2.9f : level==1 ? 2 : 1.45f)*Mathf.Lerp(1,.78f,PhoneHeat.Relief);
             float near=Quality.Lite?40:level>=2?140:level==1?100:70;
             Vector3 p=eye.position;
+            // The walled courtyard has very short sightlines. Fade back to
+            // full city range before reaching the coastal road or flying.
+            float outside=Mathf.Max(Mathf.Abs(p.x),Mathf.Abs(p.z-5),Mathf.Max(0,p.y-5)*3);
+            float courtyard=1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(38,75,outside));
+            World.Sight=Mathf.Lerp(World.Sight,Mathf.Min(World.Sight,1.03f),courtyard);
+            near=Mathf.Lerp(near,Mathf.Min(near,64),courtyard);
             World.More=IslandWays.More(p);
             Cell best=null;
             float priority=float.NegativeInfinity;

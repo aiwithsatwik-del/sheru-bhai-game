@@ -44,6 +44,9 @@ namespace SheruBhai
         readonly Vector3[] points = new Vector3[16];
         readonly Plane[] planes = new Plane[6];
         Rooms[] houses;
+        // A wall batch spans an entire side. Unity's centre-based LOD would
+        // keep even the opposite side at close detail across the courtyard.
+        readonly List<(LODGroup group, Bounds bounds, float size)> perimeter = new();
         Camera cam;
 
         void Awake()
@@ -104,7 +107,12 @@ namespace SheruBhai
                 var parts = new List<Renderer>();
                 foreach (var l in g.GetLODs())
                     foreach (var r in l.renderers) if (r != null && taken.Add(r)) parts.Add(r);
-                if (parts.Count > 0) Add(parts.ToArray(), to, still);
+                if (parts.Count > 0)
+                {
+                    Add(parts.ToArray(), to, still);
+                    if (to == world && g.name.StartsWith("EstateWall_", StringComparison.Ordinal))
+                        perimeter.Add((g, parts[0].bounds, g.size));
+                }
             }
             foreach (var r in others)
                 if ((r is MeshRenderer || r is SkinnedMeshRenderer) && taken.Add(r)) Add(new[] { r }, to, still);
@@ -139,6 +147,15 @@ namespace SheruBhai
             if (Debug.isDebugBuild && UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current[UnityEngine.InputSystem.Key.F8].wasPressedThisFrame) On = !On;
             Hidden = 0;
             var eye = cam.transform.position;
+            foreach (var (group, bounds, size) in perimeter)
+            {
+                if (!group) continue;
+                float distance = Mathf.Sqrt(bounds.SqrDistance(eye));
+                float centre = Vector3.Distance(group.transform.TransformPoint(group.localReferencePoint), eye);
+                // Equivalent to a 13 m section at the closest point on the wall.
+                // Retain normal frustum culling, LOD bias and far disappearance.
+                group.size = Mathf.Min(size * 2, 13 * centre / Mathf.Max(1, distance));
+            }
             GeometryUtility.CalculateFrustumPlanes(cam, planes);
             FindWalls(eye);
             var sun = Game.Instance.world.sun;
@@ -270,6 +287,7 @@ namespace SheruBhai
 
         void OnDisable()
         {
+            foreach (var wall in perimeter) if (wall.group) wall.group.size = wall.size;
             foreach (var g in groups)
             {
                 g.off = false;

@@ -78,6 +78,35 @@ namespace SheruBhai.EditorTools
             s.ApplyModifiedPropertiesWithoutUndo();
         }
 
+        // URP 6000.7 reads the volume, not the legacy renderer fields above.
+        // The default GTAO path redraws the opaque world for depth and normals.
+        // Reconstruct normals from the finished opaque depth instead. Only the
+        // High renderer has the ambient occlusion feature.
+        internal static void ShadedCorners(VolumeProfile profile)
+        {
+#if UNITY_6000_7_OR_NEWER
+            if (!profile.TryGet<ScreenSpaceAmbientOcclusionVolumeOverride>(out var ao))
+            {
+                ao = profile.Add<ScreenSpaceAmbientOcclusionVolumeOverride>();
+                ao.name = "Shaded corners";
+                AssetDatabase.AddObjectToAsset(ao, profile);
+            }
+            ao.SetAllOverridesTo(true);
+            ao.mode = ScreenSpaceAmbientOcclusionMode.SSAO;
+            ao.quality = ScreenSpaceAmbientOcclusionQuality.Custom;
+            ao.depthSource = ScreenSpaceAmbientOcclusionDepthSource.Depth;
+            ao.afterOpaque = true;
+            ao.normalQuality = ScreenSpaceAmbientOcclusionNormalQuality.High;
+            ao.sampleCount = ScreenSpaceAmbientOcclusionSampleCount.Medium;
+            ao.downsample = true;
+            ao.intensity = 1.4f;
+            ao.radius = .4f;
+            ao.falloffDistance = 60;
+            EditorUtility.SetDirty(ao);
+            EditorUtility.SetDirty(profile);
+#endif
+        }
+
         /// <summary>Puts the colours into the scene and switches them on for the main camera.</summary>
         public static void Colours(Camera camera)
         {
@@ -103,6 +132,7 @@ namespace SheruBhai.EditorTools
             var edge = Add<Vignette>();
             edge.intensity.Override(.17f);
             edge.smoothness.Override(.5f);
+            ShadedCorners(profile);
             EditorUtility.SetDirty(profile);
             AssetDatabase.SaveAssets();
             var volume = new GameObject("Picture").AddComponent<Volume>();

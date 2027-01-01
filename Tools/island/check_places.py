@@ -6,9 +6,60 @@ meshes. Positive heights mean terrain above the building origin, negative below.
 import gzip
 import json
 import math
+import struct
 from fit_place_pads import CITY, SHORE, IslandGrid
 
 PLACES = CITY.parents[1] / "Art/places"
+
+# Forecourt depths in metres from IslandLots.Approach. Default setbacks
+# are 5 m. The additional metre joins the clear strip along each pavement.
+APPROACH = {
+    "capital_stadium": 14, "crown_station": 9, "mark_crown_tower": 9,
+    "airport_terminal": 9, "airport_private_hangar": 20, "mark_airport_tower": 53,
+    "airport_cargo": 64, "airport_fire_station": 64, "airport_flight_school": 64,
+    "airport_vip_lounge": 64, "port_gantry": 81,
+}
+
+
+def rectangle(x, z, turn, width, depth, extra=0):
+    """Oriented footprint with an optional apron only in the local +Z direction."""
+    sin, cos = math.sin(math.radians(turn)), math.cos(math.radians(turn))
+    return x + sin*extra/2, z + cos*extra/2, sin, cos, width/2, (depth+extra)/2
+
+
+def obstructed(a, b, margin=1.5):
+    """Check all four separating axes, leaving space to walk around the edge."""
+    x, z, s, c, w, d = a
+    other_x, other_z, sn, cs, width, depth = b
+    dx, dz = other_x - x, other_z - z
+    bound = w + d + width + depth + margin
+    if abs(dx) > bound or abs(dz) > bound:
+        return False
+    cross, dot = abs(s*cs - c*sn), abs(c*cs + s*sn)
+    return (abs(dx*c - dz*s) <= w + width*dot + depth*cross + margin and
+            abs(dx*s + dz*c) <= d + width*cross + depth*dot + margin and
+            abs(dx*cs - dz*sn) <= width + w*dot + d*cross + margin and
+            abs(dx*sn + dz*cs) <= depth + w*cross + d*dot + margin)
+
+
+def check_approaches(sites):
+    """Check even lots suppressed by Unity, before any scene-dependent culling."""
+    raw = (CITY / "island_lots.bytes").read_bytes()
+    count, = struct.unpack_from("<i", raw)
+    if len(raw) != 4 + count*32:
+        raise ValueError("Invalid island_lots.bytes")
+    lots = [rectangle(*lot[:5]) for lot in struct.iter_unpack("<6f2i", raw[4:])]
+    sites_by_name = {s["name"]: (s["x"], s["z"], s["turn"], s["wide"], s["deep"])
+                     for s in sites}
+    for name, values in sites_by_name.items():
+        court = rectangle(*values, APPROACH.get(name, 6))
+        for i, lot in enumerate(lots):
+            if obstructed(court, lot):
+                raise ValueError(f"{name}: ordinary lot {i} blocks the building or approach")
+        for other, footprint in sites_by_name.items():
+            if name != other and obstructed(court, rectangle(*footprint)):
+                raise ValueError(f"{name}: {other} blocks the building or approach")
+    print(f"Clear approaches for {len(sites_by_name)} sites against {len(lots)} ordinary lots")
 
 
 class Ground(IslandGrid):
@@ -68,6 +119,7 @@ def front_road(site, fx, fz, roads):
 def main():
     ground = Ground()
     world = json.loads((CITY / "world.json").read_text(encoding="utf-8"))
+    check_approaches(world["sites"])
     sites = {s["name"]: s for s in world["sites"]}
     places = json.loads((PLACES / "places.json").read_text(encoding="utf-8"))["places"]
     if len(places) != 36 or len({p["name"] for p in places}) != 36:
@@ -91,6 +143,8 @@ def main():
             facing = "runway"
         else:
             hit = front_road(s, fx, fz, world["roads"])
+            if not hit or hit[1] > APPROACH.get(name, 6) + .1:
+                raise ValueError(f"{name} approach does not reach a road")
             facing = f"{hit[1]:6.2f} m, {hit[2]:5.1f} deg  {hit[3]}" if hit else "NO ROAD"
         print(f"{name:24} {min(ys):+6.2f}..{max(ys):+6.2f}     {facing}")
 

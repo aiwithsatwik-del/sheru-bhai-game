@@ -20,7 +20,7 @@ namespace SheruBhai
         BoxCollider box;
         Quaternion shut;
         float closeAt, goal, giveUp;
-        bool driven;
+        bool driven, placeDoor;
 
         /// <summary>How far it stands open, in degrees. The sign says to which side.</summary>
         public float Angle => Mathf.DeltaAngle(shut.eulerAngles.y, transform.eulerAngles.y);
@@ -36,6 +36,7 @@ namespace SheruBhai
             rb = GetComponent<Rigidbody>();
             hinge = GetComponent<HingeJoint>();
             box = GetComponent<BoxCollider>();
+            placeDoor = GetComponentInParent<PlaceProximity>() != null;
             shut = transform.rotation;
             rb.centerOfMass = box.center;
             rb.solverIterations = 12;
@@ -46,7 +47,8 @@ namespace SheruBhai
         public Vector3 Handle(Vector3 from)
         {
             float side = transform.InverseTransformPoint(from).z >= box.center.z ? 1 : -1;
-            return transform.TransformPoint(new Vector3(box.center.x + Mathf.Sign(box.center.x) * (box.size.x / 2 - .2f), HandleHeight, box.center.z + side * box.size.z / 2));
+            float handleX = placeDoor ? width - .2f : box.center.x + Mathf.Sign(box.center.x) * (box.size.x / 2 - .2f);
+            return transform.TransformPoint(new Vector3(handleX, HandleHeight, box.center.z + side * box.size.z / 2));
         }
 
         /// <summary>From this place straight into the door.</summary>
@@ -68,12 +70,16 @@ namespace SheruBhai
             return best;
         }
 
+        // Some island jambs need an asymmetric box. The latch still belongs at the
+        // end of the actual leaf, independent of the clearance around the frame.
+        Vector3 ShutEdge => transform.position + shut * Vector3.right * (placeDoor ? width : box.center.x * 2);
+
         /// <summary>The other half of a double door, or null.</summary>
         public SwingDoor Partner()
         {
-            var edge = shut * new Vector3(box.center.x * 2, 0, 0) + transform.position;
+            var edge = ShutEdge;
             foreach (var d in All)
-                if (d != this && Vector3.Distance(d.shut * new Vector3(d.box.center.x * 2, 0, 0) + d.transform.position, edge) < .3f) return d;
+                if (d != this && Vector3.Distance(d.ShutEdge, edge) < .3f) return d;
             return null;
         }
 
@@ -89,17 +95,28 @@ namespace SheruBhai
             rb.WakeUp();
         }
 
+        void DriveSpeed(float speed)
+        {
+            var spin = Vector3.up * speed;
+            rb.angularVelocity = spin;
+            // The island hinges are pinned to the world. Their centre of mass travels
+            // in an arc. Leaving that velocity behind when braking spins the leaf
+            // back up on the next physics step, especially with a narrow collider.
+            if (placeDoor)
+                rb.linearVelocity = Vector3.Cross(spin, rb.worldCenterOfMass - hinge.connectedAnchor);
+        }
+
         void Drive()
         {
             float left = goal - Angle;
             bool there = Mathf.Abs(left) < 2;
             if (!there && Time.time < giveUp)
             {
-                rb.angularVelocity = new Vector3(0, Mathf.Clamp(left * Mathf.Deg2Rad * 6, -2.4f, 2.4f), 0);
+                DriveSpeed(Mathf.Clamp(left * Mathf.Deg2Rad * 6, -2.4f, 2.4f));
                 return;
             }
             driven = false;
-            rb.angularVelocity = Vector3.zero;
+            DriveSpeed(0);
             closeAt = Time.time + (goal == 0 ? 0 : 12);                     // left open, it stays open for a while
             if (goal != 0) return;
             Game.Instance.Door(.7f);

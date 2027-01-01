@@ -21,10 +21,38 @@ namespace SheruBhai
         public static Lot[] All { get; private set; } = new Lot[0];
         static readonly Dictionary<long, List<int>> bins = new Dictionary<long, List<int>>();
         static readonly Dictionary<long, List<int>> siteBins = new Dictionary<long, List<int>>();
+        // Read by plant workers. The extra depth is only on the +Z (entrance) side.
+        struct Forecourt
+        {
+            public float x, z, sin, cos, halfWidth, halfDepth;
+        }
+        static Forecourt[] forecourts;
         static bool loaded;
 
         static long Key(int x, int z) => ((long)x << 32) ^ (uint)z;
         static int Cell(float v) => Mathf.FloorToInt(v / Bin);
+
+        // Distances from the front edge to the pavement, rounded up. Most
+        // roadside sites have a 5 m setback. A waterside place keeps its landing.
+        // Tools/island/check_places.py checks the same aprons against ordinary lots.
+        static float Approach(string name)
+        {
+            switch (name)
+            {
+                case "capital_stadium": return 14;
+                case "crown_station":
+                case "mark_crown_tower":
+                case "airport_terminal": return 9;
+                case "airport_private_hangar": return 20; // apron begins at z=222
+                case "mark_airport_tower": return 53;
+                case "airport_cargo":
+                case "airport_fire_station":
+                case "airport_flight_school":
+                case "airport_vip_lounge": return 64;
+                case "port_gantry": return 81;
+                default: return 6;
+            }
+        }
 
         /// <summary>On the main thread, once. IslandData comes first.</summary>
         public static void Load()
@@ -33,8 +61,22 @@ namespace SheruBhai
             loaded = true;
             IslandData.Load();
             var sites = IslandData.Sites;
+            forecourts = new Forecourt[sites.Length];
             for (int i = 0; i < sites.Length; i++)
-                Fill(siteBins, i, sites[i].x, sites[i].z, Mathf.Sqrt(sites[i].wide * sites[i].wide + sites[i].deep * sites[i].deep) * .5f);
+            {
+                var site = sites[i];
+                float angle = site.turn * Mathf.Deg2Rad, sin = Mathf.Sin(angle), cos = Mathf.Cos(angle);
+                float shift = Approach(site.name) * .5f;
+                var court = new Forecourt
+                {
+                    x = site.x + shift * sin, z = site.z + shift * cos, sin = sin, cos = cos,
+                    halfWidth = site.wide * .5f, halfDepth = site.deep * .5f + shift
+                };
+                forecourts[i] = court;
+                // Include diagonal corners and overhanging leaves across bin boundaries.
+                float reach = Mathf.Sqrt(court.halfWidth * court.halfWidth + court.halfDepth * court.halfDepth);
+                Fill(siteBins, i, court.x, court.z, reach + 8);
+            }
             var file = Resources.Load<TextAsset>("City/island_lots");
             if (file == null) { Debug.LogError("ISLAND: Resources/City/island_lots.bytes is missing"); return; }
             var bytes = file.bytes;
@@ -125,9 +167,13 @@ namespace SheruBhai
                     if (siteBins.TryGetValue(Key(a, b), out var s))
                         foreach (int i in s)
                         {
-                            var t = IslandData.Sites[i];
-                            float turn = t.turn * Mathf.Deg2Rad, sin = Mathf.Sin(turn), cos = Mathf.Cos(turn), dx = x - t.x, dz = z - t.z;
-                            if (Mathf.Abs(dx * cos - dz * sin) < t.wide * .5f + gap && Mathf.Abs(dx * sin + dz * cos) < t.deep * .5f + gap) return true;
+                            ref var t = ref forecourts[i];
+                            float dx = x - t.x, dz = z - t.z;
+                            // The tree crown can be much wider than the trunk. Grass
+                            // cards and boulders also reach beyond their sample point.
+                            float margin = gap >= 2 ? Mathf.Max(gap, 5.5f) : gap >= 1 ? 2.2f : 1.1f;
+                            if (Mathf.Abs(dx * t.cos - dz * t.sin) < t.halfWidth + margin &&
+                                Mathf.Abs(dx * t.sin + dz * t.cos) < t.halfDepth + margin) return true;
                         }
                 }
             return false;

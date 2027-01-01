@@ -15,10 +15,13 @@ namespace SheruBhai
         /// <summary>The city's facades.mat (Sheru/CityRoad, road mode -2).</summary>
         public Material facade;
 
-        const float Tile = 256, Quarter = 128;
+        // One nearby porch used to bring a full 128 m neighbourhood into the
+        // detailed mesh. Keep the distant draw batched, promote smaller cells.
+        const int Across = 4, Parts = Across * Across;
+        const float Tile = 256, Cell = Tile / Across;
         const int Workers = 2, MostWalls = 420;
 
-        class Part                                       // near shapes of 128 m
+        class Part
         {
             public int[] lots;
             public Bounds bounds;
@@ -32,7 +35,7 @@ namespace SheruBhai
         {
             public Vector3 origin;
             public Bounds bounds;
-            public readonly Part[] parts = new Part[4];
+            public readonly Part[] parts = new Part[Parts];
             public Mesh mesh;
             public MeshRenderer drawn;
             public int[] triangles;
@@ -45,7 +48,7 @@ namespace SheruBhai
             public Part part;                            // null: the far shapes
             public Task task;
             public bool plain;
-            public readonly int[] ends = new int[4];
+            public readonly int[] ends = new int[Parts];
             public readonly IslandTownShapes shapes = new IslandTownShapes();
         }
 
@@ -61,6 +64,7 @@ namespace SheruBhai
         int[] wallOf, stamp;
         int round;
         float nextLook, nextWalls;
+        Vector3 lastLook;
         Transform eye;
 
         /// <summary>Everything around him is there. The loading picture may go.</summary>
@@ -78,16 +82,18 @@ namespace SheruBhai
             {
                 int x = Mathf.FloorToInt(all[i].x / Tile), z = Mathf.FloorToInt(all[i].z / Tile);
                 if (!found.TryGetValue(new Vector2Int(x, z), out var set))
-                    found.Add(new Vector2Int(x, z), set = new[] { new List<int>(), new List<int>(), new List<int>(), new List<int>() });
-                set[(all[i].x - x * Tile >= Quarter ? 1 : 0) + (all[i].z - z * Tile >= Quarter ? 2 : 0)].Add(i);
+                    found.Add(new Vector2Int(x, z), set = new List<int>[Parts]);
+                int col = Mathf.Clamp(Mathf.FloorToInt((all[i].x - x * Tile) / Cell), 0, Across-1);
+                int row = Mathf.Clamp(Mathf.FloorToInt((all[i].z - z * Tile) / Cell), 0, Across-1);
+                (set[row * Across + col] ??= new List<int>()).Add(i);
             }
             foreach (var item in found)
             {
                 var t = new Town { origin = new Vector3((item.Key.x + .5f) * Tile, 0, (item.Key.y + .5f) * Tile) };
                 bool any = false;
-                for (int q = 0; q < 4; q++)
+                for (int q = 0; q < Parts; q++)
                 {
-                    var p = t.parts[q] = new Part { lots = item.Value[q].ToArray() };
+                    var p = t.parts[q] = new Part { lots = item.Value[q]?.ToArray() ?? System.Array.Empty<int>() };
                     for (int k = 0; k < p.lots.Length; k++)
                     {
                         ref var l = ref all[p.lots[k]];
@@ -122,10 +128,14 @@ namespace SheruBhai
                 idle.Push(w);
                 break;                                   // one mesh in a frame
             }
-            if (Time.unscaledTime >= nextLook)
+            // A camera cut (including a jump to the aerial view) can expose
+            // every town in the old view for nine frames before the next poll.
+            var position = eye.position;
+            if (Time.unscaledTime >= nextLook || (position - lastLook).sqrMagnitude > 40 * 40)
             {
                 nextLook = Time.unscaledTime + .15f;
-                Look(eye.position);
+                lastLook = position;
+                Look(position);
             }
             while (idle.Count > 0 && Next()) { }
             if (Time.unscaledTime < nextWalls) return;
@@ -141,7 +151,9 @@ namespace SheruBhai
 
         void Look(Vector3 p)
         {
-            float near = Quality.Lite ? 30 : Quality.Level >= 2 ? 75 : Quality.Level == 1 ? 58 : 42, sight = 450 * World.Sight * World.More + 60, plain = Quality.Lite ? 300 : Quality.Level >= 2 ? 650 : Quality.Level == 1 ? 480 : 340;
+            float near = Quality.Lite ? 30 : Quality.Level >= 2 ? 62 : Quality.Level == 1 ? 50 : 40;
+            float sight = 450 * World.Sight * Mathf.Min(2, World.More) + 60;
+            float plain = Quality.Lite ? 300 : Quality.Level >= 2 ? 480 : Quality.Level == 1 ? 400 : 340;
             bool settled = true;
             foreach (var t in towns)
             {
@@ -159,7 +171,7 @@ namespace SheruBhai
                 {
                     if (part.lots.Length == 0) continue;
                     float d = away > near + 40 ? away : Away(part.bounds, p);
-                    part.wanted = d < near + (part.drawn != null ? 22 : 0);
+                    part.wanted = d < near + (part.drawn != null ? 12 : 0);
                     if (!part.wanted && part.drawn != null && !part.busy)
                     {
                         // The far shape comes back in the same frame
@@ -217,7 +229,7 @@ namespace SheruBhai
                 foreach (int i in w.part.lots) s.Near(all[i], w.town.origin);
                 return;
             }
-            for (int q = 0; q < 4; q++)
+            for (int q = 0; q < Parts; q++)
             {
                 foreach (int i in w.town.parts[q].lots)
                     if (w.plain) s.Plain(all[i], w.town.origin);
@@ -254,13 +266,13 @@ namespace SheruBhai
                 Refill(w.town);
                 return;
             }
-            for (int q = 0; q < 4; q++) (w.town.parts[q].first, w.town.parts[q].last) = (q == 0 ? 0 : w.ends[q - 1], w.ends[q]);
+            for (int q = 0; q < Parts; q++) (w.town.parts[q].first, w.town.parts[q].last) = (q == 0 ? 0 : w.ends[q - 1], w.ends[q]);
             w.town.plain = w.plain;
             (w.town.drawn, w.town.mesh, w.town.triangles) = (r, m, s.triangles.ToArray());
             Refill(w.town);
         }
 
-        /// The far mesh leaves out the quarters that are there in full.
+        /// The far mesh leaves out the cells that are there in full.
         void Refill(Town t)
         {
             if (t.drawn == null) return;

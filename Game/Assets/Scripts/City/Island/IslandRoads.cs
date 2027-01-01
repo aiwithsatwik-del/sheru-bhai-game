@@ -85,6 +85,9 @@ namespace SheruBhai
         readonly List<Line> lines = new List<Line>();
         readonly Dictionary<int, Line> byRoad = new Dictionary<int, Line>();
         readonly Build[] builds = { new Build(), new Build() };
+        // Recycle the visual mesh as a road tile leaves view. The collision mesh
+        // is owned separately and can still be cooking on a worker.
+        readonly Stack<Mesh> recycled = new Stack<Mesh>(12);
         readonly Build own = new Build();
         readonly Material[][] sets = new Material[1 << Parts][];
         WaitCallback shape;
@@ -100,6 +103,7 @@ namespace SheruBhai
         void OnDestroy()
         {
             if (Now == this) Now = null;
+            foreach (var mesh in recycled) Destroy(mesh);
             foreach (var b in builds)
             {
                 var wait = new SpinWait();
@@ -351,7 +355,11 @@ namespace SheruBhai
                 t.wall = t.thing.AddComponent<MeshCollider>();
                 t.wall.enabled = false;
             }
-            if (t.mesh == null) { t.mesh = new Mesh { name = "Island roads" }; t.filter.sharedMesh = t.mesh; }
+            if (t.mesh == null)
+            {
+                t.mesh = recycled.Count > 0 ? recycled.Pop() : new Mesh { name = "Island roads" };
+                t.filter.sharedMesh = t.mesh;
+            }
             var m = t.mesh;
             m.Clear();
             m.SetVertexBufferParams(b.points.Count, layout);
@@ -412,7 +420,8 @@ namespace SheruBhai
             t.lod = -1;
             t.thing.SetActive(false);
             t.filter.sharedMesh = null;
-            Destroy(t.mesh);
+            if (recycled.Count < 12) recycled.Push(t.mesh);
+            else Destroy(t.mesh);
             t.mesh = null;
         }
 

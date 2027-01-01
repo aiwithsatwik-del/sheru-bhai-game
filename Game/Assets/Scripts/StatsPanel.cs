@@ -17,6 +17,8 @@ namespace SheruBhai
         float next, time, slowest;
         int frames;
         long mostTriangles;
+        long loggedPeak;
+        Vector3 peakCamera;
 
         public StatsPanel(VisualElement root)
         {
@@ -48,7 +50,12 @@ namespace SheruBhai
             time += dt;
             slowest = Mathf.Max(slowest, dt);
             long count = triangles.Valid ? triangles.LastValue : 0;
-            if (Time.timeSinceLevelLoad > 2) mostTriangles = System.Math.Max(mostTriangles, count);
+            if (Time.timeSinceLevelLoad > 2 && count > mostTriangles)
+            {
+                mostTriangles = count;
+                if (count > DetailKeeper.Limit && Camera.main)
+                    peakCamera = Camera.main.transform.position;
+            }
             if (Time.unscaledTime < next || !Visible) return;
             next = Time.unscaledTime + .5f;
             text.Clear();
@@ -60,6 +67,11 @@ namespace SheruBhai
             text.Append("   left out ").Append(ViewKeeper.Hidden);
             text.Append("   memory ").Append(memory.Valid ? memory.LastValue / (1024 * 1024) : 0).Append(" MB");
             label.text = text.ToString();
+            if (mostTriangles > DetailKeeper.Limit && mostTriangles > loggedPeak)
+            {
+                loggedPeak = mostTriangles;
+                Debug.Log($"SHERU: triangle peak {loggedPeak} near camera {peakCamera}, quality {Quality.Level}");
+            }
             label.EnableInClassList("stats-warn", count > DetailKeeper.Limit * .85f && count <= DetailKeeper.Limit);
             label.EnableInClassList("stats-bad", count > DetailKeeper.Limit);
             frames = 0;

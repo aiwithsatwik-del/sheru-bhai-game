@@ -5,7 +5,7 @@ using Button=UnityEngine.UIElements.Button;
 
 namespace SheruBhai
 {
-    public class BigMap : MonoBehaviour
+    public partial class BigMap : MonoBehaviour
     {
         public VisualElement Sheet { get; private set; }
         VisualElement frame,area;
@@ -94,10 +94,14 @@ namespace SheruBhai
             paper.style.backgroundImage=hud.mapPicture;
             Sheet=Hud.Box("layer",paper);
             area.Add(roads=new MapRoads());
+            track=Hud.Box("layer",area);
+            track.generateVisualContent+=ctx=>ActiveRoute?.Paint(ctx,Local,6);
             var upper=Bar(frame,true);
             var heading=Hud.Words(bounds.width>3000?"SHERU ISLAND":"SHERU CITY","chart-label",upper);
             heading.style.fontSize=28;heading.style.unityFontStyleAndWeight=FontStyle.Bold;
             heading.style.color=Amber;heading.style.flexGrow=1;
+            Key("Places",upper,Places);
+            Key("Whole island",upper,Overview);
             Key("−",upper,()=>Zoom(.72f,area.contentRect.center));
             Key("+",upper,()=>Zoom(1.4f,area.contentRect.center));
             Key("Sheru",upper,Center);
@@ -107,7 +111,7 @@ namespace SheruBhai
             {
                 int k=i;
                 Button toggle=null;
-                toggle=Key(Filters[i],lower,()=>{
+                toggle=Key(i==4?"Landmarks":Filters[i],lower,()=>{
                     visible[k]=!visible[k];toggle.style.opacity=visible[k]?1:.45f;Layout();
                 });
                 toggle.style.opacity=visible[i]?1:.45f;
@@ -117,6 +121,9 @@ namespace SheruBhai
             readout.style.color=Color.white;readout.style.fontSize=21;
             MapKey();
             Populate();
+            MakeGuide();
+            Guide(showPlaces || hud.Goal.HasValue);
+            showPlaces=false;
             area.RegisterCallback<GeometryChangedEvent>(e=>{
                 if(e.newRect.width>0 && e.newRect.height>0 && frame!=null)
                 {
@@ -135,6 +142,8 @@ namespace SheruBhai
             if(frame==null)return;
             frame.RemoveFromHierarchy();
             frame=Sheet=area=roads=null;
+            guide=track=null;
+            entries.Clear();
             markers.Clear();target=null;a=b=-1;
             if(Game.Instance && Game.Instance.player)
             {
@@ -234,10 +243,7 @@ namespace SheruBhai
                     }
                 }
             }
-            Hud.Now.SetGoal(goal);
-            target.position=goal;
-            readout.text=name+"    "+(Metres(Here,goal)*.001f).ToString("0.00")+" km";
-            Layout();
+            Navigate(name,goal);
         }
         public static float Metres(Vector3 start,Vector3 goal)
         {
@@ -389,7 +395,8 @@ namespace SheruBhai
             Vector2 size=area.contentRect.size;
             var pixels=bounds.size*Scale;
             for(int i=0;i<2;i++)pan[i]=pixels[i]<=size[i]?(size[i]-pixels[i])/2:Mathf.Clamp(pan[i],size[i]-pixels[i],0);
-            legend.style.display=pan.x>=250?DisplayStyle.Flex:DisplayStyle.None;
+            legend.style.display=pan.x>=250 && !guideOpen?DisplayStyle.Flex:DisplayStyle.None;
+            track?.MarkDirtyRepaint();
             int metres=5000;
             foreach(int step in Steps)if(step*Scale>=95)metres=step;
             scaleBar.style.width=metres*Scale;

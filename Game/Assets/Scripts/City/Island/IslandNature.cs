@@ -134,7 +134,7 @@ namespace SheruBhai
             {
                 Vector3 a = r.At(i - 1), b = r.At(i);
                 var s = new Segment { line = new Vector4(a.x, a.z, b.x, b.z), half = half };
-                float more = half + 4;
+                float more = half + 6;
                 int x0 = Mathf.FloorToInt((Mathf.Min(a.x, b.x) - more) / 64), x1 = Mathf.FloorToInt((Mathf.Max(a.x, b.x) + more) / 64);
                 int z0 = Mathf.FloorToInt((Mathf.Min(a.z, b.z) - more) / 64), z1 = Mathf.FloorToInt((Mathf.Max(a.z, b.z) + more) / 64);
                 for (int x = x0; x <= x1; x++)
@@ -215,7 +215,8 @@ namespace SheruBhai
                 if (y < World.SeaLevel + (kind == Reeds ? -.3f : .5f) || InLake(x, z, y, kind == Reeds ? .35f : -.25f)) continue;
                 var up = IslandData.Normal(x, z);
                 if (up.y < (kind == Rock ? .5f : kind >= Bush ? .68f : .8f)) continue;
-                float gap = kind <= Tall ? 3 : kind <= Rock ? 1.6f : .35f;
+                // Reserve crown / hedge width beyond the outer pavement and guard rail.
+                float gap = kind <= Tall ? 5.5f : kind <= Rock ? 2.6f : 1.1f;
                 if (OnRoad(x, z, gap) || IslandLots.Taken(x, z, kind <= Tall ? 2.6f : kind <= Rock ? 1.4f : .5f)) continue;
                 float size = Chance(gx, gz, net.seed + 5), turn = Chance(gx, gz, net.seed + 6) * 6.2832f;
                 float scale = kind == Rock ? .45f + size * size * size * 2.3f : kind == Bush ? .7f + size * .7f : kind == Rice ? .85f + size * .25f : kind == Tuft ? .6f + size * .7f : .78f + size * .5f;
@@ -377,13 +378,15 @@ namespace SheruBhai
             Trunks();
         }
 
-        static void Send(Batch g)
+        void Send(Batch g)
         {
             // Union of the contributing cells, including room for wind. A camera-sized
             // bound on every batch sent even nearby shrubs through distant shadow cascades.
             var bounds = g.how.worldBounds;
             bounds.Expand(6);
             g.how.worldBounds = bounds;
+            // This batch is culled for the player, not the six probe directions.
+            g.how.camera = eye;
             Graphics.RenderMeshInstanced(g.how, g.mesh, 0, g.all, g.count);
             g.count = 0;
         }

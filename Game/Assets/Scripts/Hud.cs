@@ -158,7 +158,7 @@ namespace SheruBhai
             wasSwimming = wasEdge = false;
             walk.Add(new RoundButton("run", "RUN", null, on => GameInput.TouchRun = on).At(-164, 833, 176).Key("SHIFT"));
             walk.Add(new RoundButton("boost", "ROAR", GameInput.PressRoar).At(-264, 98, 132).Key("R"));
-            walk.Add(new RoundButton("dance", "DANCE", GameInput.PressDance).At(166, 330, 86).Key("G"));
+            walk.Add(new RoundButton("dance", "DANCE", GameInput.PressDance).At(166, 458, 86).Key("G"));
             fight = Box("layer", walk);
             fight.Add(new RoundButton("kick", "KICK", GameInput.PressKick).At(-375, 650, 146).Key("E"));
             fight.Add(new RoundButton("block", "BLOCK", null, on => GameInput.TouchBlock = on).At(-375, 838, 156).Key("Q"));
@@ -189,7 +189,7 @@ namespace SheruBhai
             safe.Add(phoneButton);
             shownUnread = -1;
             safe.Add(new RoundButton("camera", "VIEW", () => game.follow.NextView()).At(-105, 98, 132).Key("V"));
-            safe.Add(new RoundButton("back", "MENU", OpenMenu).At(67, 330, 86));
+            safe.Add(new RoundButton("back", "MENU", OpenMenu).At(67, 458, 86));
 
             // Speed and balance stand on the thin health line. The yellow part is boost.
             var line = Box("line", safe);

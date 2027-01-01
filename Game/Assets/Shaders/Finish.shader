@@ -36,6 +36,7 @@ Shader "Sheru/Finish"
         _Goal ("Where that middle should be", Range(0,1)) = .5
         _Coat ("Clear lacquer on top", Range(0,1)) = 0
         _Fuzz ("Soft light on cloth and fur", Range(0,1)) = 0
+        _Ivory ("Warm diffuse scattering on ivory fur", Range(0,1)) = 0
         _Outdoor ("Gets wet in the rain", Range(0,1)) = 0
         _Wet ("Wet now", Range(0,1)) = 0
         _Metallic ("Metallic", Range(0,1)) = 0
@@ -61,6 +62,7 @@ Shader "Sheru/Finish"
         half _Metallic, _Smoothness, _Cutoff, _BumpPower, _MeshPaint, _UseMask;
         float _WearSize;
         half _Baked, _Wear, _Grime, _Grain, _Contrast, _Middle, _Goal, _Coat, _Fuzz, _Outdoor, _Wet;
+        half _Ivory;
         CBUFFER_END
         half _PlainSurfaces, _Rain;         // set by Surfaces.cs
         half4 _RoomDay, _RoomLamp;          // set by World.cs, so rooms follow the time of day
@@ -199,6 +201,16 @@ Shader "Sheru/Finish"
                 #if defined(_ROOM)
                 d.bakedGI = baked.r * _RoomDay.rgb + baked.g * _RoomLamp.rgb;
                 #endif
+                // Keep the warm undercoat in skylight. Use diffuse irradiance only,
+                // preserving contacts, dark glasses, metal and direct highlights.
+                if (_Ivory > 0)
+                {
+                    half ivory = _Ivory * (1 - metallic) * smoothstep(.08h, .48h, c.r);
+                    half sky = max(d.bakedGI.r, max(d.bakedGI.g, d.bakedGI.b));
+                    half3 bounce = half3(1,.75,.48) * (.052h + .32h * sky);
+                    d.bakedGI += ivory * bounce;
+                    c.rgb *= lerp(half3(1,1,1), half3(1,.82,.62), ivory * saturate(1.2h - shadow));
+                }
                 SurfaceData s = (SurfaceData)0;
                 s.albedo = c.rgb * paint; s.metallic = metallic; s.smoothness = smoothness; s.occlusion = shadow; s.alpha = 1;
                 half4 lit = UniversalFragmentPBR(d, s);

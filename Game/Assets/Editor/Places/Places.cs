@@ -95,6 +95,7 @@ namespace SheruBhai.EditorTools
                 else
                 {
                     bool inside = r.name == "inside";
+                    if (inside || r.name.EndsWith("_LOD0")) RejoinFaces(r, name);
                     r.sharedMaterials = r.sharedMaterials.Select(m => m != null && m.name.Contains("glass") ? PlaceTiles("glass", null) : PlaceTiles(name + (inside ? " inside" : ""), PlaceFile(name, inside ? "_inside_bake.png" : "_bake.png"), !inside)).ToArray();
                     if (inside) r.shadowCastingMode = ShadowCastingMode.Off;            // it stands in the shadow of its own walls
                     near.Add(r);
@@ -114,16 +115,17 @@ namespace SheruBhai.EditorTools
                 // The mill's 2.52 m sliding panels have pivots 35 cm off centre, not on an edge.
                 var partSize = Vector3.Scale(part.localBounds.size, scale);
                 float span = Mathf.Max(Mathf.Abs(partSize.x), Mathf.Abs(partSize.z));
-                if (door && arm.magnitude > .25f && arm.magnitude < 1 && arm.magnitude >= span * .4f) PlaceDoor(part, arm);
-                // TODO(G381): sliding doors open when he comes near. Until then the small ones stop nobody, or he could not go in
-                else if (!door || span > 2) part.gameObject.AddComponent<BoxCollider>();
+                if (door && arm.magnitude > .25f && arm.magnitude < 1 && arm.magnitude >= span * .4f) PlaceDoor(name, part, arm);
+                else if (!SlideDoor.Fit(name, part) && (!door || span > 2)) part.gameObject.AddComponent<BoxCollider>();
             }
             if (far != null) far.shadowCastingMode = ShadowCastingMode.Off;
 
             // The switches are set in metres, because a stadium and a tea shop fill the picture very differently
             // Unity can already have created this from the three _LOD suffixes on import.
             var group = o.GetComponent<LODGroup>() ?? o.AddComponent<LODGroup>();
-            var levels = new[] { near.ToArray(), new[] { medium }, new[] { far } };
+            Renderer[] Shell(Renderer r, int level) =>
+                new[] { r }.Concat(RecoverShell(near, medium, far, name, level)).ToArray();
+            var levels = new[] { near.ToArray(), Shell(medium, 1), Shell(far, 2) };
             group.SetLODs(levels.Select((l, i) => new LOD(.9f - .3f * i, l.Where(r => r != null).ToArray())).ToArray());
             group.RecalculateBounds();
             float size = group.size, half = size / 2;
@@ -133,11 +135,59 @@ namespace SheruBhai.EditorTools
             var lods = group.GetLODs();
             (lods[0].screenRelativeTransitionHeight, lods[1].screenRelativeTransitionHeight, lods[2].screenRelativeTransitionHeight) = (a, b, c);
             group.SetLODs(lods);
+            // Low normally skips the first LOD. Rooms and functional doors only
+            // exist there, so keep them available when entering the building.
+            var proximity = o.AddComponent<PlaceProximity>();
+            proximity.group = group;
+            var shell = near.FirstOrDefault(r => r.name.EndsWith("_LOD0"));
+            if (shell != null)
+            {
+                proximity.frame = shell.transform;
+                proximity.bounds = shell.localBounds;
+                if (name == "mark_lighthouse") LighthouseShell(shell.transform);
+            }
             return o;
         }
 
+        // The simplified solid stops at a 30 cm post. Extract the copper dome
+        // above the lantern, without blocking doors with facade trim or hardware.
+        internal static void LighthouseShell(Transform frame)
+        {
+            var original = frame.GetComponent<MeshFilter>().sharedMesh;
+            var vertices = original.vertices;
+            var src = original.GetTriangles(0);
+            var points = new List<Vector3>();
+            var faces = new List<int>();
+            var index = new Dictionary<Vector3,int>();
+            float eave = frame.parent.position.y + 29.25f;
+            for (int i = 0; i < src.Length; i += 3)
+            {
+                bool above = true;
+                for (int j = 0; j < 3; j++)
+                    if (frame.TransformPoint(vertices[src[i+j]]).y < eave) above = false;
+                if (!above) continue;
+                for (int j = 0; j < 3; j++)
+                {
+                    var p = vertices[src[i+j]];
+                    if (!index.TryGetValue(p, out var id))
+                    {
+                        index[p] = id = points.Count;
+                        points.Add(p);
+                    }
+                    faces.Add(id);
+                }
+            }
+            if (faces.Count == 0) throw new System.InvalidOperationException("Missing lighthouse dome");
+            var dome = new Mesh { name = "mark_lighthouse_dome_solid" };
+            dome.SetVertices(points);
+            dome.SetTriangles(faces, 0);
+            if (!frame.TryGetComponent<MeshCollider>(out var roof))
+                roof = frame.gameObject.AddComponent<MeshCollider>();
+            roof.sharedMesh = Save(dome);
+        }
+
         /// <summary>A real hinge, the same as on the doors of the villa: Sheru pushes it open or takes the handle.</summary>
-        static void PlaceDoor(Renderer leaf, Vector3 arm)
+        static void PlaceDoor(string building, Renderer leaf, Vector3 arm)
         {
             var b = leaf.bounds;                                // yaw leaves the bottom and height unchanged
             float wide = arm.magnitude * 2;
@@ -146,8 +196,22 @@ namespace SheruBhai.EditorTools
             o.transform.SetParent(leaf.transform.parent, true); // collider dimensions are in world metres
             leaf.transform.SetParent(o.transform, true);
             var c = o.AddComponent<BoxCollider>();
-            c.center = new Vector3(wide / 2, b.size.y / 2, 0);
-            c.size = new Vector3(wide - .03f, b.size.y - .04f, .08f);
+            // Keep the mesh and pivot intact. The pump threshold reaches 25 cm above its pivot
+            // and the cinema exit steps rise 15 cm into the sweep of the doors.
+            bool pump = building == "rice_pump" && leaf.name == "part_Door_Main";
+            float sill = pump ? .24f : building == "marina_cinema" && leaf.name.StartsWith("part_Exit_") ? .15f : 0;
+            // These deep jambs extend up to 20 cm along the open leaf. Leave room for
+            // the corner of the swinging box without changing the visible door.
+            bool deepJamb = pump || (building == "palm_family_home" &&
+                (leaf.name.StartsWith("part_Door_Balcony_") || leaf.name == "part_Door_Front" || leaf.name == "part_Door_Stair"));
+            // The tower has four diagonal pairs. Their asymmetric handle meshes
+            // shift the AABB towards the opposite leaf. Allow clearance for both
+            // the central meeting stiles and the projecting mullions.
+            bool tower = building == "mark_crown_tower";
+            float pin = deepJamb ? .235f : tower ? .10f : .015f;
+            float latch = deepJamb ? .12f : tower ? .10f : .015f;
+            c.center = new Vector3((wide + pin - latch) / 2, (b.size.y + sill) / 2, 0);
+            c.size = new Vector3(wide - pin - latch, b.size.y - .04f - sill, .08f);
             var rb = o.AddComponent<Rigidbody>();
             rb.mass = 45;
             rb.useGravity = false;
