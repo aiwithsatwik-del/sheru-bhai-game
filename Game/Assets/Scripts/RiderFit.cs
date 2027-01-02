@@ -177,7 +177,7 @@ namespace SheruBhai
             }
             shares[Wheelie] = Take(Mathf.Abs(bike.WheelieAngle) / 25);
             shares[Brake] = Take(brake);
-            float side = Take(Mathf.Abs(roll) / 34);
+            float side = Take(Mathf.Abs(roll) / 64);
             shares[LeanLeft] = roll > 0 ? side : 0;
             shares[LeanRight] = roll > 0 ? 0 : side;
             shares[Tuck] = Take(tuck);
@@ -193,7 +193,7 @@ namespace SheruBhai
             tuck = Mathf.Lerp(tuck, Mathf.Max(fast ? 1 : 0, Mathf.InverseLerp(22, 42, speed)) * Mathf.Clamp01(1 - Mathf.Abs(wheelie) / 20), 1 - Mathf.Exp(-4 * dt));
             stop = Mathf.MoveTowards(stop, speed < 1 && Mathf.Abs(wheelie) < 5 ? 1 : 0, dt / .28f);
             turn = Mathf.Lerp(turn, bike.SteerAmount, 1 - Mathf.Exp(-9 * dt));
-            roll = Mathf.Lerp(roll, bike.LeanAngle, 1 - Mathf.Exp(-9 * dt));
+            roll = bike.LeanAngle;   // the chassis has already smoothed the turn
             brake = Mathf.Lerp(brake, bike.Braking ? 1 : 0, 1 - Mathf.Exp(-8 * dt));
         }
 
@@ -263,22 +263,29 @@ namespace SheruBhai
             bones[Head].rotation = Quaternion.AngleAxis(-roll * .4f, ahead) * bones[Head].rotation;
 
             var bars = bike.fork != null ? b.InverseTransformPoint(bike.fork.position) : Vector3.zero;
-            var barTurn = bike.fork != null ? Quaternion.AngleAxis(bike.SteerAmount * 20, bike.forkAxis) : Quaternion.identity;
-            // Bars that are farther away than those of the super bike: he bends a little more until his right hand reaches
+            var barTurn = bike.BarTurn;
+            var left = b.TransformPoint(bars + barTurn * (Mirror(bike.rider.wrist, -1) - bars));
             var right = b.TransformPoint(bars + barTurn * (bike.rider.wrist - bars));
-            var head = bones[Head].rotation;
-            for (int tries = 0; tries < 6 && Reach(Right, right) > .98f; tries++) bones[Spine].rotation = Quaternion.AngleAxis(2, b.right) * bones[Spine].rotation;
-            bones[Head].rotation = head;
             string now = clips.Playing;
             // While he stands and sets off, the clip has his left hand and his feet somewhere else
             bool free = now == bike.riding + "_idle" || now == bike.riding + "_start";
             hold = Mathf.MoveTowards(hold, free ? 0 : 1, Time.deltaTime / .2f);
+            // The outer grip can be on either side. Keep a little elbow bend
+            // without snapping the spine through a fixed two-degree increment.
+            var head = bones[Head].rotation;
+            for (int tries = 0; tries < 6; tries++)
+            {
+                float reach = Mathf.Max(Reach(Right, right), Mathf.Lerp(.98f, Reach(Left, left), hold));
+                if (reach <= .981f) break;
+                bones[Spine].rotation = Quaternion.AngleAxis(Mathf.Min(2, (reach - .98f) * 80), b.right) * bones[Spine].rotation;
+            }
+            bones[Head].rotation = head;
             bool noIdle = !clips.Has(bike.riding + "_idle");
             for (int s = Left; s <= Right; s += Right - Left)
             {
                 float x = s == Left ? -1 : 1, on = Mathf.SmoothStep(0, 1, hold);
                 var turned = space * barTurn * Quaternion.Inverse(space) * bones[s + Hand].rotation;
-                var grip = b.TransformPoint(bars + barTurn * (Mirror(bike.rider.wrist, x) - bars));
+                var grip = s == Left ? left : right;
                 Pull(s + UpperArm, s + LowerArm, s + Hand, grip, s == Left ? on : 1, space * new Vector3(x * .75f, -.55f, -.35f), turned);
 
                 var place = Vector3.Lerp(bike.rider.ankle, bike.rider.ankleDown, s == Left && noIdle ? down : 0);
@@ -304,7 +311,7 @@ namespace SheruBhai
             Vector3 hips = bike.rider.hips, wrist = bike.rider.wrist, ankle = bike.rider.ankle, ankleDown = bike.rider.ankleDown;
             // The hands turn with the bars
             var bars = bike.fork != null ? b.InverseTransformPoint(bike.fork.position) : Vector3.zero;
-            var barTurn = bike.fork != null ? Quaternion.AngleAxis(bike.SteerAmount * 20, bike.forkAxis) : Quaternion.identity;
+            var barTurn = bike.BarTurn;
             var gripL = b.TransformPoint(bars + barTurn * (Mirror(wrist, -1) - bars));
             var gripR = b.TransformPoint(bars + barTurn * (wrist - bars));
 

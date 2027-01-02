@@ -26,6 +26,9 @@ namespace SheruBhai
         Vector3 seatedFrom;
         Quaternion turnedFrom = Quaternion.identity;
         RiderFit rider;
+        Transform spine, head;
+        Quaternion spineRest, headRest;
+        bool leaning, walking;
         DriverFit driver;
         HandHold hands;
         Vector3 safePlace;
@@ -60,6 +63,12 @@ namespace SheruBhai
             body = GetComponent<CharacterController>();
             safePlace = transform.position;
             rider = model.GetComponent<RiderFit>();
+            var animator = model.GetComponent<Animator>();
+            if (animator != null && animator.isHuman)
+            {
+                spine = animator.GetBoneTransform(HumanBodyBones.Spine);
+                head = animator.GetBoneTransform(HumanBodyBones.Head);
+            }
             driver = model.GetComponent<DriverFit>();
             hands = model.GetComponent<HandHold>();
             Fight = gameObject.AddComponent<PlayerFight>();
@@ -68,7 +77,14 @@ namespace SheruBhai
             Swim.Begin(this);
         }
 
-        void Start() => follow.Follow(transform, this);
+        void Start()
+        {
+            // ClipPlayer normally culls off-camera actors. Keep the player's
+            // pose advancing even when a corner briefly hides him from view.
+            var animator = model.GetComponent<Animator>();
+            if (animator != null) animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            follow.Follow(transform, this);
+        }
 
         public void SetSize(float size)
         {
@@ -91,6 +107,8 @@ namespace SheruBhai
 
         public void Teleport(Vector3 position, Quaternion rotation)
         {
+            turnSpeed = curve = leanSide = leanForward = 0;
+            walking = false;
             StopBoarding();
             Swim.Leave();
             IslandLand.Need(position);
@@ -120,6 +138,8 @@ namespace SheruBhai
 
         void Update()
         {
+            RestoreLean();
+            walking = false;
             if (PhoneOut && Time.timeScale > 0 && vehicle == null && (Swim.InWater || Fight.Busy || Fight.Dizzy)) PhoneDropped?.Invoke();
             var item = InHand();
             if (hands != null) hands.Hold(item);
@@ -233,6 +253,7 @@ namespace SheruBhai
             wanted = want;
             speed = Mathf.MoveTowards(speed, want, (want > speed ? 11 : 16) * runBoost * dt);
             float before = pace;
+            float yawRate = 0;
 
             if (guard && !Fight.Dizzy)
             {
@@ -244,9 +265,13 @@ namespace SheruBhai
             else if (step == null && forward.sqrMagnitude > .01f && !Fight.Busy)
             {
                 float angle = Mathf.Atan2(forward.x, forward.z) * Mathf.Rad2Deg + (backwards ? 180 : 0);
-                float turned = Mathf.SmoothDampAngle(transform.eulerAngles.y, angle, ref turnSpeed, .09f);
+                float yaw = transform.eulerAngles.y;
+                float turned = Mathf.SmoothDampAngle(yaw, angle, ref turnSpeed, .09f);
+                if (dt > 0 && !backwards && free && Mathf.Abs(Mathf.DeltaAngle(yaw, angle)) > .35f)
+                    yawRate = Mathf.DeltaAngle(yaw, turned) / dt;
                 transform.rotation = Quaternion.Euler(0, turned, 0);
             }
+            else turnSpeed = 0;
 
             if (body.isGrounded)
             {
@@ -282,8 +307,9 @@ namespace SheruBhai
             real.y = 0;
             if (step != null) speed = pace = step.stops ? 0 : walkSpeed * Mathf.Sqrt(Size);
             else pace = Mathf.Min(speed, Mathf.Lerp(pace, real.magnitude, 1 - Mathf.Exp(-18 * dt)));
-            if (dt > 0) LeanInto(step != null || backwards ? 0 : (pace - before) / dt, dt);
-            curve = Mathf.Lerp(curve, step == null && !backwards && !guard ? Mathf.Clamp(turnSpeed / 70, -1, 1) : 0, 1 - Mathf.Exp(-7 * dt));
+            if (dt > 0) LeanInto(yawRate, step != null || backwards ? 0 : (pace - before) / dt, dt);
+            curve = Mathf.Lerp(curve, Mathf.Clamp(yawRate / 70, -1, 1), 1 - Mathf.Exp(-10 * dt));
+            if (Mathf.Abs(curve) < .001f) curve = 0;
 
             if (GameInput.TakeDance())
             {
@@ -647,13 +673,42 @@ namespace SheruBhai
         }
 
         /// <summary>His body tips into a turn, forward when he sets off and back when he stops.</summary>
-        void LeanInto(float push, float dt)
+        void LeanInto(float yawRate, float push, float dt)
         {
-            float side = body.isGrounded ? Mathf.Clamp(-turnSpeed * Mathf.Deg2Rad * pace / Size * 1.6f, -11, 11) : 0;
+            // Positive yaw bends right, which is negative roll around the forward axis.
+            // Bound a sudden stick reversal by gait speed, not by the damping velocity.
+            float limit = Mathf.Lerp(3, 14, Mathf.InverseLerp(1.5f, 7.5f, pace / Size));
+            float side = body.isGrounded ? Mathf.Clamp(-yawRate * Mathf.Deg2Rad * pace / Size * 1.75f, -limit, limit) : 0;
             float ahead = body.isGrounded ? Mathf.Clamp(push / Size * .55f, -5, 7) : 0;
-            leanSide = Mathf.Lerp(leanSide, side, 1 - Mathf.Exp(-9 * dt));
+            leanSide = Mathf.Lerp(leanSide, side, 1 - Mathf.Exp(-11 * dt));
             leanForward = Mathf.Lerp(leanForward, ahead, 1 - Mathf.Exp(-7 * dt));
-            model.localRotation = Quaternion.Euler(leanForward - Fight.Jolt.x, Fight.Jolt.y, leanSide);
+            if (Mathf.Abs(leanSide) < .025f) leanSide = 0;
+            if (Mathf.Abs(leanForward) < .025f) leanForward = 0;
+            model.localRotation = Quaternion.Euler(-Fight.Jolt.x, Fight.Jolt.y, 0);
+            walking = body.isGrounded && !Fight.Busy && !Fight.Blocking && launch <= 0;
+        }
+
+        // Layer the bend above the pelvis after animation. The stance leg keeps its
+        // original world transform, and the gaze takes only part of the bank.
+        void LateUpdate()
+        {
+            if (!walking || spine == null || head == null || (leanSide == 0 && leanForward == 0)) return;
+            spineRest = spine.localRotation;
+            headRest = head.localRotation;
+            leaning = true;
+            var axes = transform.rotation;
+            spine.rotation = axes * Quaternion.Euler(leanForward, 0, leanSide) * Quaternion.Inverse(axes) * spine.rotation;
+            head.rotation = Quaternion.AngleAxis(-leanSide * .55f, transform.forward) * head.rotation;
+        }
+
+        void OnDisable() => RestoreLean();
+
+        void RestoreLean()
+        {
+            if (!leaning) return;
+            leaning = false;
+            if (spine != null) spine.localRotation = spineRest;
+            if (head != null) head.localRotation = headRest;
         }
 
         /// <summary>Guard up, with short steps in every direction.</summary>
@@ -768,7 +823,8 @@ namespace SheruBhai
             closing = null;
             leaveClock = -1;
             body.enabled = false;
-            speed = pace = leanSide = leanForward = 0;
+            walking = false;
+            speed = pace = turnSpeed = curve = leanSide = leanForward = 0;
             model.localRotation = Quaternion.identity;
             // The clip of getting on has him beside the bike already, so his middle moves over by the same step
             if (climb) transform.position += v.transform.position - ((Bike)v).Step;

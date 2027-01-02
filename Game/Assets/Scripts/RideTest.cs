@@ -255,7 +255,7 @@ namespace SheruBhai
                 if (turns && bike.fork != null)
                 {
                     var bars = bike.visible.InverseTransformPoint(bike.fork.position);
-                    want = bars + Quaternion.AngleAxis(bike.SteerAmount * 20, bike.forkAxis) * (place - bars);
+                    want = bars + bike.BarTurn * (place - bars);
                 }
                 line += $" {bone} {Vector3.Distance(body.GetBoneTransform(bone).position, bike.visible.TransformPoint(want)) * 100:0.0}";
             }

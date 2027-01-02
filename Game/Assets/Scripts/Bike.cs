@@ -44,6 +44,8 @@ namespace SheruBhai
 
         public float WheelieAngle => wheelie;
         public float LeanAngle => lean;
+        float Lock => Mathf.Lerp(20, 3, Mathf.InverseLerp(2, 18, Mathf.Abs(Speed)));
+        public Quaternion BarTurn => fork == null ? Quaternion.identity : Quaternion.AngleAxis(steer * Lock, forkAxis);
         public bool Braking => Brake > 0 && Speed > 3;
         public bool WantsToGo => Gas > 0;
         protected override bool Waiting => parked;
@@ -58,9 +60,16 @@ namespace SheruBhai
             rb.constraints = RigidbodyConstraints.FreezeRotation;
             heading = transform.eulerAngles.y;
             if (fork != null) forkRest = fork.localRotation;
+            var capsule = GetComponent<CapsuleCollider>();
+            if (capsule != null) road = capsule.center.y - capsule.radius;
+            if (visible != null)
+            {
+                frontTyre = Profile(frontWheels);
+                rearTyre = Profile(rearWheels);
+            }
         }
 
-        protected override float SteerAngle => fork == null ? 22 : 0;     // with a real fork the front wheel turns along with it
+        protected override float SteerAngle => fork == null ? Lock : 0;
 
         public override void StartDriving(Player p)
         {
@@ -91,6 +100,7 @@ namespace SheruBhai
             var forward = Vector3.ProjectOnPlane(flat * Vector3.forward, up).normalized;
             Speed = Vector3.Dot(velocity, forward);
             steer = SteerTo(steer, SteerInput, 3.6f, dt);
+            if (Mathf.Abs(steer) < .001f && SteerInput == 0) steer = 0;
 
             // Turning: sharp when slow, wide when fast
             float turn = steer * Mathf.Lerp(115, 42, Mathf.InverseLerp(5, 45, Mathf.Abs(Speed))) * Mathf.Clamp01(Mathf.Abs(Speed) / 4) * Mathf.Sign(Speed);
@@ -116,13 +126,18 @@ namespace SheruBhai
             }
             else airTime += dt;
 
-            Lean(dt);
+            Lean(dt, turn);
             rb.MoveRotation(Quaternion.LookRotation(Vector3.ProjectOnPlane(Quaternion.Euler(0, heading, 0) * Vector3.forward, up), up));
         }
 
-        void Lean(float dt)
+        void Lean(float dt, float yawRate)
         {
-            float want = -steer * Mathf.Clamp01(Mathf.Abs(Speed) / 14) * 38;
+            // Use the signed corner acceleration. Compress the angle for arcade
+            // steering and leave room for the rider's own lean on top of the bike.
+            float speed = Mathf.Abs(Speed);
+            float corner = yawRate * Speed * Mathf.Deg2Rad;
+            float limit = 36 * speed / (speed + 7);
+            float want = -limit * corner / Mathf.Sqrt(corner * corner + 36);
             if (!Driven) want = StandLean;            // rests on its stand
             if (Driven && parked)
             {
@@ -131,7 +146,8 @@ namespace SheruBhai
                 wheelieSpeed = 0;
                 return;
             }
-            lean = Mathf.Lerp(lean, want, 1 - Mathf.Exp(-7 * dt));
+            lean = Mathf.Lerp(lean, want, 1 - Mathf.Exp(-10 * dt));
+            if (want == 0 && Mathf.Abs(lean) < .03f) lean = 0;
 
             // Wheelie lifts the front, leaning forward lifts the back while braking
             float pull = 0;
@@ -147,7 +163,7 @@ namespace SheruBhai
         protected override void Update()
         {
             base.Update();
-            if (fork != null) fork.localRotation = Quaternion.AngleAxis(steer * 20, forkAxis) * forkRest;
+            if (fork != null) fork.localRotation = BarTurn * forkRest;
             if (visible == null) return;
             // The bike turns around the wheel that stays on the ground
             float pivotZ = wheelie > 0 ? -wheelBase * .5f : wheelBase * .5f;
@@ -158,6 +174,65 @@ namespace SheruBhai
             var pitch = Quaternion.Euler(-wheelie, 0, 0);
             visible.localRotation = tilt;
             visible.localPosition = pivot - pitch * pivot + pitch * (tyre - Quaternion.Euler(0, 0, lean) * tyre);
+            SeatTyres();
+        }
+
+        float road;
+        float[] frontTyre, rearTyre;
+
+        // Measure the tread in the axle frame once. A wide rear tyre supports
+        // the bike at a different height from a narrow front tyre in a bend.
+        float[] Profile(Transform[] wheels)
+        {
+            if (wheels == null || wheels.Length == 0) return null;
+            var wheel = wheels[0];
+            MeshFilter mesh = null;
+            foreach (var part in wheel.GetComponentsInChildren<MeshFilter>(true))
+                if (!part.name.Contains("_LOD1") && !part.name.Contains("_LOD2")) { mesh = part; break; }
+            if (mesh == null || mesh.sharedMesh == null || !mesh.sharedMesh.isReadable) return null;
+            var matrix = visible.worldToLocalMatrix * mesh.transform.localToWorldMatrix;
+            var centre = visible.InverseTransformPoint(wheel.position);
+            var radii = new float[21];
+            var vertices = mesh.sharedMesh.vertices;
+            for (int k = 0; k < vertices.Length; k++)
+            {
+                Vector3 v = matrix.MultiplyPoint3x4(vertices[k]) - centre;
+                vertices[k] = new Vector3(v.x, Mathf.Sqrt(v.y * v.y + v.z * v.z), 0);
+            }
+            for (int i = 0; i < radii.Length; i++)
+            {
+                float angle = (i - 10) * 5 * Mathf.Deg2Rad;
+                float x = Mathf.Sin(angle), y = Mathf.Cos(angle);
+                foreach (var v in vertices) radii[i] = Mathf.Max(radii[i], v.x * x + v.y * y);
+            }
+            return radii;
+        }
+
+        float Support(float[] profile, Vector3 axle)
+        {
+            // Some wheel pivots include the brake disc, offsetting the tread from centre.
+            float bank = Mathf.Asin(Mathf.Clamp(-(visible.localRotation * axle).y, -1, 1)) * Mathf.Rad2Deg;
+            float t = Mathf.Clamp(10 + bank / 5, 0, profile.Length - 1);
+            int i = Mathf.Min((int)t, profile.Length - 2);
+            return Mathf.Lerp(profile[i], profile[i + 1], t - i);
+        }
+
+        void SeatTyres()
+        {
+            if (frontTyre == null || rearTyre == null) return;
+            var front = transform.InverseTransformPoint(frontWheels[0].position);
+            var rear = transform.InverseTransformPoint(rearWheels[0].position);
+            float f = front.y - Support(frontTyre, BarTurn * Vector3.right);
+            float r = rear.y - Support(rearTyre, Vector3.right);
+            // A stunt deliberately lifts one wheel. Otherwise pitch the whole
+            // assembly around its midpoint until both tyre patches meet the road.
+            float level = 1 - Mathf.Clamp01(Mathf.Abs(wheelie) / 3);
+            float angle = Mathf.Atan2(f - r, front.z - rear.z) * Mathf.Rad2Deg * level;
+            var adjust = Quaternion.AngleAxis(angle, Vector3.right);
+            var centre = (front + rear) * .5f;
+            float height = Mathf.Lerp(Mathf.Min(f, r), (f + r) * .5f, level);
+            visible.localPosition = centre + adjust * (visible.localPosition - centre) + Vector3.up * (road - height);
+            visible.localRotation = adjust * visible.localRotation;
         }
     }
 }
